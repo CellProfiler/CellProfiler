@@ -200,7 +200,7 @@ slices.""".format(**
 
     def run(self, workspace):
         state = self.get_dictionary()
-        # Moving a module in test mode clears its state without preparing a new group.
+        # A fresh module can reach run before group preparation in test mode.
         provider = ImageProvider.restore_from_state(state) if state else self._new_provider()
         workspace.image_set.add_provider(provider)
         image = workspace.image_set.get_image(self.image_name.value)
@@ -227,9 +227,11 @@ slices.""".format(**
         happen if the image set didn't reach this module.
         """
         image_set = workspace.image_set
-        if self.projection_image_name.value not in image_set.names:
-            provider = ImageProvider.restore_from_state(self.get_dictionary())
-            image_set.add_provider(provider)
+        state = self.get_dictionary()
+        if state and self.projection_image_name.value not in image_set.names:
+            provider = ImageProvider.restore_from_state(state)
+            if provider.has_image:
+                image_set.add_provider(provider)
 
     def display(self, workspace, figure):
         pixels = workspace.display_data.pixels

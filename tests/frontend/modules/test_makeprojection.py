@@ -115,7 +115,7 @@ def run_image_set(projection_type, images_and_masks, frequency=9, run_last=True)
     return image
 
 
-def test_run_again_after_moving_projection_module():
+def test_run_without_group_preparation_and_continue_after_a_move():
     pipeline = cellprofiler_core.pipeline.Pipeline()
     module = MakeProjection()
     module.image_name.value = IMAGE_NAME
@@ -133,11 +133,13 @@ def test_run_again_after_moving_projection_module():
         workspace = cellprofiler_core.workspace.Workspace(
             pipeline, module, image_set, None, measurements, image_set_list
         )
-        module.prepare_group(workspace, {}, [1])
+        module.post_group(workspace, {})
+        assert PROJECTED_IMAGE_NAME not in image_set.names
         module.run(workspace)
+        numpy.testing.assert_allclose(
+            image_set.get_image(PROJECTED_IMAGE_NAME).pixel_data, first_pixels
+        )
         pipeline.move_module(module.module_num, DIRECTION_DOWN)
-        # Test mode can discard the previous group state after an edit.
-        module.set_dictionary_for_worker({})
         image_set = image_set_list.get_image_set(1)
         second_pixels = numpy.full((2, 2), 0.6)
         image_set.add(IMAGE_NAME, cellprofiler_core.image.Image(second_pixels))
@@ -146,8 +148,25 @@ def test_run_again_after_moving_projection_module():
         )
         module.run(workspace)
         numpy.testing.assert_allclose(
-            image_set.get_image(PROJECTED_IMAGE_NAME).pixel_data, second_pixels
+            image_set.get_image(PROJECTED_IMAGE_NAME).pixel_data,
+            (first_pixels + second_pixels) / 2,
         )
+        empty_image_set = image_set_list.get_image_set(2)
+        workspace = cellprofiler_core.workspace.Workspace(
+            pipeline, module, empty_image_set, None, measurements, image_set_list
+        )
+        module.post_group(workspace, {})
+        numpy.testing.assert_allclose(
+            empty_image_set.get_image(PROJECTED_IMAGE_NAME).pixel_data,
+            (first_pixels + second_pixels) / 2,
+        )
+        module.prepare_group(workspace, {}, [4])
+        empty_image_set = image_set_list.get_image_set(3)
+        workspace = cellprofiler_core.workspace.Workspace(
+            pipeline, module, empty_image_set, None, measurements, image_set_list
+        )
+        module.post_group(workspace, {})
+        assert PROJECTED_IMAGE_NAME not in empty_image_set.names
 
 
 def test_average():

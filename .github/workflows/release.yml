@@ -1,6 +1,39 @@
 jobs:
+  plan:
+    name: plan
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.select.outputs.matrix }}
+    steps:
+      - id: select
+        env:
+          # tag pushes have no inputs; an empty value means "build"
+          BUILD_MACOS_INTEL: ${{ inputs.build_macos_intel }}
+          BUILD_MACOS_ARM: ${{ inputs.build_macos_arm }}
+          BUILD_WINDOWS: ${{ inputs.build_windows }}
+        run: |
+          matrix=$(jq -c --arg intel "$BUILD_MACOS_INTEL" --arg arm "$BUILD_MACOS_ARM" --arg win "$BUILD_WINDOWS" '
+            [
+              (select($intel != "false") | {
+                os: "macos-15-intel", arch: "x64", "python-version": "3.8", matplotlib: "3.1.3",
+                "brew-prefix": "/usr/local", artifact: "CellProfiler-macOS-intel-4.2.9.zip",
+                "artifact-dir": "./distribution/macos/dist"
+              }),
+              (select($arm != "false") | {
+                os: "macos-15", arch: "arm64", "python-version": "3.9.13", matplotlib: "3.7.3",
+                "brew-prefix": "/opt/homebrew", artifact: "CellProfiler-macOS-4.2.9.zip",
+                "artifact-dir": "./distribution/macos/dist"
+              }),
+              (select($win != "false") | {
+                os: "windows-2022", arch: "x64", "python-version": "3.8", matplotlib: "3.1.3",
+                artifact: "CellProfiler-Windows-4.2.9.exe", "artifact-dir": "./distribution/windows/Output"
+              })
+            ]' <<< 'null')
+          echo "matrix={\"include\":$matrix}" >> "$GITHUB_OUTPUT"
+          echo "$matrix"
   build:
     name: build
+    needs: plan
     runs-on: ${{ matrix.os }}
     steps:
       - if: ${{ matrix.os == 'windows-2022' }}
@@ -119,33 +152,13 @@ jobs:
           name: ${{ matrix.artifact }}
           path: ${{ matrix.artifact-dir }}/${{ matrix.artifact }}
     strategy:
-      matrix:
-        # https://docs.github.com/en/actions/using-github-hosted-runners/about-github-hosted-runners/about-github-hosted-runners#supported-runners-and-hardware-resources
-        # https://github.com/actions/runner-images/tree/main
-        # ensure macos tag uses architecture identical to setup-python (x64 vs arm)
-        include:
-          - os: macos-15-intel
-            arch: x64
-            python-version: "3.8"
-            matplotlib: "3.1.3"
-            brew-prefix: /usr/local
-            artifact: CellProfiler-macOS-intel-4.2.9.zip
-            artifact-dir: ./distribution/macos/dist
-          # setup-python has no arm64 build of python 3.8, and 3.9.13 is its only arm64 3.9
-          # matplotlib 3.5+ is the first with arm64 wheels; 3.7.3 matches the osx-arm64 dev env
-          - os: macos-15
-            arch: arm64
-            python-version: "3.9.13"
-            matplotlib: "3.7.3"
-            brew-prefix: /opt/homebrew
-            artifact: CellProfiler-macOS-4.2.9.zip
-            artifact-dir: ./distribution/macos/dist
-          - os: windows-2022
-            arch: x64
-            python-version: "3.8"
-            matplotlib: "3.1.3"
-            artifact: CellProfiler-Windows-4.2.9.exe
-            artifact-dir: ./distribution/windows/Output
+      # https://docs.github.com/en/actions/using-github-hosted-runners/about-github-hosted-runners/about-github-hosted-runners#supported-runners-and-hardware-resources
+      # https://github.com/actions/runner-images/tree/main
+      # ensure macos tag uses architecture identical to setup-python (x64 vs arm)
+      # setup-python has no arm64 build of python 3.8, and 3.9.13 is its only arm64 3.9
+      # matplotlib 3.5+ is the first with arm64 wheels; 3.7.3 matches the osx-arm64 dev env
+      # the matrix itself is defined in the plan job
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
       fail-fast: false
   upload:
     name: upload
@@ -177,6 +190,7 @@ jobs:
         if: ${{ !inputs.keep_artifacts }}
         id: delete-artifacts
         with:
+          failOnError: false
           name: |
             CellProfiler-macOS-intel-4.2.9.zip
             CellProfiler-macOS-4.2.9.zip
@@ -188,6 +202,21 @@ on:
       - "v*"
   workflow_dispatch:
     inputs:
+      build_macos_intel:
+        type: boolean
+        description: 'Build the macOS Intel (x64) bundle'
+        required: false
+        default: true
+      build_macos_arm:
+        type: boolean
+        description: 'Build the macOS Apple Silicon (arm64) bundle'
+        required: false
+        default: true
+      build_windows:
+        type: boolean
+        description: 'Build the Windows installer'
+        required: false
+        default: true
       debug_enabled:
         type: boolean
         description: 'Run the build with tmate debugging enabled (https://github.com/marketplace/actions/debugging-with-tmate)'

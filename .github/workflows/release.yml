@@ -41,6 +41,9 @@ jobs:
       # python-javabridge 4.0.5's sdist ships C generated against numpy 1.x but doesn't cap numpy in its build deps,
       # so on python 3.9 its isolated build env gets numpy 2 and fails to compile; PIP_CONSTRAINT applies inside
       # isolated build envs too, and is exported for all subsequent steps (python 3.8 caps numpy at 1.24 on its own)
+      #
+      # setup-python's 3.9.13 is universal2, so extensions default to "-arch arm64 -arch x86_64", but homebrew
+      # libs (mysql, zstd, openssl) are arm64-only; ARCHFLAGS restricts subsequent extension builds to arm64
       - if: ${{ runner.os == 'macOS' && matrix.arch == 'arm64' }}
         env:
           SKLEARN_NO_OPENMP: "1"
@@ -50,6 +53,7 @@ jobs:
           pip install --upgrade setuptools
           echo "numpy<2" > "$RUNNER_TEMP/constraints.txt"
           echo "PIP_CONSTRAINT=$RUNNER_TEMP/constraints.txt" >> $GITHUB_ENV
+          echo "ARCHFLAGS=-arch arm64" >> $GITHUB_ENV
       # manual runs build against the 4.2.x branch of core, so builds can be verified before publishing core to PyPI
       - if: ${{ github.event_name == 'workflow_dispatch' && runner.os == 'macOS' }}
         run: pip install "cellprofiler-core @ git+https://github.com/CellProfiler/core.git@4.2.x"
@@ -71,8 +75,9 @@ jobs:
           CERTIFICATE_OSX_APPLICATION: ${{ secrets.BUILD_CERTIFICATE_BASE64_CIMINI }}
           CERTIFICATE_PASSWORD: ${{ secrets.P12_PASSWORD_CIMINI }}
           # needed for mysql@8.0
+          # <brew-prefix>/lib is for libs mysql_config adds (e.g. -lzstd); /usr/local/lib is a default linker path, /opt/homebrew/lib is not
           CPPFLAGS: -I${{ matrix.brew-prefix }}/opt/mysql@8.0/include
-          LDFLAGS: "-L${{ matrix.brew-prefix }}/opt/mysql@8.0/lib -L${{ matrix.brew-prefix }}/opt/openssl/lib"
+          LDFLAGS: "-L${{ matrix.brew-prefix }}/opt/mysql@8.0/lib -L${{ matrix.brew-prefix }}/opt/openssl/lib -L${{ matrix.brew-prefix }}/lib"
           PKG_CONFIG_PATH: ${{ matrix.brew-prefix }}/opt/mysql@8.0/lib/pkgconfig
         if: ${{ runner.os == 'macOS' }}
         working-directory: ./distribution/macos

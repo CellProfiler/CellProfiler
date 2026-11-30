@@ -37,6 +37,10 @@ jobs:
       # arm64 has no wheels for the pinned scikit-image/scikit-learn, and their isolated build deps
       # pin numpy versions that also lack arm64 wheels, so build them against the already-installed numpy;
       # wxPython 4.2.2 (what x64 resolves to) has no arm64 wheel; 4.2.3 does, and matches the osx-arm64 dev env
+      # 
+      # python-javabridge 4.0.5's sdist ships C generated against numpy 1.x but doesn't cap numpy in its build deps,
+      # so on python 3.9 its isolated build env gets numpy 2 and fails to compile; PIP_CONSTRAINT applies inside
+      # isolated build envs too, and is exported for all subsequent steps (python 3.8 caps numpy at 1.24 on its own)
       - if: ${{ runner.os == 'macOS' && matrix.arch == 'arm64' }}
         env:
           SKLEARN_NO_OPENMP: "1"
@@ -44,6 +48,8 @@ jobs:
           pip install "setuptools<60" "cython<3" scipy==1.9.0 "pywavelets<1.6" contourpy==1.1.1 wxPython==4.2.3
           pip install --no-build-isolation scikit-image==0.18.3 scikit-learn==0.24.2
           pip install --upgrade setuptools
+          echo "numpy<2" > "$RUNNER_TEMP/constraints.txt"
+          echo "PIP_CONSTRAINT=$RUNNER_TEMP/constraints.txt" >> $GITHUB_ENV
       # manual runs build against the 4.2.x branch of core, so builds can be verified before publishing core to PyPI
       - if: ${{ github.event_name == 'workflow_dispatch' && runner.os == 'macOS' }}
         run: pip install "cellprofiler-core @ git+https://github.com/CellProfiler/core.git@4.2.x"

@@ -50,7 +50,8 @@ jobs:
         run: |
           pip install "setuptools<60" "cython<3" scipy==1.9.0 "pywavelets<1.6" contourpy==1.1.1 wxPython==4.2.3
           pip install --no-build-isolation scikit-image==0.18.3 scikit-learn==0.24.2
-          pip install --upgrade setuptools
+          # pyinstaller 4.10 needs pkg_resources, removed in setuptools 82; 75.3.4 matches the x64 (python 3.8) build
+          pip install setuptools==75.3.4
           echo "numpy<2" > "$RUNNER_TEMP/constraints.txt"
           echo "PIP_CONSTRAINT=$RUNNER_TEMP/constraints.txt" >> $GITHUB_ENV
           echo "ARCHFLAGS=-arch arm64" >> $GITHUB_ENV

@@ -3365,7 +3365,7 @@ def measure_object_neighbors(
         if dimensions == 3:
             local_min = scipy.ndimage.minimum_filter(labels, size=3, mode="constant", cval=0)
             local_max = scipy.ndimage.maximum_filter(labels, size=3, mode="constant", cval=0)
-            perimeter_outlines = numpy.where(local_min != local_max, labels, 0)
+            perimeter_outlines: ObjectSegmentation = numpy.where(local_min != local_max, labels, 0)
         else:
             perimeter_outlines = outline(labels)
         perimeters = centriole.cpmorphology.fixup_scipy_ndimage_result(scipy.ndimage.sum(numpy.ones(labels.shape), perimeter_outlines, object_indexes))

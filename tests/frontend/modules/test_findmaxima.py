@@ -1,3 +1,5 @@
+from unittest.mock import Mock
+
 import numpy
 import numpy.testing
 import pytest
@@ -16,10 +18,24 @@ from cellprofiler_library.opts.findmaxima import BackgroundExclusionMode
 instance = cellprofiler.modules.findmaxima.FindMaxima()
 
 
-def test_maxima_display_defaults():
+def test_maxima_display_defaults(image_set_empty, workspace_empty):
     module = cellprofiler.modules.findmaxima.FindMaxima()
-    assert module.maxima_color.to_rgb() == (0, 255, 0)
-    assert module.maxima_size.value == 3
+    module.show_window = True
+    module.x_name.value = "synthetic"
+    module.label_maxima.value = False
+    module.min_distance.value = 1
+    image = numpy.zeros((7, 7))
+    image[3, 3] = 1
+    image_set_empty.add("synthetic", cellprofiler_core.image.Image(image))
+    module.run(workspace_empty)
+
+    figure = Mock()
+    module.display(workspace_empty, figure)
+
+    overlay = figure.subplot_imshow_labels.call_args
+    assert overlay.kwargs["colormap"](0) == (0, 1, 0, 1)
+    row, col = numpy.ogrid[-3:4, -3:4]
+    numpy.testing.assert_array_equal(overlay.args[2], row**2 + col**2 <= 4)
 
 
 def test_run_threshold_mode(image, module, image_set, workspace):

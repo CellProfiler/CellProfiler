@@ -1,5 +1,6 @@
 import io
 import os
+from unittest.mock import Mock
 
 import centriole.threshold
 import numpy
@@ -34,9 +35,20 @@ MEASUREMENT_NAME = "my_measurement"
 
 
 def test_maxima_display_defaults():
-    module = cellprofiler.modules.identifyprimaryobjects.IdentifyPrimaryObjects()
-    assert module.maxima_color.to_rgb() == (0, 255, 0)
-    assert module.maxima_size.value == 3
+    row, col = numpy.ogrid[-10:11, -10:11]
+    squared_radius = row**2 + col**2
+    workspace, module = make_workspace(numpy.exp(-squared_radius / 18))
+    module.show_window = True
+    module.want_plot_maxima.value = True
+    module.run(workspace)
+
+    figure = Mock()
+    module.display(workspace, figure)
+
+    overlay = figure.subplot_imshow_grayscale.call_args.kwargs["cplabels"][-1]
+    assert overlay["name"] == "Detected maxima"
+    assert overlay["alpha_colormap"](0) == (0, 1, 0, 1)
+    numpy.testing.assert_array_equal(overlay["labels"][0] > 0, squared_radius <= 4)
 
 
 def load_error_handler(caller, event):

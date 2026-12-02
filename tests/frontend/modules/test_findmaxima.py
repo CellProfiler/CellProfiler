@@ -16,6 +16,12 @@ from cellprofiler_library.opts.findmaxima import BackgroundExclusionMode
 instance = cellprofiler.modules.findmaxima.FindMaxima()
 
 
+def test_maxima_display_defaults():
+    module = cellprofiler.modules.findmaxima.FindMaxima()
+    assert module.maxima_color.to_rgb() == (0, 255, 0)
+    assert module.maxima_size.value == 3
+
+
 def test_run_threshold_mode(image, module, image_set, workspace):
     """Test FindMaxima with threshold background exclusion mode"""
     module.x_name.value = "example"

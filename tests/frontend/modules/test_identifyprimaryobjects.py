@@ -33,6 +33,12 @@ MASKING_OBJECTS_NAME = "masking_objects"
 MEASUREMENT_NAME = "my_measurement"
 
 
+def test_maxima_display_defaults():
+    module = cellprofiler.modules.identifyprimaryobjects.IdentifyPrimaryObjects()
+    assert module.maxima_color.to_rgb() == (0, 255, 0)
+    assert module.maxima_size.value == 3
+
+
 def load_error_handler(caller, event):
     if isinstance(event, cellprofiler_core.pipeline.event.LoadException):
         pytest.fail(event.error.message)

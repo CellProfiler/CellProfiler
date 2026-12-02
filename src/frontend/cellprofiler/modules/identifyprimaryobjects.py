@@ -281,7 +281,7 @@ N_SETTINGS = 16
 UN_LOG = "Laplacian of Gaussian" # Used to upgrade old versions
 LIMIT_TRUNCATE = "Truncate" # Used to upgrade old versions
 
-DEFAULT_MAXIMA_COLOR = "Blue"
+DEFAULT_MAXIMA_COLOR = "Lime"
 
 # Settings text which is referenced in various places in the help
 SIZE_RANGE_SETTING_TEXT = "Typical diameter of objects, in pixel units (Min,Max)"
@@ -787,7 +787,7 @@ If obvious intensity peaks are missing they were probably removed by the filters
 
         self.maxima_size = Integer(
             "Select maxima size",
-            value=1,
+            value=3,
             minval=1,
             doc="Radius of the visible marker for each maxima."
             "   You may want to increase this when working with large images.",
@@ -921,7 +921,7 @@ If "*{NO}*" is selected, the following settings are used:
         if variable_revision_number == 13:
             # Added maxima settings
             new_setting_values = setting_values[:15]
-            new_setting_values += ["No", DEFAULT_MAXIMA_COLOR]
+            new_setting_values += ["No", "Blue"]
             new_setting_values += setting_values[15:]
 
             setting_values = new_setting_values

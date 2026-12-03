@@ -27,10 +27,10 @@ def test_line_distance_preserves_caller_shapes_and_storage(dtype, layout):
         points, aliases, pointers, ((1, 2), (0, 0), (4, 0))
     ):
         assert point is alias
-        assert point.shape == (1, 2)
+        assert point.shape == (2,)
         assert point.__array_interface__["data"][0] == pointer
         assert point.flags.writeable == (layout != "readonly")
-        np.testing.assert_array_equal(point, np.asarray([coordinates], dtype=dtype))
+        np.testing.assert_array_equal(point, np.asarray(coordinates, dtype=dtype))
 
 
 @pytest.mark.parametrize("dtype", [np.float32, np.float64])

@@ -22,7 +22,7 @@ except:
     pass
 from . import _convex_hull
 
-from centriole._np_compat import np_Inf, np_product, np_NaN, reshape_in_place
+from centriole._np_compat import np_Inf, np_product, np_NaN
 
 logger = logging.getLogger(__name__)
 """A structuring element for eight-connecting a neigborhood"""
@@ -2145,10 +2145,7 @@ def distance2_to_line(pt, l0, l1):
     l1 = np.atleast_1d(l1)
     reshape = pt.ndim == 1
     if reshape:
-        shape = (1, pt.shape[0])
-        reshape_in_place(pt, shape)
-        reshape_in_place(l0, shape)
-        reshape_in_place(l1, shape)
+        pt, l0, l1 = np.atleast_2d(pt, l0, l1)
     result = (
         (l0[:, 0] - l1[:, 0]) * (l0[:, 1] - pt[:, 1])
         - (l0[:, 0] - pt[:, 0]) * (l0[:, 1] - l1[:, 1])

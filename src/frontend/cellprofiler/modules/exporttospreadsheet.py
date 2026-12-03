@@ -739,22 +739,17 @@ desired.
         """
         maximum_image_sets = 500
 
-        if workspace.measurements.has_groups():
-            group_numbers = workspace.measurements["Image", "Group_Number", workspace.measurements.get_image_numbers()]
-            max_image_set_len = max(numpy.bincount(group_numbers))
-        elif workspace.measurements.has_measurements("Image", "Group_Length", 1):
-            num_images = workspace.measurements.image_set_count
-            max_image_set_len = max(workspace.measurements.get_measurement(
-                "Image", "Group_Length", range(1, num_images + 1)))
-        else:
-            max_image_set_len = workspace.measurements.image_set_count
-        if max_image_set_len > maximum_image_sets:
+        image_set_count = len(workspace.get_run_image_numbers())
+        if image_set_count > maximum_image_sets:
             if get_headless():
-                LOGGER.warning("Given the large number of image sets, you may want to consider using "
-                                "ExportToDatabase as opposed to ExportToSpreadsheet.")
+                LOGGER.warning(
+                    "You are using ExportToSpreadsheet to export %d image sets. "
+                    "Consider using ExportToDatabase instead.",
+                    image_set_count,
+                )
             else:
                 msg = (
-                    f"You are using ExportToSpreadsheet to export {workspace.measurements.image_set_count} image sets. "
+                    f"You are using ExportToSpreadsheet to export {image_set_count} image sets. "
                     "Instead we suggest using ExportToDatabase because ExportToSpreadsheet"
                     " may fail on large image sets. Do you want to continue?"
                 )

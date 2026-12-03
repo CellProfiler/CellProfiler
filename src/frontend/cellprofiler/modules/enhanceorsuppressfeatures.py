@@ -251,8 +251,8 @@ Two methods can be used to enhance neurites:
    orthogonal direction. The output image is the absolute magnitude of
    the highest eigenvalue if that eigenvalue is negative (white neurite
    on dark background), otherwise, zero. For 3D images, the Gaussian
-   smoothing runs on the volume and the Hessian is calculated separately
-   on each smoothed plane.
+   smoothing runs on the volume using the voxel spacing, and the Hessian
+   is calculated separately on each smoothed plane.
 -  *{N_GRADIENT}*: The module takes the difference of the white and
    black tophat filters (a white tophat filtering is the image minus the
    morphological grayscale opening of the image; a black tophat

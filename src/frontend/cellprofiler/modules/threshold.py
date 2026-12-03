@@ -101,7 +101,9 @@ The choices for the threshold strategy are:
    thus adapting to changes in foreground/background intensities
    across the image. For each pixel, the threshold is calculated based
    on the pixels within a given neighborhood (or window) surrounding
-   that pixel.
+   that pixel. In a 3D image, adaptive thresholds are calculated
+   separately for each plane. Threshold smoothing, if enabled, is
+   applied across the volume.
 
    |image1| This method is slower but can produce better results for
    non-uniform backgrounds. However, for significant illumination

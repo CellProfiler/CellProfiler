@@ -1373,13 +1373,12 @@ desired.
             map((lambda c: c[:2]), workspace.pipeline.get_measurement_columns())
         )
         if self.add_metadata.value:
-            mdfeatures = [
+            mdfeatures = {
                 (IMAGE, name)
                 for object_name, name in columns
                 if name.startswith("Metadata_") and object_name == IMAGE
-            ]
-            mdfeatures.sort()
-            features += mdfeatures
+            }
+            features += sorted(mdfeatures)
         if self.add_filepath.value:
             filefeatures = [
                 (IMAGE, name)

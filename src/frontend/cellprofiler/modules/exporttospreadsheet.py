@@ -667,8 +667,9 @@ desired.
             )
 
         """Make sure metadata tags exist"""
+        visible_keys = {setting.key() for setting in self.visible_settings()}
         for group in self.object_groups:
-            if not group.wants_automatic_file_name:
+            if group.file_name.key() in visible_keys:
                 text_str = group.file_name.value
                 undefined_tags = pipeline.get_undefined_metadata_tags(text_str)
                 if len(undefined_tags) > 0:

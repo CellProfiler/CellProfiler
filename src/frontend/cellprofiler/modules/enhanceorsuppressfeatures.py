@@ -90,7 +90,8 @@ This module can enhance several kinds of image features:
    of the image at the diameter given by the feature size. The Hough
    transform will have the highest intensity at points that are centered
    within a ring of high intensity pixels where the ring diameter is the
-   feature size. You may want to use the **EnhanceEdges** module to find
+   feature size. In a 3D image, the transform runs separately on each
+   plane. You may want to use the **EnhanceEdges** module to find
    the edges of your circular object and then process the output by
    enhancing circles. You can use **IdentifyPrimaryObjects** to find the
    circle centers and then use these centers as seeds in
@@ -103,7 +104,7 @@ This module can enhance several kinds of image features:
    background if the foreground is textured and the background is not.
 -  *{E_DIC}:* This method recovers the optical density of a DIC image
    by integrating in a direction perpendicular to the shear direction of
-   the image.
+   the image. In a 3D image, integration runs separately on each plane.
 
 """.format(
                 **{
@@ -249,7 +250,9 @@ Two methods can be used to enhance neurites:
    gradient in the direction of its most rapid descent versus in the
    orthogonal direction. The output image is the absolute magnitude of
    the highest eigenvalue if that eigenvalue is negative (white neurite
-   on dark background), otherwise, zero.
+   on dark background), otherwise, zero. For 3D images, the Gaussian
+   smoothing runs on the volume using the voxel spacing, and the Hessian
+   is calculated separately on each smoothed plane.
 -  *{N_GRADIENT}*: The module takes the difference of the white and
    black tophat filters (a white tophat filtering is the image minus the
    morphological grayscale opening of the image; a black tophat

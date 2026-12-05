@@ -357,7 +357,7 @@ F_IMAGE_ALL = [feature for feature, coltype in F_IMAGE_COLTYPE_ALL]
 class TrackObjects(Module):
     module_name = "TrackObjects"
     category = "Object Processing"
-    variable_revision_number = 7
+    variable_revision_number = 8
 
     def create_settings(self):
         self.tracking_method = Choice(
@@ -1036,7 +1036,7 @@ of frames.""".format(
             minval=1,
             doc="""\
 Enter the minimum number of frames an object is permitted to persist. Objects
-which last this number of frames or lower are filtered out.""",
+which last fewer frames are filtered out.""",
         )
 
         self.wants_maximum_lifetime = Binary(
@@ -1055,7 +1055,7 @@ of frames."""
             100,
             doc="""\
 Enter the maximum number of frames an object is permitted to persist. Objects
-which last this number of frames or more are filtered out.""",
+which last more frames are filtered out.""",
         )
 
         self.display_type = Choice(
@@ -1136,7 +1136,7 @@ Enter a name to give the color-coded image of tracked labels.""",
             and self.wants_lifetime_filtering.value
             and (
                 self.wants_minimum_lifetime.value == False
-                and self.wants_minimum_lifetime.value == False
+                and self.wants_maximum_lifetime.value == False
             )
         ):
             raise ValidationError(
@@ -3167,7 +3167,7 @@ Enter a name to give the color-coded image of tracked labels.""",
             labels_to_filter = [
                 k
                 for k, v in list(age.items())
-                if v <= minimum_lifetime or v >= maximum_lifetime
+                if v < minimum_lifetime or v > maximum_lifetime
             ]
         for image_number in image_numbers:
             index = image_index[image_number]
@@ -3686,5 +3686,12 @@ Enter a name to give the color-coded image of tracked labels.""",
             # order of params in settings
             # self.average_cell_diameter, self.advanced_parameters,self.drop_cost, self.area_weight
             variable_revision_number = 7
+
+        if variable_revision_number == 7:
+            # Keep the same tracks when upgrading from exclusive limits.
+            setting_values = list(setting_values)
+            setting_values[20] = str(int(setting_values[20]) + 1)  # minimum lifetime
+            setting_values[22] = str(int(setting_values[22]) - 1)  # maximum lifetime
+            variable_revision_number = 8
 
         return setting_values, variable_revision_number

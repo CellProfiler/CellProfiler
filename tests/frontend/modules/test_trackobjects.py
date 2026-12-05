@@ -139,9 +139,9 @@ def test_load_v5():
     assert m.merge_cost == 42
     assert m.max_frame_distance == 8
     assert m.wants_minimum_lifetime
-    assert m.min_lifetime == 2
+    assert m.min_lifetime == 3
     assert not m.wants_maximum_lifetime
-    assert m.max_lifetime == 1000
+    assert m.max_lifetime == 999
 
 
 def test_load_v6():
@@ -176,9 +176,9 @@ def test_load_v6():
     assert m.merge_cost == 42
     assert m.max_frame_distance == 8
     assert m.wants_minimum_lifetime
-    assert m.min_lifetime == 2
+    assert m.min_lifetime == 3
     assert not m.wants_maximum_lifetime
-    assert m.max_lifetime == 1000
+    assert m.max_lifetime == 999
     assert m.mitosis_cost == 79
     assert m.mitosis_max_distance == 41
 
@@ -2147,9 +2147,9 @@ def test_filter_by_final_age():
     module.max_merge_score.value = 30
     module.wants_lifetime_filtering.value = True
     module.wants_minimum_lifetime.value = True
-    module.min_lifetime.value = 1
-    module.wants_maximum_lifetime.value = False
-    module.max_lifetime.value = 100
+    module.min_lifetime.value = 3
+    module.wants_maximum_lifetime.value = True
+    module.max_lifetime.value = 3
     module.run_as_data_tool(workspace)
     check_measurements(
         workspace,

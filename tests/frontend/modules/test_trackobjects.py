@@ -1,5 +1,6 @@
 import centriole.filter
 import numpy
+import pytest
 import six.moves
 
 from cellprofiler_core.constants.measurement import (
@@ -2120,7 +2121,12 @@ def test_multi_group():
     )
 
 
-def test_filter_by_final_age():
+@pytest.mark.parametrize(
+    ("minimum", "use_maximum", "maximum"),
+    [(2, False, 100), (3, True, 3)],
+    ids=["minimum-only", "equal-inclusive-bounds"],
+)
+def test_filter_by_final_age(minimum, use_maximum, maximum):
     """Filter an object by the final age"""
     workspace, module = make_lap2_workspace(
         numpy.array(
@@ -2147,9 +2153,9 @@ def test_filter_by_final_age():
     module.max_merge_score.value = 30
     module.wants_lifetime_filtering.value = True
     module.wants_minimum_lifetime.value = True
-    module.min_lifetime.value = 3
-    module.wants_maximum_lifetime.value = True
-    module.max_lifetime.value = 3
+    module.min_lifetime.value = minimum
+    module.wants_maximum_lifetime.value = use_maximum
+    module.max_lifetime.value = maximum
     module.run_as_data_tool(workspace)
     check_measurements(
         workspace,
@@ -2185,6 +2191,16 @@ def test_filter_by_final_age():
             cellprofiler.modules.trackobjects.F_SPLIT_COUNT: [0, 0, 0],
         },
     )
+
+
+def test_validate_maximum_lifetime_without_minimum():
+    module = cellprofiler.modules.trackobjects.TrackObjects()
+    module.tracking_method.value = "LAP"
+    module.wants_lifetime_filtering.value = True
+    module.wants_minimum_lifetime.value = False
+    module.wants_maximum_lifetime.value = True
+
+    module.validate_module(Pipeline())
 
 
 def test_mitosis():

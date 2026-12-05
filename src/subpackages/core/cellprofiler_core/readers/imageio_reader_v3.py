@@ -97,14 +97,18 @@ class ImageIOReaderV3(Reader):
         reader = self.get_reader(volume=True)
         if series is None:
             series = 0
-        img = reader.read(index=series)
-        data = numpy.asarray(img)
+        data = numpy.asarray(reader.read(index=series))
         if c is not None and len(data.shape) > 3:
             data = data[:, :, :,  c, ...]
-        if wants_metadata_rescale == True:
-            # tiff-specific
-            scale = getattr(img.meta, "BitsPerSample", None)
-            return data, (0.0, float(2**scale-1)) if scale else None
+        if wants_metadata_rescale:
+            # v3 exposes TIFF tags through the plugin, not the pixel array.
+            metadata = reader.metadata(index=series) if hasattr(reader, "metadata") else {}
+            bits = metadata.get("BitsPerSample")
+            if isinstance(bits, tuple):
+                bits = bits[0] if bits and all(value == bits[0] for value in bits) else None
+            if bits and numpy.issubdtype(data.dtype, numpy.unsignedinteger):
+                return data, (0.0, float(2**int(bits) - 1))
+            return data, None
         return data
 
     @classmethod

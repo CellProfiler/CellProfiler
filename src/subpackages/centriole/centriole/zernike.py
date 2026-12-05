@@ -165,6 +165,9 @@ def zernike(zernike_indexes, labels, indexes):
     centers, radii = minimum_enclosing_circle(labels, indexes)
     rows, cols = np.nonzero(mask)
     selected_labels = labels[rows, cols]
+    if selected_labels.size == 0:
+        # Absent labels have no area, so their normalized scores are undefined.
+        return np.full((nindexes, len(zernike_indexes)), np.nan)
     object_indices = reverse_indexes[selected_labels]
 
     # Normalize the selected pixels to their objects' enclosing circles.

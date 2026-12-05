@@ -411,6 +411,12 @@ parents or children of the parent object.""",
 
             workspace.display_data.child_labels = children.segmented
 
+            workspace.display_data.child_count = children.count
+
+            workspace.display_data.saved_child_count = (
+                target_objects.count if wants_child_objects_saved else None
+            )
+
             workspace.display_data.parents_of = parents_of
 
             workspace.display_data.dimensions = parents.dimensions
@@ -454,7 +460,7 @@ parents or children of the parent object.""",
             0,
             0,
             parent_labels,
-            title=self.x_name.value,
+            title=f"{self.x_name.value} (count {workspace.display_data.parent_count})",
             max_label=max_label,
             seed=seed,
             colormap=cmap,
@@ -464,18 +470,22 @@ parents or children of the parent object.""",
             1,
             0,
             child_labels,
-            title=self.y_name.value,
+            title=f"{self.y_name.value} (count {workspace.display_data.child_count})",
             sharexy=figure.subplot(0, 0),
             max_label=max_label,
             seed=seed,
             colormap=cmap,
         )
 
+        title = f"{self.y_name.value} labeled by {self.x_name.value}"
+        saved_child_count = workspace.display_data.saved_child_count
+        if saved_child_count is not None:
+            title += f"\n{self.output_child_objects_name.value} (count {saved_child_count})"
         figure.subplot_imshow_labels(
             0,
             1,
             parent_labeled_children,
-            title="{} labeled by {}".format(self.y_name.value, self.x_name.value),
+            title=title,
             sharexy=figure.subplot(0, 0),
             max_label=max_label,
             seed=seed,

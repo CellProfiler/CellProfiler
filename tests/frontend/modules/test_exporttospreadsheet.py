@@ -2728,3 +2728,28 @@ def test_test_overwrite_relationships_file(output_dir):
     with open(output_csv_filename, "w") as fd:
         fd.write("Hello, world.\n")
     assert not module.prepare_run(workspace)
+
+
+
+def test_validation_clears_obsolete_measurement_with_automatic_filename():
+    pipeline = cellprofiler_core.pipeline.Pipeline()
+    pipeline.clear()
+    module = cellprofiler.modules.exporttospreadsheet.ExportToSpreadsheet()
+    module.set_module_num(pipeline.modules()[-1].module_num + 1)
+    pipeline.add_module(module)
+    module.wants_everything.value = False
+    module.object_groups[0].name.value = "Image"
+    module.columns.value = "Nuclei|Granularity_7_BFLow"
+    module.pick_columns.value = True
+
+    with pytest.raises(cellprofiler_core.setting.ValidationError):
+        module.test_valid(pipeline)
+
+    module.pick_columns.value = False
+    module.test_valid(pipeline)
+    module.test_module_warnings(pipeline)
+
+    module.object_groups[0].wants_automatic_file_name.value = False
+    module.object_groups[0].file_name.value = "output.txt"
+    with pytest.raises(cellprofiler_core.setting.ValidationError, match="extension"):
+        module.test_module_warnings(pipeline)

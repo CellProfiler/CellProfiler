@@ -667,8 +667,9 @@ desired.
             )
 
         """Make sure metadata tags exist"""
+        visible_keys = {setting.key() for setting in self.visible_settings()}
         for group in self.object_groups:
-            if not group.wants_automatic_file_name:
+            if group.file_name.key() in visible_keys:
                 text_str = group.file_name.value
                 undefined_tags = pipeline.get_undefined_metadata_tags(text_str)
                 if len(undefined_tags) > 0:
@@ -702,23 +703,20 @@ desired.
 
         """Warn user that changing the extension may cause Excel to stuff everything into one column"""
         if not self.wants_everything.value:
-            all_extensions = [
-                os.path.splitext(group.file_name.value)[1]
-                for group in self.object_groups
-            ]
-            is_valid_extension = [
-                not group.wants_automatic_file_name.value
-                and (
+            visible_keys = {setting.key() for setting in self.visible_settings()}
+            for group in self.object_groups:
+                if group.file_name.key() not in visible_keys:
+                    continue
+                extension = os.path.splitext(group.file_name.value)[1]
+                if (
                     (extension == ".csv" and self.delimiter == DELIMITER_COMMA)
                     or (extension == ".txt" and self.delimiter == DELIMITER_TAB)
-                )
-                for (extension, group) in zip(all_extensions, self.object_groups)
-            ]
-            if not all(is_valid_extension):
+                ):
+                    continue
                 raise ValidationError(
                     "To avoid formatting problems in Excel, use the extension .csv for "
                     "comma-delimited files and .txt for tab-delimited..",
-                    self.object_groups[is_valid_extension.index(False)].file_name,
+                    group.file_name,
                 )
 
     @property

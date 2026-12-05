@@ -578,7 +578,9 @@ class Figure(wx.Frame):
                 fields += self.get_pixel_data_fields_for_status_bar(im, x1, yi)
                 for coords, params in self.subplot_params.items():
                     if self.subplots[coords] == event.inaxes and "normalize" in params:
-                        fields.append(f"Display: {NORMALIZATION_LABELS[params['normalize']]}")
+                        mode = params["normalize"]
+                        label = NORMALIZATION_LABELS.get(mode, str(mode))
+                        fields.append(f"Display: {label}")
                         break
             elif isinstance(event.inaxes, matplotlib.axes.Axes):
                 for artist in event.inaxes.artists:

@@ -340,10 +340,12 @@ scales will give you short-range gradients.
         #
         # Use this shortcut for modules that take one array and return one
         # array. If you need additional images, objects, or measurements,
-        # write the processing steps here in run(workspace). Read images
+        # replace the self.function assignment and superclass call below
+        # with your own processing steps here in run(workspace). Read images
         # from workspace.image_set, objects from workspace.object_set, and
         # measurements from workspace.measurements. Add the results to the
-        # workspace before returning.
+        # workspace before returning. Populate workspace.display_data if
+        # the module displays its output.
         #
         # For a small example that fetches the input image and adds the
         # result itself, see run() in

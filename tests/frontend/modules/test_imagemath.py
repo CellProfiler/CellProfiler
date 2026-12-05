@@ -17,6 +17,7 @@ import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
 from cellprofiler_library.opts.imagemath import Operator, Operand
+from cellprofiler_library.modules._imagemath import image_math
 
 MEASUREMENT_NAME = "mymeasurement"
 
@@ -827,6 +828,24 @@ def test_image_class_index(operation, expected):
 
     check_expected(out, numpy.array(expected), mask)
     assert numpy.issubdtype(out.pixel_data.dtype, numpy.integer)
+
+
+def test_image_class_index_library_initial_mask():
+    first = numpy.zeros((2, 2), dtype=float)
+    second = numpy.ones((2, 2), dtype=float)
+    mask = numpy.array([[True, False], [True, True]])
+    operands = [first, second]
+    masks = [mask, None]
+    for ignore_mask in (False, True):
+        result, result_mask = image_math(
+            Operator.ARGMAX, operands, masks, first, None,
+            ignore_mask, None, None, None, None, None, None, None,
+        )
+        numpy.testing.assert_array_equal(result, numpy.ones((2, 2), dtype=int))
+        if ignore_mask:
+            assert result_mask is None
+        else:
+            numpy.testing.assert_array_equal(result_mask, mask)
 
 
 def test_with_measurement():

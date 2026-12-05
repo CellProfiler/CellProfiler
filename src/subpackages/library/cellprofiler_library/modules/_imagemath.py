@@ -31,7 +31,9 @@ def image_math(
             raise ValueError("Argmax and Argmin require at least two input images.")
         arg_extreme = numpy.argmax if opval == Operator.ARGMAX else numpy.argmin
         output_pixel_data = arg_extreme(numpy.stack(operands), axis=0)
-        if not ignore_mask and masks is not None:
+        if not ignore_mask and masks:
+            if output_mask is None:
+                output_mask = masks[0]
             for mask in masks[1:]:
                 if mask is not None:
                     output_mask = mask if output_mask is None else output_mask & mask

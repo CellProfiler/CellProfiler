@@ -124,8 +124,9 @@ last, e.g., for “Divide”, (Image1 / Image2) / Image3
    pixel location.
 -  *{O_ARGMAX}* and *{O_ARGMIN}:* Return the zero-based index of the
    image with the highest or lowest intensity at each pixel, respectively.
-   Use two or more matching image arrays. Ties select the first image in
-   the input order. Intensity scaling and clipping do not apply to indices.
+   Use two or more matching image arrays with finite intensities. Ties
+   select the first image in the input order. Intensity scaling and clipping
+   do not apply to indices.
 -  *{O_STDEV}:* Returns the element-wise standard deviation value at each
    pixel location.   
 -  *{O_INVERT}:* Subtracts the image intensities from 1. This makes

@@ -99,8 +99,10 @@ class ImageIOReader(Reader):
                 image_series = tiff.series[series]
                 data = image_series.asarray()
                 axes = image_series.axes
-                if data.ndim == 4 and 'C' in axes and 'S' not in axes:
-                    data = numpy.moveaxis(data, axes.index('C'), -1)
+                if data.ndim == 4:
+                    channel_axis = 'S' if 'S' in axes else 'C'
+                    if channel_axis in axes:
+                        data = numpy.moveaxis(data, axes.index(channel_axis), -1)
                 if wants_metadata_rescale:
                     bits = image_series.keyframe.bitspersample
         else:

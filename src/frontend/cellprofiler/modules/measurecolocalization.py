@@ -57,20 +57,24 @@ Measurements made by this module
    Rthr where Gthr and Rthr are thresholds calculated using Costes’
    automated threshold method.
 -  *Rank Weighted Colocalization coefficient:* The RWC coefficient for a
-   pair of images R and G is measured as RWC1 =
-   sum(Ri_coloc\\*Wi)/sum(Ri) and RWC2 = sum(Gi_coloc\\*Wi)/sum(Gi),
-   where the weight is ``Wi = (MaxRank - Di) / MaxRank``, and ``Di`` is
-   the absolute difference between the ranks of the two intensities at
-   pixel i. CellProfiler ranks intensities separately in each image from
-   lowest (rank 0) to highest, giving equal intensities the same rank.
-   ``MaxRank`` is one plus the largest rank in either image, keeping the
-   denominator positive even for constant images. Singan et al. (2011,
-   *BMC Bioinformatics* 12:407) rank from highest to lowest starting at 1.
-   The two conventions can give different weights when the images have
-   different numbers of distinct intensities. Each coefficient uses
-   only pixels above threshold in both images in its weighted numerator
-   and the total above-threshold intensity of its own image in the
-   denominator.
+   pair of images R and G is measured as
+   ``RWC1 = sum(Ri_coloc * Wi) / sum(Ri)`` and
+   ``RWC2 = sum(Gi_coloc * Wi) / sum(Gi)``.
+   Here, ``Ri`` and ``Gi`` are the intensities at pixel i in R and G,
+   respectively, with values at or below each image's threshold set to
+   zero for these sums. ``Ri_coloc`` and ``Gi_coloc`` are those same
+   intensities when both images are above their thresholds at pixel i,
+   and zero otherwise.
+
+   The weight is ``Wi = (MaxRank - Di) / MaxRank``, where ``Di`` is
+   the absolute difference between the ranks of the original intensities at
+   pixel i. CellProfiler ranks the distinct intensities in each image
+   consecutively from lowest (rank 0) to highest, giving equal intensities
+   the same rank. ``MaxRank`` is one plus the largest rank in either image,
+   keeping the denominator positive even for constant images. Singan et al.
+   (2011, *BMC Bioinformatics* 12:407) rank from highest to lowest starting at
+   1. The two conventions can give different weights when the images have
+   different numbers of distinct intensities.
 
 References
 ^^^^^^^^^^

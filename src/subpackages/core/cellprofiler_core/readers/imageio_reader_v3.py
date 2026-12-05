@@ -76,13 +76,8 @@ class ImageIOReaderV3(Reader):
         elif c is None and len(data.shape) > 2 and data.shape[2] == 4:
             # Remove alpha channel
             data = data[:, :, :3, ...]
-        # tiff-specific
-        if wants_metadata_rescale == True and hasattr(reader, "metadata"):
-            # depends on the plugin whether metadata() is a thing
-            # e.g.: https://imageio.readthedocs.io/en/stable/_autosummary/imageio.plugins.tifffile_v3.TifffilePlugin.metadata.html#imageio.plugins.tifffile_v3.TifffilePlugin.metadata
-            meta = reader.metadata(index=series)
-            scale = getattr(meta, "MaxSampleValue", None)
-            return data, (0.0, float(2**scale-1)) if scale else None
+        if wants_metadata_rescale:
+            return data, self._metadata_rescale(reader, series, data.dtype)
         return data
 
     def read_volume(self,
@@ -101,11 +96,24 @@ class ImageIOReaderV3(Reader):
         data = numpy.asarray(img)
         if c is not None and len(data.shape) > 3:
             data = data[:, :, :,  c, ...]
-        if wants_metadata_rescale == True:
-            # tiff-specific
-            scale = getattr(img.meta, "BitsPerSample", None)
-            return data, (0.0, float(2**scale-1)) if scale else None
+        if wants_metadata_rescale:
+            return data, self._metadata_rescale(reader, series, data.dtype)
         return data
+
+    @staticmethod
+    def _metadata_rescale(reader, series, dtype):
+        if not hasattr(reader, "metadata"):
+            return None
+        metadata = reader.metadata(index=series)
+        maximum = metadata.get("MaxSampleValue")
+        if isinstance(maximum, (int, float, numpy.number)) and numpy.isfinite(maximum) and maximum > 0:
+            return 0.0, float(maximum)
+
+        bits = metadata.get("BitsPerSample")
+        if numpy.issubdtype(dtype, numpy.unsignedinteger) and isinstance(bits, (int, numpy.integer)):
+            if 0 < bits <= dtype.itemsize * 8:
+                return 0.0, float(2 ** int(bits) - 1)
+        return None
 
     @classmethod
     def supports_format(cls, image_file, allow_open=False, volume=False):

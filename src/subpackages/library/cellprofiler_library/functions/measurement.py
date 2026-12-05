@@ -2448,19 +2448,25 @@ def calculate_threshold_for_threshold_group(
         assign_middle_to_foreground: bool = True,
 ) -> float:
     if algorithm == centriole.threshold.TM_OTSU and use_weighted_variance:
-        if two_class_otsu:
-            return get_global_threshold(image_pixel_data, mask=mask, threshold_method=Method.OTSU)
+        pixels = image_pixel_data.ravel() if mask is None else image_pixel_data[mask]
+        pixels = pixels[numpy.isfinite(pixels) & (pixels >= 0)]
+        if pixels.size == 0:
+            return 1.0
 
+        method = Method.OTSU if two_class_otsu else Method.MULTI_OTSU
         assignment = Assignment.FOREGROUND if assign_middle_to_foreground else Assignment.BACKGROUND
         try:
             return get_global_threshold(
-                image_pixel_data, mask=mask, threshold_method=Method.MULTI_OTSU,
-                assign_middle_to_foreground=assignment,
+                pixels, threshold_method=method, threshold_min=-numpy.inf,
+                threshold_max=numpy.inf, assign_middle_to_foreground=assignment,
             )
         except ValueError:
-            # Preserve the legacy calculation when too few intensity bins
-            # remain to compute a three-class threshold.
-            pass
+            if two_class_otsu:
+                raise
+            # Preserve the legacy calculation when there are too few bins
+            # to compute a three-class threshold.
+            image_pixel_data = pixels
+            mask = None
 
     if mask is not None:
         _, global_threshold = centriole.threshold.get_threshold(

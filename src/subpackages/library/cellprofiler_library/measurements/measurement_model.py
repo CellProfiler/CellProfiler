@@ -51,6 +51,8 @@ ObjectNumbers = Annotated[
 class RelationshipBase(BaseModel):
     """Key for identifying relationship groups."""
 
+    model_config = ConfigDict(extra="forbid")
+
     relationship: str
     object_name1: str
     object_name2: str

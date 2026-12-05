@@ -51,9 +51,20 @@ class TestRelationship:
         np.testing.assert_array_equal(r.object_numbers1, np.array([1]))
         np.testing.assert_array_equal(r.object_numbers2, np.array([2]))
 
-    def test_rejects_noninteger_object_numbers(self):
+    @pytest.mark.parametrize("invalid", [np.array([1.5]), np.array([[1]]), np.array([True])])
+    def test_rejects_invalid_object_numbers(self, invalid):
         with pytest.raises(ValidationError, match="one-dimensional integer array"):
-            Relationship("Parent", "Nuclei", "Cells", np.array([1.5]), np.array([2]))
+            Relationship("Parent", "Nuclei", "Cells", invalid, np.array([2]))
+
+    def test_loads_empty_object_numbers(self):
+        rel = Relationship.model_validate(
+            dict(
+                relationship="Parent", object_name1="Nuclei", object_name2="Cells",
+                object_numbers1=[], object_numbers2=[],
+            )
+        )
+        assert rel.object_numbers1.shape == (0,)
+        assert np.issubdtype(rel.object_numbers1.dtype, np.integer)
 
     def test_eq(self):
         r1 = Relationship("Parent", "Nuclei", "Cells", np.array([1]), np.array([2]))

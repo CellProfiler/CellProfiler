@@ -156,7 +156,8 @@ def _display_error_dialog(
     if isinstance(exc, PydanticValidationError):
         qc_msg += (
             "\n\nCellProfiler encountered an internal validation error. "
-            "Please report this error and include the details below."
+            "This usually requires a software fix. Please report this error "
+            "and include the traceback from the Details button."
         )
     question_control = wx.StaticText(dialog, -1, qc_msg)
     question_control.Font = wx.Font(

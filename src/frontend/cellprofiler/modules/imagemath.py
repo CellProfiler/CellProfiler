@@ -87,6 +87,7 @@ class ImageMath(ImageProcessing):
                 Operator.STDEV.value,
                 Operator.INVERT.value,
                 Operator.LOG_TRANSFORM.value,
+                Operator.LOG_TRANSFORM_THRESHOLD.value,
                 Operator.LOG_TRANSFORM_LEGACY.value,
                 Operator.AND.value,
                 Operator.OR.value,
@@ -123,6 +124,9 @@ last, e.g., for “Divide”, (Image1 / Image2) / Image3
 -  *{O_LOG_TRANSFORM}:* Log transforms each pixel’s intensity. The
    actual function is log\\ :sub:`2`\\ (image + 1), transforming values
    from 0 to 1 into values from 0 to 1.
+-  *{O_LOG_TRANSFORM_THRESHOLD}:* Apply the logarithmic transform used by
+   **Threshold** to a non-negative intensity image. This floors low
+   intensities before taking the log and rescales the result to 0–1.
 -  *{O_LOG_TRANSFORM_LEGACY}:* Log\\ :sub:`2` transform for backwards
    compatibility.
 -  *{O_NONE}:* This option is useful if you simply want to select some
@@ -147,7 +151,7 @@ values to background (false) and all other values to foreground (true).
    the corresponding pixels in the input images have the same value.
 
 Note that *{O_INVERT}*, *{O_LOG_TRANSFORM}*,
-*{O_LOG_TRANSFORM_LEGACY}* and *{O_NONE}* operate on only a
+*{O_LOG_TRANSFORM_THRESHOLD}*, *{O_LOG_TRANSFORM_LEGACY}* and *{O_NONE}* operate on only a
 single image.
 """.format(
     **{
@@ -162,6 +166,7 @@ single image.
         "O_STDEV": Operator.STDEV.value,
         "O_INVERT": Operator.INVERT.value,
         "O_LOG_TRANSFORM": Operator.LOG_TRANSFORM.value,
+        "O_LOG_TRANSFORM_THRESHOLD": Operator.LOG_TRANSFORM_THRESHOLD.value,
         "O_LOG_TRANSFORM_LEGACY": Operator.LOG_TRANSFORM_LEGACY.value,
         "O_AND": Operator.AND.value,
         "O_OR": Operator.OR.value,
@@ -371,6 +376,7 @@ is applied before other operations.""",
         if self.operation.value in (
             Operator.INVERT,
             Operator.LOG_TRANSFORM,
+            Operator.LOG_TRANSFORM_THRESHOLD,
             Operator.LOG_TRANSFORM_LEGACY,
             Operator.NONE,
             Operator.NOT,
@@ -460,6 +466,7 @@ is applied before other operations.""",
         if self.operation.value in [
             Operator.INVERT,
             Operator.LOG_TRANSFORM,
+            Operator.LOG_TRANSFORM_THRESHOLD,
             Operator.LOG_TRANSFORM_LEGACY,
             Operator.NOT,
             Operator.NONE,

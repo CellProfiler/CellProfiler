@@ -1915,6 +1915,11 @@ def imagemath_apply_unary_operation(
         output_pixel_data = numpy.logical_not(output_pixel_data)
     elif opval == Operator.LOG_TRANSFORM:
         output_pixel_data = numpy.log2(output_pixel_data + 1)
+    elif opval == Operator.LOG_TRANSFORM_THRESHOLD:
+        dtype = numpy.result_type(output_pixel_data.dtype, numpy.float32)
+        output_pixel_data, _ = centriole.threshold.log_transform(
+            output_pixel_data.astype(dtype, copy=False)
+        )
     elif opval == Operator.LOG_TRANSFORM_LEGACY:
         output_pixel_data = numpy.log2(output_pixel_data)
     elif opval == Operator.NONE:

@@ -1,5 +1,7 @@
 import functools
 
+import centriole.threshold
+
 import numpy
 import numpy.testing
 import pytest
@@ -792,6 +794,22 @@ def test_log_transform():
     expected = numpy.log2(image + 1)
     output = run_imagemath([{"pixel_data": image}], fn)
     check_expected(output, expected)
+
+
+@pytest.mark.parametrize("dtype", [numpy.float32, bool])
+def test_log_transform_threshold(dtype):
+    def fn(module):
+        module.operation.value = Operator.LOG_TRANSFORM_THRESHOLD
+        assert module.operand_count == 1
+
+    image = numpy.array([[0, 0.1, 0.3], [0.5, 0.7, 1]], dtype=dtype)
+    before = image.copy()
+    mask = numpy.array([[True, False, True], [True, True, False]])
+    expected, _ = centriole.threshold.log_transform(image.astype(numpy.float32))
+    output = run_imagemath([{"pixel_data": image, "mask": mask}], fn)
+
+    check_expected(output, expected, mask)
+    numpy.testing.assert_array_equal(image, before)
 
 
 def test_log_transform_legacy():

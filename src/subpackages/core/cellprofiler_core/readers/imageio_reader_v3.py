@@ -1,4 +1,5 @@
 import collections
+from collections.abc import Mapping
 import numpy
 import imageio.v3
 
@@ -105,14 +106,28 @@ class ImageIOReaderV3(Reader):
         if not hasattr(reader, "metadata"):
             return None
         metadata = reader.metadata(index=series)
-        maximum = metadata.get("MaxSampleValue")
-        if isinstance(maximum, (int, float, numpy.number)) and numpy.isfinite(maximum) and maximum > 0:
+        if not isinstance(metadata, Mapping):
+            return None
+
+        def uniform_value(key):
+            value = metadata.get(key)
+            if isinstance(value, (list, tuple)) and value:
+                if all(entry == value[0] for entry in value):
+                    return value[0]
+            return value
+
+        maximum = uniform_value("MaxSampleValue")
+        if (isinstance(maximum, (int, float, numpy.integer, numpy.floating))
+                and not isinstance(maximum, bool) and numpy.isfinite(maximum)
+                and maximum > 0):
             return 0.0, float(maximum)
 
-        bits = metadata.get("BitsPerSample")
-        if numpy.issubdtype(dtype, numpy.unsignedinteger) and isinstance(bits, (int, numpy.integer)):
-            if 0 < bits <= dtype.itemsize * 8:
-                return 0.0, float(2 ** int(bits) - 1)
+        bits = uniform_value("BitsPerSample")
+        if (numpy.issubdtype(dtype, numpy.unsignedinteger)
+                and isinstance(bits, (int, numpy.integer))
+                and not isinstance(bits, bool)
+                and 0 < bits <= dtype.itemsize * 8):
+            return 0.0, float(2 ** int(bits) - 1)
         return None
 
     @classmethod

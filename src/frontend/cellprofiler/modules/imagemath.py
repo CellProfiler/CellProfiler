@@ -45,7 +45,12 @@ from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.do_something import DoSomething, RemoveSettingButton
 from cellprofiler_core.setting.subscriber import ImageSubscriber
 from cellprofiler_core.setting.text import Float, ImageName
-from cellprofiler_library.opts.imagemath import Operator, Operand, BINARY_OUTPUT_OPS
+from cellprofiler_library.opts.imagemath import (
+    Operator,
+    Operand,
+    INDEX_OUTPUT_OPS,
+    INTENSITY_OUTPUT_EXCLUDED_OPS,
+)
 from cellprofiler_library.modules._imagemath import image_math
 
 # Combine is now obsolete - done by Add now, but we need the string for upgrade_settings
@@ -84,6 +89,8 @@ class ImageMath(ImageProcessing):
                 Operator.AVERAGE.value,
                 Operator.MINIMUM.value,
                 Operator.MAXIMUM.value,
+                Operator.ARGMAX.value,
+                Operator.ARGMIN.value,
                 Operator.STDEV.value,
                 Operator.INVERT.value,
                 Operator.LOG_TRANSFORM.value,
@@ -115,6 +122,10 @@ last, e.g., for “Divide”, (Image1 / Image2) / Image3
    pixel location.
 -  *{O_MAXIMUM}:* Returns the element-wise maximum value at each
    pixel location.
+-  *{O_ARGMAX}* and *{O_ARGMIN}:* Return the zero-based index of the
+   image with the highest or lowest intensity at each pixel, respectively.
+   Use two or more matching image arrays. Ties select the first image in
+   the input order. Intensity scaling and clipping do not apply to indices.
 -  *{O_STDEV}:* Returns the element-wise standard deviation value at each
    pixel location.   
 -  *{O_INVERT}:* Subtracts the image intensities from 1. This makes
@@ -159,6 +170,8 @@ single image.
         "O_AVERAGE": Operator.AVERAGE.value,
         "O_MINIMUM": Operator.MINIMUM.value,
         "O_MAXIMUM": Operator.MAXIMUM.value,
+        "O_ARGMAX": Operator.ARGMAX.value,
+        "O_ARGMIN": Operator.ARGMIN.value,
         "O_STDEV": Operator.STDEV.value,
         "O_INVERT": Operator.INVERT.value,
         "O_LOG_TRANSFORM": Operator.LOG_TRANSFORM.value,
@@ -382,9 +395,10 @@ is applied before other operations.""",
         result = [self.operation, self.output_image_name, self.divider_top]
         self.renumber_settings()
         single_image = self.operand_count == 1
+        indices = self.operation.value in INDEX_OUTPUT_OPS
         for index in range(self.operand_count):
             image = self.images[index]
-            if single_image:
+            if single_image or indices:
                 result += [image.image_name]
             else:
                 result += [image.image_or_measurement]
@@ -392,7 +406,7 @@ is applied before other operations.""",
                     result += [image.image_name]
                 else:
                     result += [image.measurement]
-            if self.operation not in BINARY_OUTPUT_OPS:
+            if self.operation not in INTENSITY_OUTPUT_EXCLUDED_OPS:
                 result += [image.factor]
             if image.removable:
                 result += [image.remover]
@@ -405,7 +419,7 @@ is applied before other operations.""",
         else:
             result += [self.add_button, self.divider_bottom]
 
-        if self.operation not in BINARY_OUTPUT_OPS:
+        if self.operation not in INTENSITY_OUTPUT_EXCLUDED_OPS:
             result += [
                 self.exponent,
                 self.after_factor,
@@ -449,13 +463,17 @@ is applied before other operations.""",
         )
 
     def run(self, workspace):
+        indices = self.operation.value in INDEX_OUTPUT_OPS
+        wants_image = [
+            indices or image.image_or_measurement.value == Operand.IMAGE
+            for image in self.images
+        ]
         image_names = [
             image.image_name.value
-            for image in self.images
-            if image.image_or_measurement.value == Operand.IMAGE
+            for image, is_image in zip(self.images, wants_image)
+            if is_image
         ]
         image_factors = [image.factor.value for image in self.images]
-        wants_image = [image.image_or_measurement.value == Operand.IMAGE for image in self.images]
 
         if self.operation.value in [
             Operator.INVERT,
@@ -494,7 +512,7 @@ is applied before other operations.""",
                 
         # Multiply images by their factors
         for i, image_factor in enumerate(image_factors):
-            if image_factor != 1 and self.operation not in BINARY_OUTPUT_OPS:
+            if image_factor != 1 and self.operation not in INTENSITY_OUTPUT_EXCLUDED_OPS:
                 operands[i] = operands[i] * image_factors[i]
 
         output_pixel_data = operands[0]
@@ -584,6 +602,8 @@ is applied before other operations.""",
 
     def validate_module(self, pipeline):
         """Guarantee that at least one operand is an image"""
+        if self.operation.value in INDEX_OUTPUT_OPS:
+            return
         for i in range(self.operand_count):
             op = self.images[i]
             if op.image_or_measurement.value == Operand.IMAGE:

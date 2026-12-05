@@ -2,7 +2,7 @@ import numpy
 from typing import Callable, Optional, List, Tuple, cast, Union, Annotated
 from numpy import isscalar as _isscalar
 from pydantic import validate_call, ConfigDict, Field
-from cellprofiler_library.opts.imagemath import Operator, BINARY_OUTPUT_OPS, UNARY_INPUT_OPS, BINARY_INPUT_OPS
+from cellprofiler_library.opts.imagemath import Operator, INDEX_OUTPUT_OPS, INTENSITY_OUTPUT_EXCLUDED_OPS, UNARY_INPUT_OPS, BINARY_INPUT_OPS
 from cellprofiler_library.types import ImageAny, ImageAnyMask
 from cellprofiler_library.functions.image_processing import imagemath_apply_binary_operation, imagemath_apply_unary_operation
 isscalar = cast(Callable[[Optional[ImageAny]], bool], _isscalar)
@@ -26,7 +26,17 @@ def image_math(
         ) -> Tuple[
             ImageAny, Optional[ImageAnyMask]
         ]:
-    if opval in BINARY_INPUT_OPS:
+    if opval in INDEX_OUTPUT_OPS:
+        if len(operands) < 2 or any(isscalar(operand) for operand in operands):
+            raise ValueError("Argmax and Argmin require at least two input images.")
+        arg_extreme = numpy.argmax if opval == Operator.ARGMAX else numpy.argmin
+        output_pixel_data = arg_extreme(numpy.stack(operands), axis=0)
+        if not ignore_mask and masks is not None:
+            for mask in masks[1:]:
+                if mask is not None:
+                    output_mask = mask if output_mask is None else output_mask & mask
+
+    elif opval in BINARY_INPUT_OPS:
         output_pixel_data, output_mask = imagemath_apply_binary_operation(opval, operands, masks, output_pixel_data, output_mask, image_factors, ignore_mask)
 
     elif opval in UNARY_INPUT_OPS:
@@ -41,7 +51,7 @@ def image_math(
     # set mask to none
     if isscalar(output_mask):
         output_mask = None
-    if opval not in BINARY_OUTPUT_OPS:
+    if opval not in INTENSITY_OUTPUT_EXCLUDED_OPS:
         #
         # Post-processing: exponent, multiply, add
         #

@@ -86,6 +86,7 @@ from ..constants.module_view import ABSOLUTE
 from ..constants.module_view import CHECK_TIMEOUT_SEC
 from ..constants.module_view import EDIT_TIMEOUT_SEC
 from ..constants.module_view import FROM_EDGE
+from ..constants.module_view import PLUGIN_WARNING_COLOR
 from ..constants.module_view import WARNING_COLOR
 from ..html.utils import rst_to_html_fragment
 from ..htmldialog import HTMLDialog
@@ -705,7 +706,7 @@ class ModuleView:
         plugin_warning_panel - a sibling of notes_panel,
         sitting between the Notes box and the Settings controls
 
-        A bound EVT_PAINT handler draws just a WARNING_COLOR border stroke
+        A bound EVT_PAINT handler draws just a PLUGIN_WARNING_COLOR border stroke
         on top, since none of wx's built-in border styles (BORDER_SIMPLE,
         BORDER_THEME, etc.) expose a way to set a custom border color. The
         text itself renders via an HtmlClickableWindow, so the URL in the
@@ -748,7 +749,7 @@ class ModuleView:
         # color this panel actually inherits from its real parent.
         dc = wx.PaintDC(self.plugin_warning_panel)
         border_width = self.__PLUGIN_WARNING_BORDER_WIDTH
-        dc.SetPen(wx.Pen(WARNING_COLOR, border_width))
+        dc.SetPen(wx.Pen(PLUGIN_WARNING_COLOR, border_width))
         dc.SetBrush(wx.TRANSPARENT_BRUSH)
         width, height = self.plugin_warning_panel.GetClientSize()
         inset = border_width // 2

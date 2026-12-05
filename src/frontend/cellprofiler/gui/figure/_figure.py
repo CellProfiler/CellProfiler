@@ -99,6 +99,13 @@ from ..utilities.icon import get_cp_icon
 
 LOGGER = logging.getLogger(__name__)
 
+NORMALIZATION_LABELS = {
+    False: "Raw",
+    True: "Normalized",
+    "log": "Log Normalized",
+    "gamma": "Gamma Normalized",
+}
+
 for filetype in matplotlib.backends.backend_wxagg.FigureCanvasWxAgg.filetypes:
     if filetype not in MATPLOTLIB_FILETYPES:
         MATPLOTLIB_UNSUPPORTED_FILETYPES.append(filetype)
@@ -569,6 +576,10 @@ class Figure(wx.Frame):
 
             if im is not None:
                 fields += self.get_pixel_data_fields_for_status_bar(im, x1, yi)
+                for coords, params in self.subplot_params.items():
+                    if self.subplots[coords] == event.inaxes and "normalize" in params:
+                        fields.append(f"Display: {NORMALIZATION_LABELS[params['normalize']]}")
+                        break
             elif isinstance(event.inaxes, matplotlib.axes.Axes):
                 for artist in event.inaxes.artists:
                     if isinstance(artist, CPImageArtist):
@@ -912,12 +923,7 @@ class Figure(wx.Frame):
         def open_contrast_dialog(evt):
             nonlocal params
             orig_params = params.copy()
-            id_dict = {
-                False: "Raw",
-                True: "Normalized",
-                "log": "Log Normalized",
-                "gamma": "Gamma Normalized",
-            }
+            id_dict = NORMALIZATION_LABELS
             if params["normalize"]:
                 maxval = 1
                 minval = 0

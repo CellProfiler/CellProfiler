@@ -75,7 +75,6 @@ dependencies = [
     "zarr>=3.1.6",
     "google-cloud-storage>=3.9.0",
     "packaging>=20.0",
-    # TODO: python update - not needed for python > 3.9
     "importlib_metadata",
 ]
 dynamic = ["version"]

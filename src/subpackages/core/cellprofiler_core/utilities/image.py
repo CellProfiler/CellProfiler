@@ -125,7 +125,9 @@ def needs_well_metadata(tokens):
 
 
 def is_image(filename):
-    """Determine if a filename is a potential image file based on extension"""
+    """Determine if a local path or URL has a supported image extension."""
+    if isinstance(filename, str) and "://" in filename:
+        filename = unquote(urlparse(filename).path)
     ext = os.path.splitext(filename)[1].lower()
     return ext in ALL_IMAGE_EXTENSIONS
 

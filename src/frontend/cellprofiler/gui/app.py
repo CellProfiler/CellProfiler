@@ -1,5 +1,6 @@
 # coding=utf-8
 
+import logging
 import platform
 import sys
 
@@ -16,6 +17,8 @@ from cellprofiler_core.utilities.logging import route_wx_logging
 
 from cellprofiler import __version__ as cellprofiler_version
 from .dialog import Telemetry
+
+LOGGER = logging.getLogger(__name__)
 
 def init_telemetry():
     dsn = "https://c0b47db2a1b34f12b33ca8e78067617e:3cee11601374464dadd4b44da8a22dbd@sentry.io/152399"
@@ -52,6 +55,8 @@ class App(wx.App):
 
         self.workspace_path = kwargs.pop("workspace_path", None)
 
+        self.dock_icon = None
+
         super(App, self).__init__(*args, **kwargs)
 
     def OnPreInit(self):
@@ -86,6 +91,9 @@ class App(wx.App):
         self.SetAppDisplayName("{0:s} {1:s}".format(APP_NAME, cellprofiler_version))
         # useful for Linux - e.g. window manager's "class hint"
         self.SetClassName(APP_NAME)
+
+        if sys.platform == "darwin":
+            self.set_dock_icon()
 
         self.frame = CPFrame(None, -1, APP_NAME)
 
@@ -122,7 +130,21 @@ class App(wx.App):
 
         return True
 
+    def set_dock_icon(self):
+        import wx.adv
+        from .utilities.icon import get_cp_icon
+
+        try:
+            self.dock_icon = wx.adv.TaskBarIcon(wx.adv.TBI_DOCK)
+            self.dock_icon.SetIcon(get_cp_icon(), APP_NAME)
+        except Exception:
+            LOGGER.warning("Failed to set the Dock icon", exc_info=True)
+
     def OnExit(self):
+        if self.dock_icon is not None:
+            self.dock_icon.Destroy()
+            self.dock_icon = None
+
         stop_java()
 
         return 0

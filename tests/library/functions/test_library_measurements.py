@@ -1,6 +1,7 @@
 import numpy as np
 import pytest
 import copy
+from pydantic import ValidationError
 from cellprofiler_library.measurements.measurement_model import (
     RelationshipBase,
     Relationship,
@@ -49,6 +50,21 @@ class TestRelationship:
         assert r.object_name2 == "Cells"
         np.testing.assert_array_equal(r.object_numbers1, np.array([1]))
         np.testing.assert_array_equal(r.object_numbers2, np.array([2]))
+
+    @pytest.mark.parametrize("invalid", [np.array([1.5]), np.array([[1]]), np.array([True])])
+    def test_rejects_invalid_object_numbers(self, invalid):
+        with pytest.raises(ValidationError, match="one-dimensional integer array"):
+            Relationship("Parent", "Nuclei", "Cells", invalid, np.array([2]))
+
+    def test_loads_empty_object_numbers(self):
+        rel = Relationship.model_validate(
+            dict(
+                relationship="Parent", object_name1="Nuclei", object_name2="Cells",
+                object_numbers1=[], object_numbers2=[],
+            )
+        )
+        assert rel.object_numbers1.shape == (0,)
+        assert np.issubdtype(rel.object_numbers1.dtype, np.integer)
 
     def test_eq(self):
         r1 = Relationship("Parent", "Nuclei", "Cells", np.array([1]), np.array([2]))
@@ -271,6 +287,25 @@ class TestLibraryMeasurements:
         assert "objects" in d
         assert "Nuclei" in d["objects"]
         assert d["objects"]["Nuclei"]["Area"] == 100
+
+    def test_relationship_and_measurement_serialization(self):
+        rel = Relationship("Parent", "Nuclei", "Cells", np.array([1]), np.array([2]))
+        array = np.array([1.25, 2.5], dtype=np.float32)
+        m = LibraryMeasurements(
+            image={"Count": array, "Names": ["a", "b"]},
+            objects={"Cells": {"Area": array}},
+            relationships=[rel],
+        )
+
+        copied = LibraryMeasurements.model_validate(m.to_dict())
+        assert copied.relationships == [rel]
+        np.testing.assert_array_equal(copied.image["Count"], array)
+        np.testing.assert_array_equal(copied.objects["Cells"]["Area"], array)
+
+        restored = LibraryMeasurements.model_validate_json(m.model_dump_json())
+        assert restored.relationships == [rel]
+        assert restored.image["Count"] == [1.25, 2.5]
+        assert restored.image["Names"] == ["a", "b"]
 
     def test_merge(self):
         lm1 = LibraryMeasurements()

@@ -1,9 +1,10 @@
 import copy
 
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import AfterValidator, BaseModel, BeforeValidator, Field, ConfigDict
+from pydantic_core import core_schema
 import numpy
 
-from typing import Any, Dict, List
+from typing import Annotated, Any, Dict, List, Union
 from numpy.typing import NDArray
 
 from cellprofiler_library.opts.measurement import (
@@ -11,12 +12,58 @@ from cellprofiler_library.opts.measurement import (
     R_SECOND_OBJECT_NUMBER,
 )
 
-class RelationshipBase:
+class _ArraySchema:
+    @classmethod
+    def __get_pydantic_core_schema__(cls, _source_type, _handler):
+        return core_schema.json_or_python_schema(
+            json_schema=core_schema.list_schema(),
+            python_schema=core_schema.is_instance_schema(numpy.ndarray),
+            serialization=core_schema.plain_serializer_function_ser_schema(
+                lambda array: array.tolist(), when_used="json"
+            ),
+        )
+
+
+MeasurementArray = Annotated[NDArray, _ArraySchema]
+# Preserve the scalar and metadata types already accepted for measurements.
+MeasurementValue = Union[MeasurementArray, Any]
+
+
+def _validate_object_numbers(value: NDArray) -> NDArray:
+    if value.ndim != 1 or not numpy.issubdtype(value.dtype, numpy.integer):
+        raise ValueError("Object numbers must be a one-dimensional integer array.")
+    return value
+
+
+def _object_numbers_from_list(value):
+    if isinstance(value, list):
+        return numpy.asarray(value) if value else numpy.empty(0, dtype=numpy.int_)
+    return value
+
+
+ObjectNumbers = Annotated[
+    MeasurementArray,
+    BeforeValidator(_object_numbers_from_list),
+    AfterValidator(_validate_object_numbers),
+]
+
+
+class RelationshipBase(BaseModel):
     """Key for identifying relationship groups."""
-    def __init__(self, relationship: str, object_name1: str, object_name2: str):
-        self.relationship = relationship
-        self.object_name1 = object_name1
-        self.object_name2 = object_name2
+
+    model_config = ConfigDict(extra="forbid")
+
+    relationship: str
+    object_name1: str
+    object_name2: str
+
+    def __init__(self, relationship: str, object_name1: str, object_name2: str, **data):
+        super().__init__(
+            relationship=relationship,
+            object_name1=object_name1,
+            object_name2=object_name2,
+            **data,
+        )
 
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, RelationshipBase):
@@ -37,10 +84,24 @@ class RelationshipBase:
         return f"RelationshipBase({self.relationship}, {self.object_name1}, {self.object_name2})"
 
 class Relationship(RelationshipBase):
-    def __init__(self, relationship: str, object_name1: str, object_name2: str, object_numbers1: NDArray[numpy.int_], object_numbers2: NDArray[numpy.int_]):
-        super().__init__(relationship, object_name1, object_name2)
-        self.object_numbers1 = object_numbers1
-        self.object_numbers2 = object_numbers2
+    object_numbers1: ObjectNumbers
+    object_numbers2: ObjectNumbers
+
+    def __init__(
+        self,
+        relationship: str,
+        object_name1: str,
+        object_name2: str,
+        object_numbers1: NDArray[numpy.int_],
+        object_numbers2: NDArray[numpy.int_],
+    ):
+        super().__init__(
+            relationship,
+            object_name1,
+            object_name2,
+            object_numbers1=object_numbers1,
+            object_numbers2=object_numbers2,
+        )
 
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, Relationship):
@@ -48,26 +109,6 @@ class Relationship(RelationshipBase):
 
         return super().__eq__(other) and numpy.array_equal(self.object_numbers1, other.object_numbers1) and numpy.array_equal(self.object_numbers2, other.object_numbers2)
 
-    def __copy__(self):
-        new_instance = Relationship(
-            self.relationship,
-            self.object_name1,
-            self.object_name2,
-            self.object_numbers1,
-            self.object_numbers2
-        )
-        new_instance.__dict__.update(self.__dict__)
-        return new_instance
-
-    def __deepcopy__(self, memo):
-        return Relationship(
-            self.relationship,
-            self.object_name1,
-            self.object_name2,
-            self.object_numbers1.copy(),
-            self.object_numbers2.copy()
-        )
- 
     def __getitem__(self, obj_num: str) -> NDArray[numpy.int_]:
         if obj_num == R_FIRST_OBJECT_NUMBER:
             return self.object_numbers1
@@ -85,13 +126,13 @@ class LibraryMeasurements(BaseModel):
     constructed from and serializable to the "Primitive Dictionary" contract.
     """
     model_config = ConfigDict(
-        arbitrary_types_allowed=True, 
+        arbitrary_types_allowed=False,
         populate_by_name=True
     )
 
     # Primary data structures matching the MDC contract
-    image: Dict[str, Any] = Field(default_factory=dict)
-    objects: Dict[str, Dict[str, Any]] = Field(default_factory=dict)
+    image: Dict[str, MeasurementValue] = Field(default_factory=dict)
+    objects: Dict[str, Dict[str, MeasurementValue]] = Field(default_factory=dict)
     
     # Additional storage for full Measurements compatibility (e.g. Experiment metadata)
     experiment: Dict[str, Any] = Field(default_factory=dict)

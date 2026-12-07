@@ -2,18 +2,18 @@ version: 7
 platforms:
 - name: linux-64
   virtual-packages:
-  - __unix=0=0
+  - __unix=0
   - __linux=4.18
   - __glibc=2.28
   - __archspec=0=x86_64
 - name: osx-64
   virtual-packages:
-  - __unix=0=0
+  - __unix=0
   - __osx=13.0
   - __archspec=0=x86_64
 - name: osx-arm64
   virtual-packages:
-  - __unix=0=0
+  - __unix=0
   - __osx=13.0
   - __archspec=0=m1
 - name: win-64
@@ -10808,7 +10808,6 @@ packages:
   - wxpython==4.3.2 ; python_full_version >= '3.15'
   - rapidfuzz>=3.0.0
   - packaging>=20.0
-  - importlib-metadata
   - build ; extra == 'build'
   - pyinstaller ; extra == 'build'
   - twine ; extra == 'build'

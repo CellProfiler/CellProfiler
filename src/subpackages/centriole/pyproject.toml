@@ -21,15 +21,11 @@ authors = [
     {name = "Lee Kamentsky"},
     {name = "Vebjorn Ljosa"},
     {name = "David Logan"},
-    {name = "Mark Bray"},
     {name = "Madison Swain-Bowden"},
     {name = "Allen Goodman"},
     {name = "Claire McQuinn"},
     {name = "Beth Cimini", email = "bcimini@broadinstitute.org"},
-    {name = "David Stirling", email = "dstirling@glencoesoftware.com"},
-    {name = "Alice Lucas"},
     {name = "Nodar Gogoberidze", email = "ngogober@broadinstitute.org"},
-    {name = "Callum Tromans-Coia"},
 ]
 maintainers = [
     {name = "Beth Cimini", email = "bcimini@broadinstitute.org"},

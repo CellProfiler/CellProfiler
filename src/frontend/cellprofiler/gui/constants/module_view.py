@@ -4,6 +4,7 @@ from queue import Queue
 import wx
 
 WARNING_COLOR = wx.Colour(224, 224, 0, 255)
+PLUGIN_WARNING_COLOR = wx.Colour(214, 78, 131, 255)
 RANGE_TEXT_WIDTH = 40  # number of pixels in a range text box TO_DO - calculate it
 ABSOLUTE = "Absolute"
 FROM_EDGE = "From edge"

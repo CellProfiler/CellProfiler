@@ -78,7 +78,9 @@ def java_log_level(python_level):
         return "INFO"
     if python_level <= logging.WARNING:
         return "WARN"
-    return "ERROR"
+    if python_level <= logging.CRITICAL:
+        return "ERROR"
+    return "OFF"
 
 
 JAVA_LOGBACK_CONFIG = """<configuration>
@@ -96,7 +98,7 @@ JAVA_LOGBACK_CONFIG = """<configuration>
 
 
 def configure_java_logging():
-    """Route Java (Bio-Formats) logging through a prefixed pattern at CellProfiler's log level"""
+    """Route Java (Bio-Formats) logging through a prefixed pattern at the third-party log level"""
     try:
         level = java_log_level(logging.root.getEffectiveLevel())
         context = scyjava.jimport("org.slf4j.LoggerFactory").getILoggerFactory()

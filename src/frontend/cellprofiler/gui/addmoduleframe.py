@@ -1,3 +1,5 @@
+import logging
+
 import wx
 from rapidfuzz.utils import default_process
 from rapidfuzz.process import extract
@@ -15,6 +17,8 @@ import cellprofiler.gui.cpframe
 import cellprofiler.gui.help.search
 import cellprofiler.gui.utilities.icon
 import cellprofiler.modules
+
+LOGGER = logging.getLogger(__name__)
 
 
 class AddModuleFrame(wx.Frame):
@@ -175,9 +179,8 @@ class AddModuleFrame(wx.Frame):
                     self.__module_dict[category][display_name] = loader
             except Exception as e:
                 import traceback
-                import logging
 
-                logging.root.error(
+                LOGGER.error(
                     "Unable to instantiate module %s.\n\n", mn, exc_info=True
                 )
 

@@ -25,6 +25,7 @@ import psutil
 from ._headless_configuration import HeadlessConfiguration
 from ..constants.reader import ALL_READERS
 from ..utilities.image import image_resource
+from ..utilities.logging import route_wx_logging
 
 
 LOGGER = logging.getLogger(__name__)
@@ -253,6 +254,7 @@ def get_config():
         # function returns, which would otherwise leave wx.App.Get() as None
         # and cause a later wx._core.PyNoAppError.
         __wx_app = wx.App(0)
+        route_wx_logging()
 
     use_xdg_file_layout()
 

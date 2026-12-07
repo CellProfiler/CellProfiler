@@ -74,8 +74,10 @@ finish-args:
   - --share=network
   # only allow access to host's XDG_DOCUMENTS_DIR or $HOME/documents
   - --filesystem=xdg-documents:rw
-  # persist flatpak's ~/.jgo in host's ~/.var/app/org.cellprofiler.CellProfiler/.jgo across runs
+  # persist flatpak's ~/.jgo and ~/.m2 in host's ~/.var/app/org.cellprofiler.CellProfiler/ across runs
+  # jgo envs in ~/.jgo may link to maven artifacts in ~/.m2
   - --persist=.jgo
+  - --persist=.m2
   - --unset-env=GTK_MODULES
   # find pixi provided libs, like libjpeg.so.8
   - --env=LD_LIBRARY_PATH=/app/lib:/app/env/lib

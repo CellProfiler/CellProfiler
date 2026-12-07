@@ -36,7 +36,7 @@ def start_java():
         scyjava.config.set_java_constraints(fetch="never")
         scyjava.config.add_classpath(str(jars / "*"))
     else:
-        scyjava.config.set_java_constraints(fetch="auto")
+        scyjava.config.set_java_constraints(fetch="auto", version="11")
         scyjava.config.endpoints.extend(
             f"ome:{artifact}:{BIOFORMATS_VERSION}"
             for artifact in ("formats-gpl", "formats-api", "formats-bsd")

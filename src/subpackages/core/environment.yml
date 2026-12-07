@@ -13,6 +13,6 @@ dependencies:
   - pyzmq
   - scikit-image
   - scipy
-  - scyjava
+  - scyjava>=1.12.5
   - pip:
     - centriole

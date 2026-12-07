@@ -10801,7 +10801,7 @@ packages:
   - requests>=2.31.0
   - scikit-image>=0.25
   - scipy>=1.9.1
-  - scyjava>=1.9.1
+  - scyjava>=1.12.5
   - six>=1.16.0
   - tifffile>=2022.7.28
   - wxpython>=4.2.5,<=4.3.2 ; python_full_version < '3.15'
@@ -10848,7 +10848,7 @@ packages:
   - pyzmq>=22.3.0
   - scikit-image>=0.25
   - scipy>=1.9.1
-  - scyjava>=1.9.1
+  - scyjava>=1.12.5
   - zarr>=3.1.6
   - google-cloud-storage>=3.9.0
   - packaging>=20.0

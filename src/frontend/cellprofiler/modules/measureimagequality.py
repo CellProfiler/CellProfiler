@@ -1049,7 +1049,7 @@ to the foreground pixels or the background pixels.
         ################################################################################
         image_names = self.images_to_process(image_group, workspace)
         if image_names is None:
-            logging.warning("[MeasureImageQuality]: No images to process in the image group")
+            LOGGER.warning("No images to process in the image group")
             return statistics
 
         volumetric = workspace.pipeline.volumetric()

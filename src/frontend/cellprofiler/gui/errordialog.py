@@ -19,6 +19,8 @@ from urllib.request import urlopen
 from cellprofiler import __version__ as cellprofiler_version
 from cellprofiler_core.preferences import get_headless
 
+LOGGER = logging.getLogger(__name__)
+
 ED_STOP = "Stop"
 ED_CONTINUE = "Continue"
 ED_SKIP = "Skip"
@@ -61,7 +63,7 @@ def display_error_dialog(*args, **kwargs):
     except Exception:
         # raising exceptions in our exception handler is bad.
         try:
-            logging.root.error("Exception in display_error_dialog()!", exc_info=True)
+            LOGGER.error("Exception in display_error_dialog()!", exc_info=True)
         except Exception:
             sys.stderr.write(
                 "Exception logging exception in display_error_dialog().  Everything probably broken.\n"
@@ -129,13 +131,13 @@ def _display_error_dialog(
 
     if (filename, line_number) in previously_seen_error_locations:
         if from_subprocess:
-            logging.root.error(
+            LOGGER.error(
                 "Previously displayed remote exception:\n%s\n%s",
                 exc_name,
                 traceback_text,
             )
         else:
-            logging.root.error(
+            LOGGER.error(
                 "Previously displayed uncaught exception:",
                 exc_info=(type(exc), exc, tb),
             )

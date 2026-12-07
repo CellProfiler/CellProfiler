@@ -115,7 +115,7 @@ def main(main_args=None):
     args = parse_args()
 
     # put up towards top, some things below need log level set
-    set_log_level(args.log_level)
+    set_log_level(args.log_level, third_party=args.log_third_party)
 
     if args.print_version:
         set_headless()
@@ -572,6 +572,14 @@ def parse_args():
     )
 
     parser.add_argument(
+        "--log-third-party",
+        dest="log_third_party",
+        default=False,
+        action="store_true",
+        help="Also log messages from third-party libraries (e.g. Bio-Formats, scyjava, wxPython) at the --log-level verbosity. By default, their logging is disabled",
+    )
+
+    parser.add_argument(
         "--always-continue",
         dest="always_continue",
         default=None,
@@ -913,7 +921,7 @@ def run_pipeline_headless(args):
                 args.pipeline_filename, image_numbers=image_set_numbers
             )
     except:
-        logging.root.info("Failed to load measurements from pipeline")
+        LOGGER.info("Failed to load measurements from pipeline")
 
     if initial_measurements is not None:
         pipeline_text = initial_measurements.get_experiment_measurement(M_PIPELINE)

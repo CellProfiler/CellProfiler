@@ -1,6 +1,10 @@
 import logging
 
-CP_LOGGER_PREFIXES = ("cellprofiler", "cellprofiler_core", "cellprofiler_library", "root")
+CP_LOGGER_PREFIXES = ("cellprofiler", "cellprofiler_core", "cellprofiler_library")
+
+LOGGING_DISABLED = logging.CRITICAL + 1
+
+__third_party_logging = False
 
 
 class SourceFormatter(logging.Formatter):
@@ -10,6 +14,15 @@ class SourceFormatter(logging.Formatter):
         top_level = record.name.split(".")[0]
         record.source = "CP" if top_level in CP_LOGGER_PREFIXES else top_level
         return super().format(record)
+
+
+def third_party_logging_enabled():
+    return __third_party_logging
+
+
+def get_cp_log_level():
+    """The effective log level of CellProfiler's own loggers"""
+    return logging.getLogger(CP_LOGGER_PREFIXES[0]).getEffectiveLevel()
 
 
 __wx_log_target = None
@@ -53,13 +66,27 @@ def route_wx_logging():
     wx.Log.SetActiveTarget(__wx_log_target)
 
 
-def set_log_level(log_level, subprocess=False):
-    """Set the logging package's log level based on command-line options"""
+def set_log_level(log_level, subprocess=False, third_party=False):
+    """Set the logging package's log level based on command-line options
+
+    Unless third_party is True, logging from anything other than CellProfiler is disabled
+    by raising the root logger above CRITICAL, which third-party loggers inherit
+    """
+    global __third_party_logging
     try:
-        if log_level.isdigit():
-            logging.root.setLevel(int(log_level))
-        else: # str, e.g. str(logging.INFO) -> '20' OR 'INFO'
-            logging.root.setLevel(log_level)
+        level = int(log_level) if log_level.isdigit() else log_level
+        __third_party_logging = third_party
+
+        if third_party:
+            logging.root.setLevel(level)
+            for name in CP_LOGGER_PREFIXES:
+                logging.getLogger(name).setLevel(logging.NOTSET)
+            # silence matplotlib debug messages, they're super annoying
+            logging.getLogger('matplotlib').setLevel(logging.WARNING)
+        else:
+            for name in CP_LOGGER_PREFIXES:
+                logging.getLogger(name).setLevel(level)
+            logging.root.setLevel(LOGGING_DISABLED)
 
         if len(logging.root.handlers) == 0:
             stream_handler = logging.StreamHandler()
@@ -69,8 +96,5 @@ def set_log_level(log_level, subprocess=False):
                 fmt = SourceFormatter("[%(source)s - %(levelname)s] %(name)s::%(funcName)s: %(message)s")
             stream_handler.setFormatter(fmt)
             logging.root.addHandler(stream_handler)
-
-        # silence matplotlib debug messages, they're super annoying
-        logging.getLogger('matplotlib').setLevel(logging.WARNING)
     except ValueError as e:
         logging.config.fileConfig(log_level)

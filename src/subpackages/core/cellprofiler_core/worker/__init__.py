@@ -96,6 +96,13 @@ def aw_parse_args():
         ),
     )
     parser.add_argument(
+        "--log-third-party",
+        dest="log_third_party",
+        default=False,
+        action="store_true",
+        help="Also log messages from third-party libraries at the --log-level verbosity",
+    )
+    parser.add_argument(
         "--plugins-directory",
         dest="plugins_directory",
         help="Folder containing the CellProfiler plugin modules needed by client pipelines",
@@ -132,7 +139,7 @@ def aw_parse_args():
 
     args = parser.parse_args()
     
-    set_log_level(args.log_level, subprocess=True)
+    set_log_level(args.log_level, subprocess=True, third_party=args.log_third_party)
 
     set_awt_headless(True)
     set_headless()

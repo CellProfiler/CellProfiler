@@ -32,6 +32,7 @@ from ..utilities.analysis import close_all_on_exec, start_daemon_thread
 from ..utilities.analysis import find_analysis_worker_source
 from ..utilities.analysis import find_python
 from ..utilities.analysis import find_worker_env
+from ..utilities.logging import get_cp_log_level, third_party_logging_enabled
 from ..utilities.zmq import start_boundary, Boundary
 from ..utilities.zmq.communicable.reply import Reply
 from ..workspace import Workspace
@@ -672,8 +673,10 @@ class Runner:
             "--always-continue",
             str(get_always_continue()),
             "--log-level",
-            str(logging.root.level)
+            str(get_cp_log_level())
         ]
+        if third_party_logging_enabled():
+            aw_args.append("--log-third-party")
 
         # start workers
         for idx in range(num):

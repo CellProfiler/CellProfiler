@@ -32,6 +32,7 @@ class Workspace:
         frame=None,
         create_new_window=False,
         outlines=None,
+        image_set_selection=(None, None, None),
     ):
         """Workspace constructor
 
@@ -48,6 +49,7 @@ class Workspace:
         if outlines is None:
             outlines = {}
         self.__pipeline = pipeline
+        self.__image_set_selection = image_set_selection
         self.__module = module
         self.__image_set = image_set
         self.__object_set = object_set
@@ -96,6 +98,23 @@ class Workspace:
         return self.__pipeline
 
     pipeline = property(get_pipeline)
+
+    def get_run_image_numbers(self):
+        """Return prepared image numbers within the current run's range and group."""
+        start, end, grouping = self.__image_set_selection
+        numbers = self.measurements.get_image_numbers()
+        if grouping is not None:
+            module = self.module
+            try:
+                _, groups = self.pipeline.get_groupings(self)
+            finally:
+                self.set_module(module)
+            excluded = {number for group, members in groups if group != grouping for number in members}
+            numbers = [number for number in numbers if number not in excluded]
+        return [
+            number for number in numbers
+            if (start is None or start <= number) and (end is None or number <= end)
+        ]
 
     def get_image_set(self):
         """The image set is the set of images currently being processed

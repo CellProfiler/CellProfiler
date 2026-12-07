@@ -919,7 +919,8 @@ class Pipeline:
         image_set_list = ImageSetList()
 
         workspace = Workspace(
-            self, None, None, None, measurements, image_set_list, frame
+            self, None, None, None, measurements, image_set_list, frame,
+            image_set_selection=(image_set_start, image_set_end, grouping),
         )
         
         if len(self.__modules)>1:
@@ -935,35 +936,12 @@ class Pipeline:
             if not self.prepare_run(workspace):
                 return
 
-            #
-            # Remove image sets outside of the requested ranges
-            #
-            image_numbers = measurements.get_image_numbers()
-
-            to_remove = []
-
-            if image_set_start is not None:
-                to_remove += [x for x in image_numbers if x < image_set_start]
-
-                image_numbers = [x for x in image_numbers if x >= image_set_start]
-
-            if image_set_end is not None:
-                to_remove += [x for x in image_numbers if x > image_set_end]
-
-                image_numbers = [x for x in image_numbers if x <= image_set_end]
-
-            if grouping is not None:
-                keys, groupings = self.get_groupings(workspace)
-
-                for grouping_keys, grouping_image_numbers in groupings:
-                    if grouping_keys != grouping:
-                        to_remove += list(grouping_image_numbers)
-
-            if len(to_remove) > 0 and measurements.has_feature("Image", IMAGE_NUMBER,):
-                for image_number in numpy.unique(to_remove):
-                    measurements.remove_measurement(
-                        "Image", IMAGE_NUMBER, image_number,
-                    )
+            # Remove image sets outside the requested range or group.
+            selected = set(workspace.get_run_image_numbers())
+            if measurements.has_feature("Image", IMAGE_NUMBER):
+                for image_number in measurements.get_image_numbers():
+                    if image_number not in selected:
+                        measurements.remove_measurement("Image", IMAGE_NUMBER, image_number)
 
             # Keep track of progress for the benefit of the progress window.
             num_image_sets = len(measurements.get_image_numbers())

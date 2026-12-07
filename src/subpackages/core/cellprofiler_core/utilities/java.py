@@ -62,12 +62,53 @@ def start_java():
             % os.environ["CP_JDWP_PORT"]
         )
     scyjava.start_jvm(options=args)
+    configure_java_logging()
     #
     # Enable Bio-Formats directory cacheing
     #
     Location = scyjava.jimport("loci.common.Location")
     Location.cacheDirectoryListings(True)
     LOGGER.debug("Enabled Bio-formats directory cacheing")
+
+
+def java_log_level(python_level):
+    if python_level <= logging.DEBUG:
+        return "DEBUG"
+    if python_level <= logging.INFO:
+        return "INFO"
+    if python_level <= logging.WARNING:
+        return "WARN"
+    return "ERROR"
+
+
+JAVA_LOGBACK_CONFIG = """<configuration>
+  <appender name="stderr" class="ch.qos.logback.core.ConsoleAppender">
+    <target>System.err</target>
+    <encoder>
+      <pattern>[bioformats - %level] %logger{{0}}: %m%n</pattern>
+    </encoder>
+  </appender>
+  <root level="{level}">
+    <appender-ref ref="stderr" />
+  </root>
+</configuration>
+"""
+
+
+def configure_java_logging():
+    """Route Java (Bio-Formats) logging through a prefixed pattern at CellProfiler's log level"""
+    try:
+        level = java_log_level(logging.root.getEffectiveLevel())
+        context = scyjava.jimport("org.slf4j.LoggerFactory").getILoggerFactory()
+        JoranConfigurator = scyjava.jimport("ch.qos.logback.classic.joran.JoranConfigurator")
+        ByteArrayInputStream = scyjava.jimport("java.io.ByteArrayInputStream")
+        configurator = JoranConfigurator()
+        configurator.setContext(context)
+        context.reset()
+        config = JAVA_LOGBACK_CONFIG.format(level=level).encode("utf-8")
+        configurator.doConfigure(ByteArrayInputStream(config))
+    except Exception as e:
+        LOGGER.debug(f"Could not configure Java logging: {e}")
 
 
 def stop_java():

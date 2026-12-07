@@ -12,6 +12,7 @@ from cellprofiler_core.preferences import get_telemetry
 from cellprofiler_core.preferences import set_telemetry
 from cellprofiler_core.preferences import set_telemetry_prompt
 from cellprofiler_core.utilities.java import stop_java
+from cellprofiler_core.utilities.logging import route_wx_logging
 
 from cellprofiler import __version__ as cellprofiler_version
 from .dialog import Telemetry
@@ -52,6 +53,9 @@ class App(wx.App):
         self.workspace_path = kwargs.pop("workspace_path", None)
 
         super(App, self).__init__(*args, **kwargs)
+
+    def OnPreInit(self):
+        route_wx_logging()
 
     def OnInit(self):
         if platform.system() == "Windows":

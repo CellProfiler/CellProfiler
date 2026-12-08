@@ -138,7 +138,7 @@ def find_cp_reader(rdr):
 
 def get_image_reader_class(image_file, use_cached_name=True, volume=False):
     if not AVAILABLE_READERS:
-        raise Exception(
+        raise RuntimeError(
             "No image readers are enabled.\n"
             "Please check reader configuration in the File menu."
         )

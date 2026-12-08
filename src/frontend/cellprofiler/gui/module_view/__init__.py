@@ -1,1 +1,1 @@
-from ._module_view import ModuleView
+from ._module_view import ModuleView as ModuleView

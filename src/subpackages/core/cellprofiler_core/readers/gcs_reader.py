@@ -11,11 +11,9 @@ import imageio.v2 as imageio
 
 from cellprofiler_core.readers.imageio_reader import (
     SEMI_SUPPORTED_EXTENSIONS as IMAGEIO_SEMI_SUPPORTED_EXTENSIONS,
-)
-from cellprofiler_core.readers.imageio_reader import (
     SUPPORTED_EXTENSIONS as IMAGEIO_SUPPORTED_EXTENSIONS,
+    ImageIOReader,
 )
-from cellprofiler_core.readers.imageio_reader import ImageIOReader
 
 if not hasattr(importlib.metadata, "packages_distributions"):
     from importlib_metadata import packages_distributions

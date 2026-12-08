@@ -44,7 +44,6 @@ class ObjectsImage(URLImage):
             return self.get_image_volume()
 
         self.cache_file()
-        self.get_filename()
         self.get_url()
         properties = {}
         if self.index is None:

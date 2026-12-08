@@ -116,7 +116,7 @@ def apply_morphological_operations(
     operations_list: Annotated[
         list[dict[str, Any]],
         Field(description="List of morphological operations to apply sequentially"),
-    ] = [],
+    ] = [],  # noqa: B006
 ) -> MorphImageT:
     """Apply a sequence of morphological operations to the image.
 

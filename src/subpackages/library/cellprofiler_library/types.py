@@ -1,4 +1,5 @@
 from collections.abc import Iterable, Sequence
+from types import UnionType
 from typing import (
     Annotated,
     Any,
@@ -68,11 +69,10 @@ def create_type_validator(
                         raise CellProfilerInputValidationError(
                             f"Expected a 4D array with at least 2 c channels, got {input_image.shape[1]}"
                         )
-                if is_multi_channel:
-                    if input_image.shape[0] <= 1:
-                        raise CellProfilerInputValidationError(
-                            f"Expected a 5D array with at least 2 c channels, got {input_image.shape[0]}"
-                        )
+                if is_multi_channel and input_image.shape[0] <= 1:
+                    raise CellProfilerInputValidationError(
+                        f"Expected a 5D array with at least 2 c channels, got {input_image.shape[0]}"
+                    )
 
             else:  # 2d image.
                 if is_multi_channel:  # color
@@ -85,7 +85,7 @@ def create_type_validator(
                         raise CellProfilerInputValidationError(
                             f"Expected a 2D array (yx),got {input_image.ndim}D"
                         )
-        if get_origin(dtype) is Union:
+        if get_origin(dtype) in (Union, UnionType):
             if input_image.dtype not in get_args(dtype):
                 raise CellProfilerInputValidationError(
                     f"Expected an array of type {dtype}, got {input_image.dtype}"
@@ -138,22 +138,22 @@ def validate_object_segmentation_ijv(ijv: NDArray[np.int_]) -> NDArray[np.int_]:
     return ijv
 
 
-PixelAny_ = Union[
-    np.float32,
-    np.float64,
-    np.int_,
-    np.int8,
-    np.int16,
-    np.int32,
-    np.uint8,
-    np.uint16,
-    np.uint32,
-    np.bool_,
-]
+PixelAny_ = (
+    np.float32
+    | np.float64
+    | np.int_
+    | np.int8
+    | np.int16
+    | np.int32
+    | np.uint8
+    | np.uint16
+    | np.uint32
+    | np.bool_
+)
 PixelAny = Annotated[
     PixelAny_, Field(description="Pixel value, before conversion to float")
 ]
-Pixel_ = Union[np.float32, np.float64]
+Pixel_ = np.float32 | np.float64
 Pixel = Annotated[np.float32 | np.float64, Field(description="Pixel value")]
 ObjectLabel = Annotated[
     np.int8 | np.int16 | np.int32, Field(description="Object label")
@@ -292,41 +292,41 @@ ObjectLabelMask = Annotated[
     AfterValidator(create_type_validator(False, False, False, np.bool_)),
 ]
 
-ImageGrayscale = Union[Image2DGrayscale, Image3DGrayscale]
-ImageGrayscaleMask = Union[Image2DGrayscaleMask, Image3DGrayscaleMask]
+ImageGrayscale = Image2DGrayscale | Image3DGrayscale
+ImageGrayscaleMask = Image2DGrayscaleMask | Image3DGrayscaleMask
 
-ImageColor = Union[Image2DColor, Image3DColor]
-ImageColorMask = Union[Image2DColorMask, Image3DColorMask]
+ImageColor = Image2DColor | Image3DColor
+ImageColorMask = Image2DColorMask | Image3DColorMask
 
-ImageBinary = Union[Image2DBinary, Image3DBinary]
-ImageBinaryMask = Union[Image2DBinaryMask, Image3DBinaryMask]
+ImageBinary = Image2DBinary | Image3DBinary
+ImageBinaryMask = Image2DBinaryMask | Image3DBinaryMask
 
-ImageAny = Union[
-    Image2DColorAny,
-    Image3DColorAny,
-    Image2DGrayscaleAny,
-    Image3DGrayscaleAny,
-    Image2DBinary,
-    Image3DBinary,
-    Image2DInt,
-    Image3DInt,
-]
-ImageAnyMask = Union[
-    Image2DColorMask,
-    Image3DColorMask,
-    Image2DGrayscaleMask,
-    Image3DGrayscaleMask,
-    Image2DBinaryMask,
-    Image3DBinaryMask,
-]
+ImageAny = (
+    Image2DColorAny
+    | Image3DColorAny
+    | Image2DGrayscaleAny
+    | Image3DGrayscaleAny
+    | Image2DBinary
+    | Image3DBinary
+    | Image2DInt
+    | Image3DInt
+)
+ImageAnyMask = (
+    Image2DColorMask
+    | Image3DColorMask
+    | Image2DGrayscaleMask
+    | Image3DGrayscaleMask
+    | Image2DBinaryMask
+    | Image3DBinaryMask
+)
 
-Image2D = Union[Image2DColor, Image2DGrayscale, Image2DBinary]
-Image2DMask = Union[Image2DColorMask, Image2DGrayscaleMask]
+Image2D = Image2DColor | Image2DGrayscale | Image2DBinary
+Image2DMask = Image2DColorMask | Image2DGrayscaleMask
 
-Image3D = Union[Image3DColor, Image3DGrayscale, Image3DBinary]
-Image3DMask = Union[Image3DColorMask, Image3DGrayscaleMask]
+Image3D = Image3DColor | Image3DGrayscale | Image3DBinary
+Image3DMask = Image3DColorMask | Image3DGrayscaleMask
 
-ImageInt = Union[Image2DInt, Image3DInt]
+ImageInt = Image2DInt | Image3DInt
 
 StructuringElement = NDArray[np.uint8]
 

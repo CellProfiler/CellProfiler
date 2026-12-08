@@ -307,14 +307,12 @@ Alternatively, you may want to disable these specific measurements entirely
         )
 
     def __auto_add_threshold_input_box(self, _):
-        if not self.wants_channel_thresholds.value:
-            if self.thresholds_count.value == 0:
-                self.add_threshold()
+        if not self.wants_channel_thresholds.value and self.thresholds_count.value == 0:
+            self.add_threshold()
 
     def __auto_add_save_mask_input_box(self, _):
-        if not self.wants_masks_saved.value:
-            if self.save_image_mask_count.value == 0:
-                self.add_save_mask()
+        if not self.wants_masks_saved.value and self.save_image_mask_count.value == 0:
+            self.add_save_mask()
 
     def add_threshold(self, removable=True):
         group = SettingsGroup()

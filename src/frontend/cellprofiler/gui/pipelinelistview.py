@@ -118,7 +118,6 @@ image_index_dictionary = {}
 
 def get_image_index(name):
     """Return the index of an image in the image list"""
-    global image_index_dictionary
     if name not in image_index_dictionary:
         image_index_dictionary[name] = len(image_index_dictionary)
     return image_index_dictionary[name]
@@ -1077,12 +1076,14 @@ class PipelineListView:
 
         The debugging viewer needs to rewind to rerun a module after a change
         """
-        event.get_setting()
         module = event.get_module()
         _list_ctrl, index = self.get_ctrl_and_index(module)
-        if self.list_ctrl.running_item is not None:
-            if not module.is_input_module() and self.list_ctrl.running_item > index:
-                self.list_ctrl.set_running_item(index)
+        if (
+            self.list_ctrl.running_item is not None
+            and not module.is_input_module()
+            and self.list_ctrl.running_item > index
+        ):
+            self.list_ctrl.set_running_item(index)
 
     def on_stop_debugging(self):
         self.list_ctrl.set_test_mode(False)

@@ -653,7 +653,7 @@ class TestAnalysisWorker(unittest.TestCase):
             if isinstance(req, anarequest.ExceptionReport):
                 print(req.exc_message)
                 print(req.exc_traceback)
-            raise AssertionError("Worker did not produce desired response")
+            self.fail("Worker did not produce desired response")
         self.assertEqual(req.image_set_number, 1)
         d = req.display_data_dict
         testkeys = ["image_info"]

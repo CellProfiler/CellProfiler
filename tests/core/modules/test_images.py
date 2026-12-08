@@ -195,10 +195,10 @@ class TestImages:
             stored_metadata, stored_names = hdf5_list.get_metadata(url)
             assert len(stored_metadata) == len(expected_meta)
             assert len(stored_names) == len(expected_meta) // 5
-            for expected, obj, hdf5 in zip(
+            for expected_value, obj, hdf5 in zip(
                 expected_meta, plane_metadata, stored_metadata
             ):
-                assert expected == obj == hdf5
+                assert expected_value == obj == hdf5
 
     def test_filter_standard(self):
         module = cellprofiler_core.modules.images.Images()

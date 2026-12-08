@@ -684,12 +684,14 @@ example, to be saved by a **SaveImages** module).
                         'of numbers (example: "1.0, 2.3, 4.5")',
                         group.custom_thresholds,
                     )
-            elif group.bin_choice == BC_EVEN:
-                if group.low_threshold.value >= group.high_threshold.value:
-                    raise ValidationError(
-                        "Lower Threshold must be less than Upper Threshold",
-                        group.low_threshold,
-                    )
+            elif (
+                group.bin_choice == BC_EVEN
+                and group.low_threshold.value >= group.high_threshold.value
+            ):
+                raise ValidationError(
+                    "Lower Threshold must be less than Upper Threshold",
+                    group.low_threshold,
+                )
 
         group.validate_group = validate_group
 
@@ -737,7 +739,7 @@ example, to be saved by a **SaveImages** module).
             for groupid in self.desired_classes:
                 try:
                     groupid.class_name.test_valid(None)
-                except:
+                except Exception:
                     # There will almost always be errors, but we just want the box updated.
                     pass
 

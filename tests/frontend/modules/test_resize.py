@@ -107,7 +107,7 @@ def test_rescale_triple_color():
 
 
 def test_rescale_triple_bw():
-    i, j = numpy.mgrid[0:10, 0:10].astype(float)
+    i, _j = numpy.mgrid[0:10, 0:10].astype(float)
     image = skimage.exposure.rescale_intensity(1.0 * i)
     i, _j = (numpy.mgrid[0:30, 0:30].astype(float) * 1.0 / 3.0).astype(int)
     expected = skimage.exposure.rescale_intensity(1.0 * i)
@@ -245,7 +245,6 @@ def test_resize_with_cropping():
     i, j = numpy.mgrid[0:10, 0:20]
     image = i + j
     mask = r.uniform(size=image.shape) > 0.5
-    mask.astype(int)
     cropping = numpy.zeros((30, 40), bool)
     cropping[10:20, 10:30] = True
     workspace, module = make_workspace(
@@ -271,7 +270,6 @@ def test_resize_with_cropping_bigger():
     i, j = numpy.mgrid[0:10, 0:20]
     image = i + j
     mask = r.uniform(size=image.shape) > 0.5
-    mask.astype(int)
     cropping = numpy.zeros((30, 40), bool)
     cropping[10:20, 10:30] = True
     workspace, module = make_workspace(

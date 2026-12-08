@@ -352,8 +352,8 @@ class MeasureImageIntensity(Module):
             for im in self.images_list.value:
                 image_name = im
                 if self.wants_objects:
-                    for object_name in self.objects_list.value:
-                        image_name += "_" + object_name
+                    for obj_name in self.objects_list.value:
+                        image_name += "_" + obj_name
                         result += [image_name]
                 else:
                     result += [image_name]

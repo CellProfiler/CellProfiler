@@ -34,8 +34,7 @@ from ..utilities.measurement import load_measurements_from_buffer
 from ..utilities.zmq import Boundary
 from ..utilities.zmq.communicable.reply import Reply
 from ..workspace import Workspace
-from . import reply as anareply
-from . import request as anarequest
+from . import reply as anareply, request as anarequest
 from .event import Finished, Paused, Progress, Resumed, Started
 
 LOGGER = logging.getLogger(__name__)
@@ -644,7 +643,7 @@ class Runner:
             else:
                 msg = "Unknown request from worker: %s of type %s" % (req, type(req))
                 LOGGER.error(msg)
-                raise ValueError(msg)
+                raise TypeError(msg)
 
         # stop the ZMQ-boundary thread - will also deal with any requests waiting on replies
         if self.boundary is not None:
@@ -785,8 +784,8 @@ class Runner:
                             msg.rstrip(),
                         )
 
-                    except Exception as e:
-                        LOGGER.exception(e)
+                    except Exception:
+                        LOGGER.exception("Error in worker stdout logger thread")
                         break
 
             start_daemon_thread(

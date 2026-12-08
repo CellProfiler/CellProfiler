@@ -81,7 +81,6 @@ def set_awt_headless(value):
 
 def get_awt_headless():
     """Return True if Java is to be started with AWT headless, False to use AWT"""
-    global __awt_headless
     if __awt_headless is None:
         return get_headless() and "CELLPROFILER_USE_XVFB" not in os.environ
     return __awt_headless
@@ -238,7 +237,7 @@ def _copy_legacy_config(config_path):
 
 
 def get_config():
-    global __is_headless, __headless_config, __wx_app
+    global __wx_app
     if __is_headless:
         return __headless_config
     import wx
@@ -296,7 +295,7 @@ def get_config():
                         "Preferences version mismatch: expected %d, at %d"
                         % (PREFERENCES_VERSION_NUMBER, preferences_version_number)
                     )
-            except:
+            except Exception:
                 LOGGER.warning(
                     "Preferences version was %s, not a number. Resetting to current version"
                     % preferences_version_number
@@ -368,7 +367,6 @@ def config_read(key):
     and keeps parallel running instances of CellProfiler from overwriting
     each other's values for things like the current output directory.
     """
-    global __cached_values
     if not __is_headless:
         #
         # Keeps popup box from appearing during testing I hope
@@ -420,7 +418,6 @@ def config_write(key, value):
 
 def config_exists(key):
     """Return True if the key is defined in the configuration"""
-    global __cached_values
     if key in __cached_values and __cached_values[key] is not None:
         return True
     if not get_config().Exists(key):
@@ -446,7 +443,6 @@ def config_exists(key):
 
 
 def config_read_typed(key, key_type):
-    global __cached_values
     config = get_config()
     if key in __cached_values:
         return __cached_values[key]
@@ -466,7 +462,6 @@ def config_read_typed(key, key_type):
 
 
 def config_write_typed(key, value, key_type=None, flush=True):
-    global __cached_values
     if key_type is None:
         # This is less safe, please do specify type.
         key_type = type(value)
@@ -488,7 +483,6 @@ def config_write_typed(key, value, key_type=None, flush=True):
 
 
 def export_to_json(path):
-    global __is_headless
     assert not __is_headless, "wx Config can't be read in headless mode"
     config_dict = preferences_as_dict()
     # Remove recent file keys, these aren't useful.
@@ -1007,10 +1001,8 @@ def get_default_image_directory():
         if os.path.isdir(default_image_directory):
             __default_image_directory = os.path.normcase(default_image_directory)
             return __default_image_directory
-    except:
-        LOGGER.error(
-            "Unknown failure when retrieving the default image directory", exc_info=True
-        )
+    except Exception:
+        LOGGER.exception("Unknown failure when retrieving the default image directory")
     LOGGER.warning(
         "Warning: current path of %s is not a valid directory. Switching to home directory."
         % (default_image_directory.encode("ascii", "replace"))
@@ -1032,7 +1024,6 @@ def set_default_image_directory(path):
 
 def fire_image_directory_changed_event():
     """Notify listeners of a image directory change"""
-    global __default_image_directory
     for listener in __image_directory_listeners:
         listener(PreferenceChangedEvent(__default_image_directory))
 
@@ -1073,11 +1064,8 @@ def get_default_output_directory():
         if os.path.isdir(default_output_directory):
             __default_output_directory = os.path.normcase(default_output_directory)
             return __default_output_directory
-    except:
-        LOGGER.error(
-            "Unknown failure when retrieving the default output directory",
-            exc_info=True,
-        )
+    except Exception:
+        LOGGER.exception("Unknown failure when retrieving the default output directory")
     LOGGER.warning(
         "Warning: current path of %s is not a valid directory. Switching to home directory."
         % (default_output_directory.encode("ascii", "replace"))
@@ -1193,7 +1181,7 @@ def get_error_color():
             color_string = config_read(ERROR_COLOR)
             try:
                 __error_color = tuple_to_color(color_string.split(","))
-            except:
+            except Exception:
                 print("Failed to parse error color string: " + color_string)
                 traceback.print_exc()
                 __error_color = default_color
@@ -1292,7 +1280,6 @@ __current_workspace_path = None
 
 
 def get_current_workspace_path():
-    global __current_workspace_path
     return __current_workspace_path
 
 
@@ -1308,7 +1295,6 @@ def get_skip_version():
 
 
 def set_skip_version(ver):
-    global __is_headless
     get_config().Write(SKIPVERSION, str(ver))
     if not __is_headless:
         get_config().Flush()
@@ -1328,7 +1314,7 @@ def get_show_sampling():
 
 
 def set_show_sampling(value):
-    global __show_sampling, __is_headless
+    global __show_sampling
     get_config().WriteBool(SHOW_SAMPLING, bool(value))
     __show_sampling = bool(value)
     if not __is_headless:
@@ -1339,7 +1325,6 @@ __recent_files: dict = {}
 
 
 def get_recent_files(category=""):
-    global __recent_files
     if __recent_files.get(category, None) is None:
         __recent_files[category] = []
         for i in range(RECENT_FILE_COUNT):
@@ -1347,7 +1332,7 @@ def get_recent_files(category=""):
             try:
                 if config_exists(key):
                     __recent_files[category].append(config_read(key))
-            except:
+            except Exception:
                 pass
     return __recent_files[category]
 
@@ -1403,7 +1388,6 @@ __data_file = None
 
 def get_data_file():
     """Get the path to the LoadData data file specified on the command-line"""
-    global __data_file
     return __data_file
 
 
@@ -1433,7 +1417,6 @@ __cpfigure_position = (-1, -1)
 
 
 def get_next_cpfigure_position(update_next_position=True):
-    global __cpfigure_position
     pos = __cpfigure_position
     if update_next_position:
         update_cpfigure_position()
@@ -1455,7 +1438,7 @@ def update_cpfigure_position():
     win_size = (600, 400)
     try:
         disp = wx.GetDisplaySize()
-    except:
+    except Exception:
         disp = (800, 600)
     if __cpfigure_position[0] + win_size[0] > disp[0]:
         __cpfigure_position = (-1, __cpfigure_position[1])
@@ -1477,7 +1460,6 @@ def get_telemetry():
 
 
 def set_telemetry(val):
-    global __is_headless
     get_config().WriteBool(TELEMETRY, val)
     if not __is_headless:
         get_config().Flush()
@@ -1491,7 +1473,6 @@ def get_telemetry_prompt():
 
 
 def set_telemetry_prompt(val):
-    global __is_headless
     get_config().WriteBool(TELEMETRY_PROMPT, val)
     if not __is_headless:
         get_config().Flush()
@@ -1515,7 +1496,6 @@ def set_check_update(val):
         val = "Disabled"
     elif str(val) == "True":
         val = "Never"
-    global __is_headless
     get_config().Write(CHECK_FOR_UPDATES, val)
     if not __is_headless:
         get_config().Flush()
@@ -1528,7 +1508,6 @@ def get_startup_blurb():
 
 
 def set_startup_blurb(val):
-    global __is_headless
     get_config().WriteBool(STARTUPBLURB, val)
     if not __is_headless:
         get_config().Flush()
@@ -1595,7 +1574,6 @@ __show_analysis_complete_dlg = None
 
 def get_show_analysis_complete_dlg():
     """Return true if the user wants to see the "analysis complete" dialog"""
-    global __show_analysis_complete_dlg
     if __show_analysis_complete_dlg is not None:
         return __show_analysis_complete_dlg
     if not config_exists(SHOW_ANALYSIS_COMPLETE_DLG):
@@ -1616,7 +1594,6 @@ __show_exiting_test_mode_dlg = None
 
 def get_show_exiting_test_mode_dlg():
     """Return true if the user wants to see the "exiting test mode" dialog"""
-    global __show_exiting_test_mode_dlg
     if __show_exiting_test_mode_dlg is not None:
         return __show_exiting_test_mode_dlg
     if not config_exists(SHOW_EXITING_TEST_MODE_DLG):
@@ -1637,7 +1614,6 @@ __show_report_bad_sizes_dlg = None
 
 def get_show_report_bad_sizes_dlg():
     """Return true if the user wants to see the "report bad sizes" dialog"""
-    global __show_report_bad_sizes_dlg
     if __show_report_bad_sizes_dlg is not None:
         return __show_report_bad_sizes_dlg
     if not config_exists(SHOW_BAD_SIZES_DLG):
@@ -1720,7 +1696,7 @@ def get_omero_port():
             return 4064
         try:
             __omero_port = int(config_read(OMERO_PORT))
-        except:
+        except Exception:
             return 4064
     return __omero_port
 
@@ -1790,7 +1766,7 @@ def get_max_workers():
 
 def set_max_workers(value):
     """Set the maximum number of worker processes allowed during analysis"""
-    global __max_workers, __is_headless
+    global __max_workers
     get_config().WriteInt(MAX_WORKERS, value)
     __max_workers = value
     if not __is_headless:
@@ -1985,7 +1961,6 @@ def get_wants_pony():
     :return:
 
     """
-    global __wants_pony
 
     if __wants_pony is not None:
         return __wants_pony
@@ -2041,12 +2016,11 @@ __choose_image_set_frame_size = None
 def get_choose_image_set_frame_size():
     """Return the size (w, h) for the "Choose image set" dialog frame"""
     global __choose_image_set_frame_size
-    if __choose_image_set_frame_size is None:
-        if config_exists(CHOOSE_IMAGE_SET_FRAME_SIZE):
-            s = config_read(CHOOSE_IMAGE_SET_FRAME_SIZE)
-            __choose_image_set_frame_size = tuple(
-                [int(_.strip()) for _ in s.split(",", 1)]
-            )
+    if __choose_image_set_frame_size is None and config_exists(
+        CHOOSE_IMAGE_SET_FRAME_SIZE
+    ):
+        s = config_read(CHOOSE_IMAGE_SET_FRAME_SIZE)
+        __choose_image_set_frame_size = tuple([int(_.strip()) for _ in s.split(",", 1)])
     return __choose_image_set_frame_size
 
 
@@ -2085,7 +2059,6 @@ def set_normalization_factor(normalization_factor):
 
 
 def get_conserve_memory():
-    global __conserve_memory
     if __conserve_memory is not None:
         return __conserve_memory in (True, "True")
     if not config_exists(CONSERVE_MEMORY):
@@ -2135,14 +2108,12 @@ def add_progress_callback(callback):
 
     does not work because the reference is lost when __init__ returns.
     """
-    global __progress_data
     if __progress_data.callbacks is None:
         __progress_data.callbacks = weakref.WeakSet()
     __progress_data.callbacks.add(callback)
 
 
 def remove_progress_callback(callback):
-    global __progress_data
     if __progress_data.callbacks is not None and callback in __progress_data.callbacks:
         __progress_data.callbacks.remove(callback)
 
@@ -2158,7 +2129,6 @@ def report_progress(operation_id, progress, message):
 
     message - an informative message.
     """
-    global __progress_data
     if __progress_data.callbacks is None:
         return
     t = time.time()
@@ -2208,7 +2178,6 @@ __always_continue = None
 
 
 def get_always_continue():
-    global __always_continue
     if __always_continue is not None:
         return __always_continue in (True, "True")
     if not config_exists(ALWAYS_CONTINUE):
@@ -2229,7 +2198,6 @@ __widget_inspector = None
 # global_only - only return True if local is set
 # ie ignore config settings
 def get_widget_inspector(global_only=False):
-    global __widget_inspector
     if not global_only and __widget_inspector is not None:
         return __widget_inspector == True
     if not config_exists(WIDGET_INSPECTOR):

@@ -361,10 +361,7 @@ def test_track_one_moving():
     """Track an object that moves"""
 
     labels_list = []
-    last_i, last_j = (0, 0)
     for i_off, j_off in ((0, 0), (2, 0), (2, 1), (0, 1)):
-        i_off - last_i + j_off - last_j
-        last_i, last_j = (i_off, j_off)
         labels = numpy.zeros((10, 10), int)
         labels[4 + i_off : 7 + i_off, 4 + j_off : 7 + j_off] = 1
         labels_list.append(labels)
@@ -2722,10 +2719,7 @@ def test_neighbour_track_one_moving():
     """Track an object that moves"""
 
     labels_list = []
-    last_i, last_j = (0, 0)
     for i_off, j_off in ((0, 0), (2, 0), (2, 1), (0, 1)):
-        i_off - last_i + j_off - last_j
-        last_i, last_j = (i_off, j_off)
         labels = numpy.zeros((10, 10), int)
         labels[4 + i_off : 7 + i_off, 4 + j_off : 7 + j_off] = 1
         labels_list.append(labels)

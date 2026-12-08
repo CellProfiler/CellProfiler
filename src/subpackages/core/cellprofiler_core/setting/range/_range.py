@@ -60,7 +60,7 @@ class Range(Setting):
             if self._minval is not None and value < self._minval:
                 return self._minval
             return value
-        except:
+        except Exception:
             return self.__default_min
 
     def get_max_text(self):
@@ -77,7 +77,7 @@ class Range(Setting):
             if self._maxval is not None and value > self._maxval:
                 return self._maxval
             return value
-        except:
+        except Exception:
             return self.__default_max
 
     def compose_min_text(self, value):
@@ -113,7 +113,7 @@ class Range(Setting):
             self.test_valid(None)
             self.__default_min = self.min
             self.__default_max = self.max
-        except:
+        except Exception:
             LOGGER.debug("Illegal value in range setting: %s" % value)
 
     def test_valid(self, pipeline):
@@ -127,7 +127,7 @@ class Range(Setting):
         for value in values:
             try:
                 self.str_to_value(value)
-            except:
+            except Exception:
                 raise ValidationError(self.valid_format_text % value, self)
         v_min, v_max = [self.str_to_value(value) for value in values]
         if self._minval is not None and self._minval > v_min:

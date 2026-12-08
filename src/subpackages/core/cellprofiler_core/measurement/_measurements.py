@@ -165,7 +165,7 @@ class Measurements:
             for module_number in rgroup:
                 try:
                     mnum = int(module_number)
-                except:
+                except Exception:
                     continue
                 mrgroup = rgroup[module_number]
                 if not isinstance(mrgroup, h5py.Group):
@@ -244,9 +244,7 @@ class Measurements:
 
         for object_name, feature, coltype in measurement_columns:
             coltype = fix_type(coltype)
-            if object_name == EXPERIMENT:
-                pass
-            elif object_name == IMAGE:
+            if object_name == EXPERIMENT or object_name == IMAGE:
                 pass
             else:
                 pass
@@ -852,8 +850,6 @@ class Measurements:
     @staticmethod
     def wrap_string(v):
         if isinstance(v, str):
-            if v.__class__ == str:
-                v = v
             return v
         return v
 
@@ -1221,16 +1217,17 @@ class Measurements:
         groupings = {
             tuple([cast(d[f]) for f in common_tags]): d.image_numbers for d in groupings
         }
-        if image_set_count == len(values[0]):
-            #
-            # Test whether the common features uniquely identify
-            # all image sets. If so, then we can match by metadata
-            # and that will be correct, even when the user wants to
-            # match by order (assuming the user really did match
-            # the metadata)
-            #
-            if any(len(v) != 1 for v in list(groupings.values())):
-                return by_order
+        #
+        # Test whether the common features uniquely identify
+        # all image sets. If so, then we can match by metadata
+        # and that will be correct, even when the user wants to
+        # match by order (assuming the user really did match
+        # the metadata)
+        #
+        if image_set_count == len(values[0]) and any(
+            len(v) != 1 for v in list(groupings.values())
+        ):
+            return by_order
         #
         # Create a list of values that matches the common_features
         #
@@ -1370,10 +1367,10 @@ class Measurements:
                 column = numpy.array(column, object)
                 try:
                     column = column.astype(int)
-                except:
+                except Exception:
                     try:
                         column = column.astype(float)
-                    except:
+                    except Exception:
                         column = numpy.array(
                             [Measurements.wrap_string(x) for x in column], object
                         )
@@ -1441,8 +1438,6 @@ class Measurements:
                 if field is None or (isinstance(field, float) and numpy.isnan(field)):
                     field = ""
                 if isinstance(field, str):
-                    if isinstance(field, str):
-                        field = field
                     field = '"' + field.replace('"', '""') + '"'
                 else:
                     field = str(field)

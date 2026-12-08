@@ -1,5 +1,7 @@
 import csv
+import functools
 import logging
+import operator
 import os
 import re
 import string
@@ -79,8 +81,6 @@ from ..setting.filter import (
     FilePredicate,
     Filter,
 )
-import functools
-import operator
 
 LOGGER = logging.getLogger(__name__)
 

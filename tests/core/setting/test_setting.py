@@ -32,7 +32,7 @@ class TestIntegerSetting(unittest.TestCase):
         s.value_text = "bad"
         assert s == 5
         with pytest.raises(ValidationError):
-            (lambda: s.test_valid(None))()
+            s.test_valid(None)
 
     def test_02_01_good_min(self):
         s = Integer("foo", value=5, minval=0)
@@ -45,7 +45,7 @@ class TestIntegerSetting(unittest.TestCase):
         s.value_text = "-1"
         assert s == 5
         with pytest.raises(ValidationError):
-            (lambda: s.test_valid(None))()
+            s.test_valid(None)
 
     def test_02_03_good_max(self):
         s = Integer("foo", value=5, maxval=10)
@@ -58,7 +58,7 @@ class TestIntegerSetting(unittest.TestCase):
         s.value_text = "11"
         assert s.value == 5
         with pytest.raises(ValidationError):
-            (lambda: s.test_valid(None))()
+            s.test_valid(None)
 
     def test_03_01_no_metadata(self):
         with self.assertRaises(ValueError):
@@ -86,7 +86,7 @@ class TestFloatSetting(unittest.TestCase):
         s.value_text = "bad"
         assert s == 5
         with pytest.raises(ValidationError):
-            (lambda: s.test_valid(None))()
+            s.test_valid(None)
 
     def test_01_04_set_text_value(self):
         s = Float("foo", value=5)
@@ -105,7 +105,7 @@ class TestFloatSetting(unittest.TestCase):
         s.value_text = "-1"
         assert s == 5
         with pytest.raises(ValidationError):
-            (lambda: s.test_valid(None))()
+            s.test_valid(None)
 
     def test_02_03_good_max(self):
         s = Float("foo", value=5, maxval=10)
@@ -118,7 +118,7 @@ class TestFloatSetting(unittest.TestCase):
         s.value_text = "11"
         assert s == 5
         with pytest.raises(ValidationError):
-            (lambda: s.test_valid(None))()
+            s.test_valid(None)
 
 
 class TestIntegerRange(unittest.TestCase):
@@ -147,7 +147,7 @@ class TestIntegerRange(unittest.TestCase):
         assert s.min_text == "a2"
         assert s.max_text == "15"
         with pytest.raises(ValidationError):
-            (lambda: s.test_valid(None))()
+            s.test_valid(None)
 
     def test_01_04_set_max(self):
         s = IntegerRange("foo", (1, 15))
@@ -166,7 +166,7 @@ class TestIntegerRange(unittest.TestCase):
         assert s.min_text == "1"
         assert s.max_text == "a2"
         with pytest.raises(ValidationError):
-            (lambda: s.test_valid(None))()
+            s.test_valid(None)
 
     def test_02_01_good_min(self):
         s = IntegerRange("foo", (1, 15), minval=0)
@@ -180,7 +180,7 @@ class TestIntegerRange(unittest.TestCase):
         assert s.min == 0
         assert s.min_text == "-1"
         with pytest.raises(ValidationError):
-            (lambda: s.test_valid(None))()
+            s.test_valid(None)
 
     def test_02_03_good_max(self):
         s = IntegerRange("foo", (1, 15), maxval=20)
@@ -194,7 +194,7 @@ class TestIntegerRange(unittest.TestCase):
         assert s.max == 20
         assert s.max_text == "21"
         with pytest.raises(ValidationError):
-            (lambda: s.test_valid(None))()
+            s.test_valid(None)
 
 
 class TestFloatRange(unittest.TestCase):
@@ -223,7 +223,7 @@ class TestFloatRange(unittest.TestCase):
         assert s.min_text == "a2"
         assert s.max_text == "15.0"
         with pytest.raises(ValidationError):
-            (lambda: s.test_valid(None))()
+            s.test_valid(None)
 
     def test_01_04_set_max(self):
         s = FloatRange("foo", (1, 15))
@@ -242,7 +242,7 @@ class TestFloatRange(unittest.TestCase):
         assert s.min_text == "1.0"
         assert s.max_text == "a2"
         with pytest.raises(ValidationError):
-            (lambda: s.test_valid(None))()
+            s.test_valid(None)
 
     def test_02_01_good_min(self):
         s = FloatRange("foo", (1, 15), minval=0)
@@ -256,7 +256,7 @@ class TestFloatRange(unittest.TestCase):
         assert s.min == 0
         assert s.min_text == "-1"
         with pytest.raises(ValidationError):
-            (lambda: s.test_valid(None))()
+            s.test_valid(None)
 
     def test_02_03_good_max(self):
         s = FloatRange("foo", (1, 15), maxval=20)
@@ -272,7 +272,7 @@ class TestFloatRange(unittest.TestCase):
         assert s.max == 20
         assert s.max_text == "21"
         with pytest.raises(ValidationError):
-            (lambda: s.test_valid(None))()
+            s.test_valid(None)
 
 
 class TestIntegerOrUnboundedRange(unittest.TestCase):

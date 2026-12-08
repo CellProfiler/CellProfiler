@@ -301,7 +301,7 @@ class ModuleView:
     def check_settings(self, module_name, settings):
         try:
             assert len(settings) > 0
-        except:
+        except Exception:
             wx.MessageBox(
                 "Module %s.visible_settings() did not return a list!\n  value: %s"
                 % (module_name, settings),
@@ -312,7 +312,7 @@ class ModuleView:
             settings = []
         try:
             assert all(isinstance(s, Setting) for s in settings)
-        except:
+        except Exception:
             wx.MessageBox(
                 "Module %s.visible_settings() returned something other than a list of Settings!\n  value: %s"
                 % (module_name, settings),
@@ -935,7 +935,7 @@ class ModuleView:
         )
         try:
             v.test_valid(self.__pipeline)
-        except:
+        except Exception:
             pass
         # test_valid for Choice calls its `self.__choice_fn` which may set `v.choices` to a new value
         # since `self.__choice` is being run for the first time since `Choice` instantiation
@@ -983,7 +983,7 @@ class ModuleView:
             try:
                 # more desperate MAC cruft
                 i_am_different = control.Value != v.value
-            except:
+            except Exception:
                 i_am_different = True
             if len(choices) > 0 and i_am_different:
                 control.Value = v.value
@@ -1115,7 +1115,7 @@ class ModuleView:
                                 d[dirname] = lambda dirpath=dirpath: fn_populate(
                                     dirpath
                                 )
-                        except:
+                        except Exception:
                             print("Warning: failed to list directory %s" % root)
                         return d
 
@@ -1250,7 +1250,7 @@ class ModuleView:
                 j *= int((cm.N + 128) / 128)
             image = (sm.to_rgba(j) * 255).astype(numpy.uint8)
             bitmap = wx.Bitmap.FromBufferRGBA(128, 12, image.tobytes())
-        except:
+        except Exception:
             LOGGER.warning("Failed to create the %s colorbar" % cmap_name)
             bitmap = None
         if not control:
@@ -1298,7 +1298,7 @@ class ModuleView:
         try:
             color = wx.Colour()
             color.Set(v.value)
-        except:
+        except Exception:
             color = wx.BLACK
             if (
                 not hasattr(control, "bad_color_name")
@@ -1363,16 +1363,13 @@ class ModuleView:
             control.label_text = None
 
             def on_press(event, v=v, control=control):
+                id_dict = {}
 
-                def on_event(event, v=v, control=control, id_dict=None):
-                    if id_dict is None:
-                        id_dict = id_dict
+                def on_event(event, v=v, control=control):
                     new_path = v.encode_path_parts(id_dict[event.GetId()])
                     self.on_value_change(v, control, new_path, event)
 
-                def make_menu(tree, id_dict=None, path=None):
-                    if id_dict is None:
-                        id_dict = id_dict
+                def make_menu(tree, path=None):
                     if path is None:
                         path = []
                     menu = wx.Menu()
@@ -1499,7 +1496,7 @@ class ModuleView:
                             filename = filenames[0]
                     else:
                         filename = setting.get_example_fn()
-                except:
+                except Exception:
                     pass
 
                 if v.guess == RegexpText.GUESS_FOLDER:
@@ -2191,7 +2188,7 @@ class ModuleView:
                     try:
                         if ctrl.Value != value:
                             ctrl.Value = value
-                    except:
+                    except Exception:
                         # Crashes on the Mac sometimes
                         ctrl.Value = value
                 else:
@@ -2500,19 +2497,21 @@ class ModuleView:
     def __on_workspace_event(self, event):
         import cellprofiler.gui._workspace_model as cpw
 
-        if isinstance(
-            event,
-            (
-                cpw.Workspace.WorkspaceLoadedEvent,
-                cpw.Workspace.WorkspaceCreatedEvent,
-            ),
+        # Detach and reattach the current module to get it reacclimated
+        # to the current workspace and reselect
+        if (
+            isinstance(
+                event,
+                (
+                    cpw.Workspace.WorkspaceLoadedEvent,
+                    cpw.Workspace.WorkspaceCreatedEvent,
+                ),
+            )
+            and self.__module is not None
         ):
-            # Detach and reattach the current module to get it reacclimated
-            # to the current workspace and reselect
-            if self.__module is not None:
-                self.__module.on_deactivated()
-                self.__module.on_activated(self.__workspace)
-                self.do_reset()
+            self.__module.on_deactivated()
+            self.__module.on_activated(self.__workspace)
+            self.do_reset()
 
     def __on_do_something(self, event, setting):
         setting.on_event_fired()

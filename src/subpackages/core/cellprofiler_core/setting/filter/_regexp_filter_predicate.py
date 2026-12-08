@@ -16,6 +16,6 @@ class RegexpFilterPredicate(FilterPredicate):
     def regexp_fn(self, x, y):
         try:
             pattern = re.compile(y)
-        except:
+        except Exception:
             raise ValueError("Badly formatted regular expression: %s" % y)
         return pattern.search(x) is not None

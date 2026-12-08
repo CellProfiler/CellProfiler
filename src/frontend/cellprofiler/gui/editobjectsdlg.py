@@ -595,7 +595,7 @@ class EditObjectsDialog(wx.Dialog):
                 l, ct = scipy.ndimage.label(
                     label != 0, structure=numpy.ones((3, 3), bool)
                 )
-                coords, offsets, counts = centriole.cpmorphology.get_outline_pts(
+                coords, _offsets, _counts = centriole.cpmorphology.get_outline_pts(
                     l, numpy.arange(1, ct + 1)
                 )
                 oi, oj = coords.transpose()
@@ -1030,10 +1030,12 @@ class EditObjectsDialog(wx.Dialog):
             location_event = matplotlib.backend_bases.LocationEvent(
                 "ContextMenu", self.panel, x, y, event
             )
-            if location_event.inaxes == self.orig_axes:
-                if self.get_mouse_event_object_number(location_event) is not None:
-                    event.Skip(False)
-                    return
+            if (
+                location_event.inaxes == self.orig_axes
+                and self.get_mouse_event_object_number(location_event) is not None
+            ):
+                event.Skip(False)
+                return
             if self.mode == self.FREEHAND_DRAW_MODE:
                 self.exit_freehand_draw_mode(event)
             elif self.mode in (self.SPLIT_PICK_FIRST_MODE, self.SPLIT_PICK_SECOND_MODE):
@@ -1452,7 +1454,7 @@ class EditObjectsDialog(wx.Dialog):
             self.display()
         else:
             # Mark some other artist as edited.
-            for artist, d in list(self.artists.items()):
+            for other_artist, d in list(self.artists.items()):
                 if d[self.K_LABEL] == object_number:
                     d[self.K_EDITED] = True
 

@@ -151,7 +151,7 @@ class TestExportToDatabase(unittest.TestCase):
                 else:
                     self.test_mysql = False
             self.test_mysql = True
-        except:
+        except Exception:
             self.test_mysql = False
 
     @property
@@ -187,7 +187,7 @@ class TestExportToDatabase(unittest.TestCase):
             self.__cursor = SSCursor(self.connection)
             try:
                 self.__cursor.execute("use " + MYSQL_DATABASE)
-            except:
+            except Exception:
                 self.__cursor.execute("create database " + MYSQL_DATABASE)
                 self.__cursor.execute("use " + MYSQL_DATABASE)
         return self.__cursor
@@ -201,7 +201,7 @@ class TestExportToDatabase(unittest.TestCase):
                 cursor.execute("select median(1)")
                 cursor.close()
                 self.has_median = True
-            except:
+            except Exception:
                 self.has_median = False
         return self.has_median
 
@@ -1397,14 +1397,14 @@ class TestExportToDatabase(unittest.TestCase):
                     except Exception:
                         traceback.print_exc()
                         print("Failed to drop table %s" % table_name)
-        except:
+        except Exception:
             traceback.print_exc()
             print("Failed to drop all tables")
         finally:
             try:
                 cursor.nextset()
                 cursor.close()
-            except:
+            except Exception:
                 pass
 
     def drop_views(self, module, table_suffixes=None):
@@ -4243,7 +4243,6 @@ class TestExportToDatabase(unittest.TestCase):
             #
             # Read the object data too
             #
-            module.table_prefix.value + "Per_Object"
             statement = (
                 "select ImageNumber, ObjectNumber, %s_%s "
                 "from %sPer_Object order by ImageNumber, ObjectNumber"
@@ -4280,7 +4279,6 @@ class TestExportToDatabase(unittest.TestCase):
             #
             # Read the object data
             #
-            module.table_prefix.value + "Per_Object"
             statement = (
                 "select ImageNumber, ObjectNumber, %s_%s "
                 "from %sPer_Object order by ImageNumber, ObjectNumber"
@@ -4344,7 +4342,6 @@ class TestExportToDatabase(unittest.TestCase):
             #
             # Read the object data too
             #
-            module.table_prefix.value + "Per_Object"
             statement = (
                 "select ImageNumber, ObjectNumber, %s_%s "
                 "from %sPer_Object order by ImageNumber, ObjectNumber"
@@ -4381,7 +4378,6 @@ class TestExportToDatabase(unittest.TestCase):
             #
             # Read the object data
             #
-            module.table_prefix.value + "Per_Object"
             statement = (
                 "select ImageNumber, ObjectNumber, %s_%s "
                 "from %sPer_Object order by ImageNumber, ObjectNumber"
@@ -4651,7 +4647,6 @@ class TestExportToDatabase(unittest.TestCase):
                 #
                 # Read the object data too
                 #
-                module.table_prefix.value + "Per_Object"
                 statement = (
                     "select ImageNumber, ObjectNumber, %s_%s "
                     "from %sPer_Object order by ImageNumber, ObjectNumber"
@@ -4688,7 +4683,6 @@ class TestExportToDatabase(unittest.TestCase):
                 #
                 # Read the object data
                 #
-                module.table_prefix.value + "Per_Object"
                 statement = (
                     "select ImageNumber, ObjectNumber, %s_%s "
                     "from %sPer_Object order by ImageNumber, ObjectNumber"
@@ -5412,7 +5406,7 @@ class TestExportToDatabase(unittest.TestCase):
                 module.prepare_run(workspace)
                 module.prepare_group(workspace, {}, [1])
                 with cellprofiler.modules.exporttodatabase.DBContext(module) as (
-                    connection,
+                    _connection,
                     cursor,
                 ):
                     cursor.execute(
@@ -5784,7 +5778,7 @@ class TestExportToDatabase(unittest.TestCase):
                 for filename in os.listdir(output_dir):
                     os.remove(os.path.join(output_dir, filename))
                 os.rmdir(output_dir)
-            except:
+            except Exception:
                 print("Failed to remove %s" % output_dir)
 
     def test_post_run_experiment_measurement_mysql(self):

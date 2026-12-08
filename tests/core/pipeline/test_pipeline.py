@@ -129,12 +129,12 @@ class TestPipeline(unittest.TestCase):
         for filename in os.listdir(subdir):
             try:
                 os.remove(os.path.join(subdir, filename))
-            except:
+            except Exception:
                 sys.stderr.write("Failed to remove %s" % filename)
                 traceback.print_exc()
         try:
             os.rmdir(subdir)
-        except:
+        except Exception:
             sys.stderr.write("Failed to remove temporary %s directory" % subdir)
             traceback.print_exc()
 
@@ -578,9 +578,7 @@ HasImagePlaneDetails:False"""
         all_keys.sort()
         for k in all_keys:
             v = all_modules[k]
-            try:
-                v.module_name
-            except:
+            if not hasattr(v, "module_name"):
                 print("%s needs to define module_name as a class variable" % k)
                 success = False
         assert success
@@ -810,7 +808,7 @@ HasImagePlaneDetails:False"""
         result = fd.getvalue()
         lines = result.split("\n")
         assert len(lines) == 11
-        text, value = lines[-3].split(":")
+        _text, value = lines[-3].split(":")
         assert value == "∑"
         _text, value = lines[-2].split(":")
         assert value == "∢8"
@@ -1402,7 +1400,13 @@ class ATestModule(Module):
     module_name = "ATestModule"
     variable_revision_number = 1
 
-    def __init__(self, settings=[], measurement_columns=[], other_providers={}):
+    def __init__(self, settings=None, measurement_columns=None, other_providers=None):
+        if settings is None:
+            settings = []
+        if measurement_columns is None:
+            measurement_columns = []
+        if other_providers is None:
+            other_providers = {}
         super(type(self), self).__init__()
         self.__settings = settings
         self.__measurement_columns = measurement_columns

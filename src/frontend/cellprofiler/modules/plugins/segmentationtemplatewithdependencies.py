@@ -199,7 +199,7 @@ Select which Docker image to use for running your plugin.
             ]
 
             try:
-                subprocess.run(cmd, text=True)
+                subprocess.run(cmd, text=True, check=False)
                 # here the external library made a numpy array, you might use skimage.io.imread if it's a tiff file, etc
                 y_data = numpy.load(
                     os.path.join(temp_img_dir, "some_segmentation_file_name"),
@@ -210,7 +210,7 @@ Select which Docker image to use for running your plugin.
                 # Delete the temporary files
                 try:
                     shutil.rmtree(temp_dir)
-                except:
+                except Exception:
                     LOGGER.error(
                         "Unable to delete temporary directory, files may be in use by another program."
                     )

@@ -97,8 +97,8 @@ class ImageFile:
         # Figure out the number of planes, indexes or series in the file.
         try:
             reader = self.get_reader()
-        except:
-            LOGGER.error(f"May not be an image: {self.url}", exc_info=True)
+        except Exception:
+            LOGGER.exception(f"May not be an image: {self.url}")
             self.metadata[MD_SIZE_S] = 0
             return
         meta_dict = reader.get_series_metadata()

@@ -211,7 +211,9 @@ M_RANDOM = "Random"
 M_VELOCITY = "Velocity"
 M_BOTH = "Both"
 
+import functools
 import logging
+import operator
 
 import centriole.filter
 import numpy as np
@@ -237,8 +239,6 @@ from centriole.lapjv import lapjv
 from scipy.ndimage import distance_transform_edt
 
 from cellprofiler.modules._help import PROTIP_RECOMMEND_ICON
-import functools
-import operator
 
 # if neighmovetrack is not available remove it from options
 TM_ALL = ["Overlap", "Distance", "Measurements", "LAP", "Follow Neighbors"]
@@ -248,7 +248,7 @@ try:
         NeighbourMovementTracking,
         NeighbourMovementTrackingParameters,
     )
-except:
+except Exception:
     TM_ALL.remove("Follow Neighbors")
 
 
@@ -1503,7 +1503,6 @@ Enter a name to give the color-coded image of tracked labels.""",
             #
             minDist = np.ones((n_old, n_new)) * self.radius_limit.max
             d = np.ones((n_old, n_new)) * np.inf
-            np.zeros((n_old, n_new))
             # The index of the Kalman filter used: -1 means not used
             kalman_used = -np.ones((n_old, n_new), int)
             for nkalman, kalman_state in enumerate(kalman_states):
@@ -2221,8 +2220,6 @@ Enter a name to give the color-coded image of tracked labels.""",
         MDRIDX = 1  # index of right daughter
         MPIDX = 2  # index of parent
         mitoses_parent_lidx = mitoses[:, MPIDX]
-        mitoses[:, MDLIDX]
-        mitoses[:, MDRIDX]
         #
         # Create the ranges for mitoses
         #
@@ -2912,7 +2909,6 @@ Enter a name to give the color-coded image of tracked labels.""",
             return np.zeros((0, 3), np.int32), np.zeros(0, np.int32)
         center_x = (F[i, X] + F[j, X]) / 2
         center_y = (F[i, Y] + F[j, Y]) / 2
-        F[i, IIDX]
 
         # Find all parent-daughter pairs where the parent
         # is in the frame previous to the daughters
@@ -2945,7 +2941,6 @@ Enter a name to give the color-coded image of tracked labels.""",
         image_index = np.zeros(np.max(image_numbers) + 1, int)
         image_index[image_numbers] = np.arange(len(image_numbers))
         image_index[0] = -1
-        np.array(image_numbers)
 
         parent_image_numbers, parent_object_numbers = [
             [
@@ -3141,13 +3136,12 @@ Enter a name to give the color-coded image of tracked labels.""",
             final_age[index] = this_age
 
             # Filter object ages below the minimum
-            if self.wants_lifetime_filtering.value:
-                if len(labels_to_filter) > 0:
-                    this_label = label[index].astype(float)
-                    this_label[
-                        np.isin(this_label, np.array(labels_to_filter)).ravel()
-                    ] = np.nan
-                    label[index] = this_label
+            if self.wants_lifetime_filtering.value and len(labels_to_filter) > 0:
+                this_label = label[index].astype(float)
+                this_label[np.isin(this_label, np.array(labels_to_filter)).ravel()] = (
+                    np.nan
+                )
+                label[index] = this_label
         m.add_experiment_measurement(F_EXPT_ORIG_NUMTRACKS, nlabels)
         if self.wants_lifetime_filtering.value:
             m.add_experiment_measurement(
@@ -3190,7 +3184,6 @@ Enter a name to give the color-coded image of tracked labels.""",
             mapping[old_of_new != 0] = old_object_numbers[
                 old_of_new[old_of_new != 0] - 1
             ]
-            np.sum(old_of_new == 0)
             lost_object_count = np.sum(new_of_old == 0)
         else:
             lost_object_count = old_count

@@ -80,7 +80,7 @@ class TestCellProfiler(unittest.TestCase):
                 raise
 
             def bad_url(e=e):
-                raise
+                raise e  # noqa: TRY201
 
             unittest.expectedFailure(bad_url)()
         finally:

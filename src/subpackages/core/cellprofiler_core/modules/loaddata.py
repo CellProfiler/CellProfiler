@@ -426,7 +426,7 @@ Enter the row numbers of the first and last row to be processed.""",
             header_cache = {}
             try:
                 self.open_csv().close()
-            except:
+            except Exception:
                 pass
 
         self.clear_cache_button = DoSomething(
@@ -464,11 +464,10 @@ safe to press it.""",
     def validate_module(self, pipeline):
         csv_path = self.csv_path
 
-        if self.csv_directory.dir_choice != URL_FOLDER_NAME:
-            if not os.path.isfile(csv_path):
-                raise ValidationError(
-                    "No such CSV file: %s" % csv_path, self.csv_file_name
-                )
+        if self.csv_directory.dir_choice != URL_FOLDER_NAME and not os.path.isfile(
+            csv_path
+        ):
+            raise ValidationError("No such CSV file: %s" % csv_path, self.csv_file_name)
 
         try:
             self.open_csv().close()
@@ -548,7 +547,7 @@ safe to press it.""",
                     if self.has_synthetic_well_metadata():
                         fields += [FTR_WELL]
                     self.metadata_fields.choices = fields
-                except:
+                except Exception:
                     self.metadata_fields.choices = ["No CSV file"]
 
         result += [self.wants_rows]
@@ -578,7 +577,6 @@ safe to press it.""",
 
     def get_cache_info(self):
         """Get the cached information for the data file"""
-        global header_cache
         entry = header_cache.get(self.csv_path, {"ctime": 0})
         if is_url_path(self.csv_path):
             if self.csv_path not in header_cache:
@@ -592,7 +590,6 @@ safe to press it.""",
 
     def open_csv(self, do_not_cache=False):
         """Open the csv file or URL, returning a file descriptor"""
-        global header_cache
 
         if is_url_path(self.csv_path):
             if self.csv_path not in header_cache:
@@ -633,7 +630,7 @@ safe to press it.""",
         with contextlib.ExitStack() as stack:
             try:
                 fd = stack.enter_context(self.open_csv())
-            except:
+            except Exception:
                 wx.MessageBox("Could not read %s" % self.csv_path)
                 return
             reader = csv.reader(fd)
@@ -646,9 +643,7 @@ safe to press it.""",
             for i, field in enumerate(header):
                 list_ctl.InsertColumn(i, field)
             for line in reader:
-                list_ctl.Append(
-                    [s if isinstance(s, str) else s for s in line[: len(header)]]
-                )
+                list_ctl.Append(list(line[: len(header)]))
             frame.SetMinSize((640, 480))
             frame.SetIcon(get_cp_icon())
             frame.Fit()
@@ -734,7 +729,7 @@ safe to press it.""",
                         break
                     if len(row) == 0:
                         continue
-                    row = [s if isinstance(s, str) else s for s in row]
+                    row = list(row)
                     if len(row) != len(header):
                         raise ValueError(
                             "Row # %d has the wrong number of elements: %d. Expected %d"
@@ -742,11 +737,7 @@ safe to press it.""",
                         )
                     rows.append(row)
             else:
-                rows = [
-                    [s if isinstance(s, str) else s for s in row]
-                    for row in reader
-                    if len(row) > 0
-                ]
+                rows = [list(row) for row in reader if len(row) > 0]
         #
         # Check for correct # of columns
         #
@@ -1014,7 +1005,6 @@ safe to press it.""",
                         image_set_number=image_numbers,
                     )
                     for image_number, url in zip(image_numbers, urls):
-                        url = url
                         if url.lower().startswith("file:"):
                             fullname = url2pathname(url)
                             fullname = fn_alter_path(fullname)
@@ -1206,7 +1196,7 @@ safe to press it.""",
                 fd = stack.enter_context(self.open_csv())
                 reader = csv.reader(fd)
                 header = [header_to_column(x) for x in next(reader)]
-            except:
+            except Exception:
                 if entry is not None:
                     entry["measurement_columns"] = []
                 return []
@@ -1424,7 +1414,7 @@ safe to press it.""",
                 if column[0] == object_name
             }
             return list(result)
-        except:
+        except Exception:
             return []
 
     def get_measurements(self, pipeline, object_name, category):

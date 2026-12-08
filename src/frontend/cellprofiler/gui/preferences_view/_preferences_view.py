@@ -297,7 +297,7 @@ class PreferencesView:
                 return
             if progress == 1:
                 loc -= 1
-            for operation_id in self.__progress_stack[(loc + 1) :]:
+            for operation_id in self.__progress_stack[(loc + 1) :]:  # noqa: PLR1704
                 del self.__progress_dictionary[operation_id]
             self.__progress_stack = self.__progress_stack[: (loc + 1)]
         self.__progress_dictionary[operation_id] = (progress, message)

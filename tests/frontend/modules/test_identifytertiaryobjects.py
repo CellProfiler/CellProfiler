@@ -122,18 +122,18 @@ def test_one_object():
         parents_of_feature = "Parent_%s" % parent_name
         assert parents_of_feature in measurements.get_feature_names(TERTIARY)
         value = measurements.get_current_measurement(TERTIARY, parents_of_feature)
-        assert numpy.prod(value.shape), 1
-        assert value[0], 1
+        assert numpy.prod(value.shape) == 1
+        assert value[0] == 1
         assert child_count_feature in measurements.get_feature_names(parent_name)
         value = measurements.get_current_measurement(parent_name, child_count_feature)
-        assert numpy.prod(value.shape), 1
-        assert value[0], 1
+        assert numpy.prod(value.shape) == 1
+        assert value[0] == 1
 
     for axis, expected in (("X", 5), ("Y", 4)):
         feature = "Location_Center_%s" % axis
         assert feature in measurements.get_feature_names(TERTIARY)
         value = measurements.get_current_measurement(TERTIARY, feature)
-        assert numpy.prod(value.shape), 1
+        assert numpy.prod(value.shape) == 1
         assert value[0] == expected
 
     assert TERTIARY in workspace.object_set.get_object_names()
@@ -175,7 +175,7 @@ def test_two_objects():
         assert numpy.all(cvalue == 1)
         pvalue = measurements.get_current_measurement(TERTIARY, parents_of_feature)
         for value in (pvalue, cvalue):
-            assert numpy.prod(value.shape), 2
+            assert numpy.prod(value.shape) == 2
         #
         # Make an array that maps the parent label index to the
         # corresponding child label index

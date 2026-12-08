@@ -1,6 +1,8 @@
 import ast
 import collections
+import functools
 import logging
+import operator
 import pickle
 import re
 import zlib
@@ -80,11 +82,11 @@ from ..setting import (
     DoThings,
     FileCollectionDisplay,
     HiddenCount,
+    ImagePlane as ImagePlaneSetting,
     Joiner,
     SettingsGroup,
     ValidationError,
 )
-from ..setting import ImagePlane as ImagePlaneSetting
 from ..setting.choice import Choice
 from ..setting.do_something import DoSomething, ImageSetDisplay, RemoveSettingButton
 from ..setting.filter import (
@@ -107,8 +109,6 @@ from ..utilities.core.module.identify import (
     get_object_measurement_columns,
 )
 from ..utilities.image import image_resource
-import functools
-import operator
 
 LOGGER = logging.getLogger(__name__)
 
@@ -2285,7 +2285,7 @@ requests an object selection.
                                 else:
                                     join[column_name] = None
                 self.join.build(repr(joins))
-            except:
+            except Exception:
                 pass  # bad field value
 
     def get_metadata_column_names(self):

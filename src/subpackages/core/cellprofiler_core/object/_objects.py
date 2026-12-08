@@ -8,16 +8,12 @@ from cellprofiler_library.functions.segmentation import (
     convert_sparse_to_ijv,
     count_from_ijv,
     find_ijv_overlaps,
+    histogram_from_labels as _histogram_from_labels,
     indices_from_ijv,
     make_rgb_outlines,
-)
-from cellprofiler_library.functions.segmentation import (
-    histogram_from_labels as _histogram_from_labels,
-)
-from cellprofiler_library.functions.segmentation import (
     relate_histogram as _relate_histogram,
+    relate_labels as _relate_labels,
 )
-from cellprofiler_library.functions.segmentation import relate_labels as _relate_labels
 
 from ._segmentation import Segmentation
 

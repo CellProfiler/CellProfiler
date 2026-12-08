@@ -149,10 +149,9 @@ class PreferencesDialog(wx.Dialog):
         sizer = wx.GridBagSizer(len(p), 4)
         sizer.SetFlexibleDirection(wx.HORIZONTAL)
         top_sizer.Add(sizer, 1, wx.EXPAND | wx.ALL, 5)
-        index = 0
         controls = []
         wx.ArtProvider.GetBitmap(wx.ART_HELP, wx.ART_CMN_DIALOG, (16, 16))
-        for text, getter, setter, ui_info, help_text in p:
+        for index, (text, getter, setter, ui_info, help_text) in enumerate(p):
             text_ctl = wx.StaticText(scrollpanel, label=text)
             sizer.Add(text_ctl, (index, 0))
             if getattr(ui_info, "__getitem__", False) and not isinstance(ui_info, str):
@@ -264,7 +263,6 @@ class PreferencesDialog(wx.Dialog):
 
             sizer.Add(button, (index, 3))
             self.Bind(wx.EVT_BUTTON, on_help, button)
-            index += 1
 
         sizer.AddGrowableCol(1, 10)
         sizer.AddGrowableCol(3, 1)

@@ -364,16 +364,18 @@ objects:
         save_flag = (
             self.individual_or_once.value == CroppingPattern.FIRST and first_image_set
         )
-        if not recalculate_flag:
-            if cache_dict[D_FIRST_CROPPING].shape != orig_image.pixel_data.shape[:2]:
-                recalculate_flag = True
-                LOGGER.warning(
-                    """Image, "%s", size changed from %s to %s during cycle %d, recalculating""",
-                    self.image_name.value,
-                    str(cache_dict[D_FIRST_CROPPING].shape),
-                    str(orig_image.pixel_data.shape[:2]),
-                    workspace.image_set.image_number,
-                )
+        if (
+            not recalculate_flag
+            and cache_dict[D_FIRST_CROPPING].shape != orig_image.pixel_data.shape[:2]
+        ):
+            recalculate_flag = True
+            LOGGER.warning(
+                """Image, "%s", size changed from %s to %s during cycle %d, recalculating""",
+                self.image_name.value,
+                str(cache_dict[D_FIRST_CROPPING].shape),
+                str(orig_image.pixel_data.shape[:2]),
+                workspace.image_set.image_number,
+            )
         mask = None  # calculate the mask after cropping unless set below
         cropping = None
         masking_objects = None

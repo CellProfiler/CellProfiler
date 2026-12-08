@@ -477,7 +477,7 @@ class FileCollectionDisplayController:
                         return
                     item_id = self.get_item_from_modpath(path)
                     if item_id is not None:
-                        text, node_type, tooltip = self.v.get_node_info(path)
+                        text, node_type, _tooltip = self.v.get_node_info(path)
                         image_id = self.get_image_id_from_nodetype(node_type)
                         self.tree_ctrl.SetItemText(item_id, text)
                         self.tree_ctrl.SetItemImage(item_id, image_id)

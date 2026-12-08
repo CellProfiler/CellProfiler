@@ -1,3 +1,3 @@
-from ._image_list_subscriber import ImageListSubscriber
-from ._label_list_subscriber import LabelListSubscriber
-from ._list_subscriber import ListSubscriber
+from ._image_list_subscriber import ImageListSubscriber as ImageListSubscriber
+from ._label_list_subscriber import LabelListSubscriber as LabelListSubscriber
+from ._list_subscriber import ListSubscriber as ListSubscriber

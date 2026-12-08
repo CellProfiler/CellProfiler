@@ -27,6 +27,9 @@ def prefer_xwayland(environ=os.environ, platform=sys.platform):
 
 prefer_xwayland()
 
+import functools
+import operator
+
 import h5py
 import matplotlib
 import numpy
@@ -76,13 +79,10 @@ from cellprofiler_core.utilities.hdf5_dict import HDF5FileList
 from cellprofiler_core.utilities.java import stop_java
 from cellprofiler_core.utilities.logging import set_log_level
 from cellprofiler_core.utilities.measurement import load_measurements
-from cellprofiler_core.worker import aw_parse_args
-from cellprofiler_core.worker import main as worker_main
+from cellprofiler_core.worker import aw_parse_args, main as worker_main
 from cellprofiler_core.workspace import Workspace
 
 from cellprofiler import __version__ as cellprofiler_version
-import functools
-import operator
 
 LOGGER = logging.getLogger(__name__)
 
@@ -729,7 +729,7 @@ def print_measurements(args):
 
     def callback(pipeline, event):
         if isinstance(event, LoadException):
-            raise ValueError("Failed to load %s" % args.pipeline_filename)
+            raise ValueError("Failed to load %s" % args.pipeline_filename)  # noqa: TRY004
 
     pipeline.add_listener(callback)
 
@@ -958,13 +958,11 @@ def run_pipeline_headless(args):
             initial_measurements = load_measurements(
                 args.pipeline_filename, image_numbers=image_set_numbers
             )
-    except:
+    except Exception:
         LOGGER.info("Failed to load measurements from pipeline")
 
     if initial_measurements is not None:
         pipeline_text = initial_measurements.get_experiment_measurement(M_PIPELINE)
-
-        pipeline_text = pipeline_text
 
         pipeline.load(io.StringIO(pipeline_text))
 

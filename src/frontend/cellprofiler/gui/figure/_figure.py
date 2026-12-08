@@ -188,7 +188,7 @@ class Figure(wx.Frame):
         self.figure.canvas.mpl_connect("resize_event", self.on_resize)
         try:
             self.SetIcon(get_cp_icon())
-        except:
+        except Exception:
             pass
         if size == wx.DefaultSize:
             self.panel.SetInitialSize(wx.Size(640, 480))
@@ -200,7 +200,7 @@ class Figure(wx.Frame):
         if sys.platform.lower().startswith("win"):
             try:
                 parent_menu_bar = parent.MenuBar
-            except:
+            except Exception:
                 # when testing, there may be no parent
                 parent_menu_bar = None
             if parent_menu_bar is not None and isinstance(parent_menu_bar, wx.MenuBar):
@@ -533,7 +533,7 @@ class Figure(wx.Frame):
                 )
                 try:
                     event.inaxes.add_patch(self.length_arrow)
-                except:
+                except Exception:
                     self.length_arrow = None
             self.figure.canvas.draw()
             self.Refresh()
@@ -814,7 +814,7 @@ class Figure(wx.Frame):
             del self.images[(x, y)]
 
             del self.popup_menus[(x, y)]
-        except:
+        except Exception:
             pass
 
         axes.clear()
@@ -1243,7 +1243,6 @@ class Figure(wx.Frame):
 
         def on_adjust_labels_alpha(labels):
             with wx.Dialog(self, title="Adjust labels transparency") as dlg:
-                labels.get(CPLD_NAME, "Objects")
                 orig_alpha = int(labels[CPLD_ALPHA_VALUE] * 100 + 0.5)
                 dlg.Sizer = wx.BoxSizer(wx.VERTICAL)
                 sizer = wx.BoxSizer(wx.VERTICAL)
@@ -1908,8 +1907,6 @@ class Figure(wx.Frame):
                 colormap = self.return_cmap(
                     numpy.max(image) if numpy.max(image) > 255 else None
                 )
-            else:
-                colormap = colormap
 
         return self.subplot_imshow(
             x,

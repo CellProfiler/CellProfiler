@@ -1064,7 +1064,6 @@ def test_by_order_bad():
         C0: [("%s%d" % (C0, i + 1), m) for i, m in enumerate(md([(M0, 2)]))],
         C1: [("%s%d" % (C1, i + 1), m) for i, m in enumerate(md([(M1, 2)]))],
     }
-    [("%sBad" % C0, {})]
     do_teest(
         n,
         data,
@@ -1503,7 +1502,7 @@ def run_workspace(
     channel=None,
     single=False,
     rescale_method=cellprofiler_core.modules.namesandtypes.INTENSITY_RESCALING_BY_METADATA,
-    lsi=[],
+    lsi=None,
     volume=False,
     spacing=None,
 ):
@@ -1523,6 +1522,8 @@ def run_workspace(
 
     returns the workspace after running
     """
+    if lsi is None:
+        lsi = []
     if isinstance(rescale_method, float):
         manual_rescale = rescale_method
         rescale_method = cellprofiler_core.modules.namesandtypes.INTENSITY_MANUAL
@@ -1960,7 +1961,7 @@ def test_load_overlapped_objects():
     finally:
         try:
             os.unlink(path)
-        except:
+        except Exception:
             pass
 
 

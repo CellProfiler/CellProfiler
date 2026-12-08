@@ -264,8 +264,7 @@ from cellprofiler_core.setting.do_something import DoSomething, RemoveSettingBut
 from cellprofiler_core.setting.subscriber import ImageSubscriber
 from cellprofiler_core.setting.text import ImageName, Integer
 from cellprofiler_library.modules._morph import apply_morphological_operations
-from cellprofiler_library.opts.morph import MorphFunction
-from cellprofiler_library.opts.morph import MorphFunctions_All as F_ALL
+from cellprofiler_library.opts.morph import MorphFunction, MorphFunctions_All as F_ALL
 
 LOGGER = logging.getLogger(__name__)
 
@@ -563,7 +562,6 @@ input for a measurement module.
 class MorphSettingsGroup(SettingsGroup):
     @property
     def repeat_count(self):
-        """"""  # of times to repeat'''
         if self.repeats_choice.value == RepeatMethod.ONCE.value:
             return 1
         elif self.repeats_choice.value == RepeatMethod.FOREVER.value:

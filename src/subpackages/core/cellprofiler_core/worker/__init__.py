@@ -179,7 +179,7 @@ if __name__ == "__main__":
     #
     try:
         maxfd = os.sysconf("SC_OPEN_MAX")
-    except:
+    except Exception:
         maxfd = 256
 
     proc = psutil.Process()
@@ -246,7 +246,7 @@ def main():
         os.environ["APP_ICON_%d" % os.getpid()] = icon_path
 
     # Start the JVM
-    from cellprofiler_core.utilities.java import start_java, stop_java
+    from cellprofiler_core.utilities.java import stop_java
 
     with zmq.Context() as the_zmq_context:
         the_zmq_context.setsockopt(zmq.LINGER, 0)
@@ -290,7 +290,7 @@ def main():
         #
         try:
             stop_java()
-        except:
+        except BaseException:
             LOGGER.warning("Failed to stop the JVM", exc_info=True)
 
 
@@ -350,7 +350,7 @@ def monitor_keepalive(context, keepalive_address):
     for m in all_measurements:
         try:
             m.close()
-        except:
+        except BaseException:
             pass
     LOGGER.error("Worker failed to stop gracefully, forcing exit now")
     os._exit(0)

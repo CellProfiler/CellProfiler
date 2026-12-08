@@ -1315,8 +1315,7 @@ class TestMeasurements:
 
             unittest.TestCase().assertCountEqual(list(d.keys()), rg)
 
-            for key in d:
-                image_numbers2, object_numbers2 = d[key]
+            for key, (image_numbers2, object_numbers2) in d.items():
                 r = m.get_relationships(key[0], key[1], key[2], key[3])
                 ri1, ro1, ri2, ro2 = [
                     r[key]

@@ -16,7 +16,7 @@ def split_package(package):
     if match:
         return match.group(1), match.group(2).strip()
     else:
-        raise Exception("Could not split package name")
+        raise ValueError("Could not split package name")
 
 
 def conv_deps_nightly(toml_data: dict) -> dict:

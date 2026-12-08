@@ -5,8 +5,10 @@ import cellprofiler_core.pipeline
 
 class TestImagePlaneDetails(unittest.TestCase):
     def get_ipd(
-        self, url="http://nucleus.org", series=0, index=0, channel=0, metadata={}
+        self, url="http://nucleus.org", series=0, index=0, channel=0, metadata=None
     ):
+        if metadata is None:
+            metadata = {}
         d = cellprofiler_core.pipeline.J.make_map(**metadata)
         jipd = cellprofiler_core.pipeline.J.run_script(
             """

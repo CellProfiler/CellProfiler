@@ -618,15 +618,18 @@ desired.
             for index, group in enumerate(self.object_groups):
                 result += [group.name]
                 append_file_name = True
-                if is_object_group(group):
-                    if (not previous_group is None) and is_object_group(previous_group):
-                        #
-                        # Show the previous-group button if there was a previous
-                        # group and it was an object group
-                        #
-                        result += [group.previous_file]
-                        if group.previous_file.value:
-                            append_file_name = False
+                #
+                # Show the previous-group button if there was a previous
+                # group and it was an object group
+                #
+                if (
+                    is_object_group(group)
+                    and (previous_group is not None)
+                    and is_object_group(previous_group)
+                ):
+                    result += [group.previous_file]
+                    if group.previous_file.value:
+                        append_file_name = False
                 if append_file_name:
                     result += [group.wants_automatic_file_name]
                     if not group.wants_automatic_file_name:

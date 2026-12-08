@@ -21,7 +21,7 @@ def check_update(parent, force=False):
             "https://api.github.com/repos/cellprofiler/cellprofiler/releases/latest",
             timeout=0.25,
         )
-    except:
+    except Exception:
         response = False
         message = "CellProfiler was unable to connect to GitHub to check for updates"
     if response:

@@ -151,14 +151,11 @@ class TestZernike(unittest.TestCase):
 
     def test_02_03_random_objects_rotate(self):
         np.random.seed(0)
-        y, x = np.mgrid[-50:50, -50:50].astype(float) / 50
         min = int(50 / np.sqrt(2)) + 1
         max = 100 - min
         for points in range(4, 12):
             labels = np.zeros((101, 101), int)
             coords = np.random.uniform(low=min, high=max, size=(points, 2)).astype(int)
-            angles = np.array([np.arctan2(y[yi, xi], x[yi, xi]) for xi, yi in coords])
-            np.argsort(angles)
             for i in range(points - 1):
                 draw_line(labels, coords[i], coords[i + 1])
             draw_line(labels, coords[i], coords[0])
@@ -182,14 +179,11 @@ class TestZernike(unittest.TestCase):
 
     def test_03_03_random_objects_scale(self):
         np.random.seed(0)
-        y, x = np.mgrid[-20:20, -20:20].astype(float) / 20
         min = int(20 / np.sqrt(2)) + 1
         max = 40 - min
         for points in range(4, 12):
             labels = np.zeros((41, 41), int)
             coords = np.random.uniform(low=min, high=max, size=(points, 2)).astype(int)
-            angles = np.array([np.arctan2(y[yi, xi], x[yi, xi]) for xi, yi in coords])
-            np.argsort(angles)
             for i in range(points - 1):
                 draw_line(labels, coords[i], coords[i + 1])
             draw_line(labels, coords[i], coords[0])

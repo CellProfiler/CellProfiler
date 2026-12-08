@@ -7,9 +7,15 @@ ignore = [
     "FLY002", # static-join-to-f-string: prefer f-strings over "".join([...]) of literals
     "BLE001", # blind-except: disallow catching bare `Exception`
     "S110",   # try-except-pass: disallow `except: pass` without logging
+    "S112",   # try-except-continue: disallow `except: continue` without logging
     "SIM115", # open-file-with-context-handler: require `with` for open()
     "RUF012", # mutable-class-default: require `ClassVar` on mutable class attributes
 ]
+
+[lint.isort]
+# keep `from .x import (A as A, B as B)` re-exports in one statement instead of
+# splitting every aliased name into its own import
+combine-as-imports = true
 
 [lint.flake8-bugbear]
 # pydantic.Field(...) as a parameter default is the intended validate_call pattern,

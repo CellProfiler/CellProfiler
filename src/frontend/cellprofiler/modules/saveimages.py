@@ -916,7 +916,7 @@ to unexpected behavior like saving in the original input file directory. For saf
         if len(pathname) and not os.path.isdir(pathname) and make_dirs:
             try:
                 os.makedirs(pathname)
-            except:
+            except BaseException:
                 #
                 # On cluster, this can fail if the path was created by
                 # another process after this process found it did not exist.
@@ -930,7 +930,7 @@ to unexpected behavior like saving in the original input file directory. For saf
         if check_overwrite and os.path.isfile(result):
             try:
                 os.remove(result)
-            except:
+            except Exception:
                 LOGGER.error(f"Could not remove {result}")
         return result
 

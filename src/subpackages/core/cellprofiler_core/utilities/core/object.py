@@ -4,8 +4,6 @@ import numpy
 import skimage.color
 from cellprofiler_library.functions.object_processing import (
     crop_labels_and_image as _crop_labels_and_image,
-)
-from cellprofiler_library.functions.object_processing import (
     size_similarly as _size_similarly,
 )
 

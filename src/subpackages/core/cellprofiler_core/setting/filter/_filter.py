@@ -103,7 +103,7 @@ class Filter(_setting.Setting):
         try:
             tokens = self.parse()
             return tokens[0](x, *tokens[1:])
-        except:
+        except Exception:
             return False
 
     def parse(self):
@@ -264,9 +264,10 @@ class Filter(_setting.Setting):
         try:
             tokens = self.parse()
             for token in tokens:
-                if isinstance(token, list):
-                    if isinstance(token[2], RegexpFilterPredicate):
-                        re.compile(token[3])
+                if isinstance(token, list) and isinstance(
+                    token[2], RegexpFilterPredicate
+                ):
+                    re.compile(token[3])
         except Exception as e:
             raise ValidationError(str(e), self)
 

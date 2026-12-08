@@ -9,7 +9,6 @@ __choice_ids = []
 
 
 def get_choice_id(index):
-    global __choice_ids
     while len(__choice_ids) <= index:
         __choice_ids.append(wx.NewIdRef())
     return __choice_ids[index]
@@ -466,7 +465,6 @@ class MetadataControl(wx.Control):
         event.Skip()
 
     def hit_test(self, pos):
-        self.get_text(0, len(self.__tokens))
         dc = wx.ClientDC(self)
         dc.SetFont(self.Font)
         positions = self.get_positions(dc)

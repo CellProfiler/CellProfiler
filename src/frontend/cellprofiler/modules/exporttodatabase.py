@@ -87,7 +87,9 @@ import datetime
 import functools
 import hashlib
 import io
+import itertools
 import logging
+import operator
 import os
 import re
 
@@ -148,8 +150,6 @@ from packaging.version import Version
 from cellprofiler import __version__ as cellprofiler_version
 from cellprofiler.modules import _help
 from cellprofiler.modules._help import IO_FOLDER_CHOICE_HELP_TEXT
-import operator
-import itertools
 
 LOGGER = logging.getLogger(__name__)
 
@@ -352,7 +352,7 @@ def get_next_result(cursor):
     try:
         return next(cursor)
     except MySQLdb.Error as e:
-        raise Exception("Error retrieving next result from database: %s" % e)
+        raise RuntimeError("Error retrieving next result from database: %s" % e)
     except StopIteration:
         return None
 
@@ -643,7 +643,7 @@ file name. E.g., if an image is loaded from the path
 
         try:
             fqdn = socket.getfqdn()
-        except:
+        except Exception:
             fqdn = "127.0.0.1"
         default_prepend = ""
         if "broadinstitute" in fqdn.lower():  # Broad
@@ -2001,20 +2001,22 @@ available:
         ]
 
     def validate_module(self, pipeline):
-        if self.want_table_prefix.value:
-            if not re.match("^[A-Za-z][A-Za-z0-9_]+$", self.table_prefix.value):
-                raise ValidationError("Invalid table prefix", self.table_prefix)
+        if self.want_table_prefix.value and not re.match(
+            "^[A-Za-z][A-Za-z0-9_]+$", self.table_prefix.value
+        ):
+            raise ValidationError("Invalid table prefix", self.table_prefix)
 
         if self.db_type == DB_MYSQL:
             if not re.match("^[A-Za-z0-9_]+$", self.db_name.value):
                 raise ValidationError(
                     "The database name has invalid characters", self.db_name
                 )
-        elif self.db_type == DB_SQLITE:
-            if not re.match("^[A-Za-z0-9_].*$", self.sqlite_file.value):
-                raise ValidationError(
-                    "The sqlite file name has invalid characters", self.sqlite_file
-                )
+        elif self.db_type == DB_SQLITE and not re.match(
+            "^[A-Za-z0-9_].*$", self.sqlite_file.value
+        ):
+            raise ValidationError(
+                "The sqlite file name has invalid characters", self.sqlite_file
+            )
 
         if self.db_type == DB_MYSQL:
             if not re.match("^[A-Za-z0-9_].*$", self.db_host.value):
@@ -2033,21 +2035,26 @@ available:
                     "Please choose at least one object", self.objects_choice
                 )
 
-        if self.save_cpa_properties:
-            if self.properties_plate_metadata == NONE_CHOICE and (
+        if (
+            self.save_cpa_properties
+            and self.properties_plate_metadata == NONE_CHOICE
+            and (
                 self.properties_wants_filters.value
                 and self.create_filters_for_plates.value
-            ):
-                raise ValidationError(
-                    "You must specify the plate metadata",
-                    self.create_filters_for_plates,
-                )
+            )
+        ):
+            raise ValidationError(
+                "You must specify the plate metadata",
+                self.create_filters_for_plates,
+            )
 
-        if self.want_image_thumbnails:
-            if not self.thumbnail_image_names.get_selections():
-                raise ValidationError(
-                    "Please choose at least one image", self.thumbnail_image_names
-                )
+        if (
+            self.want_image_thumbnails
+            and not self.thumbnail_image_names.get_selections()
+        ):
+            raise ValidationError(
+                "Please choose at least one image", self.thumbnail_image_names
+            )
 
         if self.want_table_prefix:
             max_char = 64
@@ -2144,12 +2151,13 @@ available:
                             warning_string % "filter statement", group.filter_statement
                         )
 
-            if self.properties_class_table_name:
-                if not re.match("^[\\w]*$", self.properties_class_table_name.value):
-                    raise ValidationError(
-                        warning_string % "class table name",
-                        self.properties_class_table_name,
-                    )
+            if self.properties_class_table_name and not re.match(
+                "^[\\w]*$", self.properties_class_table_name.value
+            ):
+                raise ValidationError(
+                    warning_string % "class table name",
+                    self.properties_class_table_name,
+                )
 
         """Warn user re: objects that are not 1:1 (i.e., primary/secondary/tertiary) if creating a view"""
         if self.objects_choice != O_NONE and self.separate_object_tables in (
@@ -2322,7 +2330,7 @@ available:
                     try:
                         execute(self.cursor, "SELECT * FROM %s LIMIT 1" % table)
                         tables_that_exist.append(table)
-                    except:
+                    except Exception:
                         pass
                 if len(tables_that_exist) > 0:
                     if len(tables_that_exist) == 1:
@@ -2482,14 +2490,14 @@ available:
                     if self.auto_scale_thumbnail_intensities and pixels.dtype != bool:
                         pixels = (pixels - pixels.min()) / pixels.max()
                 else:
-                    raise Exception(
+                    raise ValueError(
                         'ExportToDatabase cannot write image thumbnails from images of type "%s".'
                         % (str(pixels.dtype))
                     )
                 if pixels.ndim == 2 or pixels.ndim == 3:
                     im = Image.fromarray((pixels * factor).astype("uint8"))
                 else:
-                    raise Exception(
+                    raise ValueError(
                         'ExportToDatabase only supports saving thumbnails of grayscale or 3-channel images. "%s" was neither.'
                         % name
                     )
@@ -2979,14 +2987,13 @@ available:
         #
         # Drop either the unified objects table or the view of it
         #
-        self.get_table_name(OBJECT)
         try:
             execute(
                 cursor,
                 "DROP TABLE IF EXISTS %s" % self.get_table_name(OBJECT),
                 return_result=False,
             )
-        except:
+        except Exception:
             # MySQL is fine if the table is a view, but not SQLite
             pass
         try:
@@ -2995,7 +3002,7 @@ available:
                 "DROP VIEW IF EXISTS %s" % self.get_table_name(OBJECT),
                 return_result=False,
             )
-        except:
+        except Exception:
             pass
 
         if self.objects_choice != O_NONE:
@@ -3089,8 +3096,6 @@ INSERT INTO %s (name) values ('%s')""" % (
         properties = self.get_property_file_text(workspace)
         for p in properties:
             for k, v in list(p.properties.items()):
-                if isinstance(v, str):
-                    v = v
                 statement = """
 INSERT INTO %s (experiment_id, object_name, field, value)
 SELECT MAX(experiment_id), '%s', '%s', '%s' FROM %s""" % (
@@ -3137,8 +3142,6 @@ CREATE TABLE %s (
             value = workspace.measurements.get_experiment_measurement(ftr)
 
             if column[2].startswith(COLTYPE_VARCHAR):
-                if isinstance(value, str):
-                    value = value
                 if self.db_type != DB_SQLITE:
                     value = MySQLdb._mysql.escape_string(value).decode()
                 else:
@@ -4027,7 +4030,7 @@ CREATE TABLE %s (
 
             self.connection.commit()
         except:
-            LOGGER.error("Failed to write measurements to database", exc_info=True)
+            LOGGER.exception("Failed to write measurements to database")
             self.connection.rollback()
             raise
 

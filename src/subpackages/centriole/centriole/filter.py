@@ -16,12 +16,12 @@ from . import _filter
 from .cpmorphology import (
     centers_of_labels,
     convex_hull_ijv,
+    fixup_scipy_ndimage_result as fix,
     get_line_pts,
     grey_dilation,
     grey_erosion,
     grey_reconstruction,
 )
-from .cpmorphology import fixup_scipy_ndimage_result as fix
 from .rankorder import rank_order
 from .smooth import smooth_with_function_and_mask
 
@@ -61,7 +61,6 @@ def stretch(image, mask=None):
             transformed_image = minval
         else:
             transformed_image = (significant_pixels - minval) / (maxval - minval)
-        image.copy()
         image[mask] = transformed_image
         return image
 
@@ -439,7 +438,6 @@ def canny(image, mask, sigma, low_threshold, high_threshold):
     c1 = magnitude[:, :-1][pts[:, 1:]]
     c2 = magnitude[1:, :-1][pts[:-1, 1:]]
     c_minus = c2 * w + c1 * (1.0 - w) <= m
-    np.logical_and(c_plus, c_minus)
     local_maxima[pts] = np.logical_and(c_plus, c_minus)
     # ----- 135 to 180 degrees ------
     # Mix anti-diagonal and anti-horizontal

@@ -26,7 +26,7 @@ class TestMode(unittest.TestCase):
         try:
             import timeit
 
-        except:
+        except Exception:
             pass
         else:
             setup = (

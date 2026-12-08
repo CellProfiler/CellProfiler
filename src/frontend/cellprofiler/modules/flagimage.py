@@ -206,7 +206,7 @@ measures image quality and flags inappropriate images before it runs
                 doc="""Add another measurement as a criteria.""",
             ),
         )
-        self.add_measurement(group, not not can_delete)
+        self.add_measurement(group, bool(can_delete))
         if can_delete:
             group.append(
                 "remover",
@@ -324,7 +324,7 @@ whose positive score is higher than the negative score.
                 rules = self.get_rules(group)
                 nclasses = len(rules.rules[0].weights[0])
                 return [str(i) for i in range(1, nclasses + 1)]
-            except:
+            except Exception:
                 return [str(i) for i in range(1, 3)]
 
         group.append(
@@ -561,7 +561,7 @@ image is not flagged.
                             % measurement_setting.rules_file_name.value,
                             measurement_setting.rules_file_name,
                         )
-                    except:
+                    except Exception:
                         raise ValidationError(
                             "Unable to load %s as a classifier file"
                             % measurement_setting.rules_file_name.value,

@@ -1,5 +1,6 @@
 """test_hdf5_dict - test the hdf5_dict module"""
 
+import itertools
 import os
 import random
 import string
@@ -11,7 +12,6 @@ import cellprofiler_core.utilities.hdf5_dict as H5DICT
 import h5py
 import numpy
 import numpy as np
-import itertools
 
 OBJECT_NAME = "objectname"
 FEATURE_NAME = "featurename"
@@ -242,7 +242,7 @@ class TestHDF5Dict(unittest.TestCase):
 
         self.hdf5_dict = H5DICT.HDF5Dict(self.temp_filename, mode="r")
         self.assertEqual(self.hdf5_dict[OBJECT_NAME, FEATURE_NAME, 1], "Hello")
-        with self.assertRaises(Exception):
+        with self.assertRaises(RuntimeError):
             self.hdf5_dict[OBJECT_NAME, FEATURE_NAME, 2] = "World"
 
     def test_04_02_reopen_with_write(self):

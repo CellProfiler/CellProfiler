@@ -37,7 +37,7 @@ def save_object_image_crops(
     save_dir,
     file_format="tiff8",
     nested_save=False,
-    save_names={"input_filename": None, "input_objects_name": None},
+    save_names=None,
     volumetric=False,
     channelstack=False,
 ):
@@ -48,6 +48,8 @@ def save_object_image_crops(
     If channelstack is True, a 2D multichannel input_image is saved as an
     ImageJ hyperstack with one plane per channel when saving as TIFF.
     """
+    if save_names is None:
+        save_names = {"input_filename": None, "input_objects_name": None}
     # Build save paths
     if nested_save:
         if not save_names["input_filename"] and not save_names["input_objects_name"]:
@@ -128,11 +130,13 @@ def save_object_masks(
     save_dir,
     file_format="tiff8",
     nested_save=False,
-    save_names={"input_filename": None, "input_objects_name": None},
+    save_names=None,
 ):
     """
     For a given object array, save objects as individual masks
     """
+    if save_names is None:
+        save_names = {"input_filename": None, "input_objects_name": None}
     # Build save paths
     if nested_save:
         if not save_names["input_filename"] and not save_names["input_objects_name"]:

@@ -177,7 +177,7 @@ def reload_modules():
     for m in pymodules:
         try:
             del sys.modules[m.__name__]
-        except:
+        except Exception:
             pass
     fill_modules()
     load_plugins(modules_only=True)

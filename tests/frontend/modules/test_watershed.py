@@ -369,13 +369,6 @@ def test_run_markers_declump_shape(
     else:
         factors = (downsample, downsample)
 
-    footprint = 8
-
-    if input_image.ndim == 3:
-        numpy.ones((footprint, footprint, footprint))
-    else:
-        numpy.ones((footprint, footprint))
-
     input_image = skimage.transform.downscale_local_mean(input_image, factors)
     markers_image = skimage.transform.downscale_local_mean(markers_image, factors)
     smoothed_input_image = skimage.filters.gaussian(input_image, sigma=gaussian_sigma)
@@ -487,18 +480,9 @@ def test_run_markers_declump_intensity(
     else:
         factors = (downsample, downsample)
 
-    footprint = 8
-
-    if input_image.ndim == 3:
-        numpy.ones((footprint, footprint, footprint))
-    else:
-        numpy.ones((footprint, footprint))
-
     input_image = skimage.transform.downscale_local_mean(input_image, factors)
     markers_image = skimage.transform.downscale_local_mean(markers_image, factors)
     intensity_image = skimage.transform.downscale_local_mean(intensity_image, factors)
-    smoothed_input_image = skimage.filters.gaussian(input_image, sigma=gaussian_sigma)
-    scipy.ndimage.distance_transform_edt(smoothed_input_image)
     watershed_input_image = 1 - intensity_image
     strel = getattr(skimage.morphology, structuring_element.casefold())(
         structuring_element_size

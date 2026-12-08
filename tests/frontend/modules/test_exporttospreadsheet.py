@@ -2490,7 +2490,7 @@ def test_basic_gct_check():
         try:
             os.remove(input_filename)
             os.remove(output_csv_filename)
-        except:
+        except Exception:
             print("Failed to clean up files")
 
 
@@ -2717,7 +2717,7 @@ def test_relationships_file(output_dir):
             if fd is not None:
                 fd.close()
             os.remove(path)
-        except:
+        except Exception:
             pass
 
 

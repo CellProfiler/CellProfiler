@@ -6,6 +6,7 @@ import gc
 import hashlib
 import io
 import logging
+import operator
 import os
 import random
 import re
@@ -47,9 +48,9 @@ from cellprofiler_core.analysis.request import (
     DisplayPostGroup,
     DisplayPostRun,
     ExceptionReport,
+    Interaction as InteractionRequest,
+    OmeroLogin as OmeroLoginRequest,
 )
-from cellprofiler_core.analysis.request import Interaction as InteractionRequest
-from cellprofiler_core.analysis.request import OmeroLogin as OmeroLoginRequest
 from cellprofiler_core.constants.measurement import (
     C_FILE_NAME,
     C_FRAME,
@@ -158,7 +159,6 @@ from cellprofiler.gui.htmldialog import HTMLDialog
 from cellprofiler.gui.pipelinelistview import EVT_PLV_VALID_STEP_COLUMN_CLICKED
 
 from .workspace_view import WorkspaceView
-import operator
 
 LOGGER = logging.getLogger(__name__)
 
@@ -979,7 +979,7 @@ class PipelineController:
                         proceed, _skip = dlg.Pulse(message)
                         if not proceed:
                             wx.MessageBox("You cancelled opening this project.")
-                            raise Exception("You cancelled opening this project.")
+                            raise RuntimeError("You cancelled opening this project.")
                         msg_len = dlg.GetTextExtent(message)[0]
                         if msg_len > dlg.longest_msg_len:
                             dlg.longest_msg_len = msg_len
@@ -1358,7 +1358,6 @@ class PipelineController:
         else:
             ftr = M_PIPELINE
         pipeline_text = m.get_experiment_measurement(ftr)
-        pipeline_text = pipeline_text
         self.__pipeline.load(io.StringIO(pipeline_text))
         return True
 
@@ -1810,7 +1809,7 @@ class PipelineController:
                     # The informative error is in args[1] for MySQL
                     #
                     error_msg = event.error.args[1]
-            except:
+            except Exception:
                 pass
             if error_msg is None:
                 if (
@@ -1996,9 +1995,11 @@ class PipelineController:
         elif event.GetId() == cellprofiler.gui.cpframe.ID_EDIT_REMOVE_FROM_FILE_LIST:
             if not self.__path_list_ctrl.has_selections():
                 event.Enable(False)
-        elif event.GetId() == cellprofiler.gui.cpframe.ID_EDIT_SHOW_FILE_LIST_IMAGE:
-            if not self.__path_list_ctrl.has_focus_item():
-                event.Enable(False)
+        elif (
+            event.GetId() == cellprofiler.gui.cpframe.ID_EDIT_SHOW_FILE_LIST_IMAGE
+            and not self.__path_list_ctrl.has_focus_item()
+        ):
+            event.Enable(False)
 
     def on_pathlist_browse_folder(self, event, default_dir=wx.EmptyString):
         """Handle request for browsing for pathlist folder"""
@@ -2264,9 +2265,11 @@ class PipelineController:
             interrupt = [False]
             message = ["Initializing"]
 
-            def fn(
-                filenames=filenames, interrupt=[True], message=["Default"], queue=queue
-            ):
+            def fn(filenames=filenames, interrupt=None, message=None, queue=queue):
+                if interrupt is None:
+                    interrupt = [True]
+                if message is None:
+                    message = ["Default"]
                 urls = []
                 if len(filenames) > 100 and os.path.exists(filenames[0]):
                     # If we have many files to process, it's faster to just scan the whole parent folder.
@@ -2287,8 +2290,10 @@ class PipelineController:
                                     queue.put(urls)
                                     urls = []
                             elif path.is_dir():
-                                for dirpath, dirnames, filenames in os.walk(path.path):
-                                    for filename in filenames:
+                                for dirpath, dirnames, walk_filenames in os.walk(
+                                    path.path
+                                ):
+                                    for filename in walk_filenames:
                                         if not interrupt or interrupt[0]:
                                             break
                                         path = os.path.join(dirpath, filename)
@@ -2389,7 +2394,7 @@ class PipelineController:
                     if not thread.is_alive():
                         try:
                             self.add_urls(queue.get(block=False))
-                        except:
+                        except Exception:
                             pass
                         break
                     keep_going = update_pulse(message[0])
@@ -2588,10 +2593,8 @@ class PipelineController:
                     if category not in d:
                         d[category] = []
                     d[category].append(module_name)
-            except:
-                LOGGER.error(
-                    "Unable to instantiate module %s.\n\n" % module_name, exc_info=True
-                )
+            except Exception:
+                LOGGER.exception("Unable to instantiate module %s.\n\n" % module_name)
 
         for category in sorted(d.keys()):
             sub_menu = wx.Menu()
@@ -3113,12 +3116,10 @@ class PipelineController:
             LOGGER.info("Progress %s", evt.counts)
             total_jobs = sum(evt.counts.values())
             completed = sum(
-                (
-                    evt.counts.get(status, 0)
-                    for status in (
-                        Runner.STATUS_DONE,
-                        Runner.STATUS_FINISHED_WAITING,
-                    )
+                evt.counts.get(status, 0)
+                for status in (
+                    Runner.STATUS_DONE,
+                    Runner.STATUS_FINISHED_WAITING,
                 )
             )
             wx.CallAfter(
@@ -3182,7 +3183,7 @@ class PipelineController:
             # exception in (prepare/post)_(run/group)
             wx.CallAfter(self.__on_pipeline_event, self.__pipeline, evt)
         else:
-            raise ValueError("Unknown event type %s %s" % (type(evt), evt))
+            raise TypeError("Unknown event type %s %s" % (type(evt), evt))
 
     def handle_analysis_feedback(self):
         """Process any pending exception or interaction requests from the
@@ -3214,7 +3215,6 @@ class PipelineController:
             self.interaction_pending = False
 
     def module_display_request(self, evt):
-        """ """
         assert wx.IsMainThread(), (
             "PipelineController.module_display_request() must be called from main thread!"
         )
@@ -3342,8 +3342,6 @@ class PipelineController:
 
         def remote_debug(evtlist=None):
             # choose a random string for verification
-            if evtlist is None:
-                evtlist = evtlist
             verification = "".join(
                 random.choice(string.ascii_letters) for x in range(5)
             )
@@ -3665,9 +3663,7 @@ class PipelineController:
             if get_telemetry():
                 self.sentry_pack_pipeline(module.module_name, module.module_num)
             else:
-                LOGGER.error(
-                    "Failed to run module %s", module.module_name, exc_info=True
-                )
+                LOGGER.exception("Failed to run module %s", module.module_name)
             event = RunException(instance, module)
             self.__pipeline.notify_listeners(event)
             self.__pipeline_list_view.select_one_module(module.module_num)

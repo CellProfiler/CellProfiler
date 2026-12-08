@@ -86,10 +86,10 @@ class ModuleSizer(wx.Sizer):
                 + self.calc_help_size()[0],
                 int(height),
             )
-        except:
+        except Exception:
             # This happens, hopefully transiently, on the Mac
             if not self.__printed_exception:
-                LOGGER.error("WX internal error detected", exc_info=True)
+                LOGGER.exception("WX internal error detected")
                 self.__printed_exception = True
             return wx.Size(0, 0)
 
@@ -225,7 +225,7 @@ class ModuleSizer(wx.Sizer):
                         item_location = panel.CalcScrolledPosition(item_location)
                         item.SetDimension(item_location, item_size)
                 height += self.get_row_height(i) + 2 * height_border
-        except:
+        except Exception:
             # This happens, hopefully transiently, on the Mac
             if not self.__printed_exception:
                 LOGGER.warning("Detected WX error", exc_info=True)

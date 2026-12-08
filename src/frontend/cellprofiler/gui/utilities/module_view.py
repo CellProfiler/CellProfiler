@@ -226,12 +226,12 @@ def validation_queue_handler():
                     request.module_num,
                     request.callback,
                 )
-            except:
+            except BaseException:
                 pass
             # Make sure this thread utilizes less than 1/2 of GIL clock
             wait_for = max(0.25, time.perf_counter() - start)
             time.sleep(wait_for)
-    except:
+    except BaseException:
         LOGGER.warning("Error in validation thread.", exc_info=True)
     LOGGER.info("Exiting the pipeline validation thread")
 

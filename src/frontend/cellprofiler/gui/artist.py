@@ -578,8 +578,6 @@ class CPImageArtist(matplotlib.artist.Artist):
                 shape[i] = max(shape[i], image.pixel_data.shape[i])
         if any(x == 0 for x in shape):
             return
-        self.get_border_count()
-
         vl = self.axes.viewLim
         view_xmin = int(max(0, min(vl.x0, vl.x1) - self.filterrad))
         view_ymin = int(max(0, min(vl.y0, vl.y1) - self.filterrad))
@@ -732,15 +730,12 @@ class CPImageArtist(matplotlib.artist.Artist):
         # im = matplotlib.image.fromarray(target[:, :, :3], 0)
         # im.is_grayscale = False
         # im.set_interpolation(self.mp_interpolation)
-        fc = matplotlib.rcParams["axes.facecolor"]
-        matplotlib.colors.colorConverter.to_rgba(fc, 0)
         # im.set_bg(*bg)
 
         # image input dimensions
         # im.reset_matrix()
 
         # the viewport translation in the X direction
-        view_xmin - min(vl.x0, vl.x1) - 0.5
 
         #
         # the viewport translation in the Y direction

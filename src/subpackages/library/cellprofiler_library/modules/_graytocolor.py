@@ -17,7 +17,7 @@ def gray_to_color(
     color_array: list[tuple[int, int, int]] | None = None,
     weight_array: list[float] | None = None,
     adjustment_factor_array: list[float] | None = None,
-    intensities: list[tuple[float, ...]] = [
+    intensities: list[tuple[float, ...]] = [  # noqa: B006
         (1.0, 0.0, 0.0),
         (0.0, 1.0, 0.0),
         (0.0, 0.0, 1.0),

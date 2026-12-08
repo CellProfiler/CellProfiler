@@ -558,7 +558,7 @@ class CPFrame(wx.Frame):
             return
         try:
             self.__workspace.measurements.flush()
-        except:
+        except BaseException:
             LOGGER.warning(
                 "Failed to flush temporary measurements file during close",
                 exc_info=True,
@@ -568,24 +568,24 @@ class CPFrame(wx.Frame):
 
             for reader in ALL_READERS.values():
                 reader.clear_cached_readers()
-        except:
+        except BaseException:
             LOGGER.warning(
                 "Failed to clear reader cache during close",
                 exc_info=True,
             )
         try:
             self.__preferences_view.close()
-        except:
+        except BaseException:
             LOGGER.warning("Failed during close", exc_info=True)
 
         try:
             self.pipeline_controller.on_close()
-        except:
+        except BaseException:
             LOGGER.warning("Failed to close the pipeline controller", exc_info=True)
 
         try:
             stop_validation_queue_thread()
-        except:
+        except BaseException:
             LOGGER.warning("Failed to stop pipeline validation thread", exc_info=True)
         wx.GetApp().ExitMainLoop()
 
@@ -1095,7 +1095,7 @@ class CPFrame(wx.Frame):
     def __on_widget_inspector(evt):
         try:
             wx.lib.inspection.InspectionTool().Show()
-        except:
+        except Exception:
             wx.MessageBox("Inspection tool is not available on this platform")
 
     @staticmethod

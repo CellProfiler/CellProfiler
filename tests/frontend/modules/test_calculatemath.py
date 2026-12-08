@@ -336,7 +336,7 @@ def test_none_operation():
     )
     assert not measurements.has_feature("Image", MATH_OUTPUT_MEASUREMENTS)
     # There should be only one operand and a measurement for that operand only
-    assert len(OBJECT), 1
+    assert not measurements.has_feature(OBJECT[1], MATH_OUTPUT_MEASUREMENTS)
     assert measurements.has_feature(OBJECT[0], MATH_OUTPUT_MEASUREMENTS)
     # Check the operation result
     data = measurements.get_current_measurement(OBJECT[0], MATH_OUTPUT_MEASUREMENTS)
@@ -373,7 +373,6 @@ def test_img_919():
 
 def test_img_1566():
     """Regression test: different numbers of objects"""
-    numpy.random.RandomState(1566)
     o0 = [
         numpy.array([1, 2, 3, 4, 5]),
         numpy.array([1, 1, 2, 2, 3]),

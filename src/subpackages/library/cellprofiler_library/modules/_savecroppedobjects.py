@@ -8,10 +8,12 @@ def savecroppedobjects(
     input_image=None,
     file_format="tiff8",
     nested_save=False,
-    save_names={"input_filename": None, "input_objects_name": None},
+    save_names=None,
     volumetric=False,
     channelstack=False,
 ):
+    if save_names is None:
+        save_names = {"input_filename": None, "input_objects_name": None}
     if export_as.casefold() in ("image", "images"):
         filenames = save_object_image_crops(
             input_image=input_image,

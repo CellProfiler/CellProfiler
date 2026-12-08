@@ -78,10 +78,10 @@ def close_all_on_exec():
 
     try:
         maxfd = os.sysconf("SC_OPEN_MAX")
-    except:
+    except Exception:
         maxfd = 256
     for fd in range(3, maxfd):
         try:
             fcntl.fcntl(fd, fcntl.FD_CLOEXEC)
-        except:
+        except Exception:
             pass

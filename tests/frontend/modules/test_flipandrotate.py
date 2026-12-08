@@ -228,7 +228,7 @@ def test_rotate_coordinates():
         RotationCoordinateAlignmnet.VERTICALLY,
     ):
 
-        def fn(module):
+        def fn(module, option=option):
             assert isinstance(module, cellprofiler.modules.flipandrotate.FlipAndRotate)
             module.flip_choice.value = FlipDirection.NONE
             module.rotate_choice.value = RotateMethod.COORDINATES
@@ -308,10 +308,8 @@ def test_crop():
             module.angle.value = angle
             module.wants_crop.value = False
 
-        output_image, angle = run_module(image, fn=fn)
+        _output_image, angle = run_module(image, fn=fn)
         assert isinstance(crop_output_image, cellprofiler_core.image.Image)
-        pixel_data = output_image.pixel_data
-        (numpy.array(pixel_data.shape) - numpy.array(image.shape)) / 2
         # pixel_data = pixel_data[
         #     slop[0] : image.shape[0] + slop[0], slop[1] : image.shape[1] + slop[1]
         # ]

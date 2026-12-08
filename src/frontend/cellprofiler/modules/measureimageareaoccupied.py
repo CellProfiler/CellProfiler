@@ -43,6 +43,9 @@ Measurements made by this module
    regions.
 """
 
+import functools
+import operator
+
 import numpy
 from cellprofiler_core.constants.measurement import COLTYPE_FLOAT
 from cellprofiler_core.module import Module
@@ -64,8 +67,6 @@ from cellprofiler_library.opts.measureimageareaoccupied import (
     MeasurementType,
     Target,
 )
-import functools
-import operator
 
 # The number of settings per image or object group
 IMAGE_SETTING_COUNT = 1
@@ -348,7 +349,6 @@ Select the previously identified objects you would like to measure.""",
 
             variable_revision_number = 4
         if variable_revision_number == 4:
-            setting_values[0]
             setting_values = setting_values[1:]
             images_set = set()
             objects_set = set()

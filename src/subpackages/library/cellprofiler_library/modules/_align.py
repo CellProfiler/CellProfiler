@@ -57,14 +57,14 @@ def align_images(
     crop_mode: Annotated[CropMode, Field(description="Crop mode")],
     additional_images: Annotated[
         list[Image2D], Field(description="List of additonal images to align")
-    ] = [],
+    ] = [],  # noqa: B006
     additional_image_masks: Annotated[
         list[Image2DMask], Field(description="List of image masks for additonal images")
-    ] = [],
+    ] = [],  # noqa: B006
     additional_image_alignments: Annotated[
         list[AdditionalAlignmentChoice],
         Field(description="List of alignment types for additonal images"),
-    ] = [],
+    ] = [],  # noqa: B006
     input_image_names: Annotated[
         list[str] | None,
         Field(

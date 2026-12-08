@@ -273,17 +273,15 @@ class Worker:
                         abort = True
                     except Exception:
                         try:
-                            LOGGER.error("Error in pipeline", exc_info=True)
+                            LOGGER.exception("Error in pipeline")
                             if (
                                 self.handle_exception(image_set_number=image_set_number)
                                 == ED_STOP
                             ):
                                 abort = True
                                 break
-                        except:
-                            LOGGER.error(
-                                "Error in handling of pipeline exception", exc_info=True
-                            )
+                        except BaseException:
+                            LOGGER.exception("Error in handling of pipeline exception")
                             # this is bad.  We can't handle nested exceptions
                             # remotely so we just fail on this run.
                             abort = True
@@ -337,7 +335,7 @@ class Worker:
             raise
 
         except Exception:
-            LOGGER.error("Error in worker", exc_info=True)
+            LOGGER.exception("Error in worker")
             if self.handle_exception() == ED_STOP:
                 raise CancelledException("Cancelling after user-requested stop")
         finally:
@@ -494,7 +492,7 @@ class Worker:
         report_socket = self.context.socket(zmq.REQ)
         try:
             report_socket.connect(self.work_request_address)
-        except:
+        except Exception:
             return ED_STOP  # nothing to do but give up
         try:
             req = ExceptionReport(

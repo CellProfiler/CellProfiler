@@ -249,7 +249,7 @@ def identifyprimaryobjects(
             labeled_image, min_size, max_size, return_only_small=True
         )
     else:
-        labeled_image, small_removed_labels = labeled_image, labeled_image.copy()
+        small_removed_labels = labeled_image.copy()
 
     size_excluded_labeled_image[labeled_image > 0] = 0
 

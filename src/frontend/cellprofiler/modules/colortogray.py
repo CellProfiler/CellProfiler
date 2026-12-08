@@ -26,6 +26,8 @@ See also
 See also **GrayToColor**.
 """
 
+import functools
+import operator
 import re
 
 import numpy
@@ -47,8 +49,6 @@ from cellprofiler_library.opts.colortogray import (
     ConversionMethod,
     ImageChannelType,
 )
-import functools
-import operator
 
 SLOT_CHANNEL_COUNT = 19
 SLOT_FIXED_COUNT = 20

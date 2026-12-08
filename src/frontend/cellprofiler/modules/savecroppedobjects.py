@@ -15,8 +15,9 @@ depending on whether the user wants to save cropped **Images** or **Masks**:
   value 1 and all other pixels in the image are assigned the value 0. The dimensions of each output 
   image are the same for all objects and match the original image used when generating the objects. 
 
-**Note**: Multi-channel color images will be represented as 3-channel RGB images when saved with this module 
-(not available in 3D mode).
+**Note**: Multi-channel color images will be represented as 3-channel RGB images when saved with this module
+(not available in 3D mode). Multichannel images created as Stacks in **GrayToColor** are saved as ImageJ
+hyperstacks with one plane per channel when saved as TIFF.
 
 The filename for an exported image is formatted in one of two ways. 
 By default, when the *Prefix saved crop image name with input image name* option is enabled, the format is
@@ -200,9 +201,12 @@ a folder named after the input objects.
 
         if self.export_option == SAVE_PER_OBJECT:
             images = workspace.image_set
-            x = images.get_image(self.image_name.value).pixel_data
+            image = images.get_image(self.image_name.value)
+            x = image.pixel_data
+            channelstack = image.channelstack
         else:
             x = None
+            channelstack = False
 
         # Translate GUI string settings to library
         exp_options = {
@@ -219,7 +223,8 @@ a folder named after the input objects.
             file_format=exp_options[self.file_format.value],
             nested_save=self.nested_save.value,
             save_names = {"input_filename": input_filename, "input_objects_name": input_objects_name},
-            volumetric=input_volumetric
+            volumetric=input_volumetric,
+            channelstack=channelstack,
         )
 
         if self.show_window:

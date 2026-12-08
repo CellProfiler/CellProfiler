@@ -188,16 +188,20 @@ slices.""".format(**
     def prepare_group(self, workspace, grouping, image_numbers):
         """Reset the aggregate image at the start of group processing"""
         if len(image_numbers) > 0:
-            provider = ImageProvider.create(
-                self.projection_image_name.value,
-                self.projection_type.value,
-                self.frequency.value,
-            )
-            provider.save_state(self.get_dictionary())
+            self._new_provider().save_state(self.get_dictionary())
         return True
 
+    def _new_provider(self):
+        return ImageProvider.create(
+            self.projection_image_name.value,
+            self.projection_type.value,
+            self.frequency.value,
+        )
+
     def run(self, workspace):
-        provider = ImageProvider.restore_from_state(self.get_dictionary())
+        state = self.get_dictionary()
+        # A fresh module can reach run before group preparation in test mode.
+        provider = ImageProvider.restore_from_state(state) if state else self._new_provider()
         workspace.image_set.add_provider(provider)
         image = workspace.image_set.get_image(self.image_name.value)
         pixels = image.pixel_data
@@ -223,9 +227,11 @@ slices.""".format(**
         happen if the image set didn't reach this module.
         """
         image_set = workspace.image_set
-        if self.projection_image_name.value not in image_set.names:
-            provider = ImageProvider.restore_from_state(self.get_dictionary())
-            image_set.add_provider(provider)
+        state = self.get_dictionary()
+        if state and self.projection_image_name.value not in image_set.names:
+            provider = ImageProvider.restore_from_state(state)
+            if provider.has_image:
+                image_set.add_provider(provider)
 
     def display(self, workspace, figure):
         pixels = workspace.display_data.pixels

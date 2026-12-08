@@ -16,8 +16,8 @@ import scipy.ndimage
 ##################################
 
 # Reference
-# 
-# If you're using a technique or method that's used in this module 
+#
+# If you're using a technique or method that's used in this module
 # and has a publication attached to it, please include the paper link below.
 # Otherwise, remove the line below and remove the "References" section from __doc__.
 #
@@ -169,14 +169,17 @@ class MeasurementTemplate(Module):
     #
     # Citation
     #
-    # If you're using a technique or method that's used in this module 
+    # If you're using a technique or method that's used in this module
     # and has a publication attached to it, please include the paper link below.
     # Edit accordingly and add the link for the paper as "https://doi.org/XXXX".
-    # If no citation is necessary, remove the "doi" dictionary below. 
+    # If no citation is necessary, remove the "doi" dictionary below.
     #
 
-    doi = {"Please cite the following when using ImageTemplate:": 'https://doi.org/10.1016/1047-3203(90)90014-M', 
-           "If you're also using specific technique X, cite:": 'https://doi.org/10.1016/1047-3203(90)90014-M'}
+    doi = {
+        "Please cite the following when using ImageTemplate:": "https://doi.org/10.1016/1047-3203(90)90014-M",
+        "If you're also using specific technique X, cite:": "https://doi.org/10.1016/1047-3203(90)90014-M",
+    }
+
     #
     # "create_settings" is where you declare the user interface elements
     # (the "settings") which the user will use to customize your module.
@@ -578,7 +581,11 @@ radial degree you enter here.
         input_object_name = self.input_object_name.value
 
         return [
-            (input_object_name, self.get_measurement_name(n, m), COLTYPE_FLOAT,)
+            (
+                input_object_name,
+                self.get_measurement_name(n, m),
+                COLTYPE_FLOAT,
+            )
             for n, m in self.get_zernike_indexes(True)
         ]
 

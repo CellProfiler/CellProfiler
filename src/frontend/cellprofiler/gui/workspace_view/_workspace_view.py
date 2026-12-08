@@ -277,9 +277,12 @@ class WorkspaceView:
         row = len(rows) + 1
         if row_class == WorkspaceViewObjectsRow:
             color = (
-                get_primary_outline_color() if row == 1
-                else get_secondary_outline_color() if row == 2
-                else get_tertiary_outline_color() if row == 3
+                get_primary_outline_color()
+                if row == 1
+                else get_secondary_outline_color()
+                if row == 2
+                else get_tertiary_outline_color()
+                if row == 3
                 else wx.WHITE
             )
         else:
@@ -367,7 +370,8 @@ class WorkspaceView:
             flag=wx.ALIGN_CENTER_HORIZONTAL | wx.ALIGN_TOP,
         )
         row.remove_button.Bind(
-            wx.EVT_BUTTON, lambda event: self.remove_measurement_row(row, row.remove_button)
+            wx.EVT_BUTTON,
+            lambda event: self.remove_measurement_row(row, row.remove_button),
         )
         if not can_delete:
             row.remove_button.Hide()
@@ -382,12 +386,12 @@ class WorkspaceView:
             for ii in range(idx, len(self.measurement_rows)):
                 m_row = self.measurement_rows[ii]
                 for j, control in enumerate(
-                        (
-                                m_row.choice_panel,
-                                m_row.font_button,
-                                m_row.show_ctrl,
-                                m_row.remove_button,
-                        )
+                    (
+                        m_row.choice_panel,
+                        m_row.font_button,
+                        m_row.show_ctrl,
+                        m_row.remove_button,
+                    )
                 ):
                     self.m_grid.SetItemPosition(control, (ii + 1, j))
             self.layout()
@@ -466,7 +470,10 @@ class WorkspaceView:
                 continue
 
             value = m[object_name, feature]
-            if object_name in (IMAGE, EXPERIMENT,):
+            if object_name in (
+                IMAGE,
+                EXPERIMENT,
+            ):
                 if isinstance(value, int):
                     fmt = "%s: %d"
                 elif isinstance(value, float):
@@ -479,7 +486,10 @@ class WorkspaceView:
                     if any(
                         [
                             not m.has_feature(object_name, lf)
-                            for lf in (M_LOCATION_CENTER_X, M_LOCATION_CENTER_Y,)
+                            for lf in (
+                                M_LOCATION_CENTER_X,
+                                M_LOCATION_CENTER_Y,
+                            )
                         ]
                     ):
                         continue
@@ -494,7 +504,10 @@ class WorkspaceView:
             measurement_rows = [vr[1] for vr in value_rows]
             x, y = [
                 m[object_name, ftr]
-                for ftr in (M_LOCATION_CENTER_X, M_LOCATION_CENTER_Y,)
+                for ftr in (
+                    M_LOCATION_CENTER_X,
+                    M_LOCATION_CENTER_Y,
+                )
             ]
             for i in range(len(x)):
                 xi, yi = x[i], y[i]
@@ -502,7 +515,9 @@ class WorkspaceView:
                     continue
                 height = 0
                 for j, measurement_row in enumerate(measurement_rows):
-                    if len(values[j]) <= i or (not isinstance(values[j][i], str) and numpy.isnan(values[j][i])):
+                    if len(values[j]) <= i or (
+                        not isinstance(values[j][i], str) and numpy.isnan(values[j][i])
+                    ):
                         continue
                     value = values[j][i]
                     font = measurement_row.font

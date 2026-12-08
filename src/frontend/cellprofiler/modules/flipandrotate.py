@@ -29,20 +29,36 @@ from cellprofiler_core.setting import Coordinates
 from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.subscriber import ImageSubscriber
 from cellprofiler_core.setting.text import ImageName, Float
-from cellprofiler_library.modules._flipandrotate import flip_and_rotate, flip_image, rotate_image
-from cellprofiler_library.opts.flipandrotate import RotateMethod, D_ANGLE, M_ROTATION_CATEGORY, M_ROTATION_F, FLIP_ALL, ROTATE_ALL, C_ALL
+from cellprofiler_library.modules._flipandrotate import (
+    flip_and_rotate,
+    flip_image,
+    rotate_image,
+)
+from cellprofiler_library.opts.flipandrotate import (
+    RotateMethod,
+    D_ANGLE,
+    M_ROTATION_CATEGORY,
+    M_ROTATION_F,
+    FLIP_ALL,
+    ROTATE_ALL,
+    C_ALL,
+)
 
 
 class GUIRotateMethod(str, Enum):
     MOUSE = "Use mouse"
 
+
 GUI_ROTATE_ALL = ROTATE_ALL + [GUIRotateMethod.MOUSE]
+
 
 class RotationCycle(str, Enum):
     INDIVIDUALLY = "Individually"
     ONCE = "Only Once"
 
+
 IO_ALL = [RotationCycle.INDIVIDUALLY, RotationCycle.ONCE]
+
 
 class FlipAndRotate(Module):
     category = "Image Processing"
@@ -86,13 +102,13 @@ Select how the image is to be flipped.""",
    dragging with the mouse, then release the mouse button. Press the
    *Done* button on the image after rotating the image appropriately.
 """.format(
-    **{
-        "ROTATE_NONE": RotateMethod.NONE.value,
-        "ROTATE_ANGLE": RotateMethod.ANGLE.value,
-        "ROTATE_COORDINATES": RotateMethod.COORDINATES.value,
-        "ROTATE_MOUSE": GUIRotateMethod.MOUSE.value,
-    }
-),
+                **{
+                    "ROTATE_NONE": RotateMethod.NONE.value,
+                    "ROTATE_ANGLE": RotateMethod.ANGLE.value,
+                    "ROTATE_COORDINATES": RotateMethod.COORDINATES.value,
+                    "ROTATE_MOUSE": GUIRotateMethod.MOUSE.value,
+                }
+            ),
         )
 
         self.wants_crop = Binary(
@@ -122,12 +138,12 @@ calculated.
 -  *{IO_INDIVIDUALLY}:* Determine the amount of rotation for each image individually, e.g., for each cycle.
 -  *{IO_ONCE}:* Define the rotation only once (on the first image), then apply it to all images.
 """.format(
-    **{
-        "ROTATE_MOUSE": GUIRotateMethod.MOUSE.value,
-        "IO_INDIVIDUALLY": RotationCycle.INDIVIDUALLY.value,
-        "IO_ONCE": RotationCycle.ONCE.value,
-    }
-),
+                **{
+                    "ROTATE_MOUSE": GUIRotateMethod.MOUSE.value,
+                    "IO_INDIVIDUALLY": RotationCycle.INDIVIDUALLY.value,
+                    "IO_ONCE": RotationCycle.ONCE.value,
+                }
+            ),
         )
 
         self.first_pixel = Coordinates(
@@ -139,9 +155,7 @@ calculated.
 After rotation, if the specified points are aligned horizontally, this point on the image will be positioned to the
 left of the other point. If the specified points are aligned vertically, this point of the image will be positioned
 above the other point.
-""".format(
-                **{"ROTATE_COORDINATES": RotateMethod.COORDINATES.value}
-            ),
+""".format(**{"ROTATE_COORDINATES": RotateMethod.COORDINATES.value}),
         )
 
         self.second_pixel = Coordinates(
@@ -153,9 +167,7 @@ above the other point.
 After rotation, if the specified points are aligned horizontally, this point on the image will be positioned to the
 right of the other point. If the specified points are aligned vertically, this point of the image will be positioned
 below the other point.
-""".format(
-                **{"ROTATE_COORDINATES": RotateMethod.COORDINATES.value}
-            ),
+""".format(**{"ROTATE_COORDINATES": RotateMethod.COORDINATES.value}),
         )
 
         self.horiz_or_vert = Choice(
@@ -166,8 +178,8 @@ below the other point.
 
 Specify whether you would like the coordinate points that you entered to
 be horizontally or vertically aligned after the rotation is complete.""".format(
-    **{"ROTATE_COORDINATES": RotateMethod.COORDINATES.value}
-),
+                **{"ROTATE_COORDINATES": RotateMethod.COORDINATES.value}
+            ),
         )
 
         self.angle = Float(
@@ -178,9 +190,7 @@ be horizontally or vertically aligned after the rotation is complete.""".format(
 
 Enter the angle you would like to rotate the image. This setting is in
 degrees, with positive angles corresponding to counterclockwise and
-negative as clockwise.""".format(
-    **{"ROTATE_ANGLE": RotateMethod.ANGLE.value}
-),
+negative as clockwise.""".format(**{"ROTATE_ANGLE": RotateMethod.ANGLE.value}),
         )
 
     def settings(self):
@@ -225,7 +235,10 @@ negative as clockwise.""".format(
 
     def prepare_group(self, workspace, grouping, image_numbers):
         """Initialize the angle if appropriate"""
-        if self.rotate_choice == GUIRotateMethod.MOUSE and self.how_often == RotationCycle.ONCE:
+        if (
+            self.rotate_choice == GUIRotateMethod.MOUSE
+            and self.how_often == RotationCycle.ONCE
+        ):
             self.get_dictionary(workspace.image_set_list)[D_ANGLE] = None
 
     def run(self, workspace):
@@ -234,18 +247,21 @@ negative as clockwise.""".format(
         pixel_data = image.pixel_data.copy()
         mask = image.mask
 
-
         ######
         rotate_angle = self.angle.value
         state_dict_for_mouse_mode = self.get_dictionary()
         mouse_mode_cycle = self.how_often.value
-        
+
         if self.rotate_choice == GUIRotateMethod.MOUSE:
             # perform flip and rotate separately
             pixel_data, mask = flip_image(pixel_data, mask, self.flip_choice.value)
             # state_dict_for_mouse_mode = self.get_dictionary()
-            assert state_dict_for_mouse_mode is not None, "state_dict_for_mouse_mode must be provided for rotate_choice == GUIRotateMethod.MOUSE"
-            assert mouse_mode_cycle is not None, "mouse_mode_cycle must be provided for rotate_choice == GUIRotateMethod.MOUSE"
+            assert state_dict_for_mouse_mode is not None, (
+                "state_dict_for_mouse_mode must be provided for rotate_choice == GUIRotateMethod.MOUSE"
+            )
+            assert mouse_mode_cycle is not None, (
+                "mouse_mode_cycle must be provided for rotate_choice == GUIRotateMethod.MOUSE"
+            )
             if (
                 mouse_mode_cycle == RotationCycle.ONCE
                 and D_ANGLE in state_dict_for_mouse_mode
@@ -254,8 +270,8 @@ negative as clockwise.""".format(
                 angle = state_dict_for_mouse_mode[D_ANGLE]
             else:
                 angle = workspace.interaction_request(
-                self, pixel_data, workspace.measurements.image_set_number
-            )
+                    self, pixel_data, workspace.measurements.image_set_number
+                )
             if mouse_mode_cycle == RotationCycle.ONCE:
                 state_dict_for_mouse_mode[D_ANGLE] = angle
             pixel_data, mask, crop, angle = rotate_image(
@@ -271,13 +287,13 @@ negative as clockwise.""".format(
 
         else:
             pixel_data, mask, crop, angle = flip_and_rotate(
-                pixel_data, 
-                mask, 
-                self.flip_choice.value, 
-                self.rotate_choice.value, 
-                rotate_angle, 
+                pixel_data,
+                mask,
+                self.flip_choice.value,
+                self.rotate_choice.value,
+                rotate_angle,
                 (self.first_pixel.x, self.first_pixel.y),
-                (self.second_pixel.x, self.second_pixel.y), 
+                (self.second_pixel.x, self.second_pixel.y),
                 self.horiz_or_vert,
                 wants_crop=self.wants_crop.value,
             )

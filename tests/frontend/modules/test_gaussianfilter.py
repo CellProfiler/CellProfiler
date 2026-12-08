@@ -20,6 +20,8 @@ def test_run(image, module, image_set, workspace):
     else:
         channel_axis = None
 
-    desired = skimage.filters.gaussian(image=image.pixel_data, sigma=1, channel_axis=channel_axis)
+    desired = skimage.filters.gaussian(
+        image=image.pixel_data, sigma=1, channel_axis=channel_axis
+    )
 
     numpy.testing.assert_array_almost_equal(actual.pixel_data, desired)

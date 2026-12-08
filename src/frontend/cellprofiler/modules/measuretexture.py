@@ -148,7 +148,7 @@ References
         ),
         "MEASURE_TEXTURE_3D_INFO2": cellprofiler.gui.help.content.image_resource(
             "Measure_texture_3D_correspondences_2.png"
-        )
+        ),
     }
 )
 
@@ -169,8 +169,17 @@ from cellprofiler_core.setting.subscriber import (
 )
 from cellprofiler_core.setting.text import Integer
 from cellprofiler_core.utilities.core.object import size_similarly
-from cellprofiler_library.opts.measuretexture import MeasurementTarget, TEXTURE, F_HARALICK
-from cellprofiler_library.modules._measuretexture import MeasureTextureStatistics, measure_image_texture, measure_object_texture
+from cellprofiler_library.opts.measuretexture import (
+    MeasurementTarget,
+    TEXTURE,
+    F_HARALICK,
+)
+from cellprofiler_library.modules._measuretexture import (
+    MeasureTextureStatistics,
+    measure_image_texture,
+    measure_object_texture,
+)
+
 
 class MeasureTexture(Module):
     module_name = "MeasureTexture"
@@ -244,7 +253,11 @@ class MeasureTexture(Module):
 
         self.images_or_objects = Choice(
             "Measure whole images or objects?",
-            [MeasurementTarget.IMAGES.value, MeasurementTarget.OBJECTS.value, MeasurementTarget.BOTH.value],
+            [
+                MeasurementTarget.IMAGES.value,
+                MeasurementTarget.OBJECTS.value,
+                MeasurementTarget.BOTH.value,
+            ],
             value=MeasurementTarget.BOTH.value,
             doc="""\
 This setting determines whether the module computes image-wide
@@ -256,7 +269,11 @@ measurements, per-object measurements or both.
    on a per-object basis only.
 -  *{IO_BOTH}:* Select to make both image and object measurements.
 """.format(
-                **{"IO_IMAGES": MeasurementTarget.IMAGES.value, "IO_OBJECTS": MeasurementTarget.OBJECTS.value, "IO_BOTH": MeasurementTarget.BOTH.value}
+                **{
+                    "IO_IMAGES": MeasurementTarget.IMAGES.value,
+                    "IO_OBJECTS": MeasurementTarget.OBJECTS.value,
+                    "IO_BOTH": MeasurementTarget.BOTH.value,
+                }
             ),
         )
 
@@ -305,10 +322,16 @@ measurements, per-object measurements or both.
         return visible_settings
 
     def wants_image_measurements(self):
-        return self.images_or_objects in (MeasurementTarget.IMAGES.value, MeasurementTarget.BOTH.value)
+        return self.images_or_objects in (
+            MeasurementTarget.IMAGES.value,
+            MeasurementTarget.BOTH.value,
+        )
 
     def wants_object_measurements(self):
-        return self.images_or_objects in (MeasurementTarget.OBJECTS.value, MeasurementTarget.BOTH.value)
+        return self.images_or_objects in (
+            MeasurementTarget.OBJECTS.value,
+            MeasurementTarget.BOTH.value,
+        )
 
     def add_scale(self, removable=True):
         """
@@ -415,7 +438,9 @@ measured and will result in a undefined value in the output file.
     ):
         def format_measurement(scale_group):
             return [
-                "{:d}_{:02d}_{:d}".format(scale_group.scale.value, angle,self.gray_levels.value)
+                "{:d}_{:02d}_{:d}".format(
+                    scale_group.scale.value, angle, self.gray_levels.value
+                )
                 for angle in range(13 if pipeline.volumetric() else 4)
             ]
 
@@ -497,7 +522,9 @@ measured and will result in a undefined value in the output file.
                 scale = scale_group.scale.value
 
                 if self.wants_image_measurements():
-                    statistics += self.run_image(image_name, scale, workspace, self.show_window)
+                    statistics += self.run_image(
+                        image_name, scale, workspace, self.show_window
+                    )
 
                 if self.wants_object_measurements():
                     for object_name in self.objects_list.value:
@@ -522,7 +549,9 @@ measured and will result in a undefined value in the output file.
             title=helptext,
         )
 
-    def run_one(self, image_name, object_name, scale, workspace, calculate_statistics=False) -> MeasureTextureStatistics:
+    def run_one(
+        self, image_name, object_name, scale, workspace, calculate_statistics=False
+    ) -> MeasureTextureStatistics:
         image = workspace.image_set.get_image(image_name, must_be_grayscale=True)
 
         objects = workspace.get_objects(object_name)
@@ -547,16 +576,16 @@ measured and will result in a undefined value in the output file.
                     mask = m1
 
         res = measure_object_texture(
-            object_name, 
+            object_name,
             labels,
-            image_name, 
+            image_name,
             pixel_data,
             mask if image.has_mask else None,
             int(self.gray_levels.value),
             objects.indices,
-            scale, 
+            scale,
             objects.volumetric,
-            return_visualization_data=calculate_statistics
+            return_visualization_data=calculate_statistics,
         )
 
         if calculate_statistics:
@@ -565,17 +594,16 @@ measured and will result in a undefined value in the output file.
         else:
             lib_measurements = res
             lib_stats: MeasureTextureStatistics = []
-        
+
         # Unpack measurements
         for feature_name, value in lib_measurements.image.items():
             workspace.measurements.add_image_measurement(feature_name, value)
-            
+
         for obj, features in lib_measurements.objects.items():
             for feature_name, val in features.items():
                 workspace.measurements.add_measurement(obj, feature_name, val)
-        
+
         return lib_stats
-    
 
     def run_image(self, image_name, scale, workspace, calculate_statistics=False):
         image = workspace.image_set.get_image(image_name, must_be_grayscale=True)
@@ -588,7 +616,7 @@ measured and will result in a undefined value in the output file.
             gray_levels,
             scale,
             image_name,
-            return_visualization_data=calculate_statistics
+            return_visualization_data=calculate_statistics,
         )
 
         if calculate_statistics:
@@ -597,11 +625,11 @@ measured and will result in a undefined value in the output file.
         else:
             lib_measurements = res
             lib_stats: MeasureTextureStatistics = []
-        
+
         # Unpack measurements
         for feature_name, value in lib_measurements.image.items():
             workspace.measurements.add_image_measurement(feature_name, value)
-            
+
         return lib_stats
 
     def upgrade_settings(self, setting_values, variable_revision_number, module_name):

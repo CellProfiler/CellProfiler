@@ -117,9 +117,7 @@ def test_stretch_masked(image, mask, module, workspace):
 def test_manual_input_range(image, module, workspace):
     data = image.pixel_data
 
-    module.rescale_method.value = (
-        RescaleMethod.MANUAL_INPUT_RANGE.value
-    )
+    module.rescale_method.value = RescaleMethod.MANUAL_INPUT_RANGE.value
 
     module.wants_automatic_low.value = "Custom"
 

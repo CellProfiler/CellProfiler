@@ -113,15 +113,15 @@ slightly less smooth and the fact that images are in the range of 0
 to 1 means that outliers typically will not dominate too strongly
 anyway.*
 """.format(
-    **{
-        "FIT_POLYNOMIAL": SmoothingMethod.FIT_POLYNOMIAL.value,
-        "GAUSSIAN_FILTER": SmoothingMethod.GAUSSIAN_FILTER.value,
-        "MEDIAN_FILTER": SmoothingMethod.MEDIAN_FILTER.value,
-        "SMOOTH_KEEPING_EDGES": SmoothingMethod.SMOOTH_KEEPING_EDGES.value,
-        "CIRCULAR_AVERAGE_FILTER": SmoothingMethod.CIRCULAR_AVERAGE_FILTER.value,
-        "SM_TO_AVERAGE": SmoothingMethod.SM_TO_AVERAGE.value,
-    }
-),
+                **{
+                    "FIT_POLYNOMIAL": SmoothingMethod.FIT_POLYNOMIAL.value,
+                    "GAUSSIAN_FILTER": SmoothingMethod.GAUSSIAN_FILTER.value,
+                    "MEDIAN_FILTER": SmoothingMethod.MEDIAN_FILTER.value,
+                    "SMOOTH_KEEPING_EDGES": SmoothingMethod.SMOOTH_KEEPING_EDGES.value,
+                    "CIRCULAR_AVERAGE_FILTER": SmoothingMethod.CIRCULAR_AVERAGE_FILTER.value,
+                    "SM_TO_AVERAGE": SmoothingMethod.SM_TO_AVERAGE.value,
+                }
+            ),
         )
 
         self.wants_automatic_object_size = Binary(
@@ -136,14 +136,14 @@ size is 1/40 of the size of the image.
 
 Select *No* to manually enter an artifact diameter.
 """.format(
-    **{
-        "GAUSSIAN_FILTER": SmoothingMethod.GAUSSIAN_FILTER.value,
-        "MEDIAN_FILTER": SmoothingMethod.MEDIAN_FILTER.value,
-        "SMOOTH_KEEPING_EDGES": SmoothingMethod.SMOOTH_KEEPING_EDGES.value,
-        "CIRCULAR_AVERAGE_FILTER": SmoothingMethod.CIRCULAR_AVERAGE_FILTER.value,
-        "SM_TO_AVERAGE": SmoothingMethod.SM_TO_AVERAGE.value,
-    }
-),
+                **{
+                    "GAUSSIAN_FILTER": SmoothingMethod.GAUSSIAN_FILTER.value,
+                    "MEDIAN_FILTER": SmoothingMethod.MEDIAN_FILTER.value,
+                    "SMOOTH_KEEPING_EDGES": SmoothingMethod.SMOOTH_KEEPING_EDGES.value,
+                    "CIRCULAR_AVERAGE_FILTER": SmoothingMethod.CIRCULAR_AVERAGE_FILTER.value,
+                    "SM_TO_AVERAGE": SmoothingMethod.SM_TO_AVERAGE.value,
+                }
+            ),
         )
 
         self.object_size = Float(
@@ -158,9 +158,7 @@ by the smoothing algorithm. This value is used to calculate the size of
 the spatial filter. {} For most
 smoothing methods, selecting a diameter over ~50 will take substantial
 amounts of time to process.
-""".format(
-                HELP_ON_MEASURING_DISTANCES
-            ),
+""".format(HELP_ON_MEASURING_DISTANCES),
         )
 
         self.sigma_range = Float(
@@ -176,7 +174,8 @@ these changes. A lower number will preserve weaker edges. A higher
 number will preserve only stronger edges. Values should be between zero
 and one. {pixel_help}
 """.format(
-                smooth_help=SmoothingMethod.SMOOTH_KEEPING_EDGES.value, pixel_help=HELP_ON_PIXEL_INTENSITIES
+                smooth_help=SmoothingMethod.SMOOTH_KEEPING_EDGES.value,
+                pixel_help=HELP_ON_PIXEL_INTENSITIES,
             ),
         )
 
@@ -196,9 +195,7 @@ and all pixels greater than one to one.
 
 Select *No* to allow values less than zero and greater than one in
 the output image.
-""".format(
-                fit=SmoothingMethod.FIT_POLYNOMIAL.value
-            ),
+""".format(fit=SmoothingMethod.FIT_POLYNOMIAL.value),
         )
 
     def settings(self):
@@ -214,7 +211,10 @@ the output image.
 
     def visible_settings(self):
         result = [self.image_name, self.filtered_image_name, self.smoothing_method]
-        if self.smoothing_method.value not in [SmoothingMethod.FIT_POLYNOMIAL, SmoothingMethod.SM_TO_AVERAGE]:
+        if self.smoothing_method.value not in [
+            SmoothingMethod.FIT_POLYNOMIAL,
+            SmoothingMethod.SM_TO_AVERAGE,
+        ]:
             result.append(self.wants_automatic_object_size)
             if not self.wants_automatic_object_size.value:
                 result.append(self.object_size)
@@ -230,13 +230,15 @@ the output image.
         )
         pixel_data = image.pixel_data
         output_pixels = smooth(
-            pixel_data = pixel_data, 
-            mask = image.mask, 
-            multichannel = image.multichannel, 
-            object_size = None if self.wants_automatic_object_size else self.object_size.value,
-            smoothing_method = self.smoothing_method.value, 
-            sigma_range = self.sigma_range.value, 
-            clip = self.clip.value,
+            pixel_data=pixel_data,
+            mask=image.mask,
+            multichannel=image.multichannel,
+            object_size=None
+            if self.wants_automatic_object_size
+            else self.object_size.value,
+            smoothing_method=self.smoothing_method.value,
+            sigma_range=self.sigma_range.value,
+            clip=self.clip.value,
         )
         output_image = Image(output_pixels, parent_image=image)
         workspace.image_set.add(self.filtered_image_name.value, output_image)

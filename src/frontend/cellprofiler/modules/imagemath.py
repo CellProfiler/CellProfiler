@@ -150,26 +150,26 @@ Note that *{O_INVERT}*, *{O_LOG_TRANSFORM}*,
 *{O_LOG_TRANSFORM_LEGACY}* and *{O_NONE}* operate on only a
 single image.
 """.format(
-    **{
-        "O_ADD": Operator.ADD.value,
-        "O_SUBTRACT": Operator.SUBTRACT.value,
-        "O_DIFFERENCE": Operator.DIFFERENCE.value,
-        "O_MULTIPLY": Operator.MULTIPLY.value,
-        "O_DIVIDE": Operator.DIVIDE.value,
-        "O_AVERAGE": Operator.AVERAGE.value,
-        "O_MINIMUM": Operator.MINIMUM.value,
-        "O_MAXIMUM": Operator.MAXIMUM.value,
-        "O_STDEV": Operator.STDEV.value,
-        "O_INVERT": Operator.INVERT.value,
-        "O_LOG_TRANSFORM": Operator.LOG_TRANSFORM.value,
-        "O_LOG_TRANSFORM_LEGACY": Operator.LOG_TRANSFORM_LEGACY.value,
-        "O_AND": Operator.AND.value,
-        "O_OR": Operator.OR.value,
-        "O_NOT": Operator.NOT.value,
-        "O_EQUALS": Operator.EQUALS.value,
-        "O_NONE": Operator.NONE.value,
-    }
-),
+                **{
+                    "O_ADD": Operator.ADD.value,
+                    "O_SUBTRACT": Operator.SUBTRACT.value,
+                    "O_DIFFERENCE": Operator.DIFFERENCE.value,
+                    "O_MULTIPLY": Operator.MULTIPLY.value,
+                    "O_DIVIDE": Operator.DIVIDE.value,
+                    "O_AVERAGE": Operator.AVERAGE.value,
+                    "O_MINIMUM": Operator.MINIMUM.value,
+                    "O_MAXIMUM": Operator.MAXIMUM.value,
+                    "O_STDEV": Operator.STDEV.value,
+                    "O_INVERT": Operator.INVERT.value,
+                    "O_LOG_TRANSFORM": Operator.LOG_TRANSFORM.value,
+                    "O_LOG_TRANSFORM_LEGACY": Operator.LOG_TRANSFORM_LEGACY.value,
+                    "O_AND": Operator.AND.value,
+                    "O_OR": Operator.OR.value,
+                    "O_NOT": Operator.NOT.value,
+                    "O_EQUALS": Operator.EQUALS.value,
+                    "O_NONE": Operator.NONE.value,
+                }
+            ),
         )
         self.divider_top = Divider(line=False)
 
@@ -269,11 +269,11 @@ median intensity, use **MeasureImageIntensity** prior to this module to
 calculate the median intensity, then select *{IM_MEASUREMENT}* and
 use the median intensity measurement as the denominator.
 """.format(
-    **{
-        "IM_IMAGE": Operand.IMAGE.value,
-        "IM_MEASUREMENT": Operand.MEASUREMENT.value,
-    }
-)
+                    **{
+                        "IM_IMAGE": Operand.IMAGE.value,
+                        "IM_MEASUREMENT": Operand.MEASUREMENT.value,
+                    }
+                ),
             ),
         )
 
@@ -321,19 +321,19 @@ is applied before other operations.""",
         self.images.append(group)
 
     def __make_ordinal(self, n):
-        '''
+        """
         Convert an integer into its ordinal representation::
 
             make_ordinal(0)   => '0th'
             make_ordinal(3)   => '3rd'
             make_ordinal(122) => '122nd'
             make_ordinal(213) => '213th'
-        '''
+        """
         n = int(n)
         if 11 <= (n % 100) <= 13:
-            suffix = 'th'
+            suffix = "th"
         else:
-            suffix = ['th', 'st', 'nd', 'rd', 'th'][min(n % 10, 4)]
+            suffix = ["th", "st", "nd", "rd", "th"][min(n % 10, 4)]
         return str(n) + suffix
 
     def renumber_settings(self):
@@ -344,6 +344,7 @@ is applied before other operations.""",
             image.factor.text = "Multiply the %s image by" % (
                 self.__make_ordinal(idx + 1)
             )
+
     def settings(self):
         result = [
             self.operation,
@@ -399,9 +400,9 @@ is applied before other operations.""",
             result += [image.divider]
 
         if single_image:
-            result[
-                -1
-            ] = self.divider_bottom  # this looks better when there's just one image
+            result[-1] = (
+                self.divider_bottom
+            )  # this looks better when there's just one image
         else:
             result += [self.add_button, self.divider_bottom]
 
@@ -444,9 +445,7 @@ is applied before other operations.""",
             self.add_image()
 
     def use_logical_operation(self, pixel_data):
-        return all(
-            [pd.dtype == bool for pd in pixel_data if not numpy.isscalar(pd)]
-        )
+        return all([pd.dtype == bool for pd in pixel_data if not numpy.isscalar(pd)])
 
     def run(self, workspace):
         image_names = [
@@ -455,7 +454,9 @@ is applied before other operations.""",
             if image.image_or_measurement.value == Operand.IMAGE
         ]
         image_factors = [image.factor.value for image in self.images]
-        wants_image = [image.image_or_measurement.value == Operand.IMAGE for image in self.images]
+        wants_image = [
+            image.image_or_measurement.value == Operand.IMAGE for image in self.images
+        ]
 
         if self.operation.value in [
             Operator.INVERT,
@@ -491,7 +492,7 @@ is applied before other operations.""",
                 value = numpy.nan if value is None else float(value)
                 operands.insert(i, value)
                 masks.insert(i, True)
-                
+
         # Multiply images by their factors
         for i, image_factor in enumerate(image_factors):
             if image_factor != 1 and self.operation not in BINARY_OUTPUT_OPS:

@@ -60,4 +60,3 @@ class RemoveHoles(ImageProcessing):
         self.function = remove_holes
 
         super(RemoveHoles, self).run(workspace)
-

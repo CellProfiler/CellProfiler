@@ -243,9 +243,7 @@ automatically.""".format(
 Specify the number of digits to be used for the sequential numbering.
 Zeros will be used to left-pad the digits. If the number specified here
 is less than that needed to contain the number of image sets, the latter
-will override the value entered.""".format(
-                **{"FN_SEQUENTIAL": FN_SEQUENTIAL}
-            ),
+will override the value entered.""".format(**{"FN_SEQUENTIAL": FN_SEQUENTIAL}),
         )
 
         self.wants_file_name_suffix = Binary(
@@ -254,9 +252,7 @@ will override the value entered.""".format(
             doc="""\
 Select "*{YES}*" to add a suffix to the image’s file name. Select "*{NO}*"
 to use the image name as-is.
-            """.format(
-                **{"NO": "No", "YES": "Yes"}
-            ),
+            """.format(**{"NO": "No", "YES": "Yes"}),
         )
 
         self.file_name_suffix = Text(
@@ -273,9 +269,7 @@ If you have metadata associated with your images, you may use metadata tags.
 
 Do not enter the file extension in this setting; it will be appended
 automatically.
-""".format(
-                **{"USING_METADATA_TAGS_REF": _help.USING_METADATA_TAGS_REF}
-            ),
+""".format(**{"USING_METADATA_TAGS_REF": _help.USING_METADATA_TAGS_REF}),
         )
 
         self.file_format = Choice(
@@ -381,7 +375,7 @@ images. This will lead to smaller file sizes, but somewhat longer
 module execution time.  Note that the value of this setting will
 be ignored when saving 3D tiff images, which have been saved by
 default with compression since CellProfiler 3.1. Do not use for
-multichannel tiff images created as Stacks in GrayToColor."""
+multichannel tiff images created as Stacks in GrayToColor.""",
         )
 
         self.stack_axis = Choice(
@@ -406,9 +400,7 @@ Select "*{NO}*" to be prompted for confirmation first.
 
 If you are running the pipeline on a computing cluster, select "*{YES}*"
 since you will not be able to intervene and answer the confirmation
-prompt.""".format(
-                **{"NO": "No", "YES": "Yes"}
-            ),
+prompt.""".format(**{"NO": "No", "YES": "Yes"}),
         )
 
         self.when_to_save = Choice(
@@ -452,9 +444,7 @@ Instances in which this information may be useful include:
    image. If you are using the machine-learning tools or image viewer in
    CellProfiler Analyst, for example, you will want to enable this
    setting if you want the saved images to be displayed along with the
-   original images.""".format(
-                **{"YES": "Yes"}
-            ),
+   original images.""".format(**{"YES": "Yes"}),
         )
 
         self.create_subdirectories = Binary(
@@ -621,7 +611,13 @@ to unexpected behavior like saving in the original input file directory. For saf
         #
         if self.when_to_save == WS_FIRST_CYCLE:
             d = self.get_dictionary(workspace.image_set_list)
-            if workspace.measurements["Image", "Group_Index",] > 1:
+            if (
+                workspace.measurements[
+                    "Image",
+                    "Group_Index",
+                ]
+                > 1
+            ):
                 workspace.display_data.wrote_image = False
                 self.save_filename_measurements(workspace)
                 return
@@ -666,11 +662,21 @@ to unexpected behavior like saving in the original input file directory. For saf
         d["CURRENT_FRAME"] += 1
         if self.stack_axis == AXIS_T:
             self.do_save_image(
-                workspace, out_file, pixels, pixel_type, t=current_frame, size_t=frames,
+                workspace,
+                out_file,
+                pixels,
+                pixel_type,
+                t=current_frame,
+                size_t=frames,
             )
         else:
             self.do_save_image(
-                workspace, out_file, pixels, pixel_type, z=current_frame, size_z=frames,
+                workspace,
+                out_file,
+                pixels,
+                pixel_type,
+                z=current_frame,
+                size_z=frames,
             )
 
     def post_group(self, workspace, *args):
@@ -785,9 +791,11 @@ to unexpected behavior like saving in the original input file directory. For saf
                 and self.file_format.value == FF_TIFF
             ):
                 pixels = numpy.transpose(pixels, (2, 0, 1))
-                save_kwargs.update({'imagej':True})
+                save_kwargs.update({"imagej": True})
 
-            if (image.volumetric or self.tiff_compress.value) and self.file_format.value == FF_TIFF:
+            if (
+                image.volumetric or self.tiff_compress.value
+            ) and self.file_format.value == FF_TIFF:
                 save_kwargs.update({"compression": 8, "compressionargs": {"level": 6}})
 
             if self.file_format.value == FF_H5:
@@ -847,13 +855,19 @@ to unexpected behavior like saving in the original input file directory. For saf
             pn, fn = os.path.split(filename)
             url = cellprofiler_core.utilities.pathname.pathname2url(filename)
             workspace.measurements.add_measurement(
-                "Image", self.file_name_feature, fn,
+                "Image",
+                self.file_name_feature,
+                fn,
             )
             workspace.measurements.add_measurement(
-                "Image", self.path_name_feature, pn,
+                "Image",
+                self.path_name_feature,
+                pn,
             )
             workspace.measurements.add_measurement(
-                "Image", self.url_feature, url,
+                "Image",
+                self.url_feature,
+                url,
             )
 
     @property
@@ -876,7 +890,10 @@ to unexpected behavior like saving in the original input file directory. For saf
     def source_path(self, workspace):
         """The path for the image data, or its first parent with a path"""
         if self.file_name_method.value == FN_FROM_IMAGE:
-            path_feature = "%s_%s" % (C_PATH_NAME, self.file_image_name.value,)
+            path_feature = "%s_%s" % (
+                C_PATH_NAME,
+                self.file_image_name.value,
+            )
             assert workspace.measurements.has_feature("Image", path_feature), (
                 "Image %s does not have a path!" % self.file_image_name.value
             )
@@ -886,16 +903,24 @@ to unexpected behavior like saving in the original input file directory. For saf
         cur_image = workspace.image_set.get_image(self.image_name.value)
         while cur_image.path_name is None:
             cur_image = cur_image.parent_image
-            assert (
-                cur_image is not None
-            ), "Could not determine source path for image %s' % (self.image_name.value)"
+            assert cur_image is not None, (
+                "Could not determine source path for image %s' % (self.image_name.value)"
+            )
         return cur_image.path_name
 
     def get_measurement_columns(self, pipeline):
         if self.update_file_names.value:
             return [
-                ("Image", self.file_name_feature, COLTYPE_VARCHAR_FILE_NAME,),
-                ("Image", self.path_name_feature, COLTYPE_VARCHAR_PATH_NAME,),
+                (
+                    "Image",
+                    self.file_name_feature,
+                    COLTYPE_VARCHAR_FILE_NAME,
+                ),
+                (
+                    "Image",
+                    self.path_name_feature,
+                    COLTYPE_VARCHAR_PATH_NAME,
+                ),
             ]
         else:
             return []
@@ -952,8 +977,7 @@ to unexpected behavior like saving in the original input file directory. For saf
         return result
 
     def get_file_format(self):
-        """Return the file format associated with the extension in self.file_format
-        """
+        """Return the file format associated with the extension in self.file_format"""
         if self.save_image_or_figure == IF_MOVIE:
             return FF_TIFF
 
@@ -1103,7 +1127,7 @@ class SaveImagesDirectoryPath(Directory):
 
 
 def save_h5(path, pixels, volumetric):
-    """ Saves an image to an hdf5 with zyxc axistag
+    """Saves an image to an hdf5 with zyxc axistag
     This format should be good for ilastik pixel classification for multiplexed images
     This is adapted from: https://github.com/ilastik/ilastik/blob/master/bin/combine_channels_as_h5.py
     path - path to file image

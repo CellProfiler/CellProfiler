@@ -3,9 +3,9 @@ MedialAxis
 ==========
 
 **MedialAxis** computes the medial axis or topological skeleton of a binary image. Rather than by sequentially
-removing pixels as in **MorphologicalSkeleton**, the medial axis is computed based on the 
-distance transform of the thresholded image (i.e., the distance each foreground pixel is 
-from a background pixel). See `this tutorial <http://scikit-image.org/docs/dev/auto_examples/edges/plot_skeleton.html>`__ for more information. 
+removing pixels as in **MorphologicalSkeleton**, the medial axis is computed based on the
+distance transform of the thresholded image (i.e., the distance each foreground pixel is
+from a background pixel). See `this tutorial <http://scikit-image.org/docs/dev/auto_examples/edges/plot_skeleton.html>`__ for more information.
 
 |
 
@@ -43,7 +43,7 @@ class MedialAxis(ImageProcessing):
         x_data = x.pixel_data
 
         y_data = medialaxis(x_data, x.multichannel, x.volumetric)
-        
+
         y = Image(dimensions=x.dimensions, image=y_data, parent_image=x)
 
         images.add(y_name, y)

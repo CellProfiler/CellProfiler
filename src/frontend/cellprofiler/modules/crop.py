@@ -56,9 +56,22 @@ from cellprofiler_core.setting.subscriber import ImageSubscriber
 from cellprofiler_core.setting.subscriber import LabelSubscriber
 from cellprofiler_core.setting.text import CropImageName
 from cellprofiler_core.setting.text import Integer
-from cellprofiler_library.functions.image_processing import get_ellipse_cropping, get_rectangle_cropping
+from cellprofiler_library.functions.image_processing import (
+    get_ellipse_cropping,
+    get_rectangle_cropping,
+)
 from cellprofiler_library.modules._crop import crop, get_measurements
-from cellprofiler_library.opts.crop import RemovalMethod, Measurement, Shape, CroppingMethod, CroppingPattern, Limits, Ellipse, Rectangle
+from cellprofiler_library.opts.crop import (
+    RemovalMethod,
+    Measurement,
+    Shape,
+    CroppingMethod,
+    CroppingPattern,
+    Limits,
+    Ellipse,
+    Rectangle,
+)
+
 LOGGER = logging.getLogger(__name__)
 
 
@@ -101,7 +114,13 @@ class Crop(Module):
 
         self.shape = Choice(
             text="Select the cropping shape",
-            choices=[Shape.RECTANGLE.value, Shape.ELLIPSE.value, Shape.IMAGE.value, Shape.OBJECTS.value, Shape.CROPPING.value],
+            choices=[
+                Shape.RECTANGLE.value,
+                Shape.ELLIPSE.value,
+                Shape.IMAGE.value,
+                Shape.OBJECTS.value,
+                Shape.CROPPING.value,
+            ],
             value=Shape.RECTANGLE.value,
             doc="""\
 Choose the shape into which you would like to crop:
@@ -181,7 +200,10 @@ Specify how a given cropping pattern should be applied to other image cycles:
    intended to function as a template in some fashion.
 -  *{IO_INDIVIDUALLY}:* Every image cycle is cropped individually.
 """.format(
-                **{"IO_FIRST": CroppingPattern.FIRST.value, "IO_INDIVIDUALLY": CroppingPattern.INDIVIDUALLY.value}
+                **{
+                    "IO_FIRST": CroppingPattern.FIRST.value,
+                    "IO_INDIVIDUALLY": CroppingPattern.INDIVIDUALLY.value,
+                }
             ),
         )
 
@@ -240,9 +262,7 @@ Specify the top and bottom positions for the bounding rectangle by selecting one
 *(Used only if "{SH_ELLIPSE}" selected as cropping shape)*
 
 Specify the center pixel position of the ellipse.
-""".format(
-                **{"SH_ELLIPSE": Shape.ELLIPSE.value}
-            ),
+""".format(**{"SH_ELLIPSE": Shape.ELLIPSE.value}),
         )
 
         self.ellipse_x_radius = Integer(
@@ -252,9 +272,7 @@ Specify the center pixel position of the ellipse.
 *(Used only if "{SH_ELLIPSE}" selected as cropping shape)*
 
 Specify the radius of the ellipse in the X direction.
-""".format(
-                **{"SH_ELLIPSE": Shape.ELLIPSE.value}
-            ),
+""".format(**{"SH_ELLIPSE": Shape.ELLIPSE.value}),
         )
 
         self.ellipse_y_radius = Integer(
@@ -264,9 +282,7 @@ Specify the radius of the ellipse in the X direction.
 *(Used only if "{SH_ELLIPSE}" selected as cropping shape)*
 
 Specify the radius of the ellipse in the Y direction.
-""".format(
-                **{"SH_ELLIPSE": Shape.ELLIPSE.value}
-            ),
+""".format(**{"SH_ELLIPSE": Shape.ELLIPSE.value}),
         )
 
         self.image_mask_source = ImageSubscriber(
@@ -276,9 +292,7 @@ Specify the radius of the ellipse in the Y direction.
 *(Used only if "{SH_IMAGE}" selected as cropping shape)*
 
 Select the image to be use as a cropping mask.
-""".format(
-                **{"SH_IMAGE": Shape.IMAGE.value}
-            ),
+""".format(**{"SH_IMAGE": Shape.IMAGE.value}),
         )
 
         self.cropping_mask_source = CropImageSubscriber(
@@ -288,9 +302,7 @@ Select the image to be use as a cropping mask.
 *(Used only if "{SH_CROPPING}" selected as cropping shape)*
 
 Select the image associated with the cropping mask that you want to use.
-""".format(
-                **{"SH_CROPPING": Shape.CROPPING.value}
-            ),
+""".format(**{"SH_CROPPING": Shape.CROPPING.value}),
         )
 
         self.objects_source = LabelSubscriber(
@@ -300,14 +312,16 @@ Select the image associated with the cropping mask that you want to use.
 *(Used only if "{SH_OBJECTS}" selected as cropping shape)*
 
 Select the objects that are to be used as a cropping mask.
-""".format(
-                **{"SH_OBJECTS": Shape.OBJECTS.value}
-            ),
+""".format(**{"SH_OBJECTS": Shape.OBJECTS.value}),
         )
 
         self.remove_rows_and_columns = Choice(
             text="Remove empty rows and columns?",
-            choices=[RemovalMethod.NO.value, RemovalMethod.EDGES.value, RemovalMethod.ALL.value],
+            choices=[
+                RemovalMethod.NO.value,
+                RemovalMethod.EDGES.value,
+                RemovalMethod.ALL.value,
+            ],
             value=RemovalMethod.ALL.value,
             doc="""\
 Use this option to choose whether to remove rows and columns that lack
@@ -320,7 +334,11 @@ objects:
 -  *{RM_ALL}:* Remove any row or column of all-blank pixels, even
    from the internal portion of the image.
 """.format(
-                **{"RM_NO": RemovalMethod.NO.value, "RM_EDGES": RemovalMethod.EDGES.value, "RM_ALL": RemovalMethod.ALL.value}
+                **{
+                    "RM_NO": RemovalMethod.NO.value,
+                    "RM_EDGES": RemovalMethod.EDGES.value,
+                    "RM_ALL": RemovalMethod.ALL.value,
+                }
             ),
         )
 
@@ -379,7 +397,9 @@ objects:
             or first_image_set
             or workspace.pipeline.test_mode
         )
-        save_flag = self.individual_or_once.value == CroppingPattern.FIRST and first_image_set
+        save_flag = (
+            self.individual_or_once.value == CroppingPattern.FIRST and first_image_set
+        )
         if not recalculate_flag:
             if cache_dict[D_FIRST_CROPPING].shape != orig_image.pixel_data.shape[:2]:
                 recalculate_flag = True
@@ -414,7 +434,7 @@ objects:
             cropping = self.ui_crop(workspace, orig_image)
         elif self.shape.value == Shape.ELLIPSE:
             cache_dict[Shape.ELLIPSE] = {
-                Ellipse.XCENTER: self.ellipse_center.x,   
+                Ellipse.XCENTER: self.ellipse_center.x,
                 Ellipse.YCENTER: self.ellipse_center.y,
                 Ellipse.XRADIUS: self.ellipse_x_radius.value,
                 Ellipse.YRADIUS: self.ellipse_y_radius.value,
@@ -423,23 +443,51 @@ objects:
             cropping = get_ellipse_cropping(
                 orig_image.pixel_data,
                 (self.ellipse_center.x, self.ellipse_center.y),
-                (self.ellipse_x_radius.value, self.ellipse_y_radius.value)
+                (self.ellipse_x_radius.value, self.ellipse_y_radius.value),
             )
 
         elif self.shape.value == Shape.RECTANGLE:
-            h_min = self.horizontal_limits.min if not self.horizontal_limits.unbounded_min else None
-            h_max = self.horizontal_limits.max if not self.horizontal_limits.unbounded_max else None
-            v_min = self.vertical_limits.min if not self.vertical_limits.unbounded_min else None
-            v_max = self.vertical_limits.max if not self.vertical_limits.unbounded_max else None
+            h_min = (
+                self.horizontal_limits.min
+                if not self.horizontal_limits.unbounded_min
+                else None
+            )
+            h_max = (
+                self.horizontal_limits.max
+                if not self.horizontal_limits.unbounded_max
+                else None
+            )
+            v_min = (
+                self.vertical_limits.min
+                if not self.vertical_limits.unbounded_min
+                else None
+            )
+            v_max = (
+                self.vertical_limits.max
+                if not self.vertical_limits.unbounded_max
+                else None
+            )
 
-            cropping = get_rectangle_cropping(orig_image.pixel_data, (h_min, h_max, v_min, v_max), validate_boundaries=True)
+            cropping = get_rectangle_cropping(
+                orig_image.pixel_data,
+                (h_min, h_max, v_min, v_max),
+                validate_boundaries=True,
+            )
         else:
-            raise NotImplementedError(f"Cropping shape {self.shape.value} or crop method {self.crop_method} not supported.")
+            raise NotImplementedError(
+                f"Cropping shape {self.shape.value} or crop method {self.crop_method} not supported."
+            )
 
-        assert(cropping is not None)
-        assert(cropping.dtype == bool)
+        assert cropping is not None
+        assert cropping.dtype == bool
 
-        cropped_pixel_data, mask, image_mask = crop(orig_image.pixel_data, cropping, mask, orig_image.mask, self.remove_rows_and_columns.value)
+        cropped_pixel_data, mask, image_mask = crop(
+            orig_image.pixel_data,
+            cropping,
+            mask,
+            orig_image.mask,
+            self.remove_rows_and_columns.value,
+        )
 
         if self.shape.value == Shape.OBJECTS:
             # Special handling for objects - masked objects instead of
@@ -477,9 +525,10 @@ objects:
         # Save the old and new image sizes
         #
         m = workspace.measurements
-        for measurement in get_measurements(cropping, orig_image.pixel_data, self.cropped_image_name.value):
+        for measurement in get_measurements(
+            cropping, orig_image.pixel_data, self.cropped_image_name.value
+        ):
             m.add_measurement("Image", measurement[1], numpy.array([measurement[2]]))
-
 
     def display(self, workspace, figure):
         orig_image_pixel_data = workspace.display_data.orig_image_pixel_data
@@ -492,26 +541,41 @@ objects:
         )
         figure.subplot_imshow_grayscale(0, 0, orig_image_pixel_data, title)
         figure.subplot_imshow_bw(
-            1, 0, cropped_pixel_data, self.cropped_image_name.value,
+            1,
+            0,
+            cropped_pixel_data,
+            self.cropped_image_name.value,
         )
 
     def get_measurement_columns(self, pipeline):
         """Return information on the measurements made during cropping"""
         return [
-            ("Image", x % self.cropped_image_name.value, "integer",)
+            (
+                "Image",
+                x % self.cropped_image_name.value,
+                "integer",
+            )
             for x in (Measurement.AREA_RETAINED, Measurement.ORIGINAL_AREA)
         ]
 
     def ui_crop(self, workspace, orig_image):
         """Crop into a rectangle or ellipse, guided by UI"""
         cache_dict = self.get_dictionary(workspace.image_set_list)
-        if (self.shape.value not in cache_dict) or self.individual_or_once.value == CroppingPattern.INDIVIDUALLY:
+        if (
+            self.shape.value not in cache_dict
+        ) or self.individual_or_once.value == CroppingPattern.INDIVIDUALLY:
             cache_dict[self.shape.value] = workspace.interaction_request(
                 self, cache_dict.get(self.shape.value, None), orig_image.pixel_data
             )
         if self.shape.value == Shape.ELLIPSE:
-            center = cache_dict[Shape.ELLIPSE][Ellipse.XCENTER], cache_dict[Shape.ELLIPSE][Ellipse.YCENTER]
-            radius = cache_dict[Shape.ELLIPSE][Ellipse.XRADIUS], cache_dict[Shape.ELLIPSE][Ellipse.YRADIUS]   
+            center = (
+                cache_dict[Shape.ELLIPSE][Ellipse.XCENTER],
+                cache_dict[Shape.ELLIPSE][Ellipse.YCENTER],
+            )
+            radius = (
+                cache_dict[Shape.ELLIPSE][Ellipse.XRADIUS],
+                cache_dict[Shape.ELLIPSE][Ellipse.YRADIUS],
+            )
             return get_ellipse_cropping(orig_image.pixel_data, center, radius)
         else:
             bounding_box = (
@@ -520,7 +584,9 @@ objects:
                 int(numpy.round(cache_dict[Shape.RECTANGLE][Rectangle.TOP])),
                 int(numpy.round(cache_dict[Shape.RECTANGLE][Rectangle.BOTTOM])),
             )
-            return get_rectangle_cropping(orig_image.pixel_data, bounding_box, validate_boundaries=True)
+            return get_rectangle_cropping(
+                orig_image.pixel_data, bounding_box, validate_boundaries=True
+            )
 
     def handle_interaction(self, current_shape, orig_image):
         from matplotlib.backends.backend_wxagg import FigureCanvasWxAgg
@@ -828,7 +894,6 @@ objects:
                 Ellipse.XRADIUS: shape.width / 2,
                 Ellipse.YRADIUS: shape.height / 2,
             }
-
 
     def upgrade_settings(self, setting_values, variable_revision_number, module_name):
         if variable_revision_number == 1:

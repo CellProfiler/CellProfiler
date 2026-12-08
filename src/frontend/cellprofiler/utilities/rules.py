@@ -1,5 +1,4 @@
-"""rules - code for parsing and applying rules from CPA
-"""
+"""rules - code for parsing and applying rules from CPA"""
 
 from difflib import SequenceMatcher
 from rapidfuzz import process
@@ -10,12 +9,22 @@ import numpy
 from cellprofiler_core.module import Module
 from cellprofiler_core.setting import Binary
 
-FUZZY_FLOAT = 0.7 # We may eventually want to parametrize this with a setting, but let's not for now
+FUZZY_FLOAT = 0.7  # We may eventually want to parametrize this with a setting, but let's not for now
+
 
 class Rule(object):
     """Represents a single rule"""
 
-    def __init__(self, object_name, feature, comparator, threshold, weights, allow_fuzzy, fuzzy_value):
+    def __init__(
+        self,
+        object_name,
+        feature,
+        comparator,
+        threshold,
+        weights,
+        allow_fuzzy,
+        fuzzy_value,
+    ):
         """Create a rule
 
         object_name - the name of the object in the measurements
@@ -67,7 +76,14 @@ class Rule(object):
         return score
 
     @staticmethod
-    def return_fuzzy_measurement_name(measurement_column_names,object_name,feature_name,full,allow_fuzzy,fuzzy_value=FUZZY_FLOAT):
+    def return_fuzzy_measurement_name(
+        measurement_column_names,
+        object_name,
+        feature_name,
+        full,
+        allow_fuzzy,
+        fuzzy_value=FUZZY_FLOAT,
+    ):
         def standard_ratio(query, candidate, **kwargs):
             s = kwargs["SequenceMatcher"]
             s.set_seq1(candidate)
@@ -79,7 +95,7 @@ class Rule(object):
         else:
             cutoff = 1
 
-        query = '_'.join((object_name,feature_name))
+        query = "_".join((object_name, feature_name))
         s = SequenceMatcher(b=query)
         closest_match = process.extractOne(
             query,
@@ -87,22 +103,22 @@ class Rule(object):
             processor=None,
             scorer=standard_ratio,
             score_cutoff=cutoff,
-            scorer_kwargs={"SequenceMatcher": s}
+            scorer_kwargs={"SequenceMatcher": s},
         )
 
         if closest_match is None or len(closest_match) == 0:
-            return ''
+            return ""
         else:
             if full:
                 return closest_match[0]
             else:
-                return closest_match[0][len(object_name)+1:] 
+                return closest_match[0][len(object_name) + 1 :]
+
 
 class Rules(Module):
     """Represents a set of CPA rules"""
 
-    
-    def __init__(self,allow_fuzzy=False,fuzzy_value=FUZZY_FLOAT):
+    def __init__(self, allow_fuzzy=False, fuzzy_value=FUZZY_FLOAT):
         """Create an empty set of rules.
 
         Use "parse" to read in the rules file or add rules programatically
@@ -123,11 +139,11 @@ Rules or a Classifier.
 
 This may be necessary when long column names from the run where you generated the classification 
 were truncated by ExportToDatabase.You can control this in ExportToDatabase in the "Maximum # of 
-characters in a column name" setting. """
+characters in a column name" setting. """,
         )
 
-        #possible future fuzzy_value setting goes here
-    
+        # possible future fuzzy_value setting goes here
+
     def settings(self):
         return [self.allow_fuzzy]
 
@@ -171,7 +187,7 @@ characters in a column name" setting. """
                         float(d["threshold"]),
                         weights,
                         self.allow_fuzzy,
-                        self.fuzzy_value
+                        self.fuzzy_value,
                     )
                     self.rules.append(rule)
             if len(self.rules) == 0:
@@ -209,10 +225,19 @@ characters in a column name" setting. """
     def load(self, rules):
         # Convert a FastGentleBoosting classifier object into a set of rules
         for name, th, pos, neg, _ in rules:
-            object_name, feature = name.split('_', 1)
+            object_name, feature = name.split("_", 1)
             weights = numpy.vstack((pos, neg))
-            rule = Rule(object_name, feature, ">", th, weights, self.allow_fuzzy,self.fuzzy_value)
+            rule = Rule(
+                object_name,
+                feature,
+                ">",
+                th,
+                weights,
+                self.allow_fuzzy,
+                self.fuzzy_value,
+            )
             self.rules.append(rule)
+
 
 # this is outside Rules to avoid having a dependency on workspace.measurements in the Rules and Rule classes
 def scores_from_measurements(measurements, rules: Rules):
@@ -225,14 +250,14 @@ def scores_from_measurements(measurements, rules: Rules):
     measurement_value_list = []
     for rule in rules.rules:
         values = measurements.get_current_measurement(
-            rule.object_name, 
+            rule.object_name,
             rule.return_fuzzy_measurement_name(
                 measurements.get_measurement_columns(),
                 rule.object_name,
                 rule.feature,
                 False,
-                rule.allow_fuzzy
-                )
+                rule.allow_fuzzy,
+            ),
         )
         measurement_value_list.append(values)
     return rules.score(measurement_value_list)

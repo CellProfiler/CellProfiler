@@ -1,5 +1,6 @@
 from enum import Enum
 
+
 class BrightnessMode(str, Enum):
     MAX_IMAGE = "Max of image"
     MAX_POSSIBLE = "Max possible"
@@ -14,6 +15,7 @@ class LineMode(str, Enum):
 class SourceMode(str, Enum):
     FROM_IMAGES = "Image"
     FROM_OBJECTS = "Objects"
+
 
 class OutlineMode(str, Enum):
     COLOR = "Color"

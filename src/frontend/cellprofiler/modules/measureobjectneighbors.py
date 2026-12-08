@@ -5,7 +5,7 @@ MeasureObjectNeighbors
 **MeasureObjectNeighbors** calculates how many neighbors each object
 has and records various properties about the neighbors’ relationships,
 including the percentage of an object’s edge pixels that touch a
-neighbor. Please note that the distances reported for object 
+neighbor. Please note that the distances reported for object
 measurements are center-to-center distances, not edge-to-edge distances.
 
 Given an image with objects identified (e.g., nuclei or cells), this
@@ -82,13 +82,23 @@ from cellprofiler_core.setting.subscriber import LabelSubscriber
 from cellprofiler_core.setting.text import ImageName
 from cellprofiler_core.setting.text import Integer
 from cellprofiler_core.workspace import Workspace
-from cellprofiler_library.opts.measureobjectneighbors import DistanceMethod, Measurement, MeasurementScale, C_NEIGHBORS, M_ALL, D_ALL
+from cellprofiler_library.opts.measureobjectneighbors import (
+    DistanceMethod,
+    Measurement,
+    MeasurementScale,
+    C_NEIGHBORS,
+    M_ALL,
+    D_ALL,
+)
 from cellprofiler_library.types import ObjectSegmentation
-from cellprofiler_library.modules._measureobjectneighbors import measure_object_neighbors
+from cellprofiler_library.modules._measureobjectneighbors import (
+    measure_object_neighbors,
+)
 from cellprofiler_library.measurements.measurement_model import (
     R_FIRST_OBJECT_NUMBER,
     R_SECOND_OBJECT_NUMBER,
 )
+
 
 class MeasureObjectNeighbors(Module):
     module_name = "MeasureObjectNeighbors"
@@ -140,13 +150,13 @@ pixels are adjacent after expansion and *{M_PERCENT_TOUCHING}*
 measures the percentage of boundary pixels of an *expanded* object that
 touch adjacent objects.
 """.format(
-    **{
-        "D_ADJACENT": DistanceMethod.ADJACENT.value,
-        "D_EXPAND": DistanceMethod.EXPAND.value,
-        "D_WITHIN": DistanceMethod.WITHIN.value,
-        "M_PERCENT_TOUCHING": Measurement.PERCENT_TOUCHING.value,
-    }
-),
+                **{
+                    "D_ADJACENT": DistanceMethod.ADJACENT.value,
+                    "D_EXPAND": DistanceMethod.EXPAND.value,
+                    "D_WITHIN": DistanceMethod.WITHIN.value,
+                    "M_PERCENT_TOUCHING": Measurement.PERCENT_TOUCHING.value,
+                }
+            ),
         )
 
         self.distance = Integer(
@@ -160,10 +170,10 @@ The Neighbor distance is the number of pixels that each object is
 expanded for the neighbor calculation. Expanded objects that touch are
 considered neighbors.
 """.format(
-    **{
-        "D_WITHIN": DistanceMethod.WITHIN.value,
-    }
-),
+                **{
+                    "D_WITHIN": DistanceMethod.WITHIN.value,
+                }
+            ),
         )
 
         self.wants_count_image = Binary(
@@ -247,9 +257,7 @@ When set to *{YES}*, objects which were previously discarded for touching
 the image borders will be considered as potential object neighbours in this
 analysis. You may want to disable this if using object sets which were
 further filtered, since those filters won't have been applied to the
-previously discarded objects.""".format(
-                **{"YES": "Yes"}
-            ),
+previously discarded objects.""".format(**{"YES": "Yes"}),
         )
 
     def settings(self):
@@ -284,36 +292,42 @@ previously discarded objects.""".format(
         """True if the neighbors are taken from the same object set as objects"""
         return self.object_name.value == self.neighbors_name.value
 
-
-
     def run(self, workspace):
         objects = workspace.object_set.get_objects(self.object_name.value)
         assert isinstance(objects, Objects)
 
-        objects_small_removed_segmented: ObjectSegmentation = objects.small_removed_segmented
+        objects_small_removed_segmented: ObjectSegmentation = (
+            objects.small_removed_segmented
+        )
         kept_labels: ObjectSegmentation = objects.segmented
         has_pixels = objects.areas > 0
 
         neighbor_objects = workspace.object_set.get_objects(self.neighbors_name.value)
         assert isinstance(neighbor_objects, Objects)
 
-        neighbor_small_removed_segmented: ObjectSegmentation = neighbor_objects.small_removed_segmented
+        neighbor_small_removed_segmented: ObjectSegmentation = (
+            neighbor_objects.small_removed_segmented
+        )
         neighbor_kept_labels: ObjectSegmentation = neighbor_objects.segmented
-       
+
         dimensions = len(objects.shape)
 
-        wants_lib_display = self.show_window or self.wants_count_image.value or self.wants_percent_touching_image.value
-        res = measure_object_neighbors( 
-            objects_small_removed_segmented, 
+        wants_lib_display = (
+            self.show_window
+            or self.wants_count_image.value
+            or self.wants_percent_touching_image.value
+        )
+        res = measure_object_neighbors(
+            objects_small_removed_segmented,
             kept_labels,
-            neighbor_small_removed_segmented, 
+            neighbor_small_removed_segmented,
             neighbor_kept_labels,
             self.object_name.value,
             self.neighbors_name.value,
             self.neighbors_are_objects,
-            dimensions, 
+            dimensions,
             self.distance.value,
-            self.distance_method.value, 
+            self.distance_method.value,
             has_pixels,
             len(objects.indices),
             self.wants_excluded_objects.value,
@@ -330,12 +344,12 @@ previously discarded objects.""".format(
         assert isinstance(workspace, Workspace)
         m = workspace.measurements
         assert isinstance(m, Measurements)
-        
+
         # TODO: 5122 - Replace the three loops below with a single call to `add_library_measurements_to_worksapce_measurements()`
         # Record Image Measurements
         for feature_name, value in lib_measurements.image.items():
             m.add_image_measurement(feature_name, value)
-        
+
         # Record Object Measurements
         for object_name, features in lib_measurements.objects.items():
             for feature_name, data in features.items():
@@ -345,7 +359,7 @@ previously discarded objects.""".format(
             data = lib_measurements.get_relationships(
                 relationship.relationship,
                 relationship.object_name1,
-                relationship.object_name2
+                relationship.object_name2,
             )
             n_records = len(data)
             img_nums = numpy.ones(n_records, int) * m.image_set_number
@@ -358,7 +372,7 @@ previously discarded objects.""".format(
                 img_nums,
                 data[R_FIRST_OBJECT_NUMBER],
                 img_nums,
-                data[R_SECOND_OBJECT_NUMBER], 
+                data[R_SECOND_OBJECT_NUMBER],
             )
 
         if self.wants_count_image.value:
@@ -382,10 +396,16 @@ previously discarded objects.""".format(
             workspace.image_set.add(self.touching_image_name.value, touching_image)
 
         if self.show_window:
-            workspace.display_data.neighbor_count_image = lib_display.neighbor_count_image
+            workspace.display_data.neighbor_count_image = (
+                lib_display.neighbor_count_image
+            )
             workspace.display_data.neighbor_cm_name = self.count_colormap.value
-            workspace.display_data.percent_touching_image = lib_display.percent_touching_image
-            workspace.display_data.percent_touching_cm_name = self.touching_colormap.value
+            workspace.display_data.percent_touching_image = (
+                lib_display.percent_touching_image
+            )
+            workspace.display_data.percent_touching_cm_name = (
+                self.touching_colormap.value
+            )
             workspace.display_data.orig_labels = kept_labels
             workspace.display_data.neighbor_labels = neighbor_kept_labels
             workspace.display_data.expanded_labels = lib_display.expanded_labels
@@ -498,7 +518,9 @@ previously discarded objects.""".format(
         elif self.distance_method == DistanceMethod.ADJACENT.value:
             scale = MeasurementScale.ADJACENT
         else:
-            raise ValueError(f"Unknown distance method: {self.distance_method}. Should be one of {D_ALL}")
+            raise ValueError(
+                f"Unknown distance method: {self.distance_method}. Should be one of {D_ALL}"
+            )
         if self.neighbors_are_objects:
             return "_".join((C_NEIGHBORS, feature, scale))
         else:
@@ -538,7 +560,14 @@ previously discarded objects.""".format(
             neighbors_name = objects_name
         else:
             neighbors_name = self.neighbors_name.value
-        return [(NEIGHBORS, objects_name, neighbors_name, MCA_AVAILABLE_EACH_CYCLE,)]
+        return [
+            (
+                NEIGHBORS,
+                objects_name,
+                neighbors_name,
+                MCA_AVAILABLE_EACH_CYCLE,
+            )
+        ]
 
     def get_categories(self, pipeline, object_name):
         if object_name == self.object_name:

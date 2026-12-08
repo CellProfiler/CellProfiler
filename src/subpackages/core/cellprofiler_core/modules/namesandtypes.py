@@ -10,15 +10,29 @@ from collections import Counter
 import numpy
 import skimage.morphology
 
-from ..constants.image import C_FRAME, CT_COLOR, CT_GRAYSCALE, CT_FUNCTION, CT_MASK, CT_OBJECTS
+from ..constants.image import (
+    C_FRAME,
+    CT_COLOR,
+    CT_GRAYSCALE,
+    CT_FUNCTION,
+    CT_MASK,
+    CT_OBJECTS,
+)
 from ..constants.image import C_HEIGHT
 from ..constants.image import C_MD5_DIGEST
 from ..constants.image import C_SCALING
 from ..constants.image import C_SERIES
 from ..constants.image import C_WIDTH
 from ..constants.image import NO_RESCALE
-from ..constants.measurement import COLTYPE_FLOAT, C_OBJECTS_Z, C_OBJECTS_T, C_Z, C_T, C_OBJECTS_SERIES_NAME, \
-    C_SERIES_NAME
+from ..constants.measurement import (
+    COLTYPE_FLOAT,
+    C_OBJECTS_Z,
+    C_OBJECTS_T,
+    C_Z,
+    C_T,
+    C_OBJECTS_SERIES_NAME,
+    C_SERIES_NAME,
+)
 from ..constants.measurement import FTR_CENTER_Z
 from ..constants.measurement import M_LOCATION_CENTER_Z
 from ..constants.measurement import COLTYPE_INTEGER
@@ -225,8 +239,10 @@ class NamesAndTypes(Module):
 
     def create_settings(self):
         self.pipeline = None
-        module_explanation = f"The {self.module_name} module allows you to assign a meaningful name to each image by " \
-                             f"which other modules will refer to it.",
+        module_explanation = (
+            f"The {self.module_name} module allows you to assign a meaningful name to each image by "
+            f"which other modules will refer to it.",
+        )
 
         self.set_notes(module_explanation)
 
@@ -256,9 +272,7 @@ The choices are:
    channels were acquired at each site). You will be asked for distinctive
    criteria for each image and will be able to assign each category of image
    a name that can be referred to in downstream modules.
-""".format(
-                **{"ASSIGN_ALL": ASSIGN_ALL, "ASSIGN_RULES": ASSIGN_RULES}
-            ),
+""".format(**{"ASSIGN_ALL": ASSIGN_ALL, "ASSIGN_RULES": ASSIGN_RULES}),
         )
 
         self.single_load_as_choice = Choice(
@@ -564,9 +578,7 @@ keys across images.
 Specify a filter using rules to narrow down the files to be analyzed.
 
 {FILTER_RULES_BUTTONS_HELP}
-""".format(
-                    **{"FILTER_RULES_BUTTONS_HELP": FILTER_RULES_BUTTONS_HELP}
-                ),
+""".format(**{"FILTER_RULES_BUTTONS_HELP": FILTER_RULES_BUTTONS_HELP}),
             ),
         )
 
@@ -649,9 +661,7 @@ help avoid the tedium of having to select the same settings multiple
 times.
 
 .. |NAT_CopyAssignment_image0| image:: {PROTIP_RECOMMEND_ICON}
-""".format(
-                    **{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}
-                ),
+""".format(**{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}),
             ),
         )
 
@@ -994,7 +1004,10 @@ requests an object selection.
         """
         if setting is self.add_assignment_button:
             return True
-        if isinstance(setting, RemoveSettingButton,):
+        if isinstance(
+            setting,
+            RemoveSettingButton,
+        ):
             return True
         return setting in self.settings()
 
@@ -1011,7 +1024,10 @@ requests an object selection.
                 for name, val in md_dict.items():
                     if val is None:
                         continue
-                    elif val in (C_FRAME, C_SERIES,):
+                    elif val in (
+                        C_FRAME,
+                        C_SERIES,
+                    ):
                         result.add(f"{val}_{name}")
                     else:
                         result.add(f"{C_METADATA}_{val}")
@@ -1035,7 +1051,9 @@ requests an object selection.
         if len(image_numbers) == 0:
             return False
         m.add_all_measurements(
-            "Image", IMAGE_NUMBER, image_numbers,
+            "Image",
+            IMAGE_NUMBER,
+            image_numbers,
         )
 
         # Alongside image sets we also need to store
@@ -1053,7 +1071,9 @@ requests an object selection.
             else:
                 m.set_metadata_tags([IMAGE_NUMBER])
         else:
-            raise NotImplementedError(f"Unsupported assignment method {self.assignment_method.value}")
+            raise NotImplementedError(
+                f"Unsupported assignment method {self.assignment_method.value}"
+            )
 
         descriptor_map = {
             LOAD_AS_COLOR_IMAGE: CT_COLOR,
@@ -1062,8 +1082,10 @@ requests an object selection.
             LOAD_AS_MASK: CT_MASK,
             LOAD_AS_OBJECTS: CT_OBJECTS,
         }
-        channel_descriptors = {column_name: descriptor_map[load_choice]
-                               for column_name, load_choice in zip(column_names, load_choices)}
+        channel_descriptors = {
+            column_name: descriptor_map[load_choice]
+            for column_name, load_choice in zip(column_names, load_choices)
+        }
 
         m.set_channel_descriptors(channel_descriptors)
 
@@ -1105,7 +1127,9 @@ requests an object selection.
             for image_set in image_sets:
                 plane = image_set.get(channel_name, None)
                 if plane is None:
-                    raise ValueError(f"No images are assigned to channel {channel_name}, cannot create image sets")
+                    raise ValueError(
+                        f"No images are assigned to channel {channel_name}, cannot create image sets"
+                    )
                 urls.append(plane.file.url)
                 path_names.append(plane.file.dirname)
                 file_names.append(plane.file.filename)
@@ -1116,15 +1140,15 @@ requests an object selection.
                 z_planes.append(plane.z)
                 timepoints.append(plane.t)
             for feature_name, feature_values in (
-                    (f"{url_category}_{channel_name}", urls),
-                    (f"{path_name_category}_{channel_name}", path_names),
-                    (f"{file_name_category}_{channel_name}", file_names),
-                    (f"{series_category}_{channel_name}", series),
-                    (f"{series_name_category}_{channel_name}", series_names),
-                    (f"{frame_category}_{channel_name}", frames),
-                    (f"{channel_category}_{channel_name}", channels),
-                    (f"{z_category}_{channel_name}", z_planes),
-                    (f"{t_category}_{channel_name}", timepoints),
+                (f"{url_category}_{channel_name}", urls),
+                (f"{path_name_category}_{channel_name}", path_names),
+                (f"{file_name_category}_{channel_name}", file_names),
+                (f"{series_category}_{channel_name}", series),
+                (f"{series_name_category}_{channel_name}", series_names),
+                (f"{frame_category}_{channel_name}", frames),
+                (f"{channel_category}_{channel_name}", channels),
+                (f"{z_category}_{channel_name}", z_planes),
+                (f"{t_category}_{channel_name}", timepoints),
             ):
                 m.add_all_measurements("Image", feature_name, feature_values)
 
@@ -1143,21 +1167,28 @@ requests an object selection.
         this can't be aggregated.
         """
         m = workspace.measurements
-        measurement_columns = workspace.pipeline.get_measurement_columns(self) + self.get_measurement_columns(workspace.pipeline)
-        required = dict([(x[1], x[2]) for x in measurement_columns if x[1].startswith(C_METADATA)])
+        measurement_columns = workspace.pipeline.get_measurement_columns(
+            self
+        ) + self.get_measurement_columns(workspace.pipeline)
+        required = dict(
+            [(x[1], x[2]) for x in measurement_columns if x[1].startswith(C_METADATA)]
+        )
         aggregated = {key: [] for key in required.keys()}
         offset = len(C_METADATA) + 1
         for image_set in image_sets:
             for key, key_type in required.items():
                 plane_key = key[offset:]
                 # We need to ignore missing keys ('None')
-                orig_values = [plane.get_metadata(plane_key) for plane in image_set.values()
-                               if plane.get_metadata(plane_key) is not None]
+                orig_values = [
+                    plane.get_metadata(plane_key)
+                    for plane in image_set.values()
+                    if plane.get_metadata(plane_key) is not None
+                ]
                 if not orig_values:
                     # No data or everything was None.
                     aggregated[key].append(None)
                     continue
-                if key_type.startswith('varchar'):
+                if key_type.startswith("varchar"):
                     # String data, we may need to be case-insensitive
                     compare_values = list(map(str, orig_values))
                     if workspace.pipeline.use_case_insensitive_metadata_matching(key):
@@ -1249,10 +1280,18 @@ requests an object selection.
         if not image_planes:
             return []
         groups = collections.defaultdict(list)
-        filters = [(group.rule_filter, name) for group, name in
-                   zip(self.assignments, self.get_column_names(want_singles=False))]
+        filters = [
+            (group.rule_filter, name)
+            for group, name in zip(
+                self.assignments, self.get_column_names(want_singles=False)
+            )
+        ]
         for plane in image_planes:
-            plane_comparator = (FileCollectionDisplay.NODE_IMAGE_PLANE, plane.modpath, plane)
+            plane_comparator = (
+                FileCollectionDisplay.NODE_IMAGE_PLANE,
+                plane.modpath,
+                plane,
+            )
             for rule_filter, name in filters:
                 if rule_filter.evaluate(plane_comparator):
                     groups[name].append(plane)
@@ -1266,7 +1305,9 @@ requests an object selection.
             if name not in groups:
                 errors.append((E_WRONG_LENGTH, name, desired_length))
             elif len(groups[name]) < desired_length:
-                errors.append((E_WRONG_LENGTH, name, desired_length - len(groups[name])))
+                errors.append(
+                    (E_WRONG_LENGTH, name, desired_length - len(groups[name]))
+                )
         group_names = list(groups.keys())
         image_sets = []
         for pack in zip(*groups.values()):
@@ -1309,12 +1350,22 @@ requests an object selection.
         of values. The ChannelHasher class handles channels 
         which don't use all possible keys.
         """
-        groups = {name: ChannelHasher(name, [join[name] for join in joins])
-                  for name in channel_names}
-        filters = [(group.rule_filter, name) for group, name in
-                   zip(self.assignments, self.get_column_names(want_singles=False))]
+        groups = {
+            name: ChannelHasher(name, [join[name] for join in joins])
+            for name in channel_names
+        }
+        filters = [
+            (group.rule_filter, name)
+            for group, name in zip(
+                self.assignments, self.get_column_names(want_singles=False)
+            )
+        ]
         for plane in image_planes:
-            plane_comparator = (FileCollectionDisplay.NODE_IMAGE_PLANE, plane.modpath, plane)
+            plane_comparator = (
+                FileCollectionDisplay.NODE_IMAGE_PLANE,
+                plane.modpath,
+                plane,
+            )
             for rule_filter, name in filters:
                 if rule_filter.evaluate(plane_comparator):
                     groups[name].add(plane)
@@ -1406,7 +1457,10 @@ requests an object selection.
     def get_compression_dictionary(workspace):
         """Returns the imageset compression byte array"""
         m = workspace.measurements
-        if m.has_feature(EXPERIMENT, M_IMAGE_SET_ZIP_DICTIONARY,):
+        if m.has_feature(
+            EXPERIMENT,
+            M_IMAGE_SET_ZIP_DICTIONARY,
+        ):
             d = m[EXPERIMENT, M_IMAGE_SET_ZIP_DICTIONARY]
             # This comes out of hdf5 as str. Make bytes.
             return ast.literal_eval(d)
@@ -1457,7 +1511,9 @@ requests an object selection.
             rescale_method = self.single_rescale_method.value
             if rescale_method == INTENSITY_MANUAL:
                 rescale_method = (0.0, self.manual_rescale.value)
-            self.add_image_provider(workspace, name, load_choice, rescale_method, image_set)
+            self.add_image_provider(
+                workspace, name, load_choice, rescale_method, image_set
+            )
         else:
             for group in self.assignments + self.single_images:
                 if group.load_as_choice == LOAD_AS_OBJECTS:
@@ -1474,7 +1530,9 @@ requests an object selection.
                         image_set,
                     )
 
-    def add_image_provider(self, workspace, name, load_choice, rescale_method, image_set):
+    def add_image_provider(
+        self, workspace, name, load_choice, rescale_method, image_set
+    ):
         """Put an image provider into the image set
 
         workspace - current workspace
@@ -1506,11 +1564,34 @@ requests an object selection.
         t = image_plane.t
         reader_name = image_plane.reader_name
         self.add_simple_image(
-            workspace, name, load_choice, rescale_range, metadata_rescale, url, series, index, channel, z, t, reader_name
+            workspace,
+            name,
+            load_choice,
+            rescale_range,
+            metadata_rescale,
+            url,
+            series,
+            index,
+            channel,
+            z,
+            t,
+            reader_name,
         )
 
     def add_simple_image(
-        self, workspace, name, load_choice, rescale_range, metadata_rescale, url, series, index, channel, z=None, t=None, reader_name=None,
+        self,
+        workspace,
+        name,
+        load_choice,
+        rescale_range,
+        metadata_rescale,
+        url,
+        series,
+        index,
+        channel,
+        z=None,
+        t=None,
+        reader_name=None,
     ):
         m = workspace.measurements
 
@@ -1531,7 +1612,7 @@ requests an object selection.
                 volume=volume,
                 spacing=spacing,
                 z=z,
-                t=t
+                t=t,
             )
         elif load_choice == LOAD_AS_GRAYSCALE_IMAGE:
             provider = MonochromeImage(
@@ -1545,15 +1626,33 @@ requests an object selection.
                 volume=volume,
                 spacing=spacing,
                 z=z,
-                t=t
+                t=t,
             )
         elif load_choice == LOAD_AS_ILLUMINATION_FUNCTION:
             provider = MonochromeImage(
-                name, url, series, index, channel, rescale_range=NO_RESCALE, metadata_rescale=False, volume=volume, spacing=spacing, z=z, t=t
+                name,
+                url,
+                series,
+                index,
+                channel,
+                rescale_range=NO_RESCALE,
+                metadata_rescale=False,
+                volume=volume,
+                spacing=spacing,
+                z=z,
+                t=t,
             )
         elif load_choice == LOAD_AS_MASK:
             provider = MaskImage(
-                name, url, series, index, channel, volume=volume, spacing=spacing, z=z, t=t
+                name,
+                url,
+                series,
+                index,
+                channel,
+                volume=volume,
+                spacing=spacing,
+                z=z,
+                t=t,
             )
         else:
             raise NotImplementedError(f"Unknown load choice: {load_choice}")
@@ -1575,13 +1674,23 @@ requests an object selection.
         """
         name = provider.get_name()
         img = provider.provide_image(m)
-        m["Image", C_MD5_DIGEST + "_" + name,] = NamesAndTypes.get_file_hash(
-            provider, m
-        )
-        m["Image", C_WIDTH + "_" + name,] = img.pixel_data.shape[1]
-        m["Image", C_HEIGHT + "_" + name,] = img.pixel_data.shape[0]
+        m[
+            "Image",
+            C_MD5_DIGEST + "_" + name,
+        ] = NamesAndTypes.get_file_hash(provider, m)
+        m[
+            "Image",
+            C_WIDTH + "_" + name,
+        ] = img.pixel_data.shape[1]
+        m[
+            "Image",
+            C_HEIGHT + "_" + name,
+        ] = img.pixel_data.shape[0]
         if image_or_objects == "Image":
-            m["Image", C_SCALING + "_" + name,] = provider.scale
+            m[
+                "Image",
+                C_SCALING + "_" + name,
+            ] = provider.scale
 
     @staticmethod
     def get_file_hash(provider, measurements):
@@ -1608,25 +1717,34 @@ requests an object selection.
         volume = self.process_as_3d.value
         spacing = (self.z.value, self.x.value, self.y.value) if volume else None
         provider = ObjectsImage(
-            name, url, series, index, volume=volume, spacing=spacing, z=z, t=t,
+            name,
+            url,
+            series,
+            index,
+            volume=volume,
+            spacing=spacing,
+            z=z,
+            t=t,
         )
         self.add_provider_measurements(
-            provider, workspace.measurements, "Object",
+            provider,
+            workspace.measurements,
+            "Object",
         )
         image = provider.provide_image(workspace.image_set)
         o = Objects()
         shape = image.pixel_data.shape
-        #image.set_image(skimage.morphology.label(image.pixel_data), convert=False)
-        #renumber if non-continuous label matrix: 
-        labels=image.pixel_data
+        # image.set_image(skimage.morphology.label(image.pixel_data), convert=False)
+        # renumber if non-continuous label matrix:
+        labels = image.pixel_data
         nobjects = numpy.max(labels)
         unique_labels = numpy.unique(labels[labels != 0])
-        contig_labels=numpy.arange(1, len(unique_labels) + 1)
-        if all(unique_labels==contig_labels):
+        contig_labels = numpy.arange(1, len(unique_labels) + 1)
+        if all(unique_labels == contig_labels):
             image.set_image(labels, convert=False)
         else:
             indexer = numpy.zeros(nobjects + 1, int)
-            indexer[unique_labels] =contig_labels
+            indexer[unique_labels] = contig_labels
             image.set_image(skimage.morphology.label(indexer[labels]), convert=False)
         if shape[2] == 1:
             o.segmented = image.pixel_data[:, :, 0]
@@ -1729,41 +1847,120 @@ requests an object selection.
         result = []
         for image_name in image_names:
             result += [
-                ("Image", "_".join([category, image_name]), coltype,)
+                (
+                    "Image",
+                    "_".join([category, image_name]),
+                    coltype,
+                )
                 for category, coltype in (
-                    (C_FILE_NAME, COLTYPE_VARCHAR_FILE_NAME,),
-                    (C_PATH_NAME, COLTYPE_VARCHAR_PATH_NAME,),
-                    (C_URL, COLTYPE_VARCHAR_PATH_NAME,),
-                    (C_MD5_DIGEST, COLTYPE_VARCHAR_FORMAT % 32,),
-                    (C_SERIES_NAME, COLTYPE_VARCHAR,),
-                    (C_SCALING, COLTYPE_FLOAT,),
-                    (C_WIDTH, COLTYPE_INTEGER,),
-                    (C_HEIGHT, COLTYPE_INTEGER,),
-                    (C_SERIES, COLTYPE_INTEGER,),
-                    (C_FRAME, COLTYPE_INTEGER,),
+                    (
+                        C_FILE_NAME,
+                        COLTYPE_VARCHAR_FILE_NAME,
+                    ),
+                    (
+                        C_PATH_NAME,
+                        COLTYPE_VARCHAR_PATH_NAME,
+                    ),
+                    (
+                        C_URL,
+                        COLTYPE_VARCHAR_PATH_NAME,
+                    ),
+                    (
+                        C_MD5_DIGEST,
+                        COLTYPE_VARCHAR_FORMAT % 32,
+                    ),
+                    (
+                        C_SERIES_NAME,
+                        COLTYPE_VARCHAR,
+                    ),
+                    (
+                        C_SCALING,
+                        COLTYPE_FLOAT,
+                    ),
+                    (
+                        C_WIDTH,
+                        COLTYPE_INTEGER,
+                    ),
+                    (
+                        C_HEIGHT,
+                        COLTYPE_INTEGER,
+                    ),
+                    (
+                        C_SERIES,
+                        COLTYPE_INTEGER,
+                    ),
+                    (
+                        C_FRAME,
+                        COLTYPE_INTEGER,
+                    ),
                 )
             ]
         for object_name in object_names:
             result += [
-                ("Image", "_".join([category, object_name]), coltype,)
+                (
+                    "Image",
+                    "_".join([category, object_name]),
+                    coltype,
+                )
                 for category, coltype in (
-                    (C_OBJECTS_FILE_NAME, COLTYPE_VARCHAR_FILE_NAME,),
-                    (C_OBJECTS_PATH_NAME, COLTYPE_VARCHAR_PATH_NAME,),
-                    (C_OBJECTS_URL, COLTYPE_VARCHAR_PATH_NAME,),
-                    (C_COUNT, COLTYPE_INTEGER,),
-                    (C_MD5_DIGEST, COLTYPE_VARCHAR_FORMAT % 32,),
-                    (C_OBJECTS_SERIES_NAME, COLTYPE_VARCHAR,),
-                    (C_WIDTH, COLTYPE_INTEGER,),
-                    (C_HEIGHT, COLTYPE_INTEGER,),
-                    (C_OBJECTS_SERIES, COLTYPE_INTEGER,),
-                    (C_OBJECTS_FRAME, COLTYPE_INTEGER,),
+                    (
+                        C_OBJECTS_FILE_NAME,
+                        COLTYPE_VARCHAR_FILE_NAME,
+                    ),
+                    (
+                        C_OBJECTS_PATH_NAME,
+                        COLTYPE_VARCHAR_PATH_NAME,
+                    ),
+                    (
+                        C_OBJECTS_URL,
+                        COLTYPE_VARCHAR_PATH_NAME,
+                    ),
+                    (
+                        C_COUNT,
+                        COLTYPE_INTEGER,
+                    ),
+                    (
+                        C_MD5_DIGEST,
+                        COLTYPE_VARCHAR_FORMAT % 32,
+                    ),
+                    (
+                        C_OBJECTS_SERIES_NAME,
+                        COLTYPE_VARCHAR,
+                    ),
+                    (
+                        C_WIDTH,
+                        COLTYPE_INTEGER,
+                    ),
+                    (
+                        C_HEIGHT,
+                        COLTYPE_INTEGER,
+                    ),
+                    (
+                        C_OBJECTS_SERIES,
+                        COLTYPE_INTEGER,
+                    ),
+                    (
+                        C_OBJECTS_FRAME,
+                        COLTYPE_INTEGER,
+                    ),
                 )
             ]
             result += get_object_measurement_columns(object_name)
             if self.process_as_3d.value:
-                result += ((object_name, M_LOCATION_CENTER_Z, COLTYPE_FLOAT,),)
+                result += (
+                    (
+                        object_name,
+                        M_LOCATION_CENTER_Z,
+                        COLTYPE_FLOAT,
+                    ),
+                )
         result += [
-            ("Image", ftr, COLTYPE_VARCHAR,) for ftr in self.get_metadata_features()
+            (
+                "Image",
+                ftr,
+                COLTYPE_VARCHAR,
+            )
+            for ftr in self.get_metadata_features()
         ]
         return result
 
@@ -1806,9 +2003,19 @@ requests an object selection.
         image_names = self.get_image_names()
         object_names = self.get_object_names()
         if object_name == "Image":
-            if category in (C_FILE_NAME, C_PATH_NAME, C_URL,):
+            if category in (
+                C_FILE_NAME,
+                C_PATH_NAME,
+                C_URL,
+            ):
                 return image_names
-            elif category in (C_OBJECTS_FILE_NAME, C_OBJECTS_PATH_NAME, C_OBJECTS_URL, C_OBJECTS_SERIES_NAME, C_COUNT):
+            elif category in (
+                C_OBJECTS_FILE_NAME,
+                C_OBJECTS_PATH_NAME,
+                C_OBJECTS_URL,
+                C_OBJECTS_SERIES_NAME,
+                C_COUNT,
+            ):
                 return object_names
             elif category in (
                 C_MD5_DIGEST,
@@ -1924,9 +2131,7 @@ requests an object selection.
                 new_setting_values += (
                     [load_as]
                     + setting_values[
-                        offset
-                        + OFF_LOAD_AS_CHOICE_V5
-                        + 1 : offset
+                        offset + OFF_LOAD_AS_CHOICE_V5 + 1 : offset
                         + NUM_ASSIGNMENT_SETTINGS_V5
                     ]
                     + [DEFAULT_MANUAL_RESCALE]
@@ -1946,9 +2151,7 @@ requests an object selection.
                 new_setting_values += (
                     [load_as]
                     + setting_values[
-                        offset
-                        + OFF_SI_LOAD_AS_CHOICE_V5
-                        + 1 : offset
+                        offset + OFF_SI_LOAD_AS_CHOICE_V5 + 1 : offset
                         + NUM_ASSIGNMENT_SETTINGS_V5
                     ]
                     + [DEFAULT_MANUAL_RESCALE]

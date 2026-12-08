@@ -13,7 +13,11 @@ import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
 import tests.frontend.modules
 
-from cellprofiler_library.opts.resize import ResizingMethod, DimensionMethod, InterpolationMethod
+from cellprofiler_library.opts.resize import (
+    ResizingMethod,
+    DimensionMethod,
+    InterpolationMethod,
+)
 
 INPUT_IMAGE_NAME = "input"
 OUTPUT_IMAGE_NAME = "output"
@@ -468,9 +472,7 @@ def test_resize_volume_factor_grayscale_resize_z_even():
 
     actual = workspace.image_set.get_image(OUTPUT_IMAGE_NAME)
 
-    expected_data = skimage.transform.resize(
-        data, (5, 5, 5), order=0, mode="symmetric"
-    )
+    expected_data = skimage.transform.resize(data, (5, 5, 5), order=0, mode="symmetric")
 
     expected_mask = skimage.img_as_bool(
         skimage.transform.resize(mask, (5, 5, 5), order=0, mode="constant")
@@ -517,9 +519,7 @@ def test_resize_volume_factor_grayscale_resize_z_odd():
 
     actual = workspace.image_set.get_image(OUTPUT_IMAGE_NAME)
 
-    expected_data = skimage.transform.resize(
-        data, (4, 5, 5), order=0, mode="symmetric"
-    )
+    expected_data = skimage.transform.resize(data, (4, 5, 5), order=0, mode="symmetric")
 
     expected_mask = skimage.img_as_bool(
         skimage.transform.resize(mask, (4, 5, 5), order=0, mode="constant")
@@ -536,6 +536,7 @@ def test_resize_volume_factor_grayscale_resize_z_odd():
     numpy.testing.assert_array_almost_equal(actual.mask, expected_mask)
 
     numpy.testing.assert_array_almost_equal(actual.crop_mask, expected_crop_mask)
+
 
 def test_resize_volume_factor_color_resize_z():
     numpy.random.seed(73)

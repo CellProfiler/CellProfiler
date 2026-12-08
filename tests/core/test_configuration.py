@@ -42,7 +42,8 @@ raise SystemExit(pytest.main([sys.argv[1], '-q', '--confcutdir=tests']))
 
 
 @pytest.mark.parametrize(
-    "subpackage,package", [("library", "cellprofiler_library"), ("centriole", "centriole")]
+    "subpackage,package",
+    [("library", "cellprofiler_library"), ("centriole", "centriole")],
 )
 def test_test_startup_without_core(tmp_path, subpackage, package):
     tests = tmp_path / "tests"

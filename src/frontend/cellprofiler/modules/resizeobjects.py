@@ -32,9 +32,7 @@ See also
 
 {HELP_ON_SAVING_OBJECTS}
 
-""".format(
-    **{"HELP_ON_SAVING_OBJECTS": _help.HELP_ON_SAVING_OBJECTS}
-)
+""".format(**{"HELP_ON_SAVING_OBJECTS": _help.HELP_ON_SAVING_OBJECTS})
 
 
 class ResizeObjects(ObjectProcessing):
@@ -150,9 +148,17 @@ Enter the desired planes in the final objects.""",
         visible_settings += [self.method]
 
         if self.method.value == "Dimensions":
-            visible_settings += [self.width, self.height, self.planes,]
+            visible_settings += [
+                self.width,
+                self.height,
+                self.planes,
+            ]
         elif self.method.value == "Factor":
-            visible_settings += [self.factor_x, self.factor_y, self.factor_z,] 
+            visible_settings += [
+                self.factor_x,
+                self.factor_y,
+                self.factor_z,
+            ]
         else:
             visible_settings += [self.specific_image]
         return visible_settings
@@ -215,7 +221,9 @@ Enter the desired planes in the final objects.""",
         )
 
         workspace.measurements.add_measurement(
-            self.y_name.value, FF_PARENT % self.x_name.value, unique_labels,
+            self.y_name.value,
+            FF_PARENT % self.x_name.value,
+            unique_labels,
         )
 
     def upgrade_settings(self, setting_values, variable_revision_number, module_name):
@@ -225,7 +233,11 @@ Enter the desired planes in the final objects.""",
 
         if variable_revision_number == 2:
             setting_values = (
-                setting_values[:3] + [setting_values[3], setting_values[3], 1] + setting_values[4:6] + ["10"] + setting_values[6:]
+                setting_values[:3]
+                + [setting_values[3], setting_values[3], 1]
+                + setting_values[4:6]
+                + ["10"]
+                + setting_values[6:]
             )
             variable_revision_number = 3
 

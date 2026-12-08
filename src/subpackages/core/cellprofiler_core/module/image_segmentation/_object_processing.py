@@ -9,8 +9,13 @@ from ...constants.measurement import FF_CHILDREN_COUNT
 from ...constants.measurement import FF_PARENT
 from ...constants.measurement import FTR_OBJECT_NUMBER
 from ...object import Objects
-from cellprofiler_library.measurements.wrappers import wrap_object_processing_measurements
-from cellprofiler_core.utilities.core.workspace import add_library_measurements_to_workspace_measurements
+from cellprofiler_library.measurements.wrappers import (
+    wrap_object_processing_measurements,
+)
+from cellprofiler_core.utilities.core.workspace import (
+    add_library_measurements_to_workspace_measurements,
+)
+
 
 class ObjectProcessing(ImageSegmentation):
     category = "Object Processing"
@@ -41,12 +46,18 @@ class ObjectProcessing(ImageSegmentation):
         output_objects_ijv = output_objects.ijv
 
         lib_measurements = wrap_object_processing_measurements(
-            output_objects_labels, output_objects_volumetric, output_objects_count, 
-            output_object_name, output_objects_ijv, 
-            input_object_name, input_objects_labels, input_objects_ijv, 
+            output_objects_labels,
+            output_objects_volumetric,
+            output_objects_count,
+            output_object_name,
+            output_objects_ijv,
+            input_object_name,
+            input_objects_labels,
+            input_objects_ijv,
         )
-        add_library_measurements_to_workspace_measurements(workspace.measurements, lib_measurements)
-
+        add_library_measurements_to_workspace_measurements(
+            workspace.measurements, lib_measurements
+        )
 
     def create_settings(self):
         super(ObjectProcessing, self).create_settings()
@@ -100,7 +111,11 @@ class ObjectProcessing(ImageSegmentation):
                     FF_CHILDREN_COUNT % output_object_name,
                     COLTYPE_INTEGER,
                 ),
-                (output_object_name, FF_PARENT % input_object_name, COLTYPE_INTEGER,),
+                (
+                    output_object_name,
+                    FF_PARENT % input_object_name,
+                    COLTYPE_INTEGER,
+                ),
             ]
             for (input_object_name, output_object_name) in object_names
         ]

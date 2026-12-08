@@ -46,7 +46,8 @@ from cellprofiler_core.pipeline import Pipeline
 from cellprofiler_core.preferences import get_image_set_file
 from cellprofiler_core.preferences import get_temporary_directory
 from cellprofiler_core.preferences import set_conserve_memory
-#TODO: disabled until CellProfiler/CellProfiler#4684 is resolved
+
+# TODO: disabled until CellProfiler/CellProfiler#4684 is resolved
 # from cellprofiler_core.preferences import get_omero_port
 # from cellprofiler_core.preferences import get_omero_server
 # from cellprofiler_core.preferences import get_omero_session_id
@@ -59,7 +60,8 @@ from cellprofiler_core.preferences import set_default_image_directory
 from cellprofiler_core.preferences import set_default_output_directory
 from cellprofiler_core.preferences import set_headless
 from cellprofiler_core.preferences import set_image_set_file
-#TODO: disabled until CellProfiler/CellProfiler#4684 is resolved
+
+# TODO: disabled until CellProfiler/CellProfiler#4684 is resolved
 # from cellprofiler_core.preferences import set_omero_port
 # from cellprofiler_core.preferences import set_omero_server
 # from cellprofiler_core.preferences import set_omero_user
@@ -75,7 +77,12 @@ from cellprofiler_core.utilities.logging import set_log_level
 from cellprofiler_core.worker import aw_parse_args
 from cellprofiler_core.worker import main as worker_main
 from cellprofiler_core.workspace import Workspace
-from cellprofiler_core.reader import fill_readers, builtin_readers, filter_active_readers, AVAILABLE_READERS
+from cellprofiler_core.reader import (
+    fill_readers,
+    builtin_readers,
+    filter_active_readers,
+    AVAILABLE_READERS,
+)
 
 LOGGER = logging.getLogger(__name__)
 
@@ -85,20 +92,24 @@ if hasattr(sys, "frozen"):
             "CP_JAVA_HOME", os.path.join(sys._MEIPASS, "jre")
         )
     elif sys.platform.startswith("win"):
-        java_home = os.path.abspath(os.environ.get(
-            "CP_JAVA_HOME", os.path.join(sys._MEIPASS, "jre")
-        ))
+        java_home = os.path.abspath(
+            os.environ.get("CP_JAVA_HOME", os.path.join(sys._MEIPASS, "jre"))
+        )
         if not os.path.isfile(os.path.join(java_home, "bin", "server", "jvm.dll")):
-            raise RuntimeError(f"The selected Java runtime is missing jvm.dll: {java_home}")
+            raise RuntimeError(
+                f"The selected Java runtime is missing jvm.dll: {java_home}"
+            )
         os.environ["JAVA_HOME"] = java_home
-        os.environ["PATH"] = os.path.join(java_home, "bin") + os.pathsep + os.environ.get("PATH", "")
+        os.environ["PATH"] = (
+            os.path.join(java_home, "bin") + os.pathsep + os.environ.get("PATH", "")
+        )
     else:
         # Clear out deprecation warnings from PyInstaller
-        os.system('clear')
+        os.system("clear")
     print(f"Starting CellProfiler {cellprofiler_version}")
 
 
-#TODO: disabled until CellProfiler/CellProfiler#4684 is resolved
+# TODO: disabled until CellProfiler/CellProfiler#4684 is resolved
 # OMERO_CK_HOST = "host"
 # OMERO_CK_PORT = "port"
 # OMERO_CK_USER = "user"
@@ -215,7 +226,7 @@ def main(main_args=None):
             )
             nr_per_batch = 1
         get_batch_commands(args.batch_commands_file, nr_per_batch)
-    
+
     if args.new_batch_commands_file is not None:
         try:
             nr_per_batch = int(args.images_per_batch)
@@ -226,7 +237,7 @@ def main(main_args=None):
             nr_per_batch = 1
         get_batch_commands_new(args.new_batch_commands_file, nr_per_batch)
 
-    #TODO: disabled until CellProfiler/CellProfiler#4684 is resolved
+    # TODO: disabled until CellProfiler/CellProfiler#4684 is resolved
     # if args.omero_credentials is not None:
     #     set_omero_credentials_from_string(args.omero_credentials)
 
@@ -264,7 +275,6 @@ def main(main_args=None):
         set_widget_inspector(True, globally=False)
 
     try:
-
         if args.image_set_file is not None:
             set_image_set_file(args.image_set_file)
 
@@ -338,6 +348,7 @@ def stop_cellprofiler():
     # readers open leaves the OMERO.server services open which in turn leads to
     # high memory consumption.
     from cellprofiler_core.constants.reader import ALL_READERS
+
     for reader in ALL_READERS.values():
         reader.clear_cached_readers()
     stop_java()
@@ -349,15 +360,17 @@ def parse_args():
     # https://stackoverflow.com/a/22157136
     class SmartFormatter(argparse.HelpFormatter):
         def _split_lines(self, text, width):
-            if text.startswith('R|'):
-                return text[2:].splitlines()  
+            if text.startswith("R|"):
+                return text[2:].splitlines()
             # this is the RawTextHelpFormatter._split_lines
             return argparse.HelpFormatter._split_lines(self, text, width)
 
     usage = """%(prog)s [arguments]
          The flags -p, -r and -c are required for a headless run."""
 
-    parser = argparse.ArgumentParser(usage=usage, prog="cellprofiler", formatter_class=SmartFormatter)
+    parser = argparse.ArgumentParser(
+        usage=usage, prog="cellprofiler", formatter_class=SmartFormatter
+    )
 
     parser.add_argument(
         "-p",
@@ -370,7 +383,11 @@ def parse_args():
 
     default_show_gui = True
 
-    if sys.platform.startswith("linux") and not os.getenv("DISPLAY") and not os.getenv("WAYLAND_DISPLAY"):
+    if (
+        sys.platform.startswith("linux")
+        and not os.getenv("DISPLAY")
+        and not os.getenv("WAYLAND_DISPLAY")
+    ):
         default_show_gui = False
 
     parser.add_argument(
@@ -451,8 +468,8 @@ def parse_args():
         dest="enabled_readers",
         nargs="*",
         help="R|A space delimited list of readers to enable.\n"
-            "If none specified, ALL will be enabled.\n"
-            f"Valid choices:\n\t{valid_reader_choices}"
+        "If none specified, ALL will be enabled.\n"
+        f"Valid choices:\n\t{valid_reader_choices}",
     )
 
     parser.add_argument(
@@ -552,7 +569,7 @@ def parse_args():
         help="Create the experiment database schema and exit",
     )
 
-    #TODO: disabled until CellProfiler/CellProfiler#4684 is resolved
+    # TODO: disabled until CellProfiler/CellProfiler#4684 is resolved
     # parser.add_argument(
     #     "--omero-credentials",
     #     dest="omero_credentials",
@@ -602,7 +619,7 @@ def parse_args():
         dest="always_continue",
         default=None,
         action="store_true",
-        help="Keep running after an image set throws an error"
+        help="Keep running after an image set throws an error",
     )
 
     parser.add_argument(
@@ -610,14 +627,15 @@ def parse_args():
         dest="widget_inspector",
         default=False,
         action="store_true",
-        help="Enable the widget inspector menu item under \"Test\""
+        help='Enable the widget inspector menu item under "Test"',
     )
 
     parsed_args = parser.parse_args()
 
     return parsed_args
 
-#TODO: disabled until CellProfiler/CellProfiler#4684 is resolved
+
+# TODO: disabled until CellProfiler/CellProfiler#4684 is resolved
 # def set_omero_credentials_from_string(credentials_string):
 #     """Set the OMERO server / port / session ID
 
@@ -775,11 +793,15 @@ def get_batch_commands(filename, n_per_job=1):
 
     if m.has_feature(IMAGE, GROUP_NUMBER):
         group_numbers = m[
-            IMAGE, GROUP_NUMBER, image_numbers,
+            IMAGE,
+            GROUP_NUMBER,
+            image_numbers,
         ]
 
         group_indexes = m[
-            IMAGE, GROUP_INDEX, image_numbers,
+            IMAGE,
+            GROUP_INDEX,
+            image_numbers,
         ]
 
         if numpy.any(group_numbers != 1) and numpy.all(
@@ -825,6 +847,7 @@ def get_batch_commands(filename, n_per_job=1):
                 print("CellProfiler -c -r -p %s -g %s" % (filename, group_string))
     return
 
+
 def get_batch_commands_new(filename, n_per_job=1):
     """Print the commands needed to run the given batch data file headless
 
@@ -855,8 +878,8 @@ def get_batch_commands_new(filename, n_per_job=1):
             first = image_numbers[i]
             last = image_numbers[min(i + n_per_job - 1, len(image_numbers) - 1)]
             print("CellProfiler -c -r -p %s -f %d -l %d" % (filename, first, last))
-    
-    else: #We have grouping enabled and haven't overriden it
+
+    else:  # We have grouping enabled and haven't overriden it
         groupings = m.get_groupings(grouping_tags)
         for grouping in groupings:
             group_string = ",".join(
@@ -998,14 +1021,10 @@ def run_pipeline_headless(args):
             create_batch_files = create_batch_files[0]
 
             if args.output_directory is not None:
-                create_batch_files.custom_output_directory.value = (
-                    args.output_directory
-                )
+                create_batch_files.custom_output_directory.value = args.output_directory
 
             if args.image_directory is not None:
-                create_batch_files.default_image_directory.value = (
-                    args.image_directory
-                )
+                create_batch_files.default_image_directory.value = args.image_directory
 
     measurements = pipeline.run(
         image_set_start=image_set_start,
@@ -1017,7 +1036,8 @@ def run_pipeline_headless(args):
 
     if args.done_file is not None:
         if measurements is not None and measurements.has_feature(
-            EXPERIMENT, EXIT_STATUS,
+            EXPERIMENT,
+            EXIT_STATUS,
         ):
             done_text = measurements.get_experiment_measurement(EXIT_STATUS)
 

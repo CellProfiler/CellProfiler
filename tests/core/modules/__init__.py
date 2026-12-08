@@ -100,6 +100,7 @@ def maybe_download_example_image(folders, file_name, shape=None):
         random_state.seed()
         image = (random_state.uniform(size=shape) * 255).astype(numpy.uint8)
         import skimage.io
+
         skimage.io.imsave(local_path, image.astype("uint8"))
     return local_path
 
@@ -124,7 +125,7 @@ def make_12_bit_image(folder, filename, shape):
         os.makedirs(os.path.dirname(path))
 
     if len(shape) > 2:
-        skimage.io.imsave(path, numpy.transpose(img, (2,0,1)), imagej=True)
+        skimage.io.imsave(path, numpy.transpose(img, (2, 0, 1)), imagej=True)
     else:
         skimage.io.imsave(path, img)
 

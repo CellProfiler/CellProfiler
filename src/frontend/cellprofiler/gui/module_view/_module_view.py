@@ -427,7 +427,13 @@ class ModuleView:
                         v, v.get_choices(), control_name, wx.CB_READONLY, control
                     )
                     flag = wx.ALIGN_LEFT
-                elif isinstance(v, (ImageListSubscriber, LabelListSubscriber,),):
+                elif isinstance(
+                    v,
+                    (
+                        ImageListSubscriber,
+                        LabelListSubscriber,
+                    ),
+                ):
                     choices = v.get_choices(self.__pipeline)
                     control = self.make_list_name_subscriber_control(
                         v, choices, control_name, control
@@ -449,7 +455,9 @@ class ModuleView:
                     if isinstance(v, PathListRefreshButton) and v.callback is None:
                         v.callback = self.__frame.pipeline_controller.on_update_pathlist
                     if isinstance(v, PathListExtractButton) and v.callback is None:
-                        v.callback = self.__frame.pipeline_controller.on_extract_metadata
+                        v.callback = (
+                            self.__frame.pipeline_controller.on_extract_metadata
+                        )
                     control = self.make_callback_control(v, control_name, control)
                     flag = wx.ALIGN_LEFT
                 elif isinstance(v, DoThings):
@@ -722,7 +730,9 @@ class ModuleView:
             self.plugin_warning_panel, -1, style=wx.html.HW_SCROLLBAR_NEVER
         )
         margin = self.__PLUGIN_WARNING_BORDER_WIDTH + 5
-        plugin_warning_sizer.Add(self.__plugin_warning_html, 0, wx.EXPAND | wx.ALL, margin)
+        plugin_warning_sizer.Add(
+            self.__plugin_warning_html, 0, wx.EXPAND | wx.ALL, margin
+        )
         self.plugin_warning_panel.Hide()
         self.plugin_warning_panel.Bind(wx.EVT_PAINT, self.__on_plugin_warning_paint)
         self.plugin_warning_panel.Bind(wx.EVT_SIZE, self.__on_plugin_warning_panel_size)
@@ -796,9 +806,7 @@ class ModuleView:
             # since the content's height changes with width.
             self.plugin_warning_panel.GetParent().Layout()
             margin = self.__PLUGIN_WARNING_BORDER_WIDTH + 5
-            width = max(
-                self.plugin_warning_panel.GetClientSize()[0] - 2 * margin, 20
-            )
+            width = max(self.plugin_warning_panel.GetClientSize()[0] - 2 * margin, 20)
             control = self.__plugin_warning_html
             control.SetSize((width, 1))
             background_colour = self.plugin_warning_panel.GetBackgroundColour()
@@ -823,7 +831,9 @@ class ModuleView:
         """Make a checkbox control for a Binary setting"""
         if not control:
             control = wx.RadioBox(
-                self.__module_panel, choices=["Yes", "No"], name=control_name,
+                self.__module_panel,
+                choices=["Yes", "No"],
+                name=control_name,
             )
 
             def callback(event, setting=v, control=control):
@@ -901,7 +911,13 @@ class ModuleView:
         control_name - assign this name to the control
         style        - one of the CB_ styles
         """
-        assert isinstance(v, (Choice, FigureSubscriber,),)
+        assert isinstance(
+            v,
+            (
+                Choice,
+                FigureSubscriber,
+            ),
+        )
         try:
             v.test_valid(self.__pipeline)
         except:
@@ -1685,7 +1701,10 @@ class ModuleView:
             custom_label.Hide()
             custom_ctrl.Hide()
             browse_ctrl.Hide()
-        if v.dir_choice in (DEFAULT_INPUT_FOLDER_NAME, DEFAULT_INPUT_SUBFOLDER_NAME,):
+        if v.dir_choice in (
+            DEFAULT_INPUT_FOLDER_NAME,
+            DEFAULT_INPUT_SUBFOLDER_NAME,
+        ):
             folder_label.Label = "( %s )" % get_default_image_directory()
         elif v.dir_choice in (
             DEFAULT_OUTPUT_FOLDER_NAME,
@@ -1752,7 +1771,8 @@ class ModuleView:
 
             def on_button(event):
                 selected_plane = self.__frame.pipeline_controller.pick_from_pathlist(
-                    v.get_plane(), instructions="Select an image plane from the list below"
+                    v.get_plane(),
+                    instructions="Select an image plane from the list below",
                 )
                 if selected_plane is not None:
                     value = v.build(selected_plane)
@@ -2035,7 +2055,10 @@ class ModuleView:
             )
             sub_sizer.Add(category_text_ctrl, 0, wx.EXPAND | wx.ALL, 2)
             category_ctrl = wx.ComboBox(
-                panel, style=wx.CB_READONLY, name=category_control_name(v), choices=categories
+                panel,
+                style=wx.CB_READONLY,
+                name=category_control_name(v),
+                choices=categories,
             )
             sub_sizer.Add(category_ctrl, 0, wx.EXPAND | wx.ALL, 2)
             #
@@ -2048,7 +2071,10 @@ class ModuleView:
             )
             sub_sizer.Add(feature_text_ctrl, 0, wx.EXPAND | wx.ALL, 2)
             feature_ctrl = wx.ComboBox(
-                panel, style=wx.CB_READONLY, name=feature_control_name(v), choices=feature_names
+                panel,
+                style=wx.CB_READONLY,
+                name=feature_control_name(v),
+                choices=feature_names,
             )
             sub_sizer.Add(feature_ctrl, 0, wx.EXPAND | wx.ALL, 2)
             #
@@ -2061,7 +2087,10 @@ class ModuleView:
             )
             sub_sizer.Add(object_text_ctrl, 0, wx.EXPAND | wx.ALL, 2)
             object_ctrl = wx.ComboBox(
-                panel, style=wx.CB_READONLY, name=object_control_name(v), choices=image_names+object_names
+                panel,
+                style=wx.CB_READONLY,
+                name=object_control_name(v),
+                choices=image_names + object_names,
             )
             sub_sizer.Add(object_ctrl, 0, wx.EXPAND | wx.ALL, 2)
             #
@@ -2202,17 +2231,28 @@ class ModuleView:
         return control
 
     def make_help_control(self, content, title="Help", name=wx.ButtonNameStr):
-        control = wx.Button(self.__module_panel, -1, "?", (0, 0), (30, -1), style=wx.BU_EXACTFIT, name=name)
+        control = wx.Button(
+            self.__module_panel,
+            -1,
+            "?",
+            (0, 0),
+            (30, -1),
+            style=wx.BU_EXACTFIT,
+            name=name,
+        )
 
         def callback(event):
             dialog = HTMLDialog(
-                self.__module_panel, title, rst_to_html_fragment(content),
+                self.__module_panel,
+                title,
+                rst_to_html_fragment(content),
             )
             dialog.CentreOnParent()
             dialog.Show()
 
         control.Bind(wx.EVT_BUTTON, callback, control)
         return control
+
     class CornerButtonGrid(wx.grid.Grid, GridWithLabelRenderersMixin):
         def __init__(self, *args, **kwargs):
             kwargs = kwargs.copy()
@@ -2224,7 +2264,9 @@ class ModuleView:
             tooltip = kwargs.pop("tooltip", "Update this table")
             wx.grid.Grid.__init__(self, *args, **kwargs)
             GridWithLabelRenderersMixin.__init__(self)
-            self._corner_label_renderer = CornerLabelRenderer(self, fn_clicked, tooltip=tooltip, label=label)
+            self._corner_label_renderer = CornerLabelRenderer(
+                self, fn_clicked, tooltip=tooltip, label=label
+            )
             self.SetCornerLabelRenderer(self._corner_label_renderer)
             self.SetDefaultRowLabelRenderer(RowLabelRenderer())
             self.SetDefaultColLabelRenderer(ColLabelRenderer())
@@ -2265,8 +2307,10 @@ class ModuleView:
                 self.sort_reverse = not self.sort_reverse
             tab = self.GetTable()
             tab.v.data.sort(
-                key=lambda thedata: thedata[tgtcolumn] if thedata[tgtcolumn] is not None else "",
-                reverse=self.sort_reverse
+                key=lambda thedata: (
+                    thedata[tgtcolumn] if thedata[tgtcolumn] is not None else ""
+                ),
+                reverse=self.sort_reverse,
             )
             self.SetSortingColumn(tgtcolumn)
             self.ClearSelection()
@@ -2448,7 +2492,10 @@ class ModuleView:
 
         if isinstance(
             event,
-            (cpw.Workspace.WorkspaceLoadedEvent, cpw.Workspace.WorkspaceCreatedEvent,),
+            (
+                cpw.Workspace.WorkspaceLoadedEvent,
+                cpw.Workspace.WorkspaceCreatedEvent,
+            ),
         ):
             # Detach and reattach the current module to get it reacclimated
             # to the current workspace and reselect
@@ -2488,7 +2535,9 @@ class ModuleView:
             except ValidationError as instance:
                 message = instance.message
                 bad_setting = instance.get_setting()
-                LOGGER.debug(f'Bad setting in Module "{self.__module.module_name}", setting "{bad_setting.text}": {message}')
+                LOGGER.debug(
+                    f'Bad setting in Module "{self.__module.module_name}", setting "{bad_setting.text}": {message}'
+                )
         # update settings' foreground/background
         try:
             for setting in visible_settings:

@@ -11,6 +11,7 @@ C_IMAGE_QUALITY = "ImageQuality"
 
 C_SCALING = "Scaling"
 
+
 class Feature(str, Enum):
     FOCUS_SCORE = "FocusScore"
     LOCAL_FOCUS_SCORE = "LocalFocusScore"
@@ -29,14 +30,18 @@ class Feature(str, Enum):
     PERCENT_MINIMAL = "PercentMinimal"
     THRESHOLD = "Threshold"
 
+
 class TemplateMeasurementFormat(str):
     """A string subclass for measurement formatting."""
+
     # IQ = Image Quality
     IQ_SCALING = f"{C_IMAGE_QUALITY}_{C_SCALING}_%s"
     IQ_FOCUS_SCORE = f"{C_IMAGE_QUALITY}_{Feature.FOCUS_SCORE.value}_%s"
     IQ_LOCAL_FOCUS_SCORE = f"{C_IMAGE_QUALITY}_{Feature.LOCAL_FOCUS_SCORE.value}_%s"
     IQ_CORR = f"{C_IMAGE_QUALITY}_{Feature.CORRELATION.value}_%s"
-    IQ_POWER_SPECTRUM_SLOPE = f"{C_IMAGE_QUALITY}_{Feature.POWER_SPECTRUM_SLOPE.value}_%s"
+    IQ_POWER_SPECTRUM_SLOPE = (
+        f"{C_IMAGE_QUALITY}_{Feature.POWER_SPECTRUM_SLOPE.value}_%s"
+    )
     IQ_PERCENT_MAXIMAL = f"{C_IMAGE_QUALITY}_{Feature.PERCENT_MAXIMAL.value}_%s"
     IQ_PERCENT_MINIMAL = f"{C_IMAGE_QUALITY}_{Feature.PERCENT_MINIMAL.value}_%s"
     IQ_TOTAL_AREA = f"{C_IMAGE_QUALITY}_{Feature.TOTAL_AREA.value}_%s"
@@ -50,10 +55,13 @@ class TemplateMeasurementFormat(str):
     IQ_MIN_INTENSITY = f"{C_IMAGE_QUALITY}_{Feature.MIN_INTENSITY.value}_%s"
     IQ_THRESHOLD = f"{C_IMAGE_QUALITY}_{Feature.THRESHOLD.value}%s"
 
+
 class Aggregate(str, Enum):
     MEAN = "Mean"
     MEDIAN = "Median"
-    STD = "Std" 
+    STD = "Std"
+
+
 INTENSITY_FEATURES = [
     Feature.TOTAL_INTENSITY,
     Feature.MEAN_INTENSITY,
@@ -73,15 +81,21 @@ INTENSITY_TEMPLATES = [
     TemplateMeasurementFormat.IQ_MIN_INTENSITY,
 ]
 SATURATION_FEATURES = [Feature.PERCENT_MAXIMAL, Feature.PERCENT_MINIMAL]
-SATURATION_TEMPLATES = [TemplateMeasurementFormat.IQ_PERCENT_MAXIMAL, TemplateMeasurementFormat.IQ_PERCENT_MINIMAL]
+SATURATION_TEMPLATES = [
+    TemplateMeasurementFormat.IQ_PERCENT_MAXIMAL,
+    TemplateMeasurementFormat.IQ_PERCENT_MINIMAL,
+]
 AGGREGATES = [Aggregate.MEAN.value, Aggregate.MEDIAN.value, Aggregate.STD.value]
 MEAN_THRESH_ALL_IMAGES = "MeanThresh_AllImages"
 MEDIAN_THRESH_ALL_IMAGES = "MedianThresh_AllImages"
 STD_THRESH_ALL_IMAGES = "StdThresh_AllImages"
 
+
 class ScaledThresholdMethod(str, Enum):
     OTSU = TM_OTSU
     MOG = TM_MOG
+
+
 # could just do `from .threshold import OtsuMethod` at the top
 # but we make it explicit here to silence static analysis warnings
 OtsuMethod = ThreshOtsuMethod

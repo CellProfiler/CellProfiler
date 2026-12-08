@@ -2,8 +2,7 @@ from .._setting import Setting
 
 
 class DoSomething(Setting):
-    """Do something in response to a button press
-    """
+    """Do something in response to a button press"""
 
     save_to_pipeline = False
 

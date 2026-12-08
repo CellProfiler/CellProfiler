@@ -7,6 +7,7 @@ from ._validation_error import ValidationError
 
 LOGGER = logging.getLogger(__name__)
 
+
 class ImagePlane(Setting):
     """A setting that specifies an image plane
 
@@ -62,7 +63,17 @@ class ImagePlane(Setting):
             )
             url = url.replace(" ", "%20")
         return " ".join(
-            [str(x) if x is not None else "" for x in (url, plane.series, plane.index, plane.channel, plane.z, plane.t)]
+            [
+                str(x) if x is not None else ""
+                for x in (
+                    url,
+                    plane.series,
+                    plane.index,
+                    plane.channel,
+                    plane.z,
+                    plane.t,
+                )
+            ]
         )
 
     def get_plane(self):
@@ -71,8 +82,16 @@ class ImagePlane(Setting):
             url = ""
         from ..pipeline import ImageFile
         from ..pipeline import ImagePlane as IPlane
+
         im_file = ImageFile(url)
-        return IPlane(im_file, series=self.series, index=self.index, channel=self.channel, z=self.z, t=self.t)
+        return IPlane(
+            im_file,
+            series=self.series,
+            index=self.index,
+            channel=self.channel,
+            z=self.z,
+            t=self.t,
+        )
 
     def __get_field(self, index):
         split = self.value_text.split(" ")

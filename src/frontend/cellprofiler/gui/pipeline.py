@@ -34,4 +34,3 @@ class Pipeline(pipeline.Pipeline):
                 dump(self, fd, save_image_plane_details=False)
             else:
                 super(Pipeline, self).dump(fd, save_image_plane_details)
-

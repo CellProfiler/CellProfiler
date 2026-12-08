@@ -13,9 +13,18 @@ from cellprofiler_core.setting import ValidationError
 from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.subscriber import LabelSubscriber, ImageSubscriber
 from cellprofiler_core.setting.text import Integer, Float, LabelName
-from cellprofiler_core.utilities.core.module.identify import get_object_measurement_columns
-from cellprofiler_core.utilities.core.workspace import add_library_measurements_to_workspace_measurements
-from cellprofiler_library.opts.splitormergeobjects import RelabelOption, MergeOption, MergingMethod, ObjectIntensityMethod
+from cellprofiler_core.utilities.core.module.identify import (
+    get_object_measurement_columns,
+)
+from cellprofiler_core.utilities.core.workspace import (
+    add_library_measurements_to_workspace_measurements,
+)
+from cellprofiler_library.opts.splitormergeobjects import (
+    RelabelOption,
+    MergeOption,
+    MergingMethod,
+    ObjectIntensityMethod,
+)
 from cellprofiler_library.modules._splitormergeobjects import split_or_merge_objects
 
 
@@ -87,9 +96,8 @@ of the objects having their numbers reordered. This reassignment
 information is stored as a per-object measurement with both the original
 input and reassigned output objects, in case you need to track the
 reassignment.
-""".format(
-    **{"HELP_ON_SAVING_OBJECTS": _help.HELP_ON_SAVING_OBJECTS}
-)
+""".format(**{"HELP_ON_SAVING_OBJECTS": _help.HELP_ON_SAVING_OBJECTS})
+
 
 class SplitOrMergeObjects(Module):
     module_name = "SplitOrMergeObjects"
@@ -129,8 +137,11 @@ You can choose one of the following options:
 -  *{OPTION_SPLIT}:* Assign a unique number to separate objects that
    currently share the same label. This can occur if you applied certain
    operations in the **Morph** module to objects.""".format(
-        **{"OPTION_MERGE": RelabelOption.MERGE.value, "OPTION_SPLIT": RelabelOption.SPLIT.value}
-   ),
+                **{
+                    "OPTION_MERGE": RelabelOption.MERGE.value,
+                    "OPTION_SPLIT": RelabelOption.SPLIT.value,
+                }
+            ),
         )
 
         self.merge_option = Choice(
@@ -148,12 +159,12 @@ You can merge objects in one of two ways:
    confused with using the **RelateObjects** module, in which the
    related objects remain as individual objects. See **RelateObjects**
    for more details.""".format(
-       **{
-           "OPTION_MERGE": RelabelOption.MERGE.value,
-           "UNIFY_DISTANCE": MergeOption.UNIFY_DISTANCE.value,
-           "UNIFY_PARENT": MergeOption.UNIFY_PARENT.value
-       }
-   ),
+                **{
+                    "OPTION_MERGE": RelabelOption.MERGE.value,
+                    "UNIFY_DISTANCE": MergeOption.UNIFY_DISTANCE.value,
+                    "UNIFY_PARENT": MergeOption.UNIFY_PARENT.value,
+                }
+            ),
         )
 
         self.merging_method = Choice(
@@ -169,8 +180,12 @@ will be truncated to include only those pixels in the parent - in that
 case it may not truly be convex. Choose *{UM_DISCONNECTED}* to leave
 the children as disconnected pieces. Choose *{UM_CONVEX_HULL}* to
 create an output object that is the convex hull around them all.""".format(
-    **{"UNIFY_PARENT": MergeOption.UNIFY_PARENT.value, "UM_DISCONNECTED": MergingMethod.DISCONNECTED.value, "UM_CONVEX_HULL": MergingMethod.CONVEX_HULL.value}
-),
+                **{
+                    "UNIFY_PARENT": MergeOption.UNIFY_PARENT.value,
+                    "UM_DISCONNECTED": MergingMethod.DISCONNECTED.value,
+                    "UM_CONVEX_HULL": MergingMethod.CONVEX_HULL.value,
+                }
+            ),
         )
 
         self.parent_object = Choice(
@@ -204,8 +219,11 @@ it simply assigns the same object number to the portions of the object.
 The new, merged object may therefore consist of two or more unconnected
 components. If you want to add pixels around objects, see
 **ExpandOrShrink** or **Morph**.""".format(
-    **{"OPTION_MERGE": RelabelOption.MERGE.value, "UNIFY_DISTANCE": MergeOption.UNIFY_DISTANCE.value}
-),
+                **{
+                    "OPTION_MERGE": RelabelOption.MERGE.value,
+                    "UNIFY_DISTANCE": MergeOption.UNIFY_DISTANCE.value,
+                }
+            ),
         )
 
         self.wants_image = Binary(
@@ -219,8 +237,8 @@ whether two objects should be merged. If you choose to use a grayscale
 image, *{OPTION_MERGE}* will merge two objects only if they are
 within the distance you have specified *and* certain criteria about the
 objects within the grayscale image are met.""".format(
-    **{"OPTION_MERGE": RelabelOption.MERGE.value}
-),
+                **{"OPTION_MERGE": RelabelOption.MERGE.value}
+            ),
         )
 
         self.image_name = ImageSubscriber(
@@ -248,7 +266,10 @@ described for the method you choose in the next setting.""",
 
         self.where_algorithm = Choice(
             "Method to find object intensity",
-            [ObjectIntensityMethod.CLOSEST_POINT.value, ObjectIntensityMethod.CENTROIDS.value],
+            [
+                ObjectIntensityMethod.CLOSEST_POINT.value,
+                ObjectIntensityMethod.CENTROIDS.value,
+            ],
             doc="""\
 *(Used only if a grayscale image is to be used as a guide for
 merging)*
@@ -285,8 +306,11 @@ above):
    line of pixels that connects two neighboring objects and is roughly
    the same intensity as the boundary pixels of both (such as an axon
    connecting two neurons' soma).""".format(
-       **{"CA_CENTROIDS": ObjectIntensityMethod.CENTROIDS.value, "CA_CLOSEST_POINT": ObjectIntensityMethod.CLOSEST_POINT.value}
-   ),
+                **{
+                    "CA_CENTROIDS": ObjectIntensityMethod.CENTROIDS.value,
+                    "CA_CLOSEST_POINT": ObjectIntensityMethod.CLOSEST_POINT.value,
+                }
+            ),
         )
 
     def get_parent_choices(self, pipeline):
@@ -354,18 +378,31 @@ above):
             parents_of = workspace.measurements[objects_name, feature_name]
 
         image = None
-        if self.relabel_option.value != RelabelOption.SPLIT.value and self.merge_option.value == MergeOption.UNIFY_DISTANCE.value and self.wants_image.value:
+        if (
+            self.relabel_option.value != RelabelOption.SPLIT.value
+            and self.merge_option.value == MergeOption.UNIFY_DISTANCE.value
+            and self.wants_image.value
+        ):
             image = self.get_image(workspace)
 
         #
         # Run split_or_merge_objects
         #
-        output_labels, output_small_removed_segmented, output_unedited_segmented, lib_measurements = split_or_merge_objects(
+        (
+            output_labels,
+            output_small_removed_segmented,
+            output_unedited_segmented,
+            lib_measurements,
+        ) = split_or_merge_objects(
             labels=labels,
             relabel_option=RelabelOption(self.relabel_option.value),
             objects_name=objects_name,
-            objects_small_removed_segmented=objects.small_removed_segmented if objects.has_small_removed_segmented else None,
-            objects_unedited_segmented=objects.unedited_segmented if objects.has_unedited_segmented else None,
+            objects_small_removed_segmented=objects.small_removed_segmented
+            if objects.has_small_removed_segmented
+            else None,
+            objects_unedited_segmented=objects.unedited_segmented
+            if objects.has_unedited_segmented
+            else None,
             parent_name=self.parent_object.value,
             merge_option=MergeOption(self.merge_option.value),
             distance_threshold=self.distance_threshold.value,
@@ -374,10 +411,10 @@ above):
             image=image,
             merge_condition=self.where_algorithm.value,
             minimum_intensity_fraction=self.minimum_intensity_fraction.value,
-            output_objects_name = self.output_objects_name.value,
+            output_objects_name=self.output_objects_name.value,
             output_object_volumetric=objects.volumetric,
             labels_ijv=objects.ijv,
-            return_measurements=True
+            return_measurements=True,
         )
 
         #
@@ -393,7 +430,9 @@ above):
         workspace.object_set.add_objects(output_objects, self.output_objects_name.value)
 
         measurements = workspace.measurements
-        add_library_measurements_to_workspace_measurements(measurements, lib_measurements)
+        add_library_measurements_to_workspace_measurements(
+            measurements, lib_measurements
+        )
 
         if self.show_window:
             if image is not None:
@@ -420,7 +459,10 @@ above):
             (self.merge_option == MergeOption.UNIFY_DISTANCE.value and self.wants_image)
             or (self.merge_option == MergeOption.UNIFY_PARENT.value)
         ):
-            if self.merge_option == MergeOption.UNIFY_DISTANCE.value and self.wants_image:
+            if (
+                self.merge_option == MergeOption.UNIFY_DISTANCE.value
+                and self.wants_image
+            ):
                 image = workspace.display_data.image
                 cplabels = [
                     dict(
@@ -560,4 +602,3 @@ above):
         elif object_name == self.objects_name.value and category == "Children":
             return ["%s_Count" % self.output_objects_name.value]
         return []
-

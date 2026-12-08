@@ -360,7 +360,12 @@ class TestFilterSetting(unittest.TestCase):
         assert f.evaluate("y")
 
     def test_01_03_literal(self):
-        f1 = FilterPredicate("foo", "Foo", lambda a, b: a == b, [LITERAL_PREDICATE],)
+        f1 = FilterPredicate(
+            "foo",
+            "Foo",
+            lambda a, b: a == b,
+            [LITERAL_PREDICATE],
+        )
         f = Filter("", [f1], 'foo "x"')
         assert f.evaluate("x")
         assert not f.evaluate("y")
@@ -369,27 +374,52 @@ class TestFilterSetting(unittest.TestCase):
         assert not f.evaluate("x")
 
     def test_01_04_escaped_literal(self):
-        f1 = FilterPredicate("foo", "Foo", lambda a, b: a == b, [LITERAL_PREDICATE],)
+        f1 = FilterPredicate(
+            "foo",
+            "Foo",
+            lambda a, b: a == b,
+            [LITERAL_PREDICATE],
+        )
         f = Filter("", [f1], 'foo "\\\\"')
         assert f.evaluate("\\")
         assert not f.evaluate("/")
 
     def test_01_05_literal_with_quote(self):
-        f1 = FilterPredicate("foo", "Foo", lambda a, b: a == b, [LITERAL_PREDICATE],)
+        f1 = FilterPredicate(
+            "foo",
+            "Foo",
+            lambda a, b: a == b,
+            [LITERAL_PREDICATE],
+        )
         f = Filter("", [f1], 'foo "\\""')
         assert f.evaluate('"')
         assert not f.evaluate("/")
 
     def test_01_06_parentheses(self):
-        f1 = FilterPredicate("eq", "Foo", lambda a, b: a == b, [LITERAL_PREDICATE],)
-        f2 = FilterPredicate("ne", "Bar", lambda a, b: a != b, [LITERAL_PREDICATE],)
+        f1 = FilterPredicate(
+            "eq",
+            "Foo",
+            lambda a, b: a == b,
+            [LITERAL_PREDICATE],
+        )
+        f2 = FilterPredicate(
+            "ne",
+            "Bar",
+            lambda a, b: a != b,
+            [LITERAL_PREDICATE],
+        )
         f = Filter("", [f1, f2], 'and (eq "x") (ne "y")')
         assert f.evaluate("x")
         assert not f.evaluate("y")
         assert not f.evaluate("z")
 
     def test_01_07_or(self):
-        f1 = FilterPredicate("eq", "Foo", lambda a, b: a == b, [LITERAL_PREDICATE],)
+        f1 = FilterPredicate(
+            "eq",
+            "Foo",
+            lambda a, b: a == b,
+            [LITERAL_PREDICATE],
+        )
 
         f = Filter("", [f1], 'or (eq "x") (eq "y")')
         assert f.evaluate("x")
@@ -403,19 +433,34 @@ class TestFilterSetting(unittest.TestCase):
         assert f.value == "foo"
 
     def test_02_02_build_literal(self):
-        f1 = FilterPredicate("foo", "Foo", lambda a, b: a == b, [LITERAL_PREDICATE],)
+        f1 = FilterPredicate(
+            "foo",
+            "Foo",
+            lambda a, b: a == b,
+            [LITERAL_PREDICATE],
+        )
         f = Filter("", [f1])
         f.build([f1, "bar"])
         assert f.value == 'foo "bar"'
 
     def test_02_03_build_nested(self):
-        f1 = FilterPredicate("foo", "Foo", lambda a, b: a == b, [LITERAL_PREDICATE],)
+        f1 = FilterPredicate(
+            "foo",
+            "Foo",
+            lambda a, b: a == b,
+            [LITERAL_PREDICATE],
+        )
         f = Filter("", [f1])
         f.build([OR_PREDICATE, [f1, "bar"], [f1, "baz"]])
         assert f.value == 'or (foo "bar") (foo "baz")'
 
     def test_02_04_build_escaped_literal(self):
-        f1 = FilterPredicate("foo", "Foo", lambda a, b: a == b, [LITERAL_PREDICATE],)
+        f1 = FilterPredicate(
+            "foo",
+            "Foo",
+            lambda a, b: a == b,
+            [LITERAL_PREDICATE],
+        )
         f = Filter("", [f1])
         f.build([f1, '"12\\'])
         assert f.value == 'foo "\\"12\\\\"'

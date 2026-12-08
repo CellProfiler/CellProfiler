@@ -2,8 +2,7 @@ from ._range import Range
 
 
 class FloatRange(Range):
-    """A setting that allows only floating point input between two constrained values
-    """
+    """A setting that allows only floating point input between two constrained values"""
 
     valid_format_text = "%s must be a floating-point number"
 

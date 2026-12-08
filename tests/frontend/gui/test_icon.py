@@ -31,7 +31,9 @@ def test_seasonal_icon_name(month):
     assert seasonal_icon_name(today) == EXPECTED.get(month, DEFAULT_ICON_NAME)
 
 
-@pytest.mark.parametrize("override,expected", [("10", "SpellProfiler"), ("5", "CellProfiler")])
+@pytest.mark.parametrize(
+    "override,expected", [("10", "SpellProfiler"), ("5", "CellProfiler")]
+)
 def test_env_override(monkeypatch, override, expected):
     monkeypatch.setenv(ICON_MONTH_ENV, override)
     assert seasonal_icon_name(datetime.date(2026, 12, 1)) == expected

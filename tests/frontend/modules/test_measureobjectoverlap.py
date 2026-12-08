@@ -172,7 +172,7 @@ def test_test_measure_overlap_objects():
     module.wants_emd.value = False
     module.run(workspace)
     measurements = workspace.measurements
-    assert isinstance(measurements,cellprofiler_core.measurement.Measurements)
+    assert isinstance(measurements, cellprofiler_core.measurement.Measurements)
 
 
 def test_earth_movers_distance_measurement_name():

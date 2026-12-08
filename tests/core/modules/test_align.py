@@ -1,5 +1,4 @@
-"""test_align.py - test the Align module
-"""
+"""test_align.py - test the Align module"""
 
 from io import StringIO
 import numpy as np
@@ -12,7 +11,14 @@ from cellprofiler_core.pipeline import Pipeline, LoadException
 from cellprofiler_core.workspace import Workspace
 from tests.core.modules import read_example_image
 from cellprofiler_core.image import ImageSetList, Image
-from cellprofiler_library.opts.align import AlignmentMethod, CropMode, AdditionalAlignmentChoice, MEASUREMENT_FORMAT, C_ALIGN
+from cellprofiler_library.opts.align import (
+    AlignmentMethod,
+    CropMode,
+    AdditionalAlignmentChoice,
+    MEASUREMENT_FORMAT,
+    C_ALIGN,
+)
+
 
 class TestAlign:
     def make_workspace(self, images, masks):
@@ -113,7 +119,8 @@ Name the second output image:AlignedImage2
         pipeline.load(StringIO(data))
         assert len(pipeline.modules()) == 3
         for module, crop_method in zip(
-            pipeline.modules(), (CropMode.SAME_SIZE.value, CropMode.CROP.value, CropMode.PAD.value)
+            pipeline.modules(),
+            (CropMode.SAME_SIZE.value, CropMode.CROP.value, CropMode.PAD.value),
         ):
             assert isinstance(module, Align)
             assert module.alignment_method == AlignmentMethod.MUTUAL_INFORMATION.value
@@ -135,7 +142,10 @@ Name the second output image:AlignedImage2
             #
             for mask1 in (None, np.random.uniform(size=shape) > 0.1):
                 for mask2 in (None, np.random.uniform(size=shape) > 0.1):
-                    for method in (AlignmentMethod.MUTUAL_INFORMATION.value, AlignmentMethod.CROSS_CORRELATION.value):
+                    for method in (
+                        AlignmentMethod.MUTUAL_INFORMATION.value,
+                        AlignmentMethod.CROSS_CORRELATION.value,
+                    ):
                         if method == AlignmentMethod.CROSS_CORRELATION.value and (
                             (mask1 is not None) or (mask2 is not None)
                         ):
@@ -268,7 +278,10 @@ Name the second output image:AlignedImage2
         ):
             for mask1 in (None, np.random.uniform(size=shape) > 0.1):
                 for mask2 in (None, np.random.uniform(size=shape) > 0.1):
-                    for method in (AlignmentMethod.MUTUAL_INFORMATION.value, AlignmentMethod.CROSS_CORRELATION.value):
+                    for method in (
+                        AlignmentMethod.MUTUAL_INFORMATION.value,
+                        AlignmentMethod.CROSS_CORRELATION.value,
+                    ):
                         if method == AlignmentMethod.CROSS_CORRELATION.value and (
                             (mask1 is not None) or (mask2 is not None)
                         ):
@@ -368,7 +381,10 @@ Name the second output image:AlignedImage2
         ):
             for mask1 in (None, np.random.uniform(size=shape) > 0.1):
                 for mask2 in (None, np.random.uniform(size=shape) > 0.1):
-                    for method in (AlignmentMethod.MUTUAL_INFORMATION.value, AlignmentMethod.CROSS_CORRELATION.value):
+                    for method in (
+                        AlignmentMethod.MUTUAL_INFORMATION.value,
+                        AlignmentMethod.CROSS_CORRELATION.value,
+                    ):
                         if method == AlignmentMethod.CROSS_CORRELATION.value and (
                             (mask1 is not None) or (mask2 is not None)
                         ):
@@ -484,7 +500,9 @@ Name the second output image:AlignedImage2
             assert isinstance(module, Align)
             module.alignment_method.value = AlignmentMethod.CROSS_CORRELATION.value
             module.crop_mode.value = CropMode.PAD.value
-            module.additional_images[0].align_choice.value = AdditionalAlignmentChoice.SIMILARLY.value
+            module.additional_images[
+                0
+            ].align_choice.value = AdditionalAlignmentChoice.SIMILARLY.value
             module.run(workspace)
             output = workspace.image_set.get_image("Aligned2")
             m = workspace.measurements
@@ -531,7 +549,9 @@ Name the second output image:AlignedImage2
             assert isinstance(module, Align)
             module.alignment_method.value = AlignmentMethod.CROSS_CORRELATION.value
             module.crop_mode.value = CropMode.PAD.value
-            module.additional_images[0].align_choice.value = AdditionalAlignmentChoice.SEPARATELY.value
+            module.additional_images[
+                0
+            ].align_choice.value = AdditionalAlignmentChoice.SEPARATELY.value
             module.run(workspace)
             m = workspace.measurements
             assert isinstance(m, Measurements)
@@ -568,7 +588,10 @@ Name the second output image:AlignedImage2
         ):
             for mask1 in (None, np.random.uniform(size=shape[:2]) > 0.1):
                 for mask2 in (None, np.random.uniform(size=shape[:2]) > 0.1):
-                    for method in (AlignmentMethod.MUTUAL_INFORMATION.value, AlignmentMethod.CROSS_CORRELATION.value):
+                    for method in (
+                        AlignmentMethod.MUTUAL_INFORMATION.value,
+                        AlignmentMethod.CROSS_CORRELATION.value,
+                    ):
                         if method == AlignmentMethod.CROSS_CORRELATION.value and (
                             (mask1 is not None) or (mask2 is not None)
                         ):
@@ -683,7 +706,10 @@ Name the second output image:AlignedImage2
         ):
             for mask1 in (None, np.random.uniform(size=shape) > 0.1):
                 for mask2 in (None, np.random.uniform(size=shape) > 0.1):
-                    for method in (AlignmentMethod.MUTUAL_INFORMATION.value, AlignmentMethod.CROSS_CORRELATION.value):
+                    for method in (
+                        AlignmentMethod.MUTUAL_INFORMATION.value,
+                        AlignmentMethod.CROSS_CORRELATION.value,
+                    ):
                         if method == AlignmentMethod.CROSS_CORRELATION.value and (
                             (mask1 is not None) or (mask2 is not None)
                         ):
@@ -837,7 +863,10 @@ Name the second output image:AlignedImage2
         """
         np.random.seed(61)
         shape = (61, 43)
-        for method in (AlignmentMethod.CROSS_CORRELATION.value, AlignmentMethod.MUTUAL_INFORMATION.value):
+        for method in (
+            AlignmentMethod.CROSS_CORRELATION.value,
+            AlignmentMethod.MUTUAL_INFORMATION.value,
+        ):
             i, j = np.mgrid[0 : shape[0], 0 : shape[1]]
             image1 = np.random.randint(0, 10, size=shape).astype(float) / 10.0
             image1[

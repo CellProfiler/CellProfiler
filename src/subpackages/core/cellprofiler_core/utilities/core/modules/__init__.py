@@ -22,20 +22,22 @@ from ..plugins import load_plugins
 
 LOGGER = logging.getLogger(__name__)
 
+
 def check_module(module, name):
     if hasattr(module, "do_not_check"):
         return
-    assert (
-        name == module.module_name
-    ), "Module %s should have module_name %s (is %s)" % (name, name, module.module_name)
+    assert name == module.module_name, (
+        "Module %s should have module_name %s (is %s)"
+        % (name, name, module.module_name)
+    )
     for method_name in do_not_override:
-        assert getattr(module, method_name) == getattr(
-            Module, method_name
-        ), "Module %s should not override method %s" % (name, method_name)
+        assert getattr(module, method_name) == getattr(Module, method_name), (
+            "Module %s should not override method %s" % (name, method_name)
+        )
     for method_name in should_override:
-        assert getattr(module, method_name) != getattr(
-            Module, method_name
-        ), "Module %s should override method %s" % (name, method_name)
+        assert getattr(module, method_name) != getattr(Module, method_name), (
+            "Module %s should override method %s" % (name, method_name)
+        )
 
 
 def find_cpmodule(m):

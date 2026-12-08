@@ -20,6 +20,7 @@ from .dialog import Telemetry
 
 LOGGER = logging.getLogger(__name__)
 
+
 def init_telemetry():
     dsn = "https://c0b47db2a1b34f12b33ca8e78067617e:3cee11601374464dadd4b44da8a22dbd@sentry.io/152399"
 
@@ -39,11 +40,14 @@ def init_telemetry():
         }
     )
 
+
 def stop_telemetry():
     sentry = sentry_sdk.init()
 
+
 if get_telemetry():
     init_telemetry()
+
 
 class App(wx.App):
     def __init__(self, *args, **kwargs):
@@ -65,14 +69,17 @@ class App(wx.App):
     def OnInit(self):
         if platform.system() == "Windows":
             import locale
+
             # Need to startup wx in English, otherwise C++ can't load images.
             self.locale = wx.Locale(wx.LANGUAGE_ENGLISH)
             # Ensure Python uses the same locale as wx
             try:
                 locale.setlocale(locale.LC_ALL, self.locale.GetName())
             except:
-                print(f"Python rejected the system locale detected by WX ('{self.locale.GetName()}').\n"
-                      "This shouldn't cause problems, but please let us know if you encounter errors.")
+                print(
+                    f"Python rejected the system locale detected by WX ('{self.locale.GetName()}').\n"
+                    "This shouldn't cause problems, but please let us know if you encounter errors."
+                )
         from .cpframe import CPFrame
 
         # This import is needed to populate the modules list
@@ -108,6 +115,7 @@ class App(wx.App):
 
         if hasattr(sys, "frozen"):
             from cellprofiler.gui.checkupdate import check_update
+
             try:
                 check_update(self.frame)
             except Exception as e:
@@ -125,7 +133,10 @@ class App(wx.App):
 
             set_telemetry_prompt(False)
 
-        if self.frame.startup_blurb_frame is not None and self.frame.startup_blurb_frame.IsShownOnScreen():
+        if (
+            self.frame.startup_blurb_frame is not None
+            and self.frame.startup_blurb_frame.IsShownOnScreen()
+        ):
             self.frame.startup_blurb_frame.Raise()
 
         return True

@@ -78,8 +78,15 @@ from cellprofiler_core.setting.text import ImageName, Directory
 from cellprofiler_core.setting.text import Integer
 from cellprofiler_core.setting.text import Text
 from cellprofiler_core.utilities.core.object import size_similarly
-from cellprofiler_library.opts.measureobjectskeleton import SkeletonMeasurements, C_OBJSKELETON, F_ALL, edge_file_columns, vertex_file_columns
+from cellprofiler_library.opts.measureobjectskeleton import (
+    SkeletonMeasurements,
+    C_OBJSKELETON,
+    F_ALL,
+    edge_file_columns,
+    vertex_file_columns,
+)
 from cellprofiler_library.modules._measureobjectskeleton import measure_object_skeleton
+
 
 class MeasureObjectSkeleton(Module):
     module_name = "MeasureObjectSkeleton"
@@ -285,7 +292,6 @@ The file has the following columns:
         vertex_path = os.path.abspath(os.path.join(path, vertex_file))
         return edge_path, vertex_path
 
-
     def prepare_run(self, workspace):
         """Initialize graph files"""
         if not self.wants_objskeleton_graph:
@@ -321,8 +327,6 @@ The file has the following columns:
                 header = ",".join(header)
                 fd.write(header + "\n")
         return True
-    
-    
 
     def run(self, workspace):
         """Run the module on the image set"""
@@ -347,7 +351,9 @@ The file has the following columns:
         fill_small_holes = self.wants_to_fill_holes.value
         intensity_image = None
         if self.wants_objskeleton_graph:
-            intensity_image = workspace.image_set.get_image(self.intensity_image_name.value, must_be_grayscale=True)
+            intensity_image = workspace.image_set.get_image(
+                self.intensity_image_name.value, must_be_grayscale=True
+            )
 
         lib_res = measure_object_skeleton(
             seed_objects_name,
@@ -359,7 +365,7 @@ The file has the following columns:
             max_hole_size,
             self.wants_objskeleton_graph.value,
             intensity_image.pixel_data if intensity_image else None,
-            self.wants_branchpoint_image.value
+            self.wants_branchpoint_image.value,
         )
         # rare case of not conditioning on self.show_window for display results here
         # since we might need them even if/when show_window is False
@@ -372,13 +378,13 @@ The file has the following columns:
         #
         m = workspace.measurements
         assert isinstance(m, Measurements)
-        
+
         for object_name, features in lib_measurements.objects.items():
             for feature_name, values in features.items():
                 m.add_measurement(object_name, feature_name, values)
-        
+
         for feature_name, value in lib_measurements.image.items():
-             m.add_image_measurement(feature_name, value)
+            m.add_image_measurement(feature_name, value)
         #
         # Collect the graph information
         #
@@ -410,9 +416,7 @@ The file has the following columns:
     def handle_interaction(
         self, image_number, edge_path, edge_graph, vertex_path, vertex_graph
     ):
-        columns = tuple(
-            [vertex_graph[f].tolist() for f in vertex_file_columns[2:]]
-        )
+        columns = tuple([vertex_graph[f].tolist() for f in vertex_file_columns[2:]])
         with open(vertex_path, "at") as fd:
             for vertex_number, fields in enumerate(zip(*columns)):
                 fd.write(

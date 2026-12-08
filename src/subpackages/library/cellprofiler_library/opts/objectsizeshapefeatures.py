@@ -1,9 +1,11 @@
 from enum import Enum
 import centriole.zernike
 
+
 def get_zernike_indexes():
     """The Zernike numbers measured by this module"""
     return centriole.zernike.get_zernike_indexes(10)
+
 
 class ObjectSizeShapeFeatures(str, Enum):
     """The category of the per-object measurements made by the MeasureObjectSizeShape module"""
@@ -96,6 +98,7 @@ class ObjectSizeShapeFeatures(str, Enum):
     F_SPATIAL_MOMENT_2_1 = "SpatialMoment_2_1"
     F_SPATIAL_MOMENT_2_2 = "SpatialMoment_2_2"
     F_SPATIAL_MOMENT_2_3 = "SpatialMoment_2_3"
+
 
 """The non-Zernike features"""
 F_STD_2D = [

@@ -9,14 +9,23 @@ import skimage.segmentation
 
 import cellprofiler_core.image
 import cellprofiler_core.measurement
-from cellprofiler_core.constants.measurement import EXPERIMENT, COLTYPE_FLOAT, C_LOCATION
+from cellprofiler_core.constants.measurement import (
+    EXPERIMENT,
+    COLTYPE_FLOAT,
+    C_LOCATION,
+)
 
 
 import cellprofiler.modules.measureobjectintensity
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
-from cellprofiler_library.opts.measureobjectintensity import C_INTENSITY, ALL_LOCATION_MEASUREMENTS, ALL_MEASUREMENTS, IntensityFeature
+from cellprofiler_library.opts.measureobjectintensity import (
+    C_INTENSITY,
+    ALL_LOCATION_MEASUREMENTS,
+    ALL_MEASUREMENTS,
+    IntensityFeature,
+)
 
 IMAGE_NAME = "MyImage"
 OBJECT_NAME = "MyObjects"
@@ -57,14 +66,14 @@ def volume(image):
     data = numpy.zeros((11, 11, 20))
 
     k, i, j = numpy.mgrid[-5:6, -5:6, -5:15]
-    data[k ** 2 + i ** 2 + j ** 2 <= 25] = 0.5
-    data[k ** 2 + i ** 2 + j ** 2 <= 16] = 0.25
-    data[k ** 2 + i ** 2 + j ** 2 == 0] = 1
+    data[k**2 + i**2 + j**2 <= 25] = 0.5
+    data[k**2 + i**2 + j**2 <= 16] = 0.25
+    data[k**2 + i**2 + j**2 == 0] = 1
 
     k, i, j = numpy.mgrid[-5:6, -5:6, -15:5]
-    data[k ** 2 + i ** 2 + j ** 2 <= 9] = 0.5
-    data[k ** 2 + i ** 2 + j ** 2 <= 4] = 0.75
-    data[k ** 2 + i ** 2 + j ** 2 == 0] = 1
+    data[k**2 + i**2 + j**2 <= 9] = 0.5
+    data[k**2 + i**2 + j**2 <= 4] = 0.75
+    data[k**2 + i**2 + j**2 == 0] = 1
 
     image.set_image(data, convert=False)
 
@@ -144,28 +153,15 @@ def test_supplied_measurements(module):
 
     assert module.get_categories(None, "Foo") == []
 
-    measurements = module.get_measurements(
-        None, "MyObjects1", C_INTENSITY
-    )
+    measurements = module.get_measurements(None, "MyObjects1", C_INTENSITY)
 
-    assert len(measurements) == len(
-        ALL_MEASUREMENTS
-    )
+    assert len(measurements) == len(ALL_MEASUREMENTS)
 
-    measurements = module.get_measurements(
-        None, "MyObjects1", C_LOCATION
-    )
+    measurements = module.get_measurements(None, "MyObjects1", C_LOCATION)
 
-    assert len(measurements) == len(
-        ALL_LOCATION_MEASUREMENTS
-    )
+    assert len(measurements) == len(ALL_LOCATION_MEASUREMENTS)
 
-    assert all(
-        [
-            m in ALL_LOCATION_MEASUREMENTS
-            for m in measurements
-        ]
-    )
+    assert all([m in ALL_LOCATION_MEASUREMENTS for m in measurements])
 
     assert module.get_measurement_images(
         None,
@@ -183,10 +179,7 @@ def test_get_measurement_columns(module):
 
     columns = module.get_measurement_columns(None)
 
-    assert len(columns) == 2 * (
-        len(ALL_MEASUREMENTS)
-        + len(ALL_LOCATION_MEASUREMENTS)
-    )
+    assert len(columns) == 2 * (len(ALL_MEASUREMENTS) + len(ALL_LOCATION_MEASUREMENTS))
 
     for column in columns:
         assert column[0] in ("MyObjects1", "MyObjects2")
@@ -202,13 +195,11 @@ def test_get_measurement_columns(module):
 
         if category == C_INTENSITY:
             assert column[1][column[1].find("_") + 1 :] in [
-                m + "_MyImage"
-                for m in ALL_MEASUREMENTS
+                m + "_MyImage" for m in ALL_MEASUREMENTS
             ]
         else:
             assert column[1][column[1].find("_") + 1 :] in [
-                m + "_MyImage"
-                for m in ALL_LOCATION_MEASUREMENTS
+                m + "_MyImage" for m in ALL_LOCATION_MEASUREMENTS
             ]
 
 
@@ -235,9 +226,7 @@ def test_zero(image, measurements, module, objects, workspace):
 
             data = measurements.get_current_measurement("MyObjects", feature_name)
 
-            assert numpy.prod(data.shape) == 0, (
-                "Got data for feature %s" % feature_name
-            )
+            assert numpy.prod(data.shape) == 0, "Got data for feature %s" % feature_name
 
         assert_features_and_columns_match(measurements, module)
 
@@ -807,7 +796,7 @@ def test_median_intensity_masked(image, measurements, module, objects, workspace
 
     module.run(workspace)
 
-    assert isinstance(measurements,cellprofiler_core.measurement.Measurements)
+    assert isinstance(measurements, cellprofiler_core.measurement.Measurements)
 
     values = measurements.get_current_measurement(
         OBJECT_NAME,
@@ -880,7 +869,7 @@ def test_std_intensity_edge(image, measurements, module, objects, workspace):
 
     module.run(workspace)
 
-    assert isinstance(measurements,cellprofiler_core.measurement.Measurements)
+    assert isinstance(measurements, cellprofiler_core.measurement.Measurements)
 
     values = measurements.get_current_measurement(
         OBJECT_NAME,
@@ -1033,14 +1022,14 @@ def test_image(measurements, module, objects, image, workspace):
     data = numpy.zeros((11, 20))
 
     i, j = numpy.mgrid[-5:6, -5:15]
-    data[i ** 2 + j ** 2 <= 25] = 0.5
-    data[i ** 2 + j ** 2 <= 16] = 0.25
-    data[i ** 2 + j ** 2 == 0] = 1
+    data[i**2 + j**2 <= 25] = 0.5
+    data[i**2 + j**2 <= 16] = 0.25
+    data[i**2 + j**2 == 0] = 1
 
     i, j = numpy.mgrid[-5:6, -15:5]
-    data[i ** 2 + j ** 2 <= 9] = 0.5
-    data[i ** 2 + j ** 2 <= 4] = 0.75
-    data[i ** 2 + j ** 2 == 0] = 1
+    data[i**2 + j**2 <= 9] = 0.5
+    data[i**2 + j**2 <= 4] = 0.75
+    data[i**2 + j**2 == 0] = 1
 
     image.pixel_data = data
 
@@ -1090,14 +1079,14 @@ def test_image_masked(measurements, module, objects, image, workspace):
     data = numpy.zeros((11, 20))
 
     i, j = numpy.mgrid[-5:6, -5:15]
-    data[i ** 2 + j ** 2 <= 25] = 0.5
-    data[i ** 2 + j ** 2 <= 16] = 0.25
-    data[i ** 2 + j ** 2 == 0] = 1
+    data[i**2 + j**2 <= 25] = 0.5
+    data[i**2 + j**2 <= 16] = 0.25
+    data[i**2 + j**2 == 0] = 1
 
     i, j = numpy.mgrid[-5:6, -15:5]
-    data[i ** 2 + j ** 2 <= 9] = 0.5
-    data[i ** 2 + j ** 2 <= 4] = 0.75
-    data[i ** 2 + j ** 2 == 0] = 1
+    data[i**2 + j**2 <= 9] = 0.5
+    data[i**2 + j**2 <= 4] = 0.75
+    data[i**2 + j**2 == 0] = 1
 
     mask = numpy.ones_like(data)
     mask[:, 11:] = 0

@@ -1,7 +1,5 @@
 # coding=utf-8
-"""ImageSetCtrl.py - A control to display an imageset
-"""
-
+"""ImageSetCtrl.py - A control to display an imageset"""
 
 import functools
 import re
@@ -12,9 +10,22 @@ import wx
 import wx.adv
 import wx.grid
 from cellprofiler.gui._wx_compat import GridWithLabelRenderersMixin
-from cellprofiler_core.constants.image import C_FRAME, CT_GRAYSCALE, CT_COLOR, CT_MASK, CT_OBJECTS, CT_FUNCTION
+from cellprofiler_core.constants.image import (
+    C_FRAME,
+    CT_GRAYSCALE,
+    CT_COLOR,
+    CT_MASK,
+    CT_OBJECTS,
+    CT_FUNCTION,
+)
 from cellprofiler_core.constants.image import C_SERIES
-from cellprofiler_core.constants.measurement import C_FILE_NAME, C_C, C_Z, C_T, C_SERIES_NAME
+from cellprofiler_core.constants.measurement import (
+    C_FILE_NAME,
+    C_C,
+    C_Z,
+    C_T,
+    C_SERIES_NAME,
+)
 from cellprofiler_core.constants.measurement import C_METADATA
 from cellprofiler_core.constants.measurement import C_OBJECTS_FILE_NAME
 from cellprofiler_core.constants.measurement import C_OBJECTS_PATH_NAME
@@ -164,11 +175,19 @@ class ImageSetGridTable(wx.grid.GridTableBase):
                     name = "%s Frame" % channel
                 else:
                     continue
-            elif self.display_mode == DISPLAY_MODE_COMPLEX and feature.startswith(C_URL) or feature.startswith(C_OBJECTS_URL):
+            elif (
+                self.display_mode == DISPLAY_MODE_COMPLEX
+                and feature.startswith(C_URL)
+                or feature.startswith(C_OBJECTS_URL)
+            ):
                 column_type = COL_URL
                 channel = feature.split("_", 1)[1]
                 name = channel
-            elif self.display_mode == DISPLAY_MODE_ALTERNATE and feature.startswith(C_FILE_NAME) or feature.startswith(C_OBJECTS_FILE_NAME):
+            elif (
+                self.display_mode == DISPLAY_MODE_ALTERNATE
+                and feature.startswith(C_FILE_NAME)
+                or feature.startswith(C_OBJECTS_FILE_NAME)
+            ):
                 column_type = COL_FILENAME
                 channel = feature.split("_", 1)[1]
                 name = channel
@@ -258,16 +277,18 @@ class ImageSetGridTable(wx.grid.GridTableBase):
             last_slash = value.rfind("/")
             return urllib.parse.unquote(value[(last_slash + 1) :])
         elif (
-                column.column_type == COL_FILENAME
-                and self.display_mode == DISPLAY_MODE_ALTERNATE
-                and value is not None
+            column.column_type == COL_FILENAME
+            and self.display_mode == DISPLAY_MODE_ALTERNATE
+            and value is not None
         ):
             # Check for and add a series name to the plane label
             meas = f"{C_SERIES_NAME}_{column.channel}"
             if self.measurements.has_measurements(
-                    IMAGE, meas, image_set_number=image_set):
+                IMAGE, meas, image_set_number=image_set
+            ):
                 res = self.measurements.get_measurement(
-                    IMAGE, meas, image_set_number=image_set)
+                    IMAGE, meas, image_set_number=image_set
+                )
                 if res:
                     value += f" ({res})"
             # Now check for and add CZT indexes
@@ -275,9 +296,11 @@ class ImageSetGridTable(wx.grid.GridTableBase):
             for key in keys:
                 meas = f"{key}_{column.channel}"
                 if self.measurements.has_measurements(
-                        IMAGE, meas, image_set_number=image_set):
+                    IMAGE, meas, image_set_number=image_set
+                ):
                     res = self.measurements.get_measurement(
-                        IMAGE, meas, image_set_number=image_set)
+                        IMAGE, meas, image_set_number=image_set
+                    )
                     if res is not None:
                         value += f", {key[0]} {res}"
         return value
@@ -446,8 +469,14 @@ class ImageSetCtrl(wx.grid.Grid, GridWithLabelRenderersMixin):
 
         wx.grid.Grid.__init__(self, *args, **kwargs)
         GridWithLabelRenderersMixin.__init__(self)
-        self.SetCornerLabelRenderer(cpglr.CornerLabelRenderer(
-            self, self.on_update, tooltip="Update and display the image set", label="Update"))
+        self.SetCornerLabelRenderer(
+            cpglr.CornerLabelRenderer(
+                self,
+                self.on_update,
+                tooltip="Update and display the image set",
+                label="Update",
+            )
+        )
         self.SetDefaultRowLabelRenderer(cpglr.RowLabelRenderer())
 
         gclw = self.GetGridColLabelWindow()
@@ -505,7 +534,6 @@ class ImageSetCtrl(wx.grid.Grid, GridWithLabelRenderersMixin):
         self.table.workspace.refresh_image_set()
         n_imagesets = self.table.workspace.measurements.image_set_count
         if n_imagesets == 0:
-
             wx.MessageBox(
                 "Sorry, your pipeline doesn't produce any valid image sets "
                 "as currently configured. Check your Input module settings, "
@@ -1107,9 +1135,7 @@ class ImageSetCtrl(wx.grid.Grid, GridWithLabelRenderersMixin):
 
 
 class EllipsisGridCellRenderer(wx.grid.GridCellRenderer):
-    """Renders a grid cell with ellipsis in the middle if can't fit
-
-    """
+    """Renders a grid cell with ellipsis in the middle if can't fit"""
 
     def __init__(self, padding=2):
         super(self.__class__, self).__init__()
@@ -1595,7 +1621,7 @@ class FilterPanelDlg(wx.Dialog):
                         fn_filter is a function that takes a URL
                         and returns True if the file passes the filter and
                         False if it doesn't.
-                        """
+        """
         super(self.__class__, self).__init__(parent, size=(640, 480))
         self.SetTitle("Select images using a filter")
 
@@ -1617,7 +1643,11 @@ class FilterPanelDlg(wx.Dialog):
         """A filter function that applies the current filter to a URL"""
         modpath = url_to_modpath(url)
         return self.filter_setting.evaluate(
-            (FileCollectionDisplay.NODE_IMAGE_PLANE, modpath, None,)
+            (
+                FileCollectionDisplay.NODE_IMAGE_PLANE,
+                modpath,
+                None,
+            )
         )
 
     def on_value_change(self, setting, panel, new_text, event, timeout):

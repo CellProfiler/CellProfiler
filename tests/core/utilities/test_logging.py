@@ -47,7 +47,9 @@ def test_third_party_logging_disabled_by_default(restore_logging):
     assert not third_party_logging_enabled()
     assert get_cp_log_level() == logging.DEBUG
     assert logging.getLogger("cellprofiler_core.reader").isEnabledFor(logging.DEBUG)
-    assert logging.getLogger("cellprofiler.modules.plugins.runcellpose").isEnabledFor(logging.DEBUG)
+    assert logging.getLogger("cellprofiler.modules.plugins.runcellpose").isEnabledFor(
+        logging.DEBUG
+    )
     assert logging.root.level == LOGGING_DISABLED
     assert not logging.getLogger("numcodecs.registry").isEnabledFor(logging.CRITICAL)
     assert not logging.getLogger("wx").isEnabledFor(logging.CRITICAL)

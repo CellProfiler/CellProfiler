@@ -6,8 +6,14 @@ import numpy
 import cellprofiler_core.image
 import cellprofiler_core.measurement
 from cellprofiler_core.constants.measurement import COLTYPE_FLOAT, EXPERIMENT
-from cellprofiler_core.constants.module._identify import O_FOREGROUND, O_THREE_CLASS, O_WEIGHTED_VARIANCE, O_TWO_CLASS, \
-    O_ENTROPY, O_BACKGROUND
+from cellprofiler_core.constants.module._identify import (
+    O_FOREGROUND,
+    O_THREE_CLASS,
+    O_WEIGHTED_VARIANCE,
+    O_TWO_CLASS,
+    O_ENTROPY,
+    O_BACKGROUND,
+)
 
 
 import cellprofiler.modules.measureimagequality
@@ -17,7 +23,16 @@ import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
 import tests.frontend.modules
-from cellprofiler_library.opts.measureimagequality import Feature, C_IMAGE_QUALITY, Aggregate, INTENSITY_FEATURES, SATURATION_FEATURES, MEAN_THRESH_ALL_IMAGES, MEDIAN_THRESH_ALL_IMAGES, STD_THRESH_ALL_IMAGES 
+from cellprofiler_library.opts.measureimagequality import (
+    Feature,
+    C_IMAGE_QUALITY,
+    Aggregate,
+    INTENSITY_FEATURES,
+    SATURATION_FEATURES,
+    MEAN_THRESH_ALL_IMAGES,
+    MEDIAN_THRESH_ALL_IMAGES,
+    STD_THRESH_ALL_IMAGES,
+)
 
 IMAGES_NAME = "my_image"
 OBJECTS_NAME = "my_objects"
@@ -79,12 +94,10 @@ def test_zeros():
         ("ImageQuality_MaxIntensity_my_image", 0),
         ("ImageQuality_MinIntensity_my_image", 0),
     ):
-        assert m.has_current_measurements(
-            "Image", feature_name
-        ), ("Missing feature %s" % feature_name)
-        m_value = m.get_current_measurement(
-            "Image", feature_name
+        assert m.has_current_measurements("Image", feature_name), (
+            "Missing feature %s" % feature_name
         )
+        m_value = m.get_current_measurement("Image", feature_name)
         if value is not None:
             assert m_value == value, "Measured value, %f, for feature %s was not %f" % (
                 m_value,
@@ -111,8 +124,7 @@ def features_and_columns_match(
             features,
         )
         assert column[2] == COLTYPE_FLOAT, (
-            "features_and_columns_match, %s type not %s"
-            % (column[2], COLTYPE_FLOAT)
+            "features_and_columns_match, %s type not %s" % (column[2], COLTYPE_FLOAT)
         )
 
 
@@ -141,12 +153,10 @@ def test_zeros_and_mask():
         ("ImageQuality_MaxIntensity_my_image", 0),
         ("ImageQuality_MinIntensity_my_image", 0),
     ):
-        assert m.has_current_measurements(
-            "Image", feature_name
-        ), ("Missing feature %s" % feature_name)
-        m_value = m.get_current_measurement(
-            "Image", feature_name
+        assert m.has_current_measurements("Image", feature_name), (
+            "Missing feature %s" % feature_name
         )
+        m_value = m.get_current_measurement("Image", feature_name)
         assert m_value == value, "Measured value, %f, for feature %s was not %f" % (
             m_value,
             feature_name,
@@ -181,17 +191,15 @@ def test_image_blur():
         ("ImageQuality_PercentMaximal_my_image", None),
     ):
         if value is None:
-            assert not m.has_current_measurements(
-                "Image", feature_name
-            ), ("Feature %s should not be present" % feature_name)
-        else:
-            assert m.has_current_measurements(
-                "Image", feature_name
-            ), ("Missing feature %s" % feature_name)
-
-            m_value = m.get_current_measurement(
-                "Image", feature_name
+            assert not m.has_current_measurements("Image", feature_name), (
+                "Feature %s should not be present" % feature_name
             )
+        else:
+            assert m.has_current_measurements("Image", feature_name), (
+                "Missing feature %s" % feature_name
+            )
+
+            m_value = m.get_current_measurement("Image", feature_name)
             assert round(abs(m_value - value), 2) == 0, (
                 "Measured value, %f, for feature %s was not %f"
                 % (m_value, feature_name, value)
@@ -243,9 +251,7 @@ def test_focus_score_with_mask():
     q.image_groups[0].scale_groups[0].scale.value = 500
     q.run(workspace)
     m = workspace.measurements
-    value = m.get_current_measurement(
-        "Image", "ImageQuality_FocusScore_my_image"
-    )
+    value = m.get_current_measurement("Image", "ImageQuality_FocusScore_my_image")
     assert round(abs(value - expected_value), 3) == 0
 
 
@@ -290,24 +296,17 @@ def test_saturation():
         "ImageQuality_FocusScore_my_image",
         "ImageQuality_LocalFocusScore_my_image_20",
     ):
-        assert not m.has_current_measurements(
-            "Image", feature_name
-        ), ("%s should not be present" % feature_name)
-    for (feature_name, expected_value) in (
+        assert not m.has_current_measurements("Image", feature_name), (
+            "%s should not be present" % feature_name
+        )
+    for feature_name, expected_value in (
         ("ImageQuality_PercentMaximal_my_image", 25),
         ("ImageQuality_PercentMinimal_my_image", 75),
     ):
-        assert m.has_current_measurements(
-            "Image", feature_name
-        )
+        assert m.has_current_measurements("Image", feature_name)
         assert (
             round(
-                abs(
-                    m.get_current_measurement(
-                        "Image", feature_name
-                    )
-                    - expected_value
-                ),
+                abs(m.get_current_measurement("Image", feature_name) - expected_value),
                 7,
             )
             == 0
@@ -365,33 +364,24 @@ def test_saturation_mask():
         "ImageQuality_FocusScore_my_image",
         "ImageQuality_LocalFocusScore_my_image_20",
     ):
-        assert not m.has_current_measurements(
-            "Image", feature_name
-        ), ("%s should not be present" % feature_name)
-    for (feature_name, expected_value) in (
+        assert not m.has_current_measurements("Image", feature_name), (
+            "%s should not be present" % feature_name
+        )
+    for feature_name, expected_value in (
         ("ImageQuality_PercentMaximal_my_image", 100.0 / 3),
         ("ImageQuality_PercentMinimal_my_image", 200.0 / 3),
     ):
-        assert m.has_current_measurements(
-            "Image", feature_name
-        )
+        assert m.has_current_measurements("Image", feature_name)
         print(
             (
                 feature_name,
                 expected_value,
-                m.get_current_measurement(
-                    "Image", feature_name
-                ),
+                m.get_current_measurement("Image", feature_name),
             )
         )
         assert (
             round(
-                abs(
-                    m.get_current_measurement(
-                        "Image", feature_name
-                    )
-                    - expected_value
-                ),
+                abs(m.get_current_measurement("Image", feature_name) - expected_value),
                 7,
             )
             == 0
@@ -465,12 +455,8 @@ def test_threshold():
         t.threshold_method.value = tm
         t.object_fraction.value = object_fraction
         t.two_class_otsu.value = O_THREE_CLASS
-        t.assign_middle_to_foreground.value = (
-            O_FOREGROUND
-        )
-        t.use_weighted_variance.value = (
-            O_WEIGHTED_VARIANCE
-        )
+        t.assign_middle_to_foreground.value = O_FOREGROUND
+        t.use_weighted_variance.value = O_WEIGHTED_VARIANCE
     q.run(workspace)
     m = workspace.measurements
     for feature_name in (
@@ -479,9 +465,7 @@ def test_threshold():
         "ImageQuality_PercentSaturation_my_image",
         "ImageQuality_PercentMaximal_my_image",
     ):
-        assert not m.has_current_measurements(
-            "Image", feature_name
-        )
+        assert not m.has_current_measurements("Image", feature_name)
     for tm, idx in zip(
         centriole.threshold.TM_GLOBAL_METHODS,
         list(range(len(centriole.threshold.TM_GLOBAL_METHODS))),
@@ -492,9 +476,7 @@ def test_threshold():
             feature_name = "ImageQuality_ThresholdMoG_my_image_20"
         else:
             feature_name = "ImageQuality_Threshold%s_my_image" % tm.split(" ")[0]
-        assert m.has_current_measurements(
-            "Image", feature_name
-        )
+        assert m.has_current_measurements("Image", feature_name)
     features_and_columns_match(m, q)
 
 
@@ -508,7 +490,7 @@ def test_experiment_threshold():
         module, cellprofiler.modules.measureimagequality.MeasureImageQuality
     )
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     image_name = module.image_groups[0].image_names.value[0]
     feature = (
         module.image_groups[0].threshold_groups[0].threshold_feature_name(image_name)
@@ -550,7 +532,7 @@ def test_experiment_threshold_cycle_skipping():
         module, cellprofiler.modules.measureimagequality.MeasureImageQuality
     )
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     image_name = module.image_groups[0].image_names.value[0]
     feature = (
         module.image_groups[0].threshold_groups[0].threshold_feature_name(image_name)
@@ -568,9 +550,7 @@ def test_experiment_threshold_cycle_skipping():
 
     m.add_all_measurements("Image", feature, dlist)
     module.post_run(workspace)
-    features_and_columns_match(
-        m, module, EXPERIMENT, pipeline=workspace.pipeline
-    )
+    features_and_columns_match(m, module, EXPERIMENT, pipeline=workspace.pipeline)
 
     # Check threshold algorithms
     threshold_group = module.image_groups[0].threshold_groups[0]
@@ -621,9 +601,7 @@ def test_use_all_thresholding_methods():
         "ImageQuality_ThresholdKapur_my_image",
         "ImageQuality_ThresholdRidlerCalvard_my_image",
     ]:
-        assert m.has_current_measurements(
-            "Image", feature_name
-        )
+        assert m.has_current_measurements("Image", feature_name)
     features_and_columns_match(m, q)
 
 
@@ -632,7 +610,9 @@ def check_error(caller, event):
 
 
 def test_load_v3():
-    file = tests.frontend.modules.get_test_resources_directory("measureimagequality/v3.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "measureimagequality/v3.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -660,14 +640,8 @@ def test_load_v3():
     assert thr.threshold_method == centriole.threshold.TM_OTSU
     assert round(abs(thr.object_fraction.value - 0.2), 7) == 0
     assert thr.two_class_otsu == O_THREE_CLASS
-    assert (
-        thr.use_weighted_variance
-        == O_WEIGHTED_VARIANCE
-    )
-    assert (
-        thr.assign_middle_to_foreground
-        == O_FOREGROUND
-    )
+    assert thr.use_weighted_variance == O_WEIGHTED_VARIANCE
+    assert thr.assign_middle_to_foreground == O_FOREGROUND
 
     group = module.image_groups[1]
     thr = group.threshold_groups[0]
@@ -680,14 +654,13 @@ def test_load_v3():
     assert round(abs(thr.object_fraction.value - 0.3), 7) == 0
     assert thr.two_class_otsu == O_TWO_CLASS
     assert thr.use_weighted_variance == O_ENTROPY
-    assert (
-        thr.assign_middle_to_foreground
-        == O_BACKGROUND
-    )
+    assert thr.assign_middle_to_foreground == O_BACKGROUND
 
 
 def test_load_v4():
-    file = tests.frontend.modules.get_test_resources_directory("measureimagequality/v4.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "measureimagequality/v4.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -739,10 +712,7 @@ def test_load_v4():
     assert not group.use_all_threshold_methods
     thr = group.threshold_groups[0]
     assert thr.threshold_method == centriole.threshold.TM_OTSU
-    assert (
-        thr.use_weighted_variance
-        == O_WEIGHTED_VARIANCE
-    )
+    assert thr.use_weighted_variance == O_WEIGHTED_VARIANCE
     assert thr.two_class_otsu == O_TWO_CLASS
     group = module.image_groups[1]
     assert group.image_names.value_text == "Epsilon"
@@ -755,22 +725,13 @@ def test_load_v4():
     assert not group.use_all_threshold_methods
     thr = group.threshold_groups[0]
     assert thr.threshold_method == centriole.threshold.TM_OTSU
-    assert (
-        thr.use_weighted_variance
-        == O_WEIGHTED_VARIANCE
-    )
+    assert thr.use_weighted_variance == O_WEIGHTED_VARIANCE
     assert thr.two_class_otsu == O_TWO_CLASS
     thr = group.threshold_groups[1]
     assert thr.threshold_method == centriole.threshold.TM_OTSU
-    assert (
-        thr.use_weighted_variance
-        == O_WEIGHTED_VARIANCE
-    )
+    assert thr.use_weighted_variance == O_WEIGHTED_VARIANCE
     assert thr.two_class_otsu == O_THREE_CLASS
-    assert (
-        thr.assign_middle_to_foreground
-        == O_FOREGROUND
-    )
+    assert thr.assign_middle_to_foreground == O_FOREGROUND
 
 
 def test_intensity_image():
@@ -790,9 +751,7 @@ def test_intensity_image():
         "Image", "ImageQuality_TotalIntensity_my_image"
     ) == numpy.sum(pixels)
     assert (
-        m.get_current_measurement(
-            "Image", "ImageQuality_MeanIntensity_my_image"
-        )
+        m.get_current_measurement("Image", "ImageQuality_MeanIntensity_my_image")
         == numpy.sum(pixels) / 100.0
     )
     assert m.get_current_image_measurement(
@@ -838,34 +797,34 @@ def test_check_image_groups():
             ("ImageQuality_PercentMaximal_my_image%s" % i),
             ("ImageQuality_PercentMinimal_my_image%s" % i),
         ):
-            assert m.has_current_measurements(
-                "Image", feature_name
-            ), ("Missing feature %s" % feature_name)
+            assert m.has_current_measurements("Image", feature_name), (
+                "Missing feature %s" % feature_name
+            )
 
         for feature_name in (
             ("ImageQuality_FocusScore_my_image%s" % i),
             ("ImageQuality_LocalFocusScore_my_image%s_20" % i),
             ("ImageQuality_PowerLogLogSlope_my_image%s" % i),
         ):
-            assert not m.has_current_measurements(
-                "Image", feature_name
-            ), ("Erroneously present feature %s" % feature_name)
+            assert not m.has_current_measurements("Image", feature_name), (
+                "Erroneously present feature %s" % feature_name
+            )
     for i in [3, 4]:
         for feature_name in (
             ("ImageQuality_FocusScore_my_image%s" % i),
             ("ImageQuality_LocalFocusScore_my_image%s_20" % i),
             ("ImageQuality_PowerLogLogSlope_my_image%s" % i),
         ):
-            assert m.has_current_measurements(
-                "Image", feature_name
-            ), ("Missing feature %s" % feature_name)
+            assert m.has_current_measurements("Image", feature_name), (
+                "Missing feature %s" % feature_name
+            )
         for feature_name in (
             ("ImageQuality_PercentMaximal_my_image%s" % i),
             ("ImageQuality_PercentMinimal_my_image%s" % i),
         ):
-            assert not m.has_current_measurements(
-                "Image", feature_name
-            ), ("Erroneously present feature %s" % feature_name)
+            assert not m.has_current_measurements("Image", feature_name), (
+                "Erroneously present feature %s" % feature_name
+            )
 
 
 def test_images_to_process():
@@ -967,13 +926,9 @@ def test_volumetric_measurements():
     expected = dict(list(zip(names, values)))
 
     for feature, value in list(expected.items()):
-        assert workspace.measurements.has_current_measurements(
-            "Image", feature
-        )
+        assert workspace.measurements.has_current_measurements("Image", feature)
 
-        actual = workspace.measurements.get_current_measurement(
-            "Image", feature
-        )
+        actual = workspace.measurements.get_current_measurement("Image", feature)
 
         numpy.testing.assert_almost_equal(actual, value, decimal=5)
         print(("{} expected {}, got {}".format(feature, value, actual)))

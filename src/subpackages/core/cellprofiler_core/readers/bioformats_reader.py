@@ -8,8 +8,15 @@ import scyjava
 from ..utilities.image import is_file_url
 from ..utilities.java import jimport
 
-from ..constants.image import MD_SIZE_S, MD_SIZE_C, MD_SIZE_Z, MD_SIZE_T, MD_SIZE_Y, MD_SIZE_X, \
-    BIOFORMATS_IMAGE_EXTENSIONS
+from ..constants.image import (
+    MD_SIZE_S,
+    MD_SIZE_C,
+    MD_SIZE_Z,
+    MD_SIZE_T,
+    MD_SIZE_Y,
+    MD_SIZE_X,
+    BIOFORMATS_IMAGE_EXTENSIONS,
+)
 
 from ..reader import Reader
 
@@ -17,11 +24,12 @@ from ..reader import Reader
 LOGGER = logging.getLogger(__name__)
 
 # bioformats returns 2 for these, imageio reader returns 3
-SUPPORTED_EXTENSIONS = {'.tiff', '.tif', '.ome.tif', '.ome.tiff'}
+SUPPORTED_EXTENSIONS = {".tiff", ".tif", ".ome.tif", ".ome.tiff"}
 SEMI_SUPPORTED_EXTENSIONS = BIOFORMATS_IMAGE_EXTENSIONS
-#TODO: disabled until CellProfiler/CellProfiler#4684 is resolved
+# TODO: disabled until CellProfiler/CellProfiler#4684 is resolved
 # SUPPORTED_SCHEMES = {'file', 'http', 'https', 'ftp', 'ftps', 'omero', 's3'}
-SUPPORTED_SCHEMES = {'file', 'http', 'https', 'ftp', 'ftps', 's3'}
+SUPPORTED_SCHEMES = {"file", "http", "https", "ftp", "ftps", "s3"}
+
 
 class BioformatsReader(Reader):
     """
@@ -45,7 +53,9 @@ class BioformatsReader(Reader):
             ImageReader = jimport("loci.formats.ImageReader")
             self._reader = ImageReader()
             self._is_file_open = False
-            scyjava.when_jvm_stops(lambda: self._reader.close() if self._reader is not None else None)
+            scyjava.when_jvm_stops(
+                lambda: self._reader.close() if self._reader is not None else None
+            )
 
         return self._reader
 
@@ -54,16 +64,17 @@ class BioformatsReader(Reader):
             self.get_reader().setId(self.file.path)
             self._is_file_open = True
 
-    def read(self,
-             wants_metadata_rescale=False,
-             series=None,
-             index=None,
-             c=None,
-             z=0,
-             t=0,
-             xywh=None,
-             channel_names=None,
-             ):
+    def read(
+        self,
+        wants_metadata_rescale=False,
+        series=None,
+        index=None,
+        c=None,
+        z=0,
+        t=0,
+        xywh=None,
+        channel_names=None,
+    ):
         """Read a single plane from the image file.
         :param wants_metadata_rescale: if `True`, return a tuple of image and a
                tuple of (min, max) for range values of image dtype gathered from
@@ -86,7 +97,9 @@ class BioformatsReader(Reader):
 
         if xywh is not None:
             assert isinstance(xywh, tuple) and len(xywh) == 4, "Invalid xywh tuple"
-            openBytes_func = lambda x: self._reader.openBytes(x, xywh[0], xywh[1], xywh[2], xywh[3])
+            openBytes_func = lambda x: self._reader.openBytes(
+                x, xywh[0], xywh[1], xywh[2], xywh[3]
+            )
             width, height = xywh[2], xywh[3]
         else:
             openBytes_func = self._reader.openBytes
@@ -100,21 +113,21 @@ class BioformatsReader(Reader):
         elif pixel_type == FormatTools.UINT8:
             dtype = np.uint8
         elif pixel_type == FormatTools.UINT16:
-            dtype = '<u2' if little_endian else '>u2'
+            dtype = "<u2" if little_endian else ">u2"
         elif pixel_type == FormatTools.INT16:
-            dtype = '<i2' if little_endian else '>i2'
+            dtype = "<i2" if little_endian else ">i2"
         elif pixel_type == FormatTools.UINT32:
-            dtype = '<u4' if little_endian else '>u4'
+            dtype = "<u4" if little_endian else ">u4"
         elif pixel_type == FormatTools.INT32:
-            dtype = '<i4' if little_endian else '>i4'
+            dtype = "<i4" if little_endian else ">i4"
         elif pixel_type == FormatTools.FLOAT:
-            dtype = '<f4' if little_endian else '>f4'
+            dtype = "<f4" if little_endian else ">f4"
         elif pixel_type == FormatTools.DOUBLE:
-            dtype = '<f8' if little_endian else '>f8'
+            dtype = "<f8" if little_endian else ">f8"
 
         if index is not None:
             image = np.frombuffer(openBytes_func(index), dtype)
-            if len(image) / height / width in (3,4):
+            if len(image) / height / width in (3, 4):
                 n_channels = int(len(image) / height / width)
                 if self._reader.isInterleaved():
                     image = image.reshape(height, width, n_channels)
@@ -124,13 +137,13 @@ class BioformatsReader(Reader):
             else:
                 image = image.reshape(height, width)
         elif self._reader.isRGB() and self._reader.isInterleaved():
-            index = self._reader.getIndex(z,0,t)
+            index = self._reader.getIndex(z, 0, t)
             image = np.frombuffer(openBytes_func(index), dtype)
             image = image.reshape(height, width, self._reader.getSizeC())
             if image.shape[2] > 3:
                 image = image[:, :, :3]
         elif c is not None and self._reader.getRGBChannelCount() == 1:
-            index = self._reader.getIndex(z,c,t)
+            index = self._reader.getIndex(z, c, t)
             image = np.frombuffer(openBytes_func(index), dtype)
             image = image.reshape(height, width)
         elif self._reader.getRGBChannelCount() > 1:
@@ -138,10 +151,17 @@ class BioformatsReader(Reader):
             rdr = ChannelSeparator(self._reader)
             planes = [
                 np.frombuffer(
-                    (rdr.openBytes(rdr.getIndex(z,i,t)) if xywh is None else
-                      rdr.openBytes(rdr.getIndex(z,i,t), xywh[0], xywh[1], xywh[2], xywh[3])),
-                      dtype
-                ) for i in range(n_planes)]
+                    (
+                        rdr.openBytes(rdr.getIndex(z, i, t))
+                        if xywh is None
+                        else rdr.openBytes(
+                            rdr.getIndex(z, i, t), xywh[0], xywh[1], xywh[2], xywh[3]
+                        )
+                    ),
+                    dtype,
+                )
+                for i in range(n_planes)
+            ]
 
             if len(planes) > 3:
                 planes = planes[:3]
@@ -153,8 +173,9 @@ class BioformatsReader(Reader):
             image = image.reshape(height, width, 3)
         elif self._reader.getSizeC() > 1:
             images = [
-                np.frombuffer(openBytes_func(self._reader.getIndex(z,i,t)), dtype)
-                      for i in range(self._reader.getSizeC())]
+                np.frombuffer(openBytes_func(self._reader.getIndex(z, i, t)), dtype)
+                for i in range(self._reader.getSizeC())
+            ]
             image = np.dstack(images)
             image = image.reshape(height, width, self._reader.getSizeC())
             if not channel_names is None:
@@ -174,8 +195,8 @@ class BioformatsReader(Reader):
             # rather than the signal. The raw indices are the measurement.
             # CellProfiler 4 and the ImageIO readers both hand back the indices;
             # match them. See issue #5151.
-            index = self._reader.getIndex(z,0,t)
-            image = np.frombuffer(openBytes_func(index),dtype)
+            index = self._reader.getIndex(z, 0, t)
+            image = np.frombuffer(openBytes_func(index), dtype)
             image = image.reshape(height, width)
 
         if wants_metadata_rescale == True:
@@ -186,20 +207,23 @@ class BioformatsReader(Reader):
                 try:
                     scale = scyjava.to_python(max_sample_value)
                 except:
-                    LOGGER.warning("WARNING: failed to get MaxSampleValue for image. Intensities may be improperly scaled.")
+                    LOGGER.warning(
+                        "WARNING: failed to get MaxSampleValue for image. Intensities may be improperly scaled."
+                    )
                     scale = None
             return image, (0.0, float(scale)) if scale else None
         return image
 
-    def read_volume(self,
-                    wants_metadata_rescale=False,
-                    series=None,
-                    c=None,
-                    z=None,
-                    t=None,
-                    xywh=None,
-                    channel_names=None,
-                    ):
+    def read_volume(
+        self,
+        wants_metadata_rescale=False,
+        series=None,
+        c=None,
+        z=None,
+        t=None,
+        xywh=None,
+        channel_names=None,
+    ):
         # Whether a volume has planes stored in the z or t axis is often ambiguous.
         # If z-size > 1 we'll use z, else we'll use t. Otherwise user should choose
         # an axis to split in Images.
@@ -265,7 +289,7 @@ class BioformatsReader(Reader):
         ."""
         if image_file.scheme not in SUPPORTED_SCHEMES:
             return -1
-        if image_file.scheme == 'omero':
+        if image_file.scheme == "omero":
             return 1
         if image_file.full_extension in SUPPORTED_EXTENSIONS:
             return 2

@@ -55,6 +55,7 @@ F_ALL = [
 
 class MeasurementChoice(str, Enum):
     """Human-readable labels used by the heatmap measurement selector."""
+
     FRAC_AT_D = "Fraction at Distance"
     MEAN_FRAC = "Mean Fraction"
     RADIAL_CV = "Radial CV"
@@ -76,11 +77,20 @@ FF_GENERIC = "_%s_" + FF_SCALE
 
 class TemplateMeasurementFormat(str):
     """Printf-style templates for fully-qualified feature names."""
+
     # RD = Radial Distribution
-    RD_FRAC_AT_D = "_".join((C_RADIAL_DISTRIBUTION, Feature.FRAC_AT_D.value + FF_GENERIC))
-    RD_MEAN_FRAC = "_".join((C_RADIAL_DISTRIBUTION, Feature.MEAN_FRAC.value + FF_GENERIC))
-    RD_RADIAL_CV = "_".join((C_RADIAL_DISTRIBUTION, Feature.RADIAL_CV.value + FF_GENERIC))
-    RD_BIN_NUM = "_".join((C_RADIAL_DISTRIBUTION, Feature.BIN_NUMBER.value + FF_GENERIC))
+    RD_FRAC_AT_D = "_".join(
+        (C_RADIAL_DISTRIBUTION, Feature.FRAC_AT_D.value + FF_GENERIC)
+    )
+    RD_MEAN_FRAC = "_".join(
+        (C_RADIAL_DISTRIBUTION, Feature.MEAN_FRAC.value + FF_GENERIC)
+    )
+    RD_RADIAL_CV = "_".join(
+        (C_RADIAL_DISTRIBUTION, Feature.RADIAL_CV.value + FF_GENERIC)
+    )
+    RD_BIN_NUM = "_".join(
+        (C_RADIAL_DISTRIBUTION, Feature.BIN_NUMBER.value + FF_GENERIC)
+    )
     RD_OVERFLOW_FRAC_AT_D = "_".join(
         (C_RADIAL_DISTRIBUTION, Feature.FRAC_AT_D.value, "%s", FF_OVERFLOW)
     )
@@ -96,8 +106,16 @@ class TemplateMeasurementFormat(str):
 
 
 MEASUREMENT_ALIASES = {
-    MeasurementChoice.FRAC_AT_D.value: TemplateMeasurementFormat(TemplateMeasurementFormat.RD_FRAC_AT_D),
-    MeasurementChoice.MEAN_FRAC.value: TemplateMeasurementFormat(TemplateMeasurementFormat.RD_MEAN_FRAC),
-    MeasurementChoice.RADIAL_CV.value: TemplateMeasurementFormat(TemplateMeasurementFormat.RD_RADIAL_CV),
-    MeasurementChoice.BIN_NUM.value: TemplateMeasurementFormat(TemplateMeasurementFormat.RD_BIN_NUM),
+    MeasurementChoice.FRAC_AT_D.value: TemplateMeasurementFormat(
+        TemplateMeasurementFormat.RD_FRAC_AT_D
+    ),
+    MeasurementChoice.MEAN_FRAC.value: TemplateMeasurementFormat(
+        TemplateMeasurementFormat.RD_MEAN_FRAC
+    ),
+    MeasurementChoice.RADIAL_CV.value: TemplateMeasurementFormat(
+        TemplateMeasurementFormat.RD_RADIAL_CV
+    ),
+    MeasurementChoice.BIN_NUM.value: TemplateMeasurementFormat(
+        TemplateMeasurementFormat.RD_BIN_NUM
+    ),
 }

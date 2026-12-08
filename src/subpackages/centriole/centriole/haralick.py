@@ -81,7 +81,6 @@ def cooccurrence(quantized_image, labels, scale_i=3, scale_j=0):
         labels_b = labels[scale_i:, :scale_j]
     equilabel = (labels_a == labels_b) & (labels_a > 0)
     if np.any(equilabel):
-
         Q = (
             nlevels * nlevels * (labels_ab[equilabel] - 1)
             + nlevels * image_a[equilabel]
@@ -175,11 +174,11 @@ class Haralick(object):
 
     def H1(self):
         "Angular second moment."
-        return (self.P ** 2).sum(2).sum(1)
+        return (self.P**2).sum(2).sum(1)
 
     def H2(self):
         "Contrast."
-        return (self.rlevels ** 2 * self.p_xminusy).sum(1)
+        return (self.rlevels**2 * self.p_xminusy).sum(1)
 
     def H3(self):
         "Correlation."
@@ -192,7 +191,7 @@ class Haralick(object):
 
     def H4(self):
         "Sum of squares: variation."
-        return self.sigmax ** 2
+        return self.sigmax**2
 
     def H5(self):
         "Inverse difference moment."
@@ -226,7 +225,7 @@ class Haralick(object):
         c = (self.rlevels * self.p_xminusy).sum(1)
         c1 = np.tile(c, (self.nlevels, 1)).transpose()
         e = self.rlevels - c1
-        return (self.p_xminusy * e ** 2).sum(1)
+        return (self.p_xminusy * e**2).sum(1)
 
     def H11(self):
         "Difference entropy."

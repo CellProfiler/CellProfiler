@@ -10,7 +10,7 @@ from cellprofiler_library.functions.measurement import (
     compute_per_bin_distributions,
     compute_radial_cv_for_bin,
     compute_radial_indexes,
-    prepare_object_zernike_polynomials, # passthrough import
+    prepare_object_zernike_polynomials,  # passthrough import
 )
 from cellprofiler_library.measurements.measurement_model import LibraryMeasurements
 from cellprofiler_library.opts.measureobjectintensitydistribution import (
@@ -22,7 +22,15 @@ from cellprofiler_library.opts.measureobjectintensitydistribution import (
     F_ALL,
     TemplateMeasurementFormat,
 )
-from cellprofiler_library.types import Image2DBinaryMask, Image2DGrayscale, ObjectSegmentation, ObjectIndices, ObjectLabelMask, ObjectSegmentationIJV, ObjectLabel
+from cellprofiler_library.types import (
+    Image2DBinaryMask,
+    Image2DGrayscale,
+    ObjectSegmentation,
+    ObjectIndices,
+    ObjectLabelMask,
+    ObjectSegmentationIJV,
+    ObjectLabel,
+)
 
 
 def get_zernike_magnitude_name(image_name: str, n: int, m: int):
@@ -36,6 +44,7 @@ def get_zernike_magnitude_name(image_name: str, n: int, m: int):
         )
     )
 
+
 def get_zernike_phase_name(image_name: str, n: int, m: int):
     return "_".join(
         (
@@ -46,6 +55,7 @@ def get_zernike_phase_name(image_name: str, n: int, m: int):
             str(m),
         )
     )
+
 
 def record_bin_measurements(
     image_name: str,
@@ -76,14 +86,19 @@ def record_bin_measurements(
     statistics: MeasureObjectIntensityDistributionStatistics = []
     measurement_pairs: List[Tuple[str, NDArray[numpy.float64]]] = []
     heatmap_arrays: Dict[TemplateMeasurementFormat, NDArray[numpy.float64]] = {
-        template: numpy.zeros(labels.shape)
-        for template in heatmaps
+        template: numpy.zeros(labels.shape) for template in heatmaps
     }
 
     for nbin in range(bin_count + (0 if wants_scaled else 1)):
         # per-object radial CV across 8 wedges for this bin.
         bin_mask, bin_labels, radial_cv, empty_object_mask = compute_radial_cv_for_bin(
-            nbin, labels, pixel_data, good_mask, bin_indexes, radial_index, nobjects,
+            nbin,
+            labels,
+            pixel_data,
+            good_mask,
+            bin_indexes,
+            radial_index,
+            nobjects,
         )
 
         # Feature/measurement consolidation: name each per-bin feature, append
@@ -241,9 +256,7 @@ class MeasureObjectIntensityDistributionDisplayData(BaseModel):
     ``heatmap_feature_templates``.
     """
 
-    model_config = ConfigDict(
-        arbitrary_types_allowed=True, populate_by_name=True
-    )
+    model_config = ConfigDict(arbitrary_types_allowed=True, populate_by_name=True)
 
     statistics: MeasureObjectIntensityDistributionStatistics
     heatmap_arrays: Dict[TemplateMeasurementFormat, NDArray[numpy.float64]]
@@ -253,11 +266,11 @@ class MeasureObjectIntensityDistributionDisplayData(BaseModel):
 def measureobjectintensitydistribution(
     pixel_data: Annotated[
         Image2DGrayscale,
-        Field(description="Pixel array for the image, cropped to the object label matrix."),
+        Field(
+            description="Pixel array for the image, cropped to the object label matrix."
+        ),
     ],
-    image_name: Annotated[
-        str, Field(description="Name of the image being measured.")
-    ],
+    image_name: Annotated[str, Field(description="Name of the image being measured.")],
     object_labels: Annotated[
         ObjectSegmentation,
         Field(
@@ -273,11 +286,11 @@ def measureobjectintensitydistribution(
     ],
     center_choice: Annotated[
         CenterChoice,
-        Field(description="How to choose object centers: SELF, CENTERS_OF_OTHER, or EDGES_OF_OTHER."),
+        Field(
+            description="How to choose object centers: SELF, CENTERS_OF_OTHER, or EDGES_OF_OTHER."
+        ),
     ],
-    bin_count: Annotated[
-        int, Field(description="Number of radial bins.", ge=1)
-    ],
+    bin_count: Annotated[int, Field(description="Number of radial bins.", ge=1)],
     wants_scaled: Annotated[
         bool,
         Field(

@@ -58,9 +58,7 @@ class InvertForPrinting(Module):
 *(Used only if input image type is "{CC_GRAYSCALE}")*
 
 Select "*Yes*" to specify an image to use for the red channel.
-""".format(
-                **{"CC_GRAYSCALE": CC_GRAYSCALE}
-            ),
+""".format(**{"CC_GRAYSCALE": CC_GRAYSCALE}),
         )
 
         self.red_input_image = ImageSubscriber(
@@ -70,9 +68,7 @@ Select "*Yes*" to specify an image to use for the red channel.
 *(Used only if input image type is "{CC_GRAYSCALE}" and a red image is used)*
 
 Provide an image for the red channel.
-""".format(
-                **{"CC_GRAYSCALE": CC_GRAYSCALE}
-            ),
+""".format(**{"CC_GRAYSCALE": CC_GRAYSCALE}),
         )
 
         self.wants_green_input = Binary(
@@ -82,9 +78,7 @@ Provide an image for the red channel.
 *(Used only if input image type is "{CC_GRAYSCALE}")*
 
 Select "*Yes*" to specify an image to use for the green channel.
-""".format(
-                **{"CC_GRAYSCALE": CC_GRAYSCALE}
-            ),
+""".format(**{"CC_GRAYSCALE": CC_GRAYSCALE}),
         )
 
         self.green_input_image = ImageSubscriber(
@@ -94,9 +88,7 @@ Select "*Yes*" to specify an image to use for the green channel.
 *(Used only if input image type is "{CC_GRAYSCALE}" and a green image is used)*
 
 Provide an image for the green channel.
-""".format(
-                **{"CC_GRAYSCALE": CC_GRAYSCALE}
-            ),
+""".format(**{"CC_GRAYSCALE": CC_GRAYSCALE}),
         )
 
         self.wants_blue_input = Binary(
@@ -106,9 +98,7 @@ Provide an image for the green channel.
 *(Used only if input image type is "{CC_GRAYSCALE}")*
 
 Select "*Yes*" to specify an image to use for the blue channel.
-""".format(
-                **{"CC_GRAYSCALE": CC_GRAYSCALE}
-            ),
+""".format(**{"CC_GRAYSCALE": CC_GRAYSCALE}),
         )
 
         self.blue_input_image = ImageSubscriber(
@@ -118,9 +108,7 @@ Select "*Yes*" to specify an image to use for the blue channel.
 *(Used only if input image type is "{CC_GRAYSCALE}" and a blue image is used)*
 
 Provide an image for the blue channel.
-""".format(
-                **{"CC_GRAYSCALE": CC_GRAYSCALE}
-            ),
+""".format(**{"CC_GRAYSCALE": CC_GRAYSCALE}),
         )
 
         self.color_input_image = ImageSubscriber(
@@ -130,9 +118,7 @@ Provide an image for the blue channel.
 *(Used only if input image type is "{CC_COLOR}")*
 
 Select the color image to use.
-""".format(
-                **{"CC_COLOR": CC_COLOR}
-            ),
+""".format(**{"CC_COLOR": CC_COLOR}),
         )
 
         # Output settings
@@ -149,9 +135,7 @@ Select the color image to use.
 *(Used only if output image type is "{CC_GRAYSCALE}")*
 
 Select "*Yes*" to produce a grayscale image corresponding to the inverted red channel.
-""".format(
-                **{"CC_GRAYSCALE": CC_GRAYSCALE}
-            ),
+""".format(**{"CC_GRAYSCALE": CC_GRAYSCALE}),
         )
 
         self.red_output_image = ImageName(
@@ -161,9 +145,7 @@ Select "*Yes*" to produce a grayscale image corresponding to the inverted red ch
 *(Used only if output image type is "{CC_GRAYSCALE}" and a red image is output)*
 
 Provide a name for the inverted red channel image.
-""".format(
-                **{"CC_GRAYSCALE": CC_GRAYSCALE}
-            ),
+""".format(**{"CC_GRAYSCALE": CC_GRAYSCALE}),
         )
 
         self.wants_green_output = Binary(
@@ -173,9 +155,7 @@ Provide a name for the inverted red channel image.
 *(Used only if output image type is "{CC_GRAYSCALE}")*
 
 Select "*Yes*" to produce a grayscale image corresponding to the inverted green channel.
-""".format(
-                **{"CC_GRAYSCALE": CC_GRAYSCALE}
-            ),
+""".format(**{"CC_GRAYSCALE": CC_GRAYSCALE}),
         )
 
         self.green_output_image = ImageName(
@@ -185,9 +165,7 @@ Select "*Yes*" to produce a grayscale image corresponding to the inverted green 
 *(Used only if output image type is "{CC_GRAYSCALE}" and a green image is output)*
 
 Provide a name for the inverted green channel image.
-""".format(
-                **{"CC_GRAYSCALE": CC_GRAYSCALE}
-            ),
+""".format(**{"CC_GRAYSCALE": CC_GRAYSCALE}),
         )
 
         self.wants_blue_output = Binary(
@@ -197,9 +175,7 @@ Provide a name for the inverted green channel image.
 *(Used only if output image type is "{CC_GRAYSCALE}")*
 
 Select "*Yes*" to produce a grayscale image corresponding to the inverted blue channel.
-""".format(
-                **{"CC_GRAYSCALE": CC_GRAYSCALE}
-            ),
+""".format(**{"CC_GRAYSCALE": CC_GRAYSCALE}),
         )
 
         self.blue_output_image = ImageName(
@@ -209,9 +185,7 @@ Select "*Yes*" to produce a grayscale image corresponding to the inverted blue c
 *(Used only if output image type is "{CC_GRAYSCALE}" and a blue image is output)*
 
 Provide a name for the inverted blue channel image.
-""".format(
-                **{"CC_GRAYSCALE": CC_GRAYSCALE}
-            ),
+""".format(**{"CC_GRAYSCALE": CC_GRAYSCALE}),
         )
 
         self.color_output_image = ImageName(

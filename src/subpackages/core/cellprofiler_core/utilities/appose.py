@@ -76,9 +76,7 @@ def _build(env_spec, progress=None):
             except Exception:
                 # Never let a consumer's callback break the build: this
                 # runs on Appose's own stderr-reader/polling threads.
-                LOGGER.warning(
-                    "Progress callback failed for %s", label, exc_info=True
-                )
+                LOGGER.warning("Progress callback failed for %s", label, exc_info=True)
 
     builder = appose.file(env_spec)
     builder.subscribe_progress(on_progress)

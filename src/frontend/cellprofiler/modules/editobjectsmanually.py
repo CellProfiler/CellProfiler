@@ -65,9 +65,7 @@ See also **FilterObjects**, **MaskObject**, **OverlayOutlines**,
 
 {HELP_ON_SAVING_OBJECTS}
 
-""".format(
-    **{"HELP_ON_SAVING_OBJECTS": _help.HELP_ON_SAVING_OBJECTS}
-)
+""".format(**{"HELP_ON_SAVING_OBJECTS": _help.HELP_ON_SAVING_OBJECTS})
 
 import os
 import numpy
@@ -283,10 +281,14 @@ supplied by a previous module.
         m = workspace.measurements
         child_count, parents = orig_objects.relate_children(filtered_objects)
         m.add_measurement(
-            filtered_objects_name, FF_PARENT % orig_objects_name, parents,
+            filtered_objects_name,
+            FF_PARENT % orig_objects_name,
+            parents,
         )
         m.add_measurement(
-            orig_objects_name, FF_CHILDREN_COUNT % filtered_objects_name, child_count,
+            orig_objects_name,
+            FF_CHILDREN_COUNT % filtered_objects_name,
+            child_count,
         )
         #
         # The object count
@@ -406,7 +408,6 @@ supplied by a previous module.
                 return
             labels = dialog_box.labels
         with wx.FileDialog(None, style=wx.FD_SAVE | wx.FD_OVERWRITE_PROMPT) as dlg:
-
             dlg.Path = fullname
             dlg.Wildcard = (
                 "Object image file (*.tif,*.tiff)|*.tif;*.tiff|"
@@ -448,7 +449,7 @@ supplied by a previous module.
             npts = numpy.prod(mask.shape)
             if npts > subsample:
                 r = numpy.random.RandomState()
-                r.seed(numpy.sum(mask) % (2 ** 16))
+                r.seed(numpy.sum(mask) % (2**16))
                 i, j = numpy.mgrid[0 : mask.shape[0], 0 : mask.shape[1]]
                 i0 = i[mask == 1]
                 j0 = j[mask == 1]
@@ -509,7 +510,11 @@ supplied by a previous module.
                 FF_CHILDREN_COUNT % filtered_image_name,
                 COLTYPE_INTEGER,
             ),
-            (filtered_image_name, FF_PARENT % orig_image_name, COLTYPE_INTEGER,),
+            (
+                filtered_image_name,
+                FF_PARENT % orig_image_name,
+                COLTYPE_INTEGER,
+            ),
         ]
         return columns
 

@@ -1,4 +1,4 @@
-﻿import numpy
+import numpy
 import scipy.ndimage
 
 from cellprofiler.modules import _help, threshold
@@ -15,7 +15,7 @@ from cellprofiler_core.constants.measurement import (
     C_PARENT,
     C_CHILDREN,
     C_COUNT,
-    R_PARENT
+    R_PARENT,
 )
 from cellprofiler_core.module.image_segmentation import ObjectProcessing
 from cellprofiler_core.object import Objects
@@ -26,7 +26,7 @@ from cellprofiler_core.setting.text import Integer, Float, LabelName
 
 from cellprofiler_library.modules import identifysecondaryobjects
 import cellprofiler_library.opts.threshold as ThresholdOpts
-from  cellprofiler_library.opts.identifysecondaryobjects import SecondaryObjectMethod
+from cellprofiler_library.opts.identifysecondaryobjects import SecondaryObjectMethod
 
 
 __doc__ = """\
@@ -205,7 +205,13 @@ secondary object and completely contained within it."""
 
         self.method = Choice(
             "Select the method to identify the secondary objects",
-            [SecondaryObjectMethod.PROPAGATION.value, SecondaryObjectMethod.WATERSHED_GRADIENT.value, SecondaryObjectMethod.WATERSHED_IMAGE.value, SecondaryObjectMethod.DISTANCE_N.value, SecondaryObjectMethod.DISTANCE_B.value],
+            [
+                SecondaryObjectMethod.PROPAGATION.value,
+                SecondaryObjectMethod.WATERSHED_GRADIENT.value,
+                SecondaryObjectMethod.WATERSHED_IMAGE.value,
+                SecondaryObjectMethod.DISTANCE_N.value,
+                SecondaryObjectMethod.DISTANCE_B.value,
+            ],
             SecondaryObjectMethod.PROPAGATION.value,
             doc="""\
 There are several methods available to find the dividing lines between
@@ -297,9 +303,7 @@ Analysis and Machine Intelligence*, Vol. 13, No. 6, 583-598 (`link2`_)
 The selected image will be used to find the edges of the secondary
 objects. For *{M_DISTANCE_N:s}* this will not affect object
 identification, only the module's display.
-""".format(
-                **{"M_DISTANCE_N": SecondaryObjectMethod.DISTANCE_N.value}
-            ),
+""".format(**{"M_DISTANCE_N": SecondaryObjectMethod.DISTANCE_N.value}),
         )
 
         self.distance_to_dilate = Integer(
@@ -314,7 +318,10 @@ will be expanded. This option becomes useful in situations when no staining was
 used to define cell cytoplasm but the cell edges must be defined for further
 measurements.
 """.format(
-                **{"M_DISTANCE_N": SecondaryObjectMethod.DISTANCE_N.value, "M_DISTANCE_B": SecondaryObjectMethod.DISTANCE_B.value}
+                **{
+                    "M_DISTANCE_N": SecondaryObjectMethod.DISTANCE_N.value,
+                    "M_DISTANCE_B": SecondaryObjectMethod.DISTANCE_B.value,
+                }
             ),
         )
 
@@ -343,7 +350,10 @@ balance between these two considerations:
 -  At infinity, the result will look like {M_DISTANCE_B:s}, masked to
    the secondary staining image.
 """.format(
-                **{"M_PROPAGATION": SecondaryObjectMethod.PROPAGATION.value, "M_DISTANCE_B": SecondaryObjectMethod.DISTANCE_B.value}
+                **{
+                    "M_PROPAGATION": SecondaryObjectMethod.PROPAGATION.value,
+                    "M_DISTANCE_B": SecondaryObjectMethod.DISTANCE_B.value,
+                }
             ),
         )
 
@@ -359,9 +369,7 @@ Note: the objects are discarded with respect to downstream measurement
 modules, but they are retained in memory as “Unedited objects”; this
 allows them to be considered in downstream modules that modify the
 segmentation.
-""".format(
-                **{"YES": "Yes", "NO": "No"}
-            ),
+""".format(**{"YES": "Yes", "NO": "No"}),
         )
 
         self.fill_holes = Binary(
@@ -372,9 +380,7 @@ Select *{YES:s}* to fill any holes inside objects.
 
 Please note that if an object is located within a hole and this option is
 enabled, the object will be lost when the hole is filled in.
-""".format(
-                **{"YES": "Yes"}
-            ),
+""".format(**{"YES": "Yes"}),
         )
 
         self.wants_discard_primary = Binary(
@@ -390,9 +396,7 @@ secondary object that touches the edge of the image.
 Select *{YES:s}* to create a new set of objects that are identical to
 the original set of primary objects, minus the objects for which the
 associated secondary object touches the image edge.
-""".format(
-                **{"YES": "Yes"}
-            ),
+""".format(**{"YES": "Yes"}),
         )
 
         self.new_primary_objects_name = LabelName(
@@ -446,7 +450,10 @@ segmentation.""",
         if self.method != SecondaryObjectMethod.DISTANCE_N.value:
             visible_settings += self.threshold.visible_settings()[2:]
 
-        if self.method in (SecondaryObjectMethod.DISTANCE_B.value, SecondaryObjectMethod.DISTANCE_N.value):
+        if self.method in (
+            SecondaryObjectMethod.DISTANCE_B.value,
+            SecondaryObjectMethod.DISTANCE_N.value,
+        ):
             visible_settings += [self.distance_to_dilate]
         elif self.method == SecondaryObjectMethod.PROPAGATION.value:
             visible_settings += [self.regularization_factor]
@@ -547,7 +554,8 @@ segmentation.""",
         if self.threshold.threshold_scope == ThresholdOpts.Scope.GLOBAL:
             if (
                 self.threshold.global_operation == ThresholdOpts.Method.OTSU
-                and self.threshold.two_class_otsu == ThresholdOpts.OtsuMethod.THREE_CLASS
+                and self.threshold.two_class_otsu
+                == ThresholdOpts.OtsuMethod.THREE_CLASS
             ):
                 threshold_method = ThresholdOpts.Method.MULTI_OTSU
             else:
@@ -556,7 +564,8 @@ segmentation.""",
         elif self.threshold.threshold_scope == ThresholdOpts.Scope.ADAPTIVE:
             if (
                 self.threshold.local_operation == ThresholdOpts.Method.OTSU
-                and self.threshold.two_class_otsu == ThresholdOpts.OtsuMethod.THREE_CLASS
+                and self.threshold.two_class_otsu
+                == ThresholdOpts.OtsuMethod.THREE_CLASS
             ):
                 threshold_method = ThresholdOpts.Method.MULTI_OTSU
             else:
@@ -567,10 +576,10 @@ segmentation.""",
             orig_threshold,
             guide_threshold,
             binary_image,
-            sigma, 
-            segmented_labels, 
+            sigma,
+            segmented_labels,
             segmented_out,
-            small_removed_segmented_out
+            small_removed_segmented_out,
         ) = identifysecondaryobjects(
             image=img,
             objects=objects_segmented,
@@ -623,11 +632,12 @@ segmentation.""",
         workspace.object_set.add_objects(objects_out, objname)
         object_count = numpy.max(segmented_out)
 
-
         if self.method == SecondaryObjectMethod.DISTANCE_N.value:
             workspace.display_data.global_threshold = None
         else:
-            workspace.display_data.global_threshold = numpy.mean(numpy.atleast_1d(final_threshold))
+            workspace.display_data.global_threshold = numpy.mean(
+                numpy.atleast_1d(final_threshold)
+            )
             workspace.display_data.threshold_sigma = sigma
 
             self.threshold.add_threshold_measurements(
@@ -653,10 +663,14 @@ segmentation.""",
         #
         children_per_parent, parents_of_children = objects.relate_children(objects_out)
         measurements.add_measurement(
-            self.x_name.value, FF_CHILDREN_COUNT % objname, children_per_parent,
+            self.x_name.value,
+            FF_CHILDREN_COUNT % objname,
+            children_per_parent,
         )
         measurements.add_measurement(
-            objname, FF_PARENT % self.x_name.value, parents_of_children,
+            objname,
+            FF_PARENT % self.x_name.value,
+            parents_of_children,
         )
         image_numbers = (
             numpy.ones(len(parents_of_children), int) * measurements.image_set_number
@@ -775,7 +789,6 @@ segmentation.""",
             row_labels=[x[0] for x in workspace.display_data.statistics],
         )
 
-
     def is_object_identification_module(self):
         return True
 
@@ -876,7 +889,10 @@ segmentation.""",
             pipeline, object_name, category
         )
 
-        if self.method != SecondaryObjectMethod.DISTANCE_N.value and measurement in threshold_measurements:
+        if (
+            self.method != SecondaryObjectMethod.DISTANCE_N.value
+            and measurement in threshold_measurements
+        ):
             return [self.y_name.value]
 
         return []

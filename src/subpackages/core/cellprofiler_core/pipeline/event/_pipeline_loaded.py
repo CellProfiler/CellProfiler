@@ -2,9 +2,7 @@ from ._event import Event
 
 
 class PipelineLoaded(Event):
-    """Indicates that the pipeline has been (re)loaded
-
-    """
+    """Indicates that the pipeline has been (re)loaded"""
 
     def __init__(self):
         super(PipelineLoaded, self).__init__(

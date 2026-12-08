@@ -64,13 +64,19 @@ from cellprofiler_core.setting.subscriber import LabelSubscriber
 from cellprofiler_core.setting.text import Integer
 
 from cellprofiler_library.modules._measureobjectoverlap import measure_object_overlap
-from cellprofiler_library.opts.measureobjectoverlap import Feature, ALL_FEATURES, C_IMAGE_OVERLAP, DecimationMethod
+from cellprofiler_library.opts.measureobjectoverlap import (
+    Feature,
+    ALL_FEATURES,
+    C_IMAGE_OVERLAP,
+    DecimationMethod,
+)
 from cellprofiler.modules import _help
 
 O_OBJ = "Segmented objects"
 
 L_LOAD = "Loaded from a previous run"
 L_CP = "From this CP pipeline"
+
 
 class MeasureObjectOverlap(Module):
     category = "Measurement"
@@ -216,8 +222,6 @@ the two objects. Set this setting to “No” to assess no penalty.""",
             ]
 
         return visible_settings
-    
-    
 
     def run(self, workspace):
         object_name_GT = self.object_name_GT.value
@@ -241,15 +245,15 @@ the two objects. Set this setting to “No” to assess no penalty.""",
             max_distance=self.max_distance.value,
             max_points=self.max_points.value,
             penalize_missing=self.penalize_missing.value,
-            return_visualization_data=self.show_window
+            return_visualization_data=self.show_window,
         )
-        
+
         # Unpack result based on whether visualization data was requested
         if self.show_window:
             lib_measurements, lib_display = result
         else:
             lib_measurements = result
-        
+
         m = workspace.measurements
         for feature_name, value in lib_measurements.image.items():
             m.add_image_measurement(feature_name, value)
@@ -339,6 +343,10 @@ the two objects. Set this setting to “No” to assess no penalty.""",
 
     def get_measurement_columns(self, pipeline):
         return [
-            ("Image", self.measurement_name(feature), COLTYPE_FLOAT,)
+            (
+                "Image",
+                self.measurement_name(feature),
+                COLTYPE_FLOAT,
+            )
             for feature in self.all_features()
         ]

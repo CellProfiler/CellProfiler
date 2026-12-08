@@ -4,9 +4,9 @@ import numpy
 import skimage.morphology
 
 
-_HAS_MAX_SIZE = "max_size" in inspect.signature(
-    skimage.morphology.remove_small_holes
-).parameters
+_HAS_MAX_SIZE = (
+    "max_size" in inspect.signature(skimage.morphology.remove_small_holes).parameters
+)
 
 
 def get_footprint(shape: str, size: int):
@@ -33,7 +33,5 @@ def binary_dilation(image, footprint):
 
 def remove_small_holes(image, size):
     if _HAS_MAX_SIZE:
-        return skimage.morphology.remove_small_holes(
-            image, max_size=size
-        )
+        return skimage.morphology.remove_small_holes(image, max_size=size)
     return skimage.morphology.remove_small_holes(image, area_threshold=size)

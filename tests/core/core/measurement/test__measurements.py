@@ -132,10 +132,16 @@ class TestMeasurements:
         measurements = Measurements()
         try:
             for number, value in [(7, 1.5), (2, 3.5)]:
-                measurements.add_measurement("Image", "Value", value, image_set_number=number)
-            with pytest.warns(DeprecationWarning, match="get_all_measurements is deprecated"):
+                measurements.add_measurement(
+                    "Image", "Value", value, image_set_number=number
+                )
+            with pytest.warns(
+                DeprecationWarning, match="get_all_measurements is deprecated"
+            ):
                 old = measurements.get_all_measurements("Image", "Value")
-            current = measurements.get_measurement("Image", "Value", measurements.get_image_numbers())
+            current = measurements.get_measurement(
+                "Image", "Value", measurements.get_image_numbers()
+            )
             assert old.dtype == current.dtype
             assert old.shape == current.shape
             assert old.tobytes() == current.tobytes()

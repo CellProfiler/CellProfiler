@@ -13,18 +13,34 @@ from ..functions.image_processing import (
 from ..opts.enhanceedges import EdgeFindingMethod, EdgeDirection
 from ..types import Image2DGrayscale, Image2DGrayscaleMask
 
+
 @validate_call(config=ConfigDict(arbitrary_types_allowed=True))
 def enhanceedges(
-    image:                          Annotated[Image2DGrayscale, Field(description="Input image")],
-    mask:                           Annotated[Optional[Image2DGrayscaleMask], Field(description="Mask of the input image")] = None,
-    method:                         Annotated[EdgeFindingMethod, Field(description="Edge finding method")] = EdgeFindingMethod.SOBEL,
-    automatic_threshold:            Annotated[bool, Field(description="Automatically calculate the threshold?")] = True,
-    direction:                      Annotated[EdgeDirection, Field(description="Select edge direction to enhance")] = EdgeDirection.ALL,
-    sigma:                          Annotated[int, Field(description="Gaussian's sigma value")] = 10,
-    manual_threshold:               Annotated[float, Field(description="Absolute threshold")] = 0.2,
-    threshold_adjustment_factor:    Annotated[float, Field(description="Threshold adjustment factor")] = 1.0,
-    automatic_low_threshold:        Annotated[bool, Field(description="Automatically calculate the low / soft threshold cutoff for the Canny method?")] = True,
-    low_threshold:                  Annotated[float, Field(description="Low threshold value")] = 0.1,
+    image: Annotated[Image2DGrayscale, Field(description="Input image")],
+    mask: Annotated[
+        Optional[Image2DGrayscaleMask], Field(description="Mask of the input image")
+    ] = None,
+    method: Annotated[
+        EdgeFindingMethod, Field(description="Edge finding method")
+    ] = EdgeFindingMethod.SOBEL,
+    automatic_threshold: Annotated[
+        bool, Field(description="Automatically calculate the threshold?")
+    ] = True,
+    direction: Annotated[
+        EdgeDirection, Field(description="Select edge direction to enhance")
+    ] = EdgeDirection.ALL,
+    sigma: Annotated[int, Field(description="Gaussian's sigma value")] = 10,
+    manual_threshold: Annotated[float, Field(description="Absolute threshold")] = 0.2,
+    threshold_adjustment_factor: Annotated[
+        float, Field(description="Threshold adjustment factor")
+    ] = 1.0,
+    automatic_low_threshold: Annotated[
+        bool,
+        Field(
+            description="Automatically calculate the low / soft threshold cutoff for the Canny method?"
+        ),
+    ] = True,
+    low_threshold: Annotated[float, Field(description="Low threshold value")] = 0.1,
 ) -> Image2DGrayscale:
     """EnhanceEdges module
 
@@ -88,6 +104,8 @@ def enhanceedges(
     elif method == EdgeFindingMethod.KIRSCH:
         output_pixels = centriole.kirsch.kirsch(image)
     else:
-        raise NotImplementedError(f"{method.value if isinstance(method, EdgeFindingMethod) else method} edge detection method is not implemented.")
+        raise NotImplementedError(
+            f"{method.value if isinstance(method, EdgeFindingMethod) else method} edge detection method is not implemented."
+        )
 
     return output_pixels

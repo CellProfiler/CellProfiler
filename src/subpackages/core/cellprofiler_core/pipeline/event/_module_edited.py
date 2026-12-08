@@ -2,9 +2,7 @@ from ._event import Event
 
 
 class ModuleEdited(Event):
-    """A module had its settings changed
-
-    """
+    """A module had its settings changed"""
 
     def __init__(self, module_num, is_image_set_modification=False):
         super(ModuleEdited, self).__init__(

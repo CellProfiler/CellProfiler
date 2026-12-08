@@ -11,8 +11,10 @@ from cellprofiler_library.opts.measurement import (
     R_SECOND_OBJECT_NUMBER,
 )
 
+
 class RelationshipBase:
     """Key for identifying relationship groups."""
+
     def __init__(self, relationship: str, object_name1: str, object_name2: str):
         self.relationship = relationship
         self.object_name1 = object_name1
@@ -29,15 +31,21 @@ class RelationshipBase:
         )
 
     def __hash__(self):
-        return hash(
-            (self.relationship, self.object_name1, self.object_name2)
-        )
-    
+        return hash((self.relationship, self.object_name1, self.object_name2))
+
     def __repr__(self):
         return f"RelationshipBase({self.relationship}, {self.object_name1}, {self.object_name2})"
 
+
 class Relationship(RelationshipBase):
-    def __init__(self, relationship: str, object_name1: str, object_name2: str, object_numbers1: NDArray[numpy.int_], object_numbers2: NDArray[numpy.int_]):
+    def __init__(
+        self,
+        relationship: str,
+        object_name1: str,
+        object_name2: str,
+        object_numbers1: NDArray[numpy.int_],
+        object_numbers2: NDArray[numpy.int_],
+    ):
         super().__init__(relationship, object_name1, object_name2)
         self.object_numbers1 = object_numbers1
         self.object_numbers2 = object_numbers2
@@ -46,7 +54,11 @@ class Relationship(RelationshipBase):
         if not isinstance(other, Relationship):
             return NotImplemented
 
-        return super().__eq__(other) and numpy.array_equal(self.object_numbers1, other.object_numbers1) and numpy.array_equal(self.object_numbers2, other.object_numbers2)
+        return (
+            super().__eq__(other)
+            and numpy.array_equal(self.object_numbers1, other.object_numbers1)
+            and numpy.array_equal(self.object_numbers2, other.object_numbers2)
+        )
 
     def __copy__(self):
         new_instance = Relationship(
@@ -54,7 +66,7 @@ class Relationship(RelationshipBase):
             self.object_name1,
             self.object_name2,
             self.object_numbers1,
-            self.object_numbers2
+            self.object_numbers2,
         )
         new_instance.__dict__.update(self.__dict__)
         return new_instance
@@ -65,9 +77,9 @@ class Relationship(RelationshipBase):
             self.object_name1,
             self.object_name2,
             self.object_numbers1.copy(),
-            self.object_numbers2.copy()
+            self.object_numbers2.copy(),
         )
- 
+
     def __getitem__(self, obj_num: str) -> NDArray[numpy.int_]:
         if obj_num == R_FIRST_OBJECT_NUMBER:
             return self.object_numbers1
@@ -80,29 +92,27 @@ class Relationship(RelationshipBase):
 class LibraryMeasurements(BaseModel):
     """
     A Pydantic implementation mirroring CellProfiler's Measurements class functionality.
-    
+
     This class represents measurements for a single image set context, designed to be
     constructed from and serializable to the "Primitive Dictionary" contract.
     """
-    model_config = ConfigDict(
-        arbitrary_types_allowed=True, 
-        populate_by_name=True
-    )
+
+    model_config = ConfigDict(arbitrary_types_allowed=True, populate_by_name=True)
 
     # Primary data structures matching the MDC contract
     image: Dict[str, Any] = Field(default_factory=dict)
     objects: Dict[str, Dict[str, Any]] = Field(default_factory=dict)
-    
+
     # Additional storage for full Measurements compatibility (e.g. Experiment metadata)
     experiment: Dict[str, Any] = Field(default_factory=dict)
-    
+
     # Placeholder for relationships if needed in the future
     relationships: List[Relationship] = Field(default_factory=list[Relationship])
 
     def add_measurement(self, object_name: str, feature_name: str, data: Any):
         """
         Add a measurement. Mirrors Measurements.add_measurement.
-        
+
         Args:
             object_name: Name of the object (e.g., 'Image', 'Nuclei').
             feature_name: Name of the feature (e.g., 'AreaShape_Area').
@@ -145,7 +155,7 @@ class LibraryMeasurements(BaseModel):
         object_numbers2: NDArray[numpy.int_],
     ):
         """Helper to add a relate measurement.
-        
+
         Args:
             relationship: Name of relationship (e.g., 'Parent')
             object_name1: Name of first object type
@@ -239,7 +249,7 @@ class LibraryMeasurements(BaseModel):
     def get_experiment_measurement(self, feature_name: str) -> Any:
         """Helper to get an experiment measurement."""
         return self.get_measurement("Experiment", feature_name)
-    
+
     def get_object_names(self) -> List[str]:
         """Return a list of all object names (including Image and Experiment if present)."""
         names = list(self.objects.keys())
@@ -257,7 +267,7 @@ class LibraryMeasurements(BaseModel):
             return list(self.image.keys())
         else:
             return list(self.objects.get(object_name, {}).keys())
-            
+
     def has_feature(self, object_name: str, feature_name: str) -> bool:
         """Check if a feature exists."""
         if object_name == "Experiment":
@@ -270,17 +280,17 @@ class LibraryMeasurements(BaseModel):
     def __getitem__(self, key):
         """Support dict-style access: m['Image', 'Count_Cells']"""
         if isinstance(key, tuple):
-             assert len(key) == 2
-             return self.get_measurement(*key)
+            assert len(key) == 2
+            return self.get_measurement(*key)
         raise KeyError("Invalid key format. Expected (Object, Feature)")
-        
+
     def __setitem__(self, key, value):
         """Support dict-style assignment: m['Image', 'Count_Cells'] = 5"""
         if isinstance(key, tuple):
-             assert len(key) == 2
-             self.add_measurement(*key, value)
+            assert len(key) == 2
+            self.add_measurement(*key, value)
         else:
-             raise KeyError("Invalid key format. Expected (Object, Feature)")
+            raise KeyError("Invalid key format. Expected (Object, Feature)")
 
     def to_dict(self) -> Dict[str, Any]:
         """
@@ -288,29 +298,29 @@ class LibraryMeasurements(BaseModel):
         """
         return self.model_dump(exclude_none=True)
 
-    def merge(self, other: 'LibraryMeasurements') -> 'LibraryMeasurements':
+    def merge(self, other: "LibraryMeasurements") -> "LibraryMeasurements":
         """
         Merge this LibraryMeasurements object with another one, returning a new instance.
-        
+
         Collision resolution:
         - Image measurements: 'other' overwrites 'self'
         - Experiment measurements: 'other' overwrites 'self'
         - Object measurements: Merged by object name. Within an object, 'other' features overwrite 'self'.
         - Relationships: Merged by key (concatenated)
-        
+
         Args:
             other: Another LibraryMeasurements instance
-            
+
         Returns:
             A new LibraryMeasurements instance containing merged data
         """
         # Create deep copies of dictionaries to avoid side effects
         new_image = self.image.copy()
         new_image.update(other.image)
-        
+
         new_experiment = self.experiment.copy()
         new_experiment.update(other.experiment)
-        
+
         new_objects = {}
         # Merge objects
         all_objects = set(self.objects.keys()) | set(other.objects.keys())
@@ -318,15 +328,15 @@ class LibraryMeasurements(BaseModel):
             obj_measurements = self.objects.get(obj_name, {}).copy()
             obj_measurements.update(other.objects.get(obj_name, {}))
             new_objects[obj_name] = obj_measurements
-            
+
         # Merge relationships
         new_relationships = copy.deepcopy(self.relationships)
-        
+
         for other_item in other.relationships:
             # Check if matching item exists
             match_index = -1
             for i, item in enumerate(new_relationships):
-                 # Check if this relationship group already exists
+                # Check if this relationship group already exists
                 if (
                     item.relationship == other_item.relationship
                     and item.object_name1 == other_item.object_name1
@@ -335,7 +345,6 @@ class LibraryMeasurements(BaseModel):
                     match_index = i
                     break
 
-            
             if match_index != -1:
                 # Merge into existing item
                 target = new_relationships[match_index]
@@ -348,10 +357,10 @@ class LibraryMeasurements(BaseModel):
             else:
                 # Append new item (deep copy to be safe)
                 new_relationships.append(copy.deepcopy(other_item))
-        
+
         return LibraryMeasurements(
             image=new_image,
             objects=new_objects,
             experiment=new_experiment,
-            relationships=new_relationships
+            relationships=new_relationships,
         )

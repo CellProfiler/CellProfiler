@@ -2,8 +2,7 @@ from ._image_subscriber import ImageSubscriber
 
 
 class OutlineImageSubscriber(ImageSubscriber):
-    """A setting that subscribes to the list of available object outline names
-    """
+    """A setting that subscribes to the list of available object outline names"""
 
     def __init__(
         self,

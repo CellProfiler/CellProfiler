@@ -11,9 +11,24 @@ import PIL.Image
 import numpy
 import pytest
 import six.moves
-from cellprofiler_core.constants.measurement import COLTYPE_INTEGER, COLTYPE_FLOAT, COLTYPE_VARCHAR_FORMAT, \
-    M_NUMBER_OBJECT_NUMBER, C_NUMBER, FTR_OBJECT_NUMBER, GROUP_NUMBER, GROUP_INDEX, OBJECT, EXPERIMENT, COLTYPE_VARCHAR, \
-    MCA_AVAILABLE_POST_RUN, MCA_AVAILABLE_POST_GROUP, MCA_AVAILABLE_EACH_CYCLE, C_FILE_NAME, C_PATH_NAME
+from cellprofiler_core.constants.measurement import (
+    COLTYPE_INTEGER,
+    COLTYPE_FLOAT,
+    COLTYPE_VARCHAR_FORMAT,
+    M_NUMBER_OBJECT_NUMBER,
+    C_NUMBER,
+    FTR_OBJECT_NUMBER,
+    GROUP_NUMBER,
+    GROUP_INDEX,
+    OBJECT,
+    EXPERIMENT,
+    COLTYPE_VARCHAR,
+    MCA_AVAILABLE_POST_RUN,
+    MCA_AVAILABLE_POST_GROUP,
+    MCA_AVAILABLE_EACH_CYCLE,
+    C_FILE_NAME,
+    C_PATH_NAME,
+)
 from cellprofiler_core.constants.pipeline import M_PIPELINE, M_VERSION, M_TIMESTAMP
 from cellprofiler_core.setting.text import ImageName, LabelName
 from cellprofiler_core.utilities.legacy import equals
@@ -53,9 +68,9 @@ LONG_OBJ_FEATURE = (
     "obj_measurement_with_a_column_name_that_exceeds_64_characters_in_width"
 )
 WIERD_IMG_FEATURE = (
-    'image_measurement_with_"!@%*\n~!\t\ra\\+=' "and other &*^% in it.........."
+    'image_measurement_with_"!@%*\n~!\t\ra\\+=and other &*^% in it..........'
 )
-WIERD_OBJ_FEATURE = 'measurement w"!@%*\n~!\t\ra\\+=' "and other &*^% in it"
+WIERD_OBJ_FEATURE = 'measurement w"!@%*\n~!\t\ra\\+=and other &*^% in it'
 GROUP_IMG_FEATURE = "group_imagemeasurement"
 GROUP_OBJ_FEATURE = "group_objmeasurement"
 MISSING_FROM_MEASUREMENTS = "Missing from measurements"
@@ -152,7 +167,10 @@ class TestExportToDatabase(unittest.TestCase):
             import MySQLdb
 
             self.__connection = MySQLdb.connect(
-                host=MYSQL_HOST, user=MYSQL_USER, password=MYSQL_PASSWORD, local_infile=1
+                host=MYSQL_HOST,
+                user=MYSQL_USER,
+                password=MYSQL_PASSWORD,
+                local_infile=1,
             )
         return self.__connection
 
@@ -217,7 +235,9 @@ class TestExportToDatabase(unittest.TestCase):
         )
 
     def test_load_v11(self):
-        file = tests.frontend.modules.get_test_resources_directory("exporttodatabase/v11.pipeline")
+        file = tests.frontend.modules.get_test_resources_directory(
+            "exporttodatabase/v11.pipeline"
+        )
         with open(file, "r") as fd:
             data = fd.read()
 
@@ -242,7 +262,9 @@ class TestExportToDatabase(unittest.TestCase):
         assert module.db_name == "DefaultDB"
 
     def test_load_v12(self):
-        file = tests.frontend.modules.get_test_resources_directory("exporttodatabase/v12.pipeline")
+        file = tests.frontend.modules.get_test_resources_directory(
+            "exporttodatabase/v12.pipeline"
+        )
         with open(file, "r") as fd:
             data = fd.read()
 
@@ -268,7 +290,9 @@ class TestExportToDatabase(unittest.TestCase):
         assert module.max_column_size == 64
 
     def test_load_v13(self):
-        file = tests.frontend.modules.get_test_resources_directory("exporttodatabase/v13.pipeline")
+        file = tests.frontend.modules.get_test_resources_directory(
+            "exporttodatabase/v13.pipeline"
+        )
         with open(file, "r") as fd:
             data = fd.read()
 
@@ -294,7 +318,9 @@ class TestExportToDatabase(unittest.TestCase):
         assert module.max_column_size == 61
 
     def test_load_v15(self):
-        file = tests.frontend.modules.get_test_resources_directory("exporttodatabase/v15.pipeline")
+        file = tests.frontend.modules.get_test_resources_directory(
+            "exporttodatabase/v15.pipeline"
+        )
         with open(file, "r") as fd:
             data = fd.read()
 
@@ -339,7 +365,9 @@ class TestExportToDatabase(unittest.TestCase):
         assert not module.wants_properties_image_url_prepend
 
     def test_load_v22(self):
-        file = tests.frontend.modules.get_test_resources_directory("exporttodatabase/v22.pipeline")
+        file = tests.frontend.modules.get_test_resources_directory(
+            "exporttodatabase/v22.pipeline"
+        )
         with open(file, "r") as fd:
             data = fd.read()
 
@@ -444,7 +472,9 @@ class TestExportToDatabase(unittest.TestCase):
         assert g.filter_statement.value == r"Image_Metadata_Plate = \'1\'"
 
     def test_load_v23(self):
-        file = tests.frontend.modules.get_test_resources_directory("exporttodatabase/v23.pipeline")
+        file = tests.frontend.modules.get_test_resources_directory(
+            "exporttodatabase/v23.pipeline"
+        )
         with open(file, "r") as fd:
             data = fd.read()
 
@@ -551,7 +581,9 @@ class TestExportToDatabase(unittest.TestCase):
         assert g.filter_statement.value == r"Image_Metadata_Plate = \'1\'"
 
     def test_load_v24(self):
-        file = tests.frontend.modules.get_test_resources_directory("exporttodatabase/v24.pipeline")
+        file = tests.frontend.modules.get_test_resources_directory(
+            "exporttodatabase/v24.pipeline"
+        )
         with open(file, "r") as fd:
             data = fd.read()
 
@@ -662,7 +694,9 @@ class TestExportToDatabase(unittest.TestCase):
         )
 
     def test_load_v25(self):
-        file = tests.frontend.modules.get_test_resources_directory("exporttodatabase/v25.pipeline")
+        file = tests.frontend.modules.get_test_resources_directory(
+            "exporttodatabase/v25.pipeline"
+        )
         with open(file, "r") as fd:
             data = fd.read()
 
@@ -774,7 +808,9 @@ class TestExportToDatabase(unittest.TestCase):
         )
 
     def test_load_v26(self):
-        file = tests.frontend.modules.get_test_resources_directory("exporttodatabase/v26.pipeline")
+        file = tests.frontend.modules.get_test_resources_directory(
+            "exporttodatabase/v26.pipeline"
+        )
         with open(file, "r") as fd:
             data = fd.read()
 
@@ -890,7 +926,9 @@ class TestExportToDatabase(unittest.TestCase):
         )
 
     def test_load_v27(self):
-        file = tests.frontend.modules.get_test_resources_directory("exporttodatabase/v27.pipeline")
+        file = tests.frontend.modules.get_test_resources_directory(
+            "exporttodatabase/v27.pipeline"
+        )
         with open(file, "r") as fd:
             data = fd.read()
 
@@ -909,7 +947,9 @@ class TestExportToDatabase(unittest.TestCase):
         assert g.y_object_name == "MyObjects"
 
     def test_load_v28(self):
-        file = tests.frontend.modules.get_test_resources_directory("exporttodatabase/v28.pipeline")
+        file = tests.frontend.modules.get_test_resources_directory(
+            "exporttodatabase/v28.pipeline"
+        )
         with open(file, "r") as fd:
             data = fd.read()
 
@@ -945,16 +985,10 @@ class TestExportToDatabase(unittest.TestCase):
             variable_revision_number = 1
 
             def create_settings(self):
-                self.image_name = ImageName(
-                    "Foo", IMAGE_NAME
-                )
-                self.objects_name = LabelName(
-                    "Bar", OBJECT_NAME
-                )
+                self.image_name = ImageName("Foo", IMAGE_NAME)
+                self.objects_name = LabelName("Bar", OBJECT_NAME)
                 if alt_object:
-                    self.altobjects_name = LabelName(
-                        "Baz", ALTOBJECT_NAME
-                    )
+                    self.altobjects_name = LabelName("Baz", ALTOBJECT_NAME)
 
             def settings(self):
                 return [self.image_name, self.objects_name] + (
@@ -1082,9 +1116,7 @@ class TestExportToDatabase(unittest.TestCase):
                             EXPERIMENT,
                             STRING_IMG_MEASUREMENT,
                             COLTYPE_VARCHAR,
-                            {
-                                MCA_AVAILABLE_POST_RUN: True
-                            },
+                            {MCA_AVAILABLE_POST_RUN: True},
                         )
                     ]
                 return columns
@@ -1112,7 +1144,10 @@ class TestExportToDatabase(unittest.TestCase):
                     [M_CATEGORY, C_NUMBER]
                     if (
                         object_name == OBJECT_NAME
-                        or ((object_name == ALTOBJECT_NAME) and self.in_module(alt_object))
+                        or (
+                            (object_name == ALTOBJECT_NAME)
+                            and self.in_module(alt_object)
+                        )
                     )
                     else [M_CATEGORY, "Count", "Metadata"]
                     if object_name == "Image"
@@ -1137,23 +1172,17 @@ class TestExportToDatabase(unittest.TestCase):
                             if self.in_module(wierd_measurement)
                             else []
                         )
-                elif (
-                    category == C_NUMBER
-                    and object_name in (OBJECT_NAME, ALTOBJECT_NAME,)
+                elif category == C_NUMBER and object_name in (
+                    OBJECT_NAME,
+                    ALTOBJECT_NAME,
                 ):
                     return FTR_OBJECT_NUMBER
-                elif (
-                    category == "Count"
-                    and object_name == "Image"
-                ):
+                elif category == "Count" and object_name == "Image":
                     result = [OBJECT_NAME]
                     if self.in_module(alt_object):
                         result += [ALTOBJECT_NAME]
                     return result
-                elif (
-                    category == "Metadata"
-                    and object_name == "Image"
-                ):
+                elif category == "Metadata" and object_name == "Image":
                     return ["Plate", "Well"]
                 return []
 
@@ -1276,7 +1305,7 @@ class TestExportToDatabase(unittest.TestCase):
         )
         curdir = os.path.abspath(os.curdir)
         os.chdir(output_dir)
-        #try:
+        # try:
         sql_file = os.path.join(output_dir, "SQL_SETUP.SQL")
         base_name = "SQL_1_%d" % image_set_count
         image_file = os.path.join(
@@ -1305,7 +1334,7 @@ class TestExportToDatabase(unittest.TestCase):
             if len(statement.strip()) == 0:
                 continue
             self.cursor.execute(statement)
-        #finally:
+        # finally:
         self.connection.commit()
         os.chdir(curdir)
 
@@ -1736,7 +1765,7 @@ class TestExportToDatabase(unittest.TestCase):
     def test_00_write_direct_long_colname(self):
         """Write to MySQL, ensuring some columns have long names"""
         workspace, module = self.make_workspace(False, long_measurement=True)
-        #try:
+        # try:
         assert isinstance(
             module, cellprofiler.modules.exporttodatabase.ExportToDatabase
         )
@@ -1810,13 +1839,13 @@ class TestExportToDatabase(unittest.TestCase):
             assert round(abs(row[3] - value), 7) == 0
         with pytest.raises(StopIteration):
             self.cursor.__next__()
-        #finally:
+        # finally:
         self.drop_tables(module, ("Per_Image", "Per_Object", "Per_Experiment"))
 
     @pytest.mark.skip("MySQL/CSV mode removed")
     def test_01_write_csv_long_colname(self):
         """Write to MySQL, ensuring some columns have long names
-    
+
         This is a regression test of IMG-786
         """
         workspace, module, output_dir, finally_fn = self.make_workspace(
@@ -2066,7 +2095,7 @@ class TestExportToDatabase(unittest.TestCase):
             sql_text = fd.read()
             fd.close()
             os.chdir(output_dir)
-            
+
             for statement in sql_text.split(";"):
                 if len(statement.strip()) == 0:
                     continue
@@ -2174,7 +2203,7 @@ class TestExportToDatabase(unittest.TestCase):
                     image_table,
                 )
             )
-            
+
             self.cursor.execute(statement)
             row = self.cursor.fetchone()
             assert len(row) == 6
@@ -2244,7 +2273,7 @@ class TestExportToDatabase(unittest.TestCase):
                     image_table,
                 )
             )
-            
+
             self.cursor.execute(statement)
             row = self.cursor.fetchone()
             assert len(row) == 6
@@ -2322,7 +2351,7 @@ class TestExportToDatabase(unittest.TestCase):
                     image_table,
                 )
             )
-            
+
             self.cursor.execute(statement)
             row = self.cursor.fetchone()
             assert len(row) == 6
@@ -2359,7 +2388,7 @@ class TestExportToDatabase(unittest.TestCase):
 
     def test_write_direct_backslash(self):
         """Regression test for IMG-898
-    
+
         Make sure CP can write string data containing a backslash character
         to the database in direct-mode.
         """
@@ -2370,7 +2399,7 @@ class TestExportToDatabase(unittest.TestCase):
         )
         module.objects_choice.value = cellprofiler.modules.exporttodatabase.O_NONE
         m = workspace.measurements
-        assert isinstance(m,cellprofiler_core.measurement.Measurements)
+        assert isinstance(m, cellprofiler_core.measurement.Measurements)
         m.add_image_measurement(STRING_IMG_MEASUREMENT, backslash_string)
         try:
             module.prepare_run(workspace)
@@ -2380,7 +2409,7 @@ class TestExportToDatabase(unittest.TestCase):
                 STRING_IMG_MEASUREMENT,
                 module.table_prefix.value,
             )
-            
+
             self.cursor.execute(statement)
             row = self.cursor.fetchone()
             assert len(row) == 1
@@ -2426,7 +2455,7 @@ class TestExportToDatabase(unittest.TestCase):
                     image_table,
                 )
             )
-            
+
             self.cursor.execute(statement)
             for i in range(2):
                 row = self.cursor.fetchone()
@@ -2460,7 +2489,7 @@ class TestExportToDatabase(unittest.TestCase):
 
     def get_interaction_handler(self, ran_interaction_handler):
         """Return an interaction handler for testing
-    
+
         return an interaction handler function that sets
         ran_interaction_handler[0] to True when run.
         """
@@ -2610,7 +2639,7 @@ class TestExportToDatabase(unittest.TestCase):
 
     def test_numpy_float32(self):
         """Regression test of img-915
-    
+
         This error occurred when the sqlite3 driver was unable to convert
         a numpy.float32 to a float.
         """
@@ -2856,9 +2885,7 @@ class TestExportToDatabase(unittest.TestCase):
             ),
             row,
         ):
-            assert equals(
-                value, m.get_experiment_measurement(feature)
-            )
+            assert equals(value, m.get_experiment_measurement(feature))
 
     @pytest.mark.skip("MySQL/CSV Mode Removed")
     def test_write_mysql_db_2(self):
@@ -2882,7 +2909,7 @@ class TestExportToDatabase(unittest.TestCase):
             )
             module.post_run(workspace)
             self.load_database(output_dir, module)
-            
+
             self.check_experiment_table(self.cursor, module, workspace.measurements)
             #
             # Now read the image file from the database
@@ -3027,7 +3054,7 @@ class TestExportToDatabase(unittest.TestCase):
             module.prepare_run(workspace)
             module.prepare_group(workspace, {}, [1])
             module.run(workspace)
-            
+
             self.check_experiment_table(self.cursor, module, workspace.measurements)
             #
             # Now read the image file from the database
@@ -3110,7 +3137,7 @@ class TestExportToDatabase(unittest.TestCase):
                     image_table,
                 )
             )
-            
+
             self.cursor.execute(statement)
             row = self.cursor.fetchone()
             assert len(row) == 6
@@ -3188,7 +3215,7 @@ class TestExportToDatabase(unittest.TestCase):
             sql_text = fd.read()
             fd.close()
             os.chdir(output_dir)
-            
+
             for statement in sql_text.split(";"):
                 if len(statement.strip()) == 0:
                     continue
@@ -3293,7 +3320,7 @@ class TestExportToDatabase(unittest.TestCase):
                     image_table,
                 )
             )
-            
+
             self.cursor.execute(statement)
             row = self.cursor.fetchone()
             assert len(row) == 6
@@ -3371,7 +3398,7 @@ class TestExportToDatabase(unittest.TestCase):
                     image_table,
                 )
             )
-            
+
             self.cursor.execute(statement)
             row = self.cursor.fetchone()
             assert len(row) == 6
@@ -3439,7 +3466,7 @@ class TestExportToDatabase(unittest.TestCase):
                     image_table,
                 )
             )
-            
+
             self.cursor.execute(statement)
             row = self.cursor.fetchone()
             assert len(row) == 6
@@ -3510,7 +3537,7 @@ class TestExportToDatabase(unittest.TestCase):
                     image_table,
                 )
             )
-            
+
             self.cursor.execute(statement)
             row = self.cursor.fetchone()
             assert len(row) == 6
@@ -3563,7 +3590,7 @@ class TestExportToDatabase(unittest.TestCase):
             statement = self.per_object_statement(
                 module, OBJECT_NAME, [OBJ_MEASUREMENT]
             )
-            
+
             self.cursor.execute(statement)
             for i, value in enumerate(OBJ_VALUE):
                 row = self.cursor.fetchone()
@@ -3628,7 +3655,7 @@ class TestExportToDatabase(unittest.TestCase):
             statement = self.per_object_statement(
                 module, OBJECT_NAME, [OBJ_MEASUREMENT]
             )
-            
+
             self.cursor.execute(statement)
             for i, value in enumerate(OBJ_VALUE):
                 row = self.cursor.fetchone()
@@ -3699,7 +3726,7 @@ class TestExportToDatabase(unittest.TestCase):
                     image_table,
                 )
             )
-            
+
             self.cursor.execute(statement)
             for j in range(2):
                 row = self.cursor.fetchone()
@@ -4188,7 +4215,7 @@ class TestExportToDatabase(unittest.TestCase):
         )
         assert isinstance(workspace, cellprofiler_core.workspace.Workspace)
         measurements = workspace.measurements
-        assert isinstance(measurements,cellprofiler_core.measurement.Measurements)
+        assert isinstance(measurements, cellprofiler_core.measurement.Measurements)
         module.wants_agg_mean.value = False
         module.wants_agg_median.value = False
         module.wants_agg_std_dev.value = False
@@ -4289,7 +4316,7 @@ class TestExportToDatabase(unittest.TestCase):
         )
         assert isinstance(workspace, cellprofiler_core.workspace.Workspace)
         measurements = workspace.measurements
-        assert isinstance(measurements,cellprofiler_core.measurement.Measurements)
+        assert isinstance(measurements, cellprofiler_core.measurement.Measurements)
         module.wants_agg_mean.value = True
         module.wants_agg_median.value = False
         module.wants_agg_std_dev.value = False
@@ -4309,8 +4336,7 @@ class TestExportToDatabase(unittest.TestCase):
             #
             image_table = module.table_prefix.value + "Per_Image"
             statement = (
-                "select ImageNumber, Image_%s, Mean_%s_%s "
-                "from %s order by ImageNumber"
+                "select ImageNumber, Image_%s, Mean_%s_%s from %s order by ImageNumber"
             ) % (GROUP_IMG_MEASUREMENT, OBJECT_NAME, GROUP_OBJ_MEASUREMENT, image_table)
             self.cursor.execute(statement)
             for i in range(count):
@@ -4347,8 +4373,7 @@ class TestExportToDatabase(unittest.TestCase):
             module.post_group(workspace, {})
             image_table = module.table_prefix.value + "Per_Image"
             statement = (
-                "select ImageNumber, Image_%s, Mean_%s_%s "
-                "from %s order by ImageNumber"
+                "select ImageNumber, Image_%s, Mean_%s_%s from %s order by ImageNumber"
             ) % (GROUP_IMG_MEASUREMENT, OBJECT_NAME, GROUP_OBJ_MEASUREMENT, image_table)
             self.cursor.execute(statement)
             for i in range(count):
@@ -4392,7 +4417,7 @@ class TestExportToDatabase(unittest.TestCase):
         )
         assert isinstance(workspace, cellprofiler_core.workspace.Workspace)
         measurements = workspace.measurements
-        assert isinstance(measurements,cellprofiler_core.measurement.Measurements)
+        assert isinstance(measurements, cellprofiler_core.measurement.Measurements)
         module.wants_agg_mean.value = False
         module.wants_agg_median.value = False
         module.wants_agg_std_dev.value = False
@@ -4487,7 +4512,7 @@ class TestExportToDatabase(unittest.TestCase):
         )
         assert isinstance(workspace, cellprofiler_core.workspace.Workspace)
         measurements = workspace.measurements
-        assert isinstance(measurements,cellprofiler_core.measurement.Measurements)
+        assert isinstance(measurements, cellprofiler_core.measurement.Measurements)
         module.wants_agg_mean.value = True
         module.wants_agg_median.value = False
         module.wants_agg_std_dev.value = False
@@ -4507,8 +4532,7 @@ class TestExportToDatabase(unittest.TestCase):
             #
             image_table = module.table_prefix.value + "Per_Image"
             statement = (
-                "select ImageNumber, Image_%s, Mean_%s_%s "
-                "from %s order by ImageNumber"
+                "select ImageNumber, Image_%s, Mean_%s_%s from %s order by ImageNumber"
             ) % (GROUP_IMG_MEASUREMENT, OBJECT_NAME, GROUP_OBJ_MEASUREMENT, image_table)
             self.cursor.execute(statement)
             for i in range(count):
@@ -4542,8 +4566,7 @@ class TestExportToDatabase(unittest.TestCase):
             module.post_group(workspace, {})
             image_table = module.table_prefix.value + "Per_Image"
             statement = (
-                "select ImageNumber, Image_%s, Mean_%s_%s "
-                "from %s order by ImageNumber"
+                "select ImageNumber, Image_%s, Mean_%s_%s from %s order by ImageNumber"
             ) % (GROUP_IMG_MEASUREMENT, OBJECT_NAME, GROUP_OBJ_MEASUREMENT, image_table)
             self.cursor.execute(statement)
             for i in range(count):
@@ -4589,7 +4612,7 @@ class TestExportToDatabase(unittest.TestCase):
             )
             assert isinstance(workspace, cellprofiler_core.workspace.Workspace)
             measurements = workspace.measurements
-            assert isinstance(measurements,cellprofiler_core.measurement.Measurements)
+            assert isinstance(measurements, cellprofiler_core.measurement.Measurements)
             module.db_type.value = cellprofiler.modules.exporttodatabase.DB_SQLITE
             module.directory.dir_choice = (
                 cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME
@@ -4618,7 +4641,10 @@ class TestExportToDatabase(unittest.TestCase):
                 image_table = module.table_prefix.value + "Per_Image"
                 statement = (
                     "select ImageNumber, Image_%s from %s order by ImageNumber"
-                    % (GROUP_IMG_MEASUREMENT, image_table,)
+                    % (
+                        GROUP_IMG_MEASUREMENT,
+                        image_table,
+                    )
                 )
                 cursor.execute(statement)
                 for i in range(count):
@@ -4700,7 +4726,7 @@ class TestExportToDatabase(unittest.TestCase):
         )
         assert isinstance(workspace, cellprofiler_core.workspace.Workspace)
         measurements = workspace.measurements
-        assert isinstance(measurements,cellprofiler_core.measurement.Measurements)
+        assert isinstance(measurements, cellprofiler_core.measurement.Measurements)
         module.wants_agg_mean.value = False
         module.wants_agg_median.value = False
         module.wants_agg_std_dev.value = False
@@ -4818,9 +4844,7 @@ class TestExportToDatabase(unittest.TestCase):
             ] + old_get_measurement_columns(module, pipeline)
             return result
 
-        cellprofiler.modules.exporttodatabase.ExportToDatabase.get_measurement_columns = (
-            patched_get_measurement_columns
-        )
+        cellprofiler.modules.exporttodatabase.ExportToDatabase.get_measurement_columns = patched_get_measurement_columns
 
         workspace, module, output_dir, finally_fn = self.make_workspace(
             True, alt_object=True
@@ -4916,9 +4940,7 @@ class TestExportToDatabase(unittest.TestCase):
                 assert k in dictionary
                 assert dictionary[k] == v
         finally:
-            cellprofiler.modules.exporttodatabase.ExportToDatabase.get_measurement_columns = (
-                ogmc
-            )
+            cellprofiler.modules.exporttodatabase.ExportToDatabase.get_measurement_columns = ogmc
             os.chdir(output_dir)
             if os.path.exists(path):
                 os.unlink(path)
@@ -5529,7 +5551,7 @@ class TestExportToDatabase(unittest.TestCase):
     def test_mysql_keep_schema(self):
         if not self.test_mysql:
             pytest.skip("Skipping actual DB work, not at the Broad.")
-        
+
         workspace, module = self.make_workspace(False)
         try:
             assert isinstance(
@@ -5550,9 +5572,7 @@ class TestExportToDatabase(unittest.TestCase):
             #
             # There should be no rows in the image table after prepare_run
             #
-            how_many = "select count('x') from %s" % module.get_table_name(
-                "Image"
-            )
+            how_many = "select count('x') from %s" % module.get_table_name("Image")
             self.cursor.execute(how_many)
             assert self.cursor.fetchall()[0][0] == 0
             self.close_connection()
@@ -5595,9 +5615,7 @@ class TestExportToDatabase(unittest.TestCase):
             #
             # There should be no rows in the image table after prepare_run
             #
-            how_many = "select count('x') from %s" % module.get_table_name(
-                "Image"
-            )
+            how_many = "select count('x') from %s" % module.get_table_name("Image")
             self.cursor.execute(how_many)
             assert self.cursor.fetchall()[0][0] == 0
             self.close_connection()
@@ -5666,9 +5684,7 @@ class TestExportToDatabase(unittest.TestCase):
             #
             # There should be no rows in the image table after prepare_run
             #
-            how_many = "select count('x') from %s" % module.get_table_name(
-                "Image"
-            )
+            how_many = "select count('x') from %s" % module.get_table_name("Image")
             cursor.execute(how_many)
             assert cursor.fetchall()[0][0] == 0
             module.prepare_group(workspace, {}, [1])
@@ -5713,9 +5729,7 @@ class TestExportToDatabase(unittest.TestCase):
             #
             # There should be no rows in the image table after prepare_run
             #
-            how_many = "select count('x') from %s" % module.get_table_name(
-                "Image"
-            )
+            how_many = "select count('x') from %s" % module.get_table_name("Image")
             cursor.execute(how_many)
             assert cursor.fetchall()[0][0] == 0
             module.prepare_group(workspace, {}, [1])
@@ -5798,9 +5812,7 @@ class TestExportToDatabase(unittest.TestCase):
             module.separate_object_tables.value = (
                 cellprofiler.modules.exporttodatabase.OT_COMBINE
             )
-            workspace.measurements[
-                EXPERIMENT, STRING_IMG_MEASUREMENT
-            ] = STRING_VALUE
+            workspace.measurements[EXPERIMENT, STRING_IMG_MEASUREMENT] = STRING_VALUE
             assert module.prepare_run(workspace)
             self.cursor.execute(
                 "select %s from %s"

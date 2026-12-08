@@ -14,7 +14,11 @@ class WorkspaceViewMaskRow(WorkspaceViewRow):
         self.update_chooser(first=True)
         name = self.chooser.GetStringSelection()
         self.data = bind_data_class(MaskData, self.color_ctrl, workspace_view.redraw)(
-            name, None, color=self.color, alpha=0.5, mode=MODE_HIDE,
+            name,
+            None,
+            color=self.color,
+            alpha=0.5,
+            mode=MODE_HIDE,
         )
         workspace_view.image.add(self.data)
         self.last_mode = MODE_LINES

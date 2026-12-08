@@ -33,7 +33,10 @@ from cellprofiler_core.setting.text import Float
 from cellprofiler_core.setting.text import ImageName
 from cellprofiler_library.modules import enhanceedges
 from cellprofiler_library.opts.enhanceedges import EdgeFindingMethod, EdgeDirection
-from cellprofiler_library.functions.image_processing import stretched_rgb_from_components
+from cellprofiler_library.functions.image_processing import (
+    stretched_rgb_from_components,
+)
+
 
 class EnhanceEdges(Module):
     module_name = "EnhanceEdges"
@@ -55,7 +58,14 @@ class EnhanceEdges(Module):
 
         self.method = Choice(
             "Select an edge-finding method",
-            [EdgeFindingMethod.SOBEL, EdgeFindingMethod.PREWITT, EdgeFindingMethod.ROBERTS, EdgeFindingMethod.LOG, EdgeFindingMethod.CANNY, EdgeFindingMethod.KIRSCH],
+            [
+                EdgeFindingMethod.SOBEL,
+                EdgeFindingMethod.PREWITT,
+                EdgeFindingMethod.ROBERTS,
+                EdgeFindingMethod.LOG,
+                EdgeFindingMethod.CANNY,
+                EdgeFindingMethod.KIRSCH,
+            ],
             doc="""\
 There are several methods that can be used to enhance edges. Often, it
 is best to test them against each other empirically:
@@ -85,15 +95,15 @@ is best to test them against each other empirically:
    compass points (North, North-east, etc.) and selecting the maximum as
    the pixel’s value.
 """.format(
-    **{
-        "M_SOBEL": EdgeFindingMethod.SOBEL.value, 
-        "M_PREWITT": EdgeFindingMethod.PREWITT.value,
-        "M_ROBERTS": EdgeFindingMethod.ROBERTS.value,
-        "M_LOG": EdgeFindingMethod.LOG.value,
-        "M_CANNY": EdgeFindingMethod.CANNY.value,
-        "M_KIRSCH": EdgeFindingMethod.KIRSCH.value,
-    }
-),
+                **{
+                    "M_SOBEL": EdgeFindingMethod.SOBEL.value,
+                    "M_PREWITT": EdgeFindingMethod.PREWITT.value,
+                    "M_ROBERTS": EdgeFindingMethod.ROBERTS.value,
+                    "M_LOG": EdgeFindingMethod.LOG.value,
+                    "M_CANNY": EdgeFindingMethod.CANNY.value,
+                    "M_KIRSCH": EdgeFindingMethod.KIRSCH.value,
+                }
+            ),
         )
 
         self.wants_automatic_threshold = Binary(
@@ -108,10 +118,10 @@ image.
 
 Select *No* to manually enter the threshold value.
 """.format(
-    **{
-        "M_CANNY": EdgeFindingMethod.CANNY.value,
-    }
-),
+                **{
+                    "M_CANNY": EdgeFindingMethod.CANNY.value,
+                }
+            ),
         )
 
         self.manual_threshold = Float(
@@ -126,10 +136,10 @@ The upper cutoff for Canny edges. All Sobel-transformed pixels with this
 value or higher will be marked as an edge. You can enter a threshold
 between 0 and 1.
 """.format(
-    **{
-        "M_CANNY": EdgeFindingMethod.CANNY.value,
-    }
-),
+                **{
+                    "M_CANNY": EdgeFindingMethod.CANNY.value,
+                }
+            ),
         )
 
         self.threshold_adjustment_factor = Float(
@@ -143,10 +153,10 @@ the lower and upper Canny thresholds if they are calculated
 automatically. An adjustment factor of 1 indicates no adjustment. The
 adjustment factor has no effect on any threshold entered manually.
 """.format(
-    **{
-        "M_CANNY": EdgeFindingMethod.CANNY.value,
-    }
-),
+                **{
+                    "M_CANNY": EdgeFindingMethod.CANNY.value,
+                }
+            ),
         )
 
         self.direction = Choice(
@@ -158,11 +168,11 @@ adjustment factor has no effect on any threshold entered manually.
 Select the direction of the edges you aim to identify in the image
 (predominantly horizontal, predominantly vertical, or both).
 """.format(
-    **{
-        "M_PREWITT": EdgeFindingMethod.PREWITT.value,
-        "M_SOBEL": EdgeFindingMethod.SOBEL.value,
-    }
-),
+                **{
+                    "M_PREWITT": EdgeFindingMethod.PREWITT.value,
+                    "M_SOBEL": EdgeFindingMethod.SOBEL.value,
+                }
+            ),
         )
 
         self.wants_automatic_sigma = Binary(
@@ -191,10 +201,10 @@ cutoff for the {M_CANNY} method.
 
 Select *No* to manually enter the low threshold value.
 """.format(
-    **{
-        "M_CANNY": EdgeFindingMethod.CANNY.value,
-    }
-),
+                **{
+                    "M_CANNY": EdgeFindingMethod.CANNY.value,
+                }
+            ),
         )
 
         self.low_threshold = Float(
@@ -209,11 +219,11 @@ Enter the soft threshold cutoff for the {M_CANNY} method. The
 {M_CANNY} method will mark all {M_SOBEL}-transformed pixels with
 values below this threshold as not being edges.
 """.format(
-    **{
-        "M_CANNY": EdgeFindingMethod.CANNY.value,
-        "M_SOBEL": EdgeFindingMethod.SOBEL.value,
-    }
-),
+                **{
+                    "M_CANNY": EdgeFindingMethod.CANNY.value,
+                    "M_SOBEL": EdgeFindingMethod.SOBEL.value,
+                }
+            ),
         )
 
     def settings(self):
@@ -316,7 +326,7 @@ values below this threshold as not being edges.
                 self.output_image_name.value,
                 sharexy=figure.subplot(0, 0),
             )
-        
+
         color_image = stretched_rgb_from_components(r=orig_pixels, g=output_pixels)
         figure.subplot_imshow(
             1, 0, color_image, "Composite image", sharexy=figure.subplot(0, 0)

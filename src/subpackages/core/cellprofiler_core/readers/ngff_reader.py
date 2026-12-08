@@ -12,7 +12,15 @@ from fsspec.implementations.asyn_wrapper import AsyncFileSystemWrapper
 from lxml import etree
 from zarr.storage import FsspecStore, LocalStore
 
-from ..constants.image import MD_SIZE_S, MD_SIZE_C, MD_SIZE_Z, MD_SIZE_T, MD_SIZE_Y, MD_SIZE_X, MD_SERIES_NAME
+from ..constants.image import (
+    MD_SIZE_S,
+    MD_SIZE_C,
+    MD_SIZE_Z,
+    MD_SIZE_T,
+    MD_SIZE_Y,
+    MD_SIZE_X,
+    MD_SERIES_NAME,
+)
 from ..constants.reader import ZARR_FILETYPE
 
 from ..reader import Reader
@@ -20,7 +28,7 @@ from ..reader import Reader
 LOGGER = logging.getLogger(__name__)
 
 FORMAT_TESTER = re.compile(r"\.zarr([\\/]|$)", flags=re.IGNORECASE)
-SUPPORTED_SCHEMES = {'file', 's3'}
+SUPPORTED_SCHEMES = {"file", "s3"}
 
 
 class NGFFReader(Reader):
@@ -37,7 +45,7 @@ class NGFFReader(Reader):
 
     reader_name = "OME-NGFF"
     variable_revision_number = 1
-    supported_filetypes = {'.zarr', '.ome.zarr'}
+    supported_filetypes = {".zarr", ".ome.zarr"}
     supported_schemes = SUPPORTED_SCHEMES
 
     ZARR_READER_CACHE = {}
@@ -93,7 +101,8 @@ class NGFFReader(Reader):
                 ):
                     LOGGER.warning(
                         "Image is on S3 but lacks consolidated metadata. "
-                        "This may degrade reading performance. URL: %s", self.root
+                        "This may degrade reading performance. URL: %s",
+                        self.root,
                     )
             cached = root_reader, {}
             self.ZARR_READER_CACHE[self.root] = cached
@@ -109,16 +118,17 @@ class NGFFReader(Reader):
             reader.store.close()
         cls.ZARR_READER_CACHE.clear()
 
-    def read(self,
-             wants_metadata_rescale=False,
-             series=None,
-             index=None,
-             c=None,
-             z=None,
-             t=None,
-             xywh=None,
-             channel_names=None,
-             ):
+    def read(
+        self,
+        wants_metadata_rescale=False,
+        series=None,
+        index=None,
+        c=None,
+        z=None,
+        t=None,
+        xywh=None,
+        channel_names=None,
+    ):
         """Read a single plane from the image file.
         :param wants_metadata_rescale: if `True`, return a tuple of image and a
                tuple of (min, max) for range values of image dtype gathered from
@@ -154,9 +164,13 @@ class NGFFReader(Reader):
             arrays = self.find_arrays(reader, multiscales=False, first_only=first_only)
             self.build_series_map(arrays, complete=not first_only)
         if not self._series_map:
-            raise IOError("Zarr appears to contain no valid series. Unable to load data.")
+            raise IOError(
+                "Zarr appears to contain no valid series. Unable to load data."
+            )
         series_path, series_name = self._series_map[series]
-        series_reader = reader if isinstance(reader, zarr.Array) else reader[series_path]
+        series_reader = (
+            reader if isinstance(reader, zarr.Array) else reader[series_path]
+        )
         num_dimensions = len(series_reader.shape)
         if num_dimensions == 5:
             image = series_reader[t:t2, c:c2, z:z2, y:y2, x:x2]
@@ -181,15 +195,16 @@ class NGFFReader(Reader):
             return image, (0, scale) if scale is not None else None
         return image
 
-    def read_volume(self,
-                    wants_metadata_rescale=False,
-                    series=None,
-                    c=None,
-                    z=None,
-                    t=None,
-                    xywh=None,
-                    channel_names=None,
-                    ):
+    def read_volume(
+        self,
+        wants_metadata_rescale=False,
+        series=None,
+        c=None,
+        z=None,
+        t=None,
+        xywh=None,
+        channel_names=None,
+    ):
         return self.read(
             wants_metadata_rescale=wants_metadata_rescale,
             series=series,
@@ -197,7 +212,7 @@ class NGFFReader(Reader):
             z=None,
             t=t,
             xywh=xywh,
-            channel_names=channel_names
+            channel_names=channel_names,
         )
 
     @classmethod
@@ -220,7 +235,7 @@ class NGFFReader(Reader):
         ."""
         if FORMAT_TESTER.search(image_file.url) is not None:
             head, tail = os.path.splitext(image_file.path)
-            if tail.lower() not in ('', '.zarr'):
+            if tail.lower() not in ("", ".zarr"):
                 # An especially mean user may be pointing at a non-zarr file within the zarr?
                 return 2
             return 1
@@ -278,7 +293,9 @@ class NGFFReader(Reader):
     def _read_ome_xml(self):
         root = self._local_path if self._local_path is not None else self.root
         try:
-            with fsspec.open(root.rstrip("/\\") + "/OME/METADATA.ome.xml", "rb") as stream:
+            with fsspec.open(
+                root.rstrip("/\\") + "/OME/METADATA.ome.xml", "rb"
+            ) as stream:
                 return etree.fromstring(stream.read())
         except FileNotFoundError:
             return None
@@ -288,9 +305,7 @@ class NGFFReader(Reader):
         if root is None:
             return None
 
-        namespaces = {
-            "ome": "http://www.openmicroscopy.org/Schemas/OME/2016-06"
-        }
+        namespaces = {"ome": "http://www.openmicroscopy.org/Schemas/OME/2016-06"}
 
         # Find the MaxSampleValue field
         # only present in transitional bioformats2raw.layout
@@ -298,7 +313,7 @@ class NGFFReader(Reader):
         max_sample_value = root.xpath(
             "//ome:XMLAnnotation[ome:Value/ome:OriginalMetadata/ome:Key='MaxSampleValue']"
             "/ome:Value/ome:OriginalMetadata/ome:Value",
-            namespaces=namespaces
+            namespaces=namespaces,
         )
 
         # Retrieve the text content of MaxSampleValue, if found
@@ -317,36 +332,40 @@ class NGFFReader(Reader):
 
     def iterate_groups(self, zarr_obj):
         metadata = self._metadata(zarr_obj)
-        if 'plate' in metadata and 'wells' in metadata['plate']:
+        if "plate" in metadata and "wells" in metadata["plate"]:
             # This is an HCS zarr with plate metadata. Use that to find the series.
-            plate = metadata['plate']
-            column_names = plate['columns']
-            row_names = plate['rows']
-            for attribs in plate['wells']:
-                well = zarr_obj[attribs['path']]
+            plate = metadata["plate"]
+            column_names = plate["columns"]
+            row_names = plate["rows"]
+            for attribs in plate["wells"]:
+                well = zarr_obj[attribs["path"]]
                 well_metadata = self._metadata(well).get("well", {})
                 fields = (
                     well_metadata.get("images")
-                    if "ome" in zarr_obj.attrs or 'field_count' not in plate
+                    if "ome" in zarr_obj.attrs or "field_count" not in plate
                     else None
                 )
                 if fields is None:
-                    fields = [{"path": str(index)} for index in range(plate['field_count'])]
+                    fields = [
+                        {"path": str(index)} for index in range(plate["field_count"])
+                    ]
                 row_index = attribs.get("rowIndex", attribs.get("row_index"))
                 column_index = attribs.get("columnIndex", attribs.get("column_index"))
                 for field in fields:
-                    yield [well[field['path']],
-                           f"r{row_names[row_index]['name']}"
-                           f"c{column_names[column_index]['name']}"
-                           f"f{field['path']}"]
-        elif 'multiscales' in metadata:
+                    yield [
+                        well[field["path"]],
+                        f"r{row_names[row_index]['name']}"
+                        f"c{column_names[column_index]['name']}"
+                        f"f{field['path']}",
+                    ]
+        elif "multiscales" in metadata:
             # User has pointed directly to a zarr series, we can assume no child groups.
             yield [zarr_obj, ""]
         else:
             # This is a simple or older zarr. Look for an ome.xml metadata file and read that.
             root = self._read_ome_xml()
             if root is not None:
-                ns = '{http://www.openmicroscopy.org/Schemas/OME/2016-06}'
+                ns = "{http://www.openmicroscopy.org/Schemas/OME/2016-06}"
                 if ns not in root.tag:
                     raise ValueError(f"Expected {ns} in XML file")
                 for image in root.findall(f"{ns}Image"):
@@ -355,9 +374,11 @@ class NGFFReader(Reader):
                     if series_path in zarr_obj:
                         yield [zarr_obj[series_path], series_name]
                     else:
-                        LOGGER.warning(f"Series specified in OME-XML "
-                                       f"was absent from the "
-                                       f"zarr - {series_path}")
+                        LOGGER.warning(
+                            f"Series specified in OME-XML "
+                            f"was absent from the "
+                            f"zarr - {series_path}"
+                        )
             elif (
                 "ome" in zarr_obj.attrs
                 and "OME" in zarr_obj
@@ -369,8 +390,9 @@ class NGFFReader(Reader):
                 # No XML or zattrs = some other software made this zarr.
                 # We can try scanning for groups, but this is slow.
                 # Scans will return nothing if the storage backend is object-based (e.g. S3)
-                LOGGER.error("Unable to find built-in or XML metadata, "
-                             "will try a file scan")
+                LOGGER.error(
+                    "Unable to find built-in or XML metadata, will try a file scan"
+                )
                 for key in sorted(zarr_obj.group_keys()):
                     yield [zarr_obj[key], key]
 
@@ -397,19 +419,18 @@ class NGFFReader(Reader):
         for group_obj, group_name in self.iterate_groups(zarr_obj):
             if isinstance(group_obj, zarr.Array):
                 result.append((group_obj, group_name))
-            elif 'multiscales' in self._metadata(group_obj):
+            elif "multiscales" in self._metadata(group_obj):
                 # The main reason we do this - do we want just resolution 0 or all resolutions?
-                scales = self._metadata(group_obj)['multiscales']
+                scales = self._metadata(group_obj)["multiscales"]
                 if multiscales:
-                    for params in scales[0]['datasets']:
-                        key = params['path']
+                    for params in scales[0]["datasets"]:
+                        key = params["path"]
                         result.append((group_obj[key], group_name))
                 else:
-                    key = scales[0]['datasets'][0]['path']
+                    key = scales[0]["datasets"][0]["path"]
                     result.append((group_obj[key], group_name))
             else:
                 LOGGER.error(f"Subgroup has no contents? {group_obj.path}")
             if first_only:
                 break
         return result
-

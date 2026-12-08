@@ -10,7 +10,11 @@ import cellprofiler.modules.flipandrotate
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
-from cellprofiler_library.opts.flipandrotate import FlipDirection, RotateMethod, RotationCoordinateAlignmnet
+from cellprofiler_library.opts.flipandrotate import (
+    FlipDirection,
+    RotateMethod,
+    RotationCoordinateAlignmnet,
+)
 
 IMAGE_NAME = "my_image"
 OUTPUT_IMAGE = "my_output_image"
@@ -54,9 +58,7 @@ def run_module(image, mask=None, fn=None):
     )
     module.run(workspace)
     feature = cellprofiler.modules.flipandrotate.M_ROTATION_F % OUTPUT_IMAGE
-    assert feature in measurements.get_feature_names(
-        "Image"
-    )
+    assert feature in measurements.get_feature_names("Image")
     angle = measurements.get_current_image_measurement(feature)
     output_image = image_set.get_image(OUTPUT_IMAGE)
     return output_image, angle
@@ -232,9 +234,7 @@ def test_rotate_coordinates():
         def fn(module):
             assert isinstance(module, cellprofiler.modules.flipandrotate.FlipAndRotate)
             module.flip_choice.value = FlipDirection.NONE
-            module.rotate_choice.value = (
-                RotateMethod.COORDINATES
-            )
+            module.rotate_choice.value = RotateMethod.COORDINATES
             module.horiz_or_vert.value = option
             module.wants_crop.value = False
             module.first_pixel.value = pt0
@@ -356,10 +356,7 @@ def test_get_measurements():
     )
     assert len(measurements) == 1
     assert measurements[0] == OUTPUT_IMAGE
-    assert (
-        len(module.get_measurements(None, "Image", "Foo"))
-        == 0
-    )
+    assert len(module.get_measurements(None, "Image", "Foo")) == 0
     assert (
         len(
             module.get_measurements(

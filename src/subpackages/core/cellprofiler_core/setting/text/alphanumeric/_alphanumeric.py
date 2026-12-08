@@ -49,7 +49,7 @@ class Alphanumeric(Text):
             )
         else:
             pattern = "^[A-Za-z_0-9]+$"
-            error = 'Only ASCII letters, digits and underbars ("_") can be ' "used here"
+            error = 'Only ASCII letters, digits and underbars ("_") can be used here'
 
         match = re.match(pattern, text)
         if match is None:

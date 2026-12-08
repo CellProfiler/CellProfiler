@@ -1,5 +1,6 @@
 from enum import Enum
 
+
 class EdgeFindingMethod(str, Enum):
     SOBEL = "Sobel"
     PREWITT = "Prewitt"
@@ -7,6 +8,7 @@ class EdgeFindingMethod(str, Enum):
     LOG = "Log"
     CANNY = "Canny"
     KIRSCH = "Kirsch"
+
 
 class EdgeDirection(str, Enum):
     ALL = "All"

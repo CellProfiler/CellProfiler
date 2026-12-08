@@ -100,7 +100,8 @@ class DisplayHistogram(Module):
                 measurements that would not easily be seen if the measurement is plotted
                 linearly.
                 """.format(
-                    LINEAR="linear", LOG_NATURAL="log",
+                    LINEAR="linear",
+                    LOG_NATURAL="log",
                 )
             ),
         )
@@ -119,7 +120,8 @@ class DisplayHistogram(Module):
                 measurements that would not easily be seen if the measurement is plotted
                 linearly.
                 """.format(
-                    LINEAR="linear", LOG_NATURAL="log",
+                    LINEAR="linear",
+                    LOG_NATURAL="log",
                 )
             ),
         )
@@ -144,9 +146,7 @@ class DisplayHistogram(Module):
                 Select "**{YES}**" to specify minimum and maximum values for the plot on
                 the X-axis. This is helpful if an outlier bin skews the plot such that
                 the bins of interest are no longer visible.
-                """.format(
-                    YES="Yes"
-                )
+                """.format(YES="Yes")
             ),
         )
 

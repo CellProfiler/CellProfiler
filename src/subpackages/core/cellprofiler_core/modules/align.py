@@ -59,7 +59,14 @@ from ..setting.do_something import DoSomething, RemoveSettingButton
 from ..setting.subscriber import ImageSubscriber
 from ..setting.text import ImageName
 
-from cellprofiler_library.opts.align import AlignmentMethod, CropMode, AdditionalAlignmentChoice, MEASUREMENT_FORMAT, M_ALL, C_ALIGN
+from cellprofiler_library.opts.align import (
+    AlignmentMethod,
+    CropMode,
+    AdditionalAlignmentChoice,
+    MEASUREMENT_FORMAT,
+    M_ALL,
+    C_ALIGN,
+)
 from cellprofiler_library.modules._align import align_images
 
 
@@ -128,11 +135,11 @@ Two options for the alignment method are available:
    degrees of brightness.
 
 """.format(
-    **{
-        "M_MUTUAL_INFORMATION": AlignmentMethod.MUTUAL_INFORMATION.value,
-        "M_CROSS_CORRELATION": AlignmentMethod.CROSS_CORRELATION.value,
-    }
-)
+                **{
+                    "M_MUTUAL_INFORMATION": AlignmentMethod.MUTUAL_INFORMATION.value,
+                    "M_CROSS_CORRELATION": AlignmentMethod.CROSS_CORRELATION.value,
+                }
+            ),
         )
 
         self.crop_mode = Choice(
@@ -169,15 +176,13 @@ excluded from analysis. There are three choices for cropping:
    align the entire group’s images similarly, then the aligned images
    could be combined in a module such as **MakeProjection**.
    """.format(
-       **{
-           "C_CROP": CropMode.CROP.value,
-           "C_PAD": CropMode.PAD.value,
-           "C_SAME_SIZE": CropMode.SAME_SIZE.value,
-       }
-   ),
+                **{
+                    "C_CROP": CropMode.CROP.value,
+                    "C_PAD": CropMode.PAD.value,
+                    "C_SAME_SIZE": CropMode.SAME_SIZE.value,
+                }
+            ),
         )
-
-
 
     def add_image(self, can_remove=True):
         """Add an image + associated questions and buttons"""
@@ -209,7 +214,10 @@ excluded from analysis. There are three choices for cropping:
             "align_choice",
             Choice(
                 "Select how the alignment is to be applied",
-                [AdditionalAlignmentChoice.SIMILARLY.value, AdditionalAlignmentChoice.SEPARATELY.value],
+                [
+                    AdditionalAlignmentChoice.SIMILARLY.value,
+                    AdditionalAlignmentChoice.SEPARATELY.value,
+                ],
                 doc="""\
 An additional image can either be aligned similarly to the second one or
 a separate alignment to the first image can be calculated:
@@ -220,11 +228,11 @@ a separate alignment to the first image can be calculated:
    calculated for this additional image using the alignment method
    specified with respect to the first input image.
 """.format(
-    **{
-        "A_SIMILARLY": AdditionalAlignmentChoice.SIMILARLY.value,
-        "A_SEPARATELY": AdditionalAlignmentChoice.SEPARATELY.value,
-    }
-),
+                    **{
+                        "A_SIMILARLY": AdditionalAlignmentChoice.SIMILARLY.value,
+                        "A_SEPARATELY": AdditionalAlignmentChoice.SEPARATELY.value,
+                    }
+                ),
             ),
         )
 
@@ -292,7 +300,9 @@ a separate alignment to the first image can be calculated:
             output_image_names.append(additional.output_image_name.value)
             align_choices.append(additional.align_choice)
 
-        input_images = [workspace.image_set.get_image(im_name) for im_name in input_image_names]
+        input_images = [
+            workspace.image_set.get_image(im_name) for im_name in input_image_names
+        ]
         # TODO: 5045 - is astype(float) necessary? why?
         input_image_pixels = [img.pixel_data.astype(float) for img in input_images]
         input_image_masks = [img.mask for img in input_images]
@@ -309,17 +319,22 @@ a separate alignment to the first image can be calculated:
             align_choices,
             input_image_names,
             output_image_names,
-            self.show_window
+            self.show_window,
         )
         if self.show_window:
             lib_data, lib_display = res
-            output_image_pixels, output_image_masks, crop_masks, lib_measurements = lib_data
+            output_image_pixels, output_image_masks, crop_masks, lib_measurements = (
+                lib_data
+            )
         else:
             output_image_pixels, output_image_masks, crop_masks, lib_measurements = res
 
         for i in range(len(output_image_pixels)):
             output_image = Image(
-                output_image_pixels[i], mask=output_image_masks[i], crop_mask=crop_masks[i], parent_image=input_images[i]
+                output_image_pixels[i],
+                mask=output_image_masks[i],
+                crop_mask=crop_masks[i],
+                parent_image=input_images[i],
             )
             workspace.image_set.add(output_image_names[i], output_image)
 
@@ -349,8 +364,8 @@ a separate alignment to the first image can be calculated:
         first_input_pixels = image_info[0][1]
         first_output_pixels = image_info[0][3]
         for (
-                j,
-                (input_name, input_pixels, output_name, output_pixels, off_x, off_y, shape),
+            j,
+            (input_name, input_pixels, output_name, output_pixels, off_x, off_y, shape),
         ) in enumerate(image_info[1:]):
             unaligned_title = "Unaligned images: %s and %s" % (
                 first_input_name,
@@ -416,7 +431,11 @@ a separate alignment to the first image can be calculated:
         columns = []
         for axis in ("X", "Y"):
             columns += [
-                ("Image", MEASUREMENT_FORMAT % (axis, target), COLTYPE_INTEGER,)
+                (
+                    "Image",
+                    MEASUREMENT_FORMAT % (axis, target),
+                    COLTYPE_INTEGER,
+                )
                 for target in targets
             ]
         return columns
@@ -430,9 +449,13 @@ a separate alignment to the first image can be calculated:
         if variable_revision_number == 2:
             # wants_cropping changed to crop_mode
             setting_values = (
-                    setting_values[:1]
-                    + [CropMode.CROP.value if setting_values[1] == "Yes" else CropMode.SAME_SIZE.value]
-                    + setting_values[2:]
+                setting_values[:1]
+                + [
+                    CropMode.CROP.value
+                    if setting_values[1] == "Yes"
+                    else CropMode.SAME_SIZE.value
+                ]
+                + setting_values[2:]
             )
             variable_revision_number = 3
 

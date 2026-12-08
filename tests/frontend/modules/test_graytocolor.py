@@ -100,7 +100,9 @@ def make_workspace(scheme, images, adjustments=None, colors=None, weights=None):
 
 
 def test_load_v3():
-    file = tests.frontend.modules.get_test_resources_directory("graytocolor/v3.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "graytocolor/v3.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -154,9 +156,7 @@ def test_rgb():
             for i in range(3)
         ]
         images += [None] * 4
-        workspace, module = make_workspace(
-            Scheme.RGB, images, adjustments
-        )
+        workspace, module = make_workspace(Scheme.RGB, images, adjustments)
         module.run(workspace)
         image = workspace.image_set.get_image(OUTPUT_IMAGE_NAME)
         pixel_data = image.pixel_data
@@ -181,9 +181,7 @@ def test_cmyk():
             for i in range(4)
         ]
         images = [None] * 3 + images
-        workspace, module = make_workspace(
-            Scheme.CMYK, images, adjustments
-        )
+        workspace, module = make_workspace(Scheme.CMYK, images, adjustments)
         module.run(workspace)
         image = workspace.image_set.get_image(OUTPUT_IMAGE_NAME)
         pixel_data = image.pixel_data
@@ -212,9 +210,7 @@ def test_stack():
     r = numpy.random.RandomState()
     r.seed(41)
     images = [r.uniform(size=(11, 13)) for _ in range(5)]
-    workspace, module = make_workspace(
-        Scheme.STACK, images
-    )
+    workspace, module = make_workspace(Scheme.STACK, images)
     module.run(workspace)
     output = workspace.image_set.get_image(OUTPUT_IMAGE_NAME).pixel_data
     assert output.shape[:2] == images[0].shape
@@ -267,9 +263,7 @@ def test_rgb_rescale():
             for i in range(3)
         ]
         images += [None] * 4
-        workspace, module = make_workspace(
-            Scheme.RGB, images, adjustments
-        )
+        workspace, module = make_workspace(Scheme.RGB, images, adjustments)
         module.wants_rescale.value = True
         module.run(workspace)
         image = workspace.image_set.get_image(OUTPUT_IMAGE_NAME)
@@ -299,9 +293,7 @@ def test_cmyk_rescale():
             for i in range(4)
         ]
         images = [None] * 3 + images
-        workspace, module = make_workspace(
-            Scheme.CMYK, images, adjustments
-        )
+        workspace, module = make_workspace(Scheme.CMYK, images, adjustments)
         module.wants_rescale.value = True
         module.run(workspace)
         image = workspace.image_set.get_image(OUTPUT_IMAGE_NAME)
@@ -310,7 +302,11 @@ def test_cmyk_rescale():
         expected = numpy.array(
             [
                 numpy.dstack(
-                    [(image/numpy.max(image)) * adjustment if image is not None else numpy.zeros((10, 15))]
+                    [
+                        (image / numpy.max(image)) * adjustment
+                        if image is not None
+                        else numpy.zeros((10, 15))
+                    ]
                     * 3
                 )
                 * numpy.array(multiplier)
@@ -332,9 +328,7 @@ def test_stack_rescale():
     r = numpy.random.RandomState()
     r.seed(41)
     images = [r.uniform(size=(11, 13)) for _ in range(5)]
-    workspace, module = make_workspace(
-        Scheme.STACK, images
-    )
+    workspace, module = make_workspace(Scheme.STACK, images)
     module.wants_rescale.value = True
     module.run(workspace)
     output = workspace.image_set.get_image(OUTPUT_IMAGE_NAME).pixel_data
@@ -369,6 +363,6 @@ def test_composite_rescale():
                 for image, color, weight in zip(images, colors, weights)
             ]
         )
-        channel = numpy.where(channel >1, 1, channel)
+        channel = numpy.where(channel > 1, 1, channel)
 
         numpy.testing.assert_array_almost_equal(output[:, :, i], channel)

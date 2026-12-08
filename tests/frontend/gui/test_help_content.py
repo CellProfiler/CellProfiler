@@ -5,9 +5,7 @@ from urllib.request import url2pathname
 from cellprofiler.gui.help import content
 
 
-def test_image_resource_is_absolute_file_uri_independent_of_cwd(
-    monkeypatch, tmp_path
-):
+def test_image_resource_is_absolute_file_uri_independent_of_cwd(monkeypatch, tmp_path):
     monkeypatch.delenv("CELLPROFILER_BUILDING_DOCS", raising=False)
     monkeypatch.chdir(tmp_path)
 

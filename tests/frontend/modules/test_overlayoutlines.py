@@ -14,7 +14,12 @@ import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
 import tests.frontend.modules
 
-from cellprofiler_library.opts.overlayoutlines import BrightnessMode, LineMode, SourceMode, OutlineMode
+from cellprofiler_library.opts.overlayoutlines import (
+    BrightnessMode,
+    LineMode,
+    SourceMode,
+    OutlineMode,
+)
 
 INPUT_IMAGE_NAME = "inputimage"
 OUTPUT_IMAGE_NAME = "outputimage"
@@ -51,7 +56,9 @@ def make_workspace(image, labels=None, dimensions=2):
 
 
 def test_load_v2():
-    file = tests.frontend.modules.get_test_resources_directory("overlayoutlines/v2.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "overlayoutlines/v2.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -75,7 +82,9 @@ def test_load_v2():
 
 
 def test_load_v3():
-    file = tests.frontend.modules.get_test_resources_directory("overlayoutlines/v3.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "overlayoutlines/v3.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -324,7 +333,7 @@ def test_color_outlines_on_blank_volume():
 
     k, i, j = numpy.mgrid[-4:5, -4:5, -4:5]
 
-    labels[k ** 2 + i ** 2 + j ** 2 <= 9] = 1
+    labels[k**2 + i**2 + j**2 <= 9] = 1
 
     workspace, module = make_workspace(image, labels=[labels.astype(int)], dimensions=3)
 
@@ -357,7 +366,7 @@ def test_color_outlines_on_gray_volume():
 
     k, i, j = numpy.mgrid[-4:5, -4:5, -4:5]
 
-    labels[k ** 2 + i ** 2 + j ** 2 <= 9] = 1
+    labels[k**2 + i**2 + j**2 <= 9] = 1
 
     workspace, module = make_workspace(image, labels=[labels.astype(int)], dimensions=3)
 
@@ -390,7 +399,7 @@ def test_color_outlines_on_color_volume():
 
     k, i, j = numpy.mgrid[-4:5, -4:5, -4:5]
 
-    labels[k ** 2 + i ** 2 + j ** 2 <= 9] = 1
+    labels[k**2 + i**2 + j**2 <= 9] = 1
 
     workspace, module = make_workspace(image, labels=[labels.astype(int)], dimensions=3)
 
@@ -421,7 +430,7 @@ def test_gray_outlines_on_blank_volume():
 
     k, i, j = numpy.mgrid[-4:5, -4:5, -4:5]
 
-    labels[k ** 2 + i ** 2 + j ** 2 <= 9] = 1
+    labels[k**2 + i**2 + j**2 <= 9] = 1
 
     workspace, module = make_workspace(image, labels=[labels.astype(int)], dimensions=3)
 
@@ -454,7 +463,7 @@ def test_gray_outlines_max_possible_on_volume():
 
     k, i, j = numpy.mgrid[-4:5, -4:5, -4:5]
 
-    labels[k ** 2 + i ** 2 + j ** 2 <= 9] = 1
+    labels[k**2 + i**2 + j**2 <= 9] = 1
 
     workspace, module = make_workspace(image, labels=[labels.astype(int)], dimensions=3)
 
@@ -491,7 +500,7 @@ def test_gray_outlines_image_max_on_volume():
 
     k, i, j = numpy.mgrid[-4:5, -4:5, -4:5]
 
-    labels[k ** 2 + i ** 2 + j ** 2 <= 9] = 1
+    labels[k**2 + i**2 + j**2 <= 9] = 1
 
     workspace, module = make_workspace(image, labels=[labels.astype(int)], dimensions=3)
 

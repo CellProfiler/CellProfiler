@@ -9,19 +9,19 @@ from ._lapjv import augment
 
 def lapjv(i, j, costs, wants_dual_variables=False, augmenting_row_reductions=2):
     """Sparse linear assignment solution using Jonker-Volgenant algorithm
-    
+
     i,j - similarly-sized vectors that pair the object at index i[n] with
           the object at index j[j]
-          
+
     costs - a vector of similar size to i and j that is the cost of pairing
             i[n] with j[n].
-            
+
     wants_dual_variables - the dual problem reduces the costs using two
             vectors, u[i] and v[j] where the solution is the maximum value of
             np.sum(u) + np.sum(v) where cost[i,j] - u[i] - v[j] >=  0.
             Set wants_dual_variables to True to have u and v returned in
             addition to the assignments.
-            
+
     augmenting_row_reductions - the authors suggest that augmenting row reduction
             be performed twice to optimize the u and v before the augmenting
             stage. The caller can choose a different number of reductions
@@ -29,7 +29,7 @@ def lapjv(i, j, costs, wants_dual_variables=False, augmenting_row_reductions=2):
 
     All costs not appearing in i,j are taken as infinite. Each i in the range,
     0 to max(i) must appear at least once and similarly for j.
-    
+
     returns (x, y), the pairs of assignments that represent the solution
     or (x, y, u, v) if the dual variables are requested.
     """
@@ -143,10 +143,10 @@ def lapjv(i, j, costs, wants_dual_variables=False, augmenting_row_reductions=2):
 
 def slow_reduction_transfer(ii, j, idx, count, x, u, v, c):
     """Perform the reduction transfer step from the Jonker-Volgenant algorithm
-    
+
     The data is input in a ragged array in terms of "i" structured as a
     vector of values for each i,j combination where:
-    
+
     ii - the i to be reduced
     j - the j-index of every entry
     idx - the index of the first entry for each i
@@ -156,16 +156,16 @@ def slow_reduction_transfer(ii, j, idx, count, x, u, v, c):
         initialized to zero for the first reduction transfer.
     v - the dual variable "v" which will be reduced in-place
     c - the cost for each entry.
-    
+
     The code described in the paper is:
-    
+
     for each assigned row i do
     begin
        j1:=x[i]; u=min {c[i,j]-v[j] | j=1..n, j != j1};
        v[j1]:=v[j1]-(u-u[i]);
        u[i] = u;
     end;
-    
+
     The authors note that reduction transfer can be applied in later stages
     of the algorithm but does not seem to provide a substantial benefit
     in speed.
@@ -180,7 +180,7 @@ def slow_reduction_transfer(ii, j, idx, count, x, u, v, c):
 
 def slow_augmenting_row_reduction(n, ii, jj, idx, count, x, y, u, v, c):
     """Perform the augmenting row reduction step from the Jonker-Volgenaut algorithm
-    
+
     n - the number of i and j in the linear assignment problem
     ii - the unassigned i
     jj - the j-index of every entry in c
@@ -192,7 +192,7 @@ def slow_augmenting_row_reduction(n, ii, jj, idx, count, x, y, u, v, c):
         initialized to zero for the first reduction transfer.
     v - the dual variable "v" which will be reduced in-place
     c - the cost for each entry.
-    
+
     returns the new unassigned i
     """
 
@@ -246,7 +246,7 @@ def slow_augmenting_row_reduction(n, ii, jj, idx, count, x, y, u, v, c):
 
 def slow_augment(n, ii, jj, idx, count, x, y, u, v, c):
     """Perform the augmentation step to assign unassigned i and j
-    
+
     n - the # of i and j, also the marker of unassigned x and y
     ii - the unassigned i
     jj - the ragged arrays of j for each i

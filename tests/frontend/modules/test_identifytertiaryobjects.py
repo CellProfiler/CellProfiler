@@ -5,9 +5,20 @@ import cellprofiler_core.image
 import cellprofiler_core.measurement
 import cellprofiler_core.measurement
 import cellprofiler_core.modules
-from cellprofiler_core.constants.measurement import FF_COUNT, COLTYPE_INTEGER, M_LOCATION_CENTER_X, COLTYPE_FLOAT, \
-    M_LOCATION_CENTER_Y, M_NUMBER_OBJECT_NUMBER, FF_CHILDREN_COUNT, FF_PARENT, R_FIRST_IMAGE_NUMBER, \
-    R_SECOND_IMAGE_NUMBER, R_FIRST_OBJECT_NUMBER, R_SECOND_OBJECT_NUMBER
+from cellprofiler_core.constants.measurement import (
+    FF_COUNT,
+    COLTYPE_INTEGER,
+    M_LOCATION_CENTER_X,
+    COLTYPE_FLOAT,
+    M_LOCATION_CENTER_Y,
+    M_NUMBER_OBJECT_NUMBER,
+    FF_CHILDREN_COUNT,
+    FF_PARENT,
+    R_FIRST_IMAGE_NUMBER,
+    R_SECOND_IMAGE_NUMBER,
+    R_FIRST_OBJECT_NUMBER,
+    R_SECOND_OBJECT_NUMBER,
+)
 
 
 import cellprofiler.modules.identifytertiaryobjects
@@ -217,8 +228,6 @@ def test_objects_with_same_area_no_shrink():
         label_map[1:] = pvalue.flatten()
         mapped_labels = label_map[output_labels]
         assert numpy.all(parent_labels == mapped_labels)
-
-
 
 
 def test_overlapping_secondary():
@@ -506,16 +515,14 @@ def test_relationships():
         for i in range(3):
             assert result[R_FIRST_IMAGE_NUMBER][i] == 1
             assert result[R_SECOND_IMAGE_NUMBER][i] == 1
-            assert (
-                result[R_FIRST_OBJECT_NUMBER][i] == i + 1
-            )
-            assert (
-                result[R_SECOND_OBJECT_NUMBER][i] == i + 1
-            )
+            assert result[R_FIRST_OBJECT_NUMBER][i] == i + 1
+            assert result[R_SECOND_OBJECT_NUMBER][i] == i + 1
 
 
 def test_load_v3():
-    file = tests.frontend.modules.get_test_resources_directory("identifytertiaryobjects/v3.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "identifytertiaryobjects/v3.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -550,7 +557,7 @@ def test_no_secondary_objects():
 
     output_objects = workspace.object_set.get_objects(TERTIARY)
     assert numpy.all(output_objects.segmented == expected_labels)
-    
+
 
 def test_first_primary_object_has_no_secondary():
     """Test the case where the first primary object has no secondary objects"""
@@ -571,6 +578,7 @@ def test_first_primary_object_has_no_secondary():
 
     output_objects = workspace.object_set.get_objects(TERTIARY)
     assert numpy.all(output_objects.segmented == expected_labels)
+
 
 def test_no_primary_objects():
     """Test the case where there are no primary objects"""

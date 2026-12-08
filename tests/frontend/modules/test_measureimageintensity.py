@@ -96,9 +96,7 @@ def test_volume_zeros(image, measurements, module, workspace):
     }
 
     for feature, value in list(expected.items()):
-        actual = measurements.get_current_measurement(
-            "Image", feature
-        )
+        actual = measurements.get_current_measurement("Image", feature)
 
         assert actual == value, "{} expected {}, got {}".format(feature, value, actual)
 
@@ -128,9 +126,7 @@ def test_volume(image, measurements, module, workspace):
     }
 
     for feature, value in list(expected.items()):
-        actual = measurements.get_current_measurement(
-            "Image", feature
-        )
+        actual = measurements.get_current_measurement("Image", feature)
 
         assert actual == value, "{} expected {}, got {}".format(feature, value, actual)
 
@@ -161,13 +157,10 @@ def test_volume_and_mask(image, measurements, module, workspace):
         "Intensity_Percentile_10_image": 1.0,
         "Intensity_Percentile_50_image": 1.0,
         "Intensity_Percentile_90_image": 1.0,
-
     }
 
     for feature, value in list(expected.items()):
-        actual = measurements.get_current_measurement(
-            "Image", feature
-        )
+        actual = measurements.get_current_measurement("Image", feature)
 
         assert actual == value, "{} expected {}, got {}".format(feature, value, actual)
 
@@ -203,9 +196,7 @@ def test_volume_and_objects(image, measurements, module, objects, workspace):
     }
 
     for feature, value in list(expected.items()):
-        actual = measurements.get_current_measurement(
-            "Image", feature
-        )
+        actual = measurements.get_current_measurement("Image", feature)
 
         assert actual == value, "{} expected {}, got {}".format(feature, value, actual)
 
@@ -245,9 +236,7 @@ def test_volume_and_objects_and_mask(image, measurements, module, objects, works
     }
 
     for feature, value in list(expected.items()):
-        actual = measurements.get_current_measurement(
-            "Image", feature
-        )
+        actual = measurements.get_current_measurement("Image", feature)
 
         assert actual == value, "{} expected {}, got {}".format(feature, value, actual)
 
@@ -261,10 +250,7 @@ def test_zeros(image, measurements, module, workspace):
     module.run(workspace)
 
     assert (
-        measurements.get_current_measurement(
-            "Image", "Intensity_TotalArea_image"
-        )
-        == 0
+        measurements.get_current_measurement("Image", "Intensity_TotalArea_image") == 0
     )
 
     assert len(measurements.get_object_names()) == 1
@@ -294,9 +280,7 @@ def test_image(image, measurements, module, workspace):
     module.run(workspace)
 
     assert (
-        measurements.get_current_measurement(
-            "Image", "Intensity_TotalArea_image"
-        )
+        measurements.get_current_measurement("Image", "Intensity_TotalArea_image")
         == 100
     )
 
@@ -305,9 +289,7 @@ def test_image(image, measurements, module, workspace):
     ) == numpy.sum(pixels)
 
     assert (
-        measurements.get_current_measurement(
-            "Image", "Intensity_MeanIntensity_image"
-        )
+        measurements.get_current_measurement("Image", "Intensity_MeanIntensity_image")
         == numpy.sum(pixels) / 100.0
     )
 
@@ -344,10 +326,7 @@ def test_image_and_mask(image, measurements, module, workspace):
     module.run(workspace)
 
     assert (
-        measurements.get_current_measurement(
-            "Image", "Intensity_TotalArea_image"
-        )
-        == 64
+        measurements.get_current_measurement("Image", "Intensity_TotalArea_image") == 64
     )
 
     assert measurements.get_current_measurement(
@@ -355,16 +334,12 @@ def test_image_and_mask(image, measurements, module, workspace):
     ) == numpy.sum(pixels[1:9, 1:9])
 
     assert (
-        measurements.get_current_measurement(
-            "Image", "Intensity_MeanIntensity_image"
-        )
+        measurements.get_current_measurement("Image", "Intensity_MeanIntensity_image")
         == numpy.sum(pixels[1:9, 1:9]) / 64.0
     )
 
     assert (
-        measurements.get_current_measurement(
-            "Image", "Intensity_PercentMaximal_image"
-        )
+        measurements.get_current_measurement("Image", "Intensity_PercentMaximal_image")
         == 400.0 / 64.0
     )
 
@@ -612,6 +587,7 @@ def test_get_measurement_columns_object_mode(module):
                     for column in columns
                 ]
             )
+
 
 def test_get_measurement_columns_percentile_mode(module):
     image_names = ["image%d" % i for i in range(3)]

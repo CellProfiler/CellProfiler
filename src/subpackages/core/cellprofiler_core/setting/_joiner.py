@@ -79,9 +79,7 @@ class Joiner(Setting):
         return str(dictionary_list)
 
     def test_valid(self, pipeline):
-        """Test the joiner setting to ensure that the join is supported
-
-        """
+        """Test the joiner setting to ensure that the join is supported"""
         join = self.parse()
         if len(join) == 0:
             raise ValidationError(

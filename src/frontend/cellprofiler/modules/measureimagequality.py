@@ -222,9 +222,7 @@ calculated.
    loaded images.
 -  *{O_SELECT}:* Select the desired images from a list. The quality
    metric settings selected will be applied to the images chosen.
-""".format(
-                **{"O_ALL_LOADED": O_ALL_LOADED, "O_SELECT": O_SELECT}
-            ),
+""".format(**{"O_ALL_LOADED": O_ALL_LOADED, "O_SELECT": O_SELECT}),
         )
 
         self.divider = Divider(line=True)
@@ -252,9 +250,7 @@ calculated.
 
 Choose one or more images from this list. In addition to loaded
 images, the list includes the images that were created by prior modules.
-""".format(
-                    **{"O_SELECT": O_SELECT}
-                ),
+""".format(**{"O_SELECT": O_SELECT}),
             ),
         )
 
@@ -269,9 +265,7 @@ metric. This value is recorded only for images loaded using the
 **Input** modules. This is useful in confirming that all images are
 rescaled by the same value, given that some acquisition device vendors may
 output this value differently. See **NamesAndTypes** for more
-information.""".format(
-                    **{"YES": "Yes"}
-                ),
+information.""".format(**{"YES": "Yes"}),
             ),
         )
 
@@ -284,9 +278,7 @@ information.""".format(
 Select *{YES}* to compute a series of blur metrics. The blur metrics
 are described in the overall help for this module (select the module in
 the pipeline and press the "?" button).
-""".format(
-                    **{"YES": "Yes"}
-                ),
+""".format(**{"YES": "Yes"}),
             ),
         )
 
@@ -353,9 +345,7 @@ Select *{YES}* to calculate image-based intensity measures, namely the
 mean, maximum, minimum, standard deviation and median absolute deviation
 of pixel intensities. These measures are identical to those calculated
 by **MeasureImageIntensity**.
-""".format(
-                    **{"YES": "Yes"}
-                ),
+""".format(**{"YES": "Yes"}),
             ),
         )
 
@@ -512,9 +502,7 @@ chosen)*
 
 Enter the approximate fraction of the typical image in the set that is
 covered by objects.
-""".format(
-                    **{"TM_MOG": ScaledThresholdMethod.MOG.value}
-                ),
+""".format(**{"TM_MOG": ScaledThresholdMethod.MOG.value}),
             ),
         )
 
@@ -598,7 +586,7 @@ to the foreground pixels or the background pixels.
 
     def prepare_settings(self, setting_values):
         """Adjust image_groups and threshold_groups to account for the expected # of
-            images, scales, and threshold methods"""
+        images, scales, and threshold methods"""
         image_group_count = int(setting_values[1])
         del self.image_groups[:]
         for i in range(image_group_count):
@@ -696,9 +684,15 @@ to the foreground pixels or the background pixels.
             if threshold_group.can_remove:
                 result += [threshold_group.divider]
             result += [threshold_group.threshold_method]
-            if threshold_group.threshold_method.value == ScaledThresholdMethod.MOG.value:
+            if (
+                threshold_group.threshold_method.value
+                == ScaledThresholdMethod.MOG.value
+            ):
                 result += [threshold_group.object_fraction]
-            elif threshold_group.threshold_method.value == ScaledThresholdMethod.OTSU.value:
+            elif (
+                threshold_group.threshold_method.value
+                == ScaledThresholdMethod.OTSU.value
+            ):
                 result += [
                     threshold_group.use_weighted_variance,
                     threshold_group.two_class_otsu,
@@ -803,7 +797,8 @@ to the foreground pixels or the background pixels.
                     columns.append(
                         (
                             "Image",
-                            TemplateMeasurementFormat.IQ_POWER_SPECTRUM_SLOPE % image_name,
+                            TemplateMeasurementFormat.IQ_POWER_SPECTRUM_SLOPE
+                            % image_name,
                             COLTYPE_FLOAT,
                         )
                     )
@@ -813,7 +808,8 @@ to the foreground pixels or the background pixels.
                         columns.append(
                             (
                                 "Image",
-                                TemplateMeasurementFormat.IQ_LOCAL_FOCUS_SCORE % f"{image_name}_{scale_group.scale.value:d}",
+                                TemplateMeasurementFormat.IQ_LOCAL_FOCUS_SCORE
+                                % f"{image_name}_{scale_group.scale.value:d}",
                                 COLTYPE_FLOAT,
                             )
                         )
@@ -822,7 +818,8 @@ to the foreground pixels or the background pixels.
                         columns.append(
                             (
                                 "Image",
-                                TemplateMeasurementFormat.IQ_CORR % f"{image_name}_{scale_group.scale.value:d}",
+                                TemplateMeasurementFormat.IQ_CORR
+                                % f"{image_name}_{scale_group.scale.value:d}",
                                 COLTYPE_FLOAT,
                             )
                         )
@@ -832,7 +829,9 @@ to the foreground pixels or the background pixels.
             if image_group.check_intensity.value:
                 for image_name in selected_images:
                     area_measurement = [
-                        TemplateMeasurementFormat.IQ_TOTAL_VOLUME if pipeline.volumetric() else TemplateMeasurementFormat.IQ_TOTAL_AREA
+                        TemplateMeasurementFormat.IQ_TOTAL_VOLUME
+                        if pipeline.volumetric()
+                        else TemplateMeasurementFormat.IQ_TOTAL_AREA
                     ]
                     for feature_template in area_measurement + INTENSITY_TEMPLATES:
                         columns.append(
@@ -863,7 +862,13 @@ to the foreground pixels or the background pixels.
                 for image_name in selected_images:
                     for threshold_group in all_threshold_groups:
                         feature = threshold_group.threshold_feature_name(image_name)
-                        columns.append(("Image", feature, COLTYPE_FLOAT,))
+                        columns.append(
+                            (
+                                "Image",
+                                feature,
+                                COLTYPE_FLOAT,
+                            )
+                        )
                         for agg in AGGREGATES:
                             feature = threshold_group.threshold_feature_name(
                                 image_name, agg
@@ -911,7 +916,11 @@ to the foreground pixels or the background pixels.
                     Feature.CORRELATION.value,
                 ]
             if self.any_intensity():
-                result += [Feature.TOTAL_VOLUME.value if pipeline.volumetric() else Feature.TOTAL_AREA.value]
+                result += [
+                    Feature.TOTAL_VOLUME.value
+                    if pipeline.volumetric()
+                    else Feature.TOTAL_AREA.value
+                ]
                 result += INTENSITY_FEATURES
             if self.any_saturation():
                 result += SATURATION_FEATURES
@@ -961,7 +970,10 @@ to the foreground pixels or the background pixels.
                     result += self.images_to_process(image_group, None, pipeline)
             return result
 
-        if measurement in INTENSITY_FEATURES + [Feature.TOTAL_AREA.value, Feature.TOTAL_VOLUME.value]:
+        if measurement in INTENSITY_FEATURES + [
+            Feature.TOTAL_AREA.value,
+            Feature.TOTAL_VOLUME.value,
+        ]:
             result = []
             for image_group in self.image_groups:
                 if image_group.check_intensity.value:
@@ -990,7 +1002,10 @@ to the foreground pixels or the background pixels.
     ):
         """Get the scales (window_sizes) for the given measurement"""
         if object_name == "Image" and category == C_IMAGE_QUALITY:
-            if measurement in (Feature.LOCAL_FOCUS_SCORE.value, Feature.CORRELATION.value):
+            if measurement in (
+                Feature.LOCAL_FOCUS_SCORE.value,
+                Feature.CORRELATION.value,
+            ):
                 result = []
                 for image_group in self.image_groups:
                     for scale_group in image_group.scale_groups:
@@ -1013,7 +1028,8 @@ to the foreground pixels or the background pixels.
                         if (
                             (
                                 measurement
-                                == Feature.THRESHOLD.value + threshold_group.threshold_algorithm
+                                == Feature.THRESHOLD.value
+                                + threshold_group.threshold_algorithm
                             )
                             and threshold_group.threshold_scale is not None
                         )
@@ -1043,7 +1059,7 @@ to the foreground pixels or the background pixels.
     def run_on_image_group(self, image_group, workspace):
         """Calculate statistics for a particular image"""
         statistics: ImageQualityStatistics = []
-        
+
         ################################################################################
         # for image in x: for metric in y: run metric on image
         ################################################################################
@@ -1053,25 +1069,40 @@ to the foreground pixels or the background pixels.
             return statistics
 
         volumetric = workspace.pipeline.volumetric()
-        
-        scale_groups = [scale_group.scale.value for scale_group in image_group.scale_groups]
+
+        scale_groups = [
+            scale_group.scale.value for scale_group in image_group.scale_groups
+        ]
         all_threshold_groups = self.get_all_threshold_groups(image_group)
-        
+
         # Prepare threshold configurations
         threshold_configs = []
         if image_group.calculate_threshold.value:
             for threshold_group in all_threshold_groups:
-                threshold_configs.append(ThresholdConfig(
-                    algorithm = threshold_group.threshold_algorithm,
-                    object_fraction = threshold_group.object_fraction.value,
-                    two_class_otsu = (threshold_group.two_class_otsu.value == OtsuMethod.TWO_CLASS.value),
-                    use_weighted_variance = (threshold_group.use_weighted_variance.value == O_WEIGHTED_VARIANCE),
-                    assign_middle_to_foreground = (threshold_group.assign_middle_to_foreground.value == O_FOREGROUND),
-                ))
+                threshold_configs.append(
+                    ThresholdConfig(
+                        algorithm=threshold_group.threshold_algorithm,
+                        object_fraction=threshold_group.object_fraction.value,
+                        two_class_otsu=(
+                            threshold_group.two_class_otsu.value
+                            == OtsuMethod.TWO_CLASS.value
+                        ),
+                        use_weighted_variance=(
+                            threshold_group.use_weighted_variance.value
+                            == O_WEIGHTED_VARIANCE
+                        ),
+                        assign_middle_to_foreground=(
+                            threshold_group.assign_middle_to_foreground.value
+                            == O_FOREGROUND
+                        ),
+                    )
+                )
 
         for image_name in image_names:
             image = workspace.image_set.get_image(image_name, must_be_grayscale=True)
-            image_scale_value = image_group.include_image_scalings.value and image.scale or numpy.nan
+            image_scale_value = (
+                image_group.include_image_scalings.value and image.scale or numpy.nan
+            )
 
             res = measure_image_quality(
                 image=image.pixel_data,
@@ -1085,7 +1116,9 @@ to the foreground pixels or the background pixels.
                 check_saturation=image_group.check_saturation.value,
                 check_intensity=image_group.check_intensity.value,
                 calculate_threshold=image_group.calculate_threshold.value,
-                threshold_groups=threshold_configs if image_group.calculate_threshold.value else None,
+                threshold_groups=threshold_configs
+                if image_group.calculate_threshold.value
+                else None,
                 return_visualization_data=self.show_window,
             )
             if self.show_window:
@@ -1100,7 +1133,6 @@ to the foreground pixels or the background pixels.
                 workspace.measurements.add_measurement("Image", feature_name, value)
 
         return statistics
-
 
     def get_all_threshold_groups(self, image_group):
         """Get all threshold groups to apply to an image group
@@ -1120,7 +1152,9 @@ to the foreground pixels or the background pixels.
             for image_name in self.images_to_process(image_group, workspace):
                 for threshold_group in all_threshold_groups:
                     values = m.get_measurement(
-                        "Image", threshold_group.threshold_feature_name(image_name), m.get_image_numbers(),
+                        "Image",
+                        threshold_group.threshold_feature_name(image_name),
+                        m.get_image_numbers(),
                     )
 
                     values = values[numpy.isfinite(values)]
@@ -1150,7 +1184,7 @@ to the foreground pixels or the background pixels.
         # Produce list of combinations of the special thresholding method parameters: Otsu, MoG
         z = itertools.product(
             [ScaledThresholdMethod.OTSU.value],
-            [0.],
+            [0.0],
             [OtsuMethod.THREE_CLASS.value],
             [O_WEIGHTED_VARIANCE, O_ENTROPY],
             [O_FOREGROUND, O_BACKGROUND],
@@ -1158,7 +1192,7 @@ to the foreground pixels or the background pixels.
         threshold_args += [i for i in z]
         z = itertools.product(
             [ScaledThresholdMethod.OTSU.value],
-            [0.],
+            [0.0],
             [OtsuMethod.TWO_CLASS.value],
             [O_WEIGHTED_VARIANCE, O_ENTROPY],
             [O_FOREGROUND],
@@ -1177,9 +1211,13 @@ to the foreground pixels or the background pixels.
             [
                 i
                 for i in THRESHOLD_METHODS
-                if i not in [ScaledThresholdMethod.OTSU.value, ScaledThresholdMethod.MOG.value]
+                if i
+                not in [
+                    ScaledThresholdMethod.OTSU.value,
+                    ScaledThresholdMethod.MOG.value,
+                ]
             ],
-            [0.],
+            [0.0],
             [OtsuMethod.TWO_CLASS.value],
             [O_WEIGHTED_VARIANCE],
             [O_FOREGROUND],
@@ -1200,12 +1238,14 @@ to the foreground pixels or the background pixels.
             threshold_groups[-1].object_fraction.value = object_fraction
             threshold_groups[-1].two_class_otsu.value = two_class_otsu
             threshold_groups[-1].use_weighted_variance.value = use_weighted_variance
-            threshold_groups[-1].assign_middle_to_foreground.value = assign_middle_to_foreground
+            threshold_groups[
+                -1
+            ].assign_middle_to_foreground.value = assign_middle_to_foreground
 
         return threshold_groups
 
     def images_to_process(self, image_group, workspace, pipeline=None):
-        """Return a list of input image names appropriate to the setting choice """
+        """Return a list of input image names appropriate to the setting choice"""
         if self.images_choice.value == O_SELECT:
             return image_group.image_names.value
         elif self.images_choice.value == O_ALL_LOADED:
@@ -1362,7 +1402,9 @@ to the foreground pixels or the background pixels.
             variable_revision_number = 4
 
         if variable_revision_number == 4:
-            global_threshold_methods = [" ".join((x, "Global")) for x in THRESHOLD_METHODS]
+            global_threshold_methods = [
+                " ".join((x, "Global")) for x in THRESHOLD_METHODS
+            ]
             # Thresholding method name change: Strip off "Global" since
             # centriole.theshold.TM_GLOBAL_METHODS no longer used
             thresh_dict = dict(zip(global_threshold_methods, THRESHOLD_METHODS))
@@ -1410,9 +1452,15 @@ class ImageQualitySettingsGroup(SettingsGroup):
         """The feature name of the threshold measurement generated"""
         scale = self.threshold_scale
         if scale is None:
-            return TemplateMeasurementFormat.IQ_THRESHOLD % f"{agg}{self.threshold_algorithm}_{image_name}"
+            return (
+                TemplateMeasurementFormat.IQ_THRESHOLD
+                % f"{agg}{self.threshold_algorithm}_{image_name}"
+            )
         else:
-            return TemplateMeasurementFormat.IQ_THRESHOLD % f"{agg}{self.threshold_algorithm}_{image_name}_{scale}"
+            return (
+                TemplateMeasurementFormat.IQ_THRESHOLD
+                % f"{agg}{self.threshold_algorithm}_{image_name}_{scale}"
+            )
 
     @property
     def threshold_scale(self):

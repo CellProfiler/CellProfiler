@@ -23,7 +23,9 @@ FIGURE_NAME = "figname"
 
 
 def test_load_v2():
-    path = tests.frontend.modules.get_test_resources_directory("calculatestatistics/v2.pipeline")
+    path = tests.frontend.modules.get_test_resources_directory(
+        "calculatestatistics/v2.pipeline"
+    )
     with open(path, "r") as fd:
         data = fd.read()
 
@@ -410,10 +412,7 @@ def make_workspace(mdict, controls_measurement, dose_measurements=[]):
                 nimages = len(odict[feature])
             else:
                 assert nimages == len(odict[feature])
-            if (
-                object_name == "Image"
-                and feature in dose_measurements
-            ):
+            if object_name == "Image" and feature in dose_measurements:
                 if len(module.dose_values) > 1:
                     module.add_dose_value()
                 dv = module.dose_values[-1]
@@ -455,7 +454,7 @@ def test_NAN():
     workspace, module = make_workspace(mdict, "Metadata_Controls", ["Metadata_Doses"])
     module.post_run(workspace)
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     for category in ("Zfactor", "OneTailedZfactor", "Vfactor"):
         feature = "_".join((category, INPUT_OBJECTS, TEST_FTR))
         value = m.get_experiment_measurement(feature)

@@ -30,6 +30,7 @@ class ChannelHasher:
     for just (Plate) when NamesAndTypes calls for Plate X, Well Y, Site Z. This
     allows a single image to match in multiple sets.
     """
+
     def __init__(self, channel_name, keymap):
         self.name = channel_name
         self.mapper = collections.defaultdict(list)

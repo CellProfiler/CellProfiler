@@ -22,14 +22,10 @@ LOGGER = logging.getLogger(__name__)
 
 
 class AddModuleFrame(wx.Frame):
-    """The window frame that lets you add modules to a pipeline
-
-    """
+    """The window frame that lets you add modules to a pipeline"""
 
     def __init__(self, *args, **kwds):
-        """Initialize the frame and its layout
-
-        """
+        """Initialize the frame and its layout"""
         kwds["style"] = wx.DEFAULT_FRAME_STYLE
         wx.Frame.__init__(self, *args, **kwds)
         # Top level panels
@@ -180,9 +176,7 @@ class AddModuleFrame(wx.Frame):
             except Exception as e:
                 import traceback
 
-                LOGGER.error(
-                    "Unable to instantiate module %s.\n\n", mn, exc_info=True
-                )
+                LOGGER.error("Unable to instantiate module %s.\n\n", mn, exc_info=True)
 
     def __set_categories(self):
         self.__module_categories_list_box.AppendItems(self.__module_files)
@@ -260,13 +254,16 @@ class AddModuleFrame(wx.Frame):
 
         # results in [('Module1', score1, idx1), ('Module2', score2, idx2), ...]
         # where idx is the index of the result in `keys`
-        top_scorers = [m[0] for m in extract(
-            self.search_text.GetValue(),
-            keys,
-            processor=default_process,
-            scorer=DamerauLevenshtein.similarity,
-            limit=10
-        )]
+        top_scorers = [
+            m[0]
+            for m in extract(
+                self.search_text.GetValue(),
+                keys,
+                processor=default_process,
+                scorer=DamerauLevenshtein.similarity,
+                limit=10,
+            )
+        ]
 
         self.__module_list_box.Clear()
         self.__module_list_box.AppendItems(top_scorers)

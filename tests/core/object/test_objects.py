@@ -133,7 +133,7 @@ class TestCropLabelsAndImage:
         parent_labels = numpy.zeros((30, 30, 30), dtype=numpy.uint8)
 
         k, i, j = numpy.mgrid[-15:15, -15:15, -15:15]
-        parent_labels[k ** 2 + i ** 2 + j ** 2 <= 196] = 1
+        parent_labels[k**2 + i**2 + j**2 <= 196] = 1
 
         parent_object = cellprofiler_core.object.Objects()
 
@@ -142,14 +142,14 @@ class TestCropLabelsAndImage:
         labels = numpy.zeros((30, 30, 30), dtype=numpy.uint8)
 
         k, i, j = numpy.mgrid[-15:15, -15:15, -7:23]
-        labels[k ** 2 + i ** 2 + j ** 2 <= 25] = 1
+        labels[k**2 + i**2 + j**2 <= 25] = 1
 
         k, i, j = numpy.mgrid[-15:15, -15:15, -22:8]
-        labels[k ** 2 + i ** 2 + j ** 2 <= 16] = 2
+        labels[k**2 + i**2 + j**2 <= 16] = 2
 
-        labels[
-            0, 10:20, 10:20
-        ] = 3  # not touching a parent, should not be counted as a child
+        labels[0, 10:20, 10:20] = (
+            3  # not touching a parent, should not be counted as a child
+        )
 
         object = cellprofiler_core.object.Objects()
 
@@ -720,7 +720,7 @@ class TestObjects:
         x = cellprofiler_core.object.Objects()
         ii, jj = numpy.mgrid[0:10, 0:20]
         masks = [
-            (ii - ic) ** 2 + (jj - jc) ** 2 < r ** 2
+            (ii - ic) ** 2 + (jj - jc) ** 2 < r**2
             for ic, jc, r in ((4, 5, 5), (4, 12, 5), (6, 8, 5))
         ]
         i = numpy.hstack([ii[mask] for mask in masks])

@@ -270,8 +270,7 @@ class Filter(_setting.Setting):
             raise ValidationError(str(e), self)
 
     def test_setting_warnings(self, pipeline):
-        """Warn on empty literal token
-        """
+        """Warn on empty literal token"""
         super(Filter, self).test_setting_warnings(pipeline)
         self.__warn_if_blank(self.parse())
 

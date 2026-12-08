@@ -120,7 +120,13 @@ The choices for the threshold strategy are:
 
         self.global_operation = Choice(
             "Thresholding method",
-            [ThresholdOpts.Method.MINIMUM_CROSS_ENTROPY, ThresholdOpts.Method.OTSU, ThresholdOpts.Method.ROBUST_BACKGROUND, ThresholdOpts.Method.MEASUREMENT, ThresholdOpts.Method.MANUAL,],
+            [
+                ThresholdOpts.Method.MINIMUM_CROSS_ENTROPY,
+                ThresholdOpts.Method.OTSU,
+                ThresholdOpts.Method.ROBUST_BACKGROUND,
+                ThresholdOpts.Method.MEASUREMENT,
+                ThresholdOpts.Method.MANUAL,
+            ],
             value=ThresholdOpts.Method.MINIMUM_CROSS_ENTROPY,
             doc="""\
 *(Used only if "{TS_GLOBAL}" is selected for thresholding strategy)*
@@ -260,7 +266,12 @@ There are a number of methods for finding thresholds automatically:
 
         self.local_operation = Choice(
             "Thresholding method",
-            [ThresholdOpts.Method.MINIMUM_CROSS_ENTROPY, ThresholdOpts.Method.OTSU, ThresholdOpts.Method.ROBUST_BACKGROUND, ThresholdOpts.Method.SAUVOLA,],
+            [
+                ThresholdOpts.Method.MINIMUM_CROSS_ENTROPY,
+                ThresholdOpts.Method.OTSU,
+                ThresholdOpts.Method.ROBUST_BACKGROUND,
+                ThresholdOpts.Method.SAUVOLA,
+            ],
             value=ThresholdOpts.Method.MINIMUM_CROSS_ENTROPY,
             doc="""\
 *(Used only if "{TS_ADAPTIVE}" is selected for thresholding strategy)*
@@ -558,9 +569,7 @@ be assigned to the foreground class or the background class.
 
 Discard this fraction of the pixels in the image starting with those of
 the lowest intensity.
-""".format(
-                **{"TM_ROBUST_BACKGROUND": ThresholdOpts.Method.ROBUST_BACKGROUND.value}
-            ),
+""".format(**{"TM_ROBUST_BACKGROUND": ThresholdOpts.Method.ROBUST_BACKGROUND.value}),
         )
 
         self.upper_outlier_fraction = Float(
@@ -573,14 +582,16 @@ the lowest intensity.
 
 Discard this fraction of the pixels in the image starting with those of
 the highest intensity.
-""".format(
-                **{"TM_ROBUST_BACKGROUND": ThresholdOpts.Method.ROBUST_BACKGROUND.value}
-            ),
+""".format(**{"TM_ROBUST_BACKGROUND": ThresholdOpts.Method.ROBUST_BACKGROUND.value}),
         )
 
         self.averaging_method = Choice(
             "Averaging method",
-            [ThresholdOpts.AveragingMethod.MEAN, ThresholdOpts.AveragingMethod.MEDIAN, ThresholdOpts.AveragingMethod.MODE],
+            [
+                ThresholdOpts.AveragingMethod.MEAN,
+                ThresholdOpts.AveragingMethod.MEDIAN,
+                ThresholdOpts.AveragingMethod.MODE,
+            ],
             doc="""\
 *(Used only when customizing the "{TM_ROBUST_BACKGROUND}" method)*
 
@@ -609,7 +620,10 @@ This setting determines how the intensity midpoint is determined.
 
         self.variance_method = Choice(
             "Variance method",
-            [ThresholdOpts.VarianceMethod.STANDARD_DEVIATION, ThresholdOpts.VarianceMethod.MEDIAN_ABSOLUTE_DEVIATION],
+            [
+                ThresholdOpts.VarianceMethod.STANDARD_DEVIATION,
+                ThresholdOpts.VarianceMethod.MEDIAN_ABSOLUTE_DEVIATION,
+            ],
             doc="""\
 *(Used only when customizing the "{TM_ROBUST_BACKGROUND}" method)*
 
@@ -640,9 +654,7 @@ Use a larger number to be more stringent about identifying foreground pixels.
 Use a smaller number to be less stringent. It’s even possible to
 use a negative number if you want the threshold to be lower than the average
 (e.g., for images that are densely covered by foreground).
-""".format(
-                **{"TM_ROBUST_BACKGROUND": ThresholdOpts.Method.ROBUST_BACKGROUND.value}
-            ),
+""".format(**{"TM_ROBUST_BACKGROUND": ThresholdOpts.Method.ROBUST_BACKGROUND.value}),
         )
 
         self.adaptive_window_size = Integer(
@@ -653,9 +665,7 @@ use a negative number if you want the threshold to be lower than the average
 
 Enter the size of the window (in pixels) to be used for the adaptive method.
 Often a good choice is some multiple of the largest expected object size.
-""".format(
-                **{"TS_ADAPTIVE": ThresholdOpts.Scope.ADAPTIVE.value}
-            ),
+""".format(**{"TS_ADAPTIVE": ThresholdOpts.Scope.ADAPTIVE.value}),
         )
         self.log_transform = Binary(
             "Log transform before thresholding?",
@@ -722,7 +732,10 @@ staining.
         if self.threshold_scope == ThresholdOpts.Scope.ADAPTIVE:
             visible_settings += [self.adaptive_window_size]
 
-        if self.threshold_operation in (ThresholdOpts.Method.MINIMUM_CROSS_ENTROPY, ThresholdOpts.Method.OTSU):
+        if self.threshold_operation in (
+            ThresholdOpts.Method.MINIMUM_CROSS_ENTROPY,
+            ThresholdOpts.Method.OTSU,
+        ):
             visible_settings += [self.log_transform]
 
         return visible_settings
@@ -779,10 +792,13 @@ staining.
         )
         dimensions = input_image.dimensions
 
-        self.final_threshold, self.orig_threshold, self.guide_threshold, binary_image, _ = self.get_threshold(
-            input_image,
-            workspace
-        )
+        (
+            self.final_threshold,
+            self.orig_threshold,
+            self.guide_threshold,
+            binary_image,
+            _,
+        ) = self.get_threshold(input_image, workspace)
 
         self.add_threshold_measurements(
             self.get_measurement_objects_name(),
@@ -820,18 +836,20 @@ staining.
         """
         Get manual, measurement or other thresholds
         """
-        # Handle manual and measurement thresholds, which are not supported 
+        # Handle manual and measurement thresholds, which are not supported
         # by cellprofiler_library
         if self.threshold_operation == ThresholdOpts.Method.MANUAL:
             # Thresholds added to class so they are accessible in tests
-            final_threshold, orig_threshold, guide_threshold, binary_image, sigma = threshold(
+            final_threshold, orig_threshold, guide_threshold, binary_image, sigma = (
+                threshold(
                     input_image.pixel_data,
                     mask=input_image.mask,
                     predefined_threshold=self.manual_threshold.value,
-                    threshold_correction_factor=1, # No correction applied
-                    threshold_min=None, # Manual has no min/max fitlering
+                    threshold_correction_factor=1,  # No correction applied
+                    threshold_min=None,  # Manual has no min/max fitlering
                     threshold_max=None,
-                    volumetric=input_image.volumetric, 
+                    volumetric=input_image.volumetric,
+                )
             )
         elif self.threshold_operation == ThresholdOpts.Method.MEASUREMENT:
             predefined_threshold = float(
@@ -839,7 +857,8 @@ staining.
                     self.thresholding_measurement.value
                 )
             )
-            final_threshold, orig_threshold, guide_threshold, binary_image, sigma = threshold(
+            final_threshold, orig_threshold, guide_threshold, binary_image, sigma = (
+                threshold(
                     input_image.pixel_data,
                     mask=input_image.mask,
                     predefined_threshold=predefined_threshold,
@@ -847,22 +866,34 @@ staining.
                     threshold_min=self.threshold_range.min,
                     threshold_max=self.threshold_range.max,
                     smoothing=self.threshold_smoothing_scale.value,
+                )
             )
         else:
             # Convert threshold method for CellProfiler Library
             if self.threshold_scope == ThresholdOpts.Scope.GLOBAL:
-                if self.global_operation.value == ThresholdOpts.Method.OTSU and self.two_class_otsu.value == ThresholdOpts.OtsuMethod.THREE_CLASS:
+                if (
+                    self.global_operation.value == ThresholdOpts.Method.OTSU
+                    and self.two_class_otsu.value
+                    == ThresholdOpts.OtsuMethod.THREE_CLASS
+                ):
                     threshold_method = ThresholdOpts.Method.MULTI_OTSU
                 else:
                     threshold_method = ThresholdOpts.Method(self.global_operation.value)
             elif self.threshold_scope == ThresholdOpts.Scope.ADAPTIVE:
-                if self.local_operation == ThresholdOpts.Method.OTSU and self.two_class_otsu.value == ThresholdOpts.OtsuMethod.THREE_CLASS:
+                if (
+                    self.local_operation == ThresholdOpts.Method.OTSU
+                    and self.two_class_otsu.value
+                    == ThresholdOpts.OtsuMethod.THREE_CLASS
+                ):
                     threshold_method = ThresholdOpts.Method.MULTI_OTSU
                 else:
                     threshold_method = ThresholdOpts.Method(self.local_operation.value)
             else:
-                raise NotImplementedError(f"Threshold scope {self.threshold_scope.value} is not supported.")
-            final_threshold, orig_threshold, guide_threshold, binary_image, sigma = threshold(
+                raise NotImplementedError(
+                    f"Threshold scope {self.threshold_scope.value} is not supported."
+                )
+            final_threshold, orig_threshold, guide_threshold, binary_image, sigma = (
+                threshold(
                     input_image.pixel_data,
                     mask=input_image.mask,
                     threshold_scope=self.threshold_scope.value,
@@ -879,11 +910,12 @@ staining.
                     averaging_method=self.averaging_method.value,
                     variance_method=self.variance_method.value,
                     number_of_deviations=self.number_of_deviations.value,
-                    volumetric=input_image.volumetric,  
+                    volumetric=input_image.volumetric,
+                )
             )
 
         return final_threshold, orig_threshold, guide_threshold, binary_image, sigma
-    
+
     def display(self, workspace, figure):
         dimensions = workspace.display_data.dimensions
 
@@ -934,16 +966,22 @@ staining.
         ave_final_threshold = numpy.mean(numpy.atleast_1d(final_threshold))
         ave_orig_threshold = numpy.mean(numpy.atleast_1d(orig_threshold))
         measurements.add_measurement(
-            "Image", FF_FINAL_THRESHOLD % objname, ave_final_threshold,
+            "Image",
+            FF_FINAL_THRESHOLD % objname,
+            ave_final_threshold,
         )
 
         measurements.add_measurement(
-            "Image", FF_ORIG_THRESHOLD % objname, ave_orig_threshold,
+            "Image",
+            FF_ORIG_THRESHOLD % objname,
+            ave_orig_threshold,
         )
 
         if self.threshold_scope == ThresholdOpts.Scope.ADAPTIVE:
             measurements.add_measurement(
-                "Image", FF_GUIDE_THRESHOLD % objname, guide_threshold,
+                "Image",
+                FF_GUIDE_THRESHOLD % objname,
+                guide_threshold,
             )
 
     def add_fg_bg_measurements(self, objname, measurements, image, binary_image):
@@ -954,7 +992,9 @@ staining.
         wv = centriole.threshold.weighted_variance(data, mask, binary_image)
 
         measurements.add_measurement(
-            "Image", FF_WEIGHTED_VARIANCE % objname, numpy.array([wv], dtype=float),
+            "Image",
+            FF_WEIGHTED_VARIANCE % objname,
+            numpy.array([wv], dtype=float),
         )
 
         entropies = centriole.threshold.sum_of_entropies(data, mask, binary_image)
@@ -970,14 +1010,36 @@ staining.
             object_name = self.y_name.value
 
         measures = [
-            ("Image", FF_FINAL_THRESHOLD % object_name, COLTYPE_FLOAT,),
-            ("Image", FF_ORIG_THRESHOLD % object_name, COLTYPE_FLOAT,),
+            (
+                "Image",
+                FF_FINAL_THRESHOLD % object_name,
+                COLTYPE_FLOAT,
+            ),
+            (
+                "Image",
+                FF_ORIG_THRESHOLD % object_name,
+                COLTYPE_FLOAT,
+            ),
         ]
         if self.threshold_scope == ThresholdOpts.Scope.ADAPTIVE:
-            measures += [("Image", FF_GUIDE_THRESHOLD % object_name, COLTYPE_FLOAT,)]
+            measures += [
+                (
+                    "Image",
+                    FF_GUIDE_THRESHOLD % object_name,
+                    COLTYPE_FLOAT,
+                )
+            ]
         measures += [
-            ("Image", FF_WEIGHTED_VARIANCE % object_name, COLTYPE_FLOAT,),
-            ("Image", FF_SUM_OF_ENTROPIES % object_name, COLTYPE_FLOAT,),
+            (
+                "Image",
+                FF_WEIGHTED_VARIANCE % object_name,
+                COLTYPE_FLOAT,
+            ),
+            (
+                "Image",
+                FF_SUM_OF_ENTROPIES % object_name,
+                COLTYPE_FLOAT,
+            ),
         ]
         return measures
 
@@ -1029,12 +1091,17 @@ staining.
             variable_revision_number = 9
 
         if variable_revision_number == 9:
-            if setting_values[2] in [ThresholdOpts.Method.MANUAL, ThresholdOpts.Method.MEASUREMENT]:
+            if setting_values[2] in [
+                ThresholdOpts.Method.MANUAL,
+                ThresholdOpts.Method.MEASUREMENT,
+            ]:
                 setting_values[3] = setting_values[2]
 
                 setting_values[2] = ThresholdOpts.Scope.GLOBAL
 
-            if setting_values[2] == ThresholdOpts.Scope.ADAPTIVE and setting_values[3] in [
+            if setting_values[2] == ThresholdOpts.Scope.ADAPTIVE and setting_values[
+                3
+            ] in [
                 centriole.threshold.TM_MCT,
                 centriole.threshold.TM_ROBUST_BACKGROUND,
             ]:
@@ -1055,8 +1122,13 @@ staining.
                 setting_values[3] = ThresholdOpts.Method.ROBUST_BACKGROUND
             elif setting_values[3] == "Minimum cross entropy":
                 setting_values[3] = ThresholdOpts.Method.MINIMUM_CROSS_ENTROPY
-            if (setting_values[2] == ThresholdOpts.Scope.GLOBAL and setting_values[3] == ThresholdOpts.Method.OTSU) or (
-                    setting_values[2] == ThresholdOpts.Scope.ADAPTIVE and setting_values[-1] == ThresholdOpts.Method.OTSU):
+            if (
+                setting_values[2] == ThresholdOpts.Scope.GLOBAL
+                and setting_values[3] == ThresholdOpts.Method.OTSU
+            ) or (
+                setting_values[2] == ThresholdOpts.Scope.ADAPTIVE
+                and setting_values[-1] == ThresholdOpts.Method.OTSU
+            ):
                 if setting_values[9] == ThresholdOpts.OtsuMethod.THREE_CLASS:
                     used_log_otsu = True
             variable_revision_number = 11

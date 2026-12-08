@@ -240,9 +240,7 @@ class HDF5Dict(object):
                 self.version = VERSION
                 mgroup = self.hdf5_file.create_group(top_level_group_name)
                 self.top_group = mgroup.create_group(run_group_name)
-                self.indices = (
-                    {}
-                )  # nested indices for data slices, indexed by (object, feature) then by numerical index
+                self.indices = {}  # nested indices for data slices, indexed by (object, feature) then by numerical index
             else:
                 self.version = self.hdf5_file[VERSION][0]
                 self.indices = {}
@@ -313,9 +311,9 @@ class HDF5Dict(object):
                                     break
                             if found_bad_case:
                                 for num_idx, start, stop in src_index_dataset:
-                                    self[
-                                        object_name, feature_name, num_idx
-                                    ] = src_dataset[start:stop]
+                                    self[object_name, feature_name, num_idx] = (
+                                        src_dataset[start:stop]
+                                    )
                             else:
                                 src_off = src_index_dataset[0, 1]
                                 src_stop = src_index_dataset[-1, 2]
@@ -366,9 +364,7 @@ class HDF5Dict(object):
             raise
 
     def __del__(self):
-        LOGGER.debug(
-            "%s, temporary=%s", self.filename, self.is_temporary
-        )
+        LOGGER.debug("%s, temporary=%s", self.filename, self.is_temporary)
         self.close()
 
     def close(self):
@@ -405,12 +401,12 @@ class HDF5Dict(object):
                 self.hdf5_file.close()
                 with open(self.filename, "rb") as f:
                     mem = memoryview(f.read())
-                if 'w' not in self.mode:
+                if "w" not in self.mode:
                     self.hdf5_file = h5py.File(self.filename, mode=self.mode)
                 else:
                     self.hdf5_file = h5py.File(self.filename, mode="a")
 
-                #We need to reopen the old group, not just the old file
+                # We need to reopen the old group, not just the old file
                 mgroup = self.hdf5_file[self.top_level_group_name]
                 run_group_name = sorted(mgroup.keys())[-1]
                 self.top_group = mgroup[run_group_name]
@@ -432,12 +428,12 @@ class HDF5Dict(object):
         return (isinstance(idx, int) or isinstance(idx, numpy.integer)) and idx >= 0
 
     def __getitem__(self, idxs):
-        assert isinstance(
-            idxs, tuple
-        ), "Accessing HDF5_Dict requires a tuple of (object_name, feature_name[, integer])"
-        assert isinstance(idxs[0], str) and isinstance(
-            idxs[1], str
-        ), "First two indices must be of type str."
+        assert isinstance(idxs, tuple), (
+            "Accessing HDF5_Dict requires a tuple of (object_name, feature_name[, integer])"
+        )
+        assert isinstance(idxs[0], str) and isinstance(idxs[1], str), (
+            "First two indices must be of type str."
+        )
 
         object_name, feature_name, num_idx = idxs
         if numpy.isscalar(num_idx):
@@ -484,11 +480,9 @@ class HDF5Dict(object):
             return [
                 None
                 if (
-                    (
-                        isinstance(dest, slice)
-                        and dest.start is not None
-                        and dest.start == dest.stop
-                    )
+                    isinstance(dest, slice)
+                    and dest.start is not None
+                    and dest.start == dest.stop
                 )
                 else dataset[dest]
                 for dest in [
@@ -591,15 +585,15 @@ class HDF5Dict(object):
         )
 
     def __setitem__(self, idxs, vals):
-        assert isinstance(
-            idxs, tuple
-        ), "Assigning to HDF5_Dict requires a tuple of (object_name, feature_name, integer)"
-        assert isinstance(idxs[0], str) and isinstance(
-            idxs[1], str
-        ), "First two indices must be of type str."
-        assert not numpy.isscalar(idxs[2]) or self.__is_positive_int(
-            idxs[2]
-        ), "Third index must be a non-negative integer"
+        assert isinstance(idxs, tuple), (
+            "Assigning to HDF5_Dict requires a tuple of (object_name, feature_name, integer)"
+        )
+        assert isinstance(idxs[0], str) and isinstance(idxs[1], str), (
+            "First two indices must be of type str."
+        )
+        assert not numpy.isscalar(idxs[2]) or self.__is_positive_int(idxs[2]), (
+            "Third index must be a non-negative integer"
+        )
         object_name, feature_name, num_idx = idxs[:3]
 
         if numpy.isscalar(num_idx):
@@ -750,16 +744,16 @@ class HDF5Dict(object):
                 ds_index[slot, :] = row
 
     def __delitem__(self, idxs):
-        assert isinstance(
-            idxs, tuple
-        ), "Accessing HDF5_Dict requires a tuple of (object_name, feature_name, integer)"
-        assert isinstance(idxs[0], str) and isinstance(
-            idxs[1], str
-        ), "First two indices must be of type str."
+        assert isinstance(idxs, tuple), (
+            "Accessing HDF5_Dict requires a tuple of (object_name, feature_name, integer)"
+        )
+        assert isinstance(idxs[0], str) and isinstance(idxs[1], str), (
+            "First two indices must be of type str."
+        )
         if len(idxs) == 3:
-            assert (
-                isinstance(idxs[2], (int, numpy.integer)) and idxs[2] >= 0
-            ), "Third index must be a non-negative integer"
+            assert isinstance(idxs[2], (int, numpy.integer)) and idxs[2] >= 0, (
+                "Third index must be a non-negative integer"
+            )
 
             object_name, feature_name, num_idx = idxs
             feature_exists = self.has_feature(object_name, feature_name)
@@ -1146,7 +1140,7 @@ class HDF5FileList(object):
 
     def add_files_to_filelist(self, urls):
         self.__generation = uuid.uuid4()
-        dt = string_dtype(encoding='utf-8')
+        dt = string_dtype(encoding="utf-8")
         dtm = vlen_dtype(int)
         blank_metadata = numpy.full(5, -1, dtype=int)
         blank_names = ""
@@ -1183,40 +1177,49 @@ class HDF5FileList(object):
                     # To insert another array into that array we need to inject a placeholder then replace it.
                     # Because calling insert with an array tries to insert the elements rather than the entire array.
                     # Massive kudos to anyone who finds a better way to handle this.
-                    marker = 'REPLACE'
-                    inserted = numpy.insert(existing_meta, insertion_indexes, marker).tolist()
-                    inserted = [x if isinstance(x, numpy.ndarray) else blank_metadata for x in inserted]
+                    marker = "REPLACE"
+                    inserted = numpy.insert(
+                        existing_meta, insertion_indexes, marker
+                    ).tolist()
+                    inserted = [
+                        x if isinstance(x, numpy.ndarray) else blank_metadata
+                        for x in inserted
+                    ]
                     metadataset[:] = numpy.array(inserted, dtype=object)
                     # Now we insert the series name fields.
-                    seriesnameset[:] = numpy.insert(existing_names, insertion_indexes, blank_names)
+                    seriesnameset[:] = numpy.insert(
+                        existing_names, insertion_indexes, blank_names
+                    )
                 else:
-                    path_group.create_dataset(FILES,
-                                              data=filenames,
-                                              compression="gzip",
-                                              shuffle=True,
-                                              shape=(len(filenames)),
-                                              dtype=dt,
-                                              chunks=True,
-                                              maxshape=(None,)
-                                              )
-                    md = path_group.create_dataset(METADATA,
-                                                   compression="gzip",
-                                                   shuffle=True,
-                                                   shape=(len(filenames)),
-                                                   dtype=dtm,
-                                                   chunks=True,
-                                                   maxshape=(None,)
-                                                   )
-                    names = path_group.create_dataset(SERIESNAMES,
-                                                   compression="gzip",
-                                                   shuffle=True,
-                                                   shape=(len(filenames)),
-                                                   dtype=dt,
-                                                   chunks=True,
-                                                   maxshape=(None, )
-                                                   )
-                    md[:] = numpy.array([blank_metadata] * len(filenames),
-                                        dtype=object)
+                    path_group.create_dataset(
+                        FILES,
+                        data=filenames,
+                        compression="gzip",
+                        shuffle=True,
+                        shape=(len(filenames)),
+                        dtype=dt,
+                        chunks=True,
+                        maxshape=(None,),
+                    )
+                    md = path_group.create_dataset(
+                        METADATA,
+                        compression="gzip",
+                        shuffle=True,
+                        shape=(len(filenames)),
+                        dtype=dtm,
+                        chunks=True,
+                        maxshape=(None,),
+                    )
+                    names = path_group.create_dataset(
+                        SERIESNAMES,
+                        compression="gzip",
+                        shuffle=True,
+                        shape=(len(filenames)),
+                        dtype=dt,
+                        chunks=True,
+                        maxshape=(None,),
+                    )
+                    md[:] = numpy.array([blank_metadata] * len(filenames), dtype=object)
             self.hdf5_file.flush()
         self.notify()
 
@@ -1245,7 +1248,9 @@ class HDF5FileList(object):
         if path_group_files[data_index] != filename:
             LOGGER.warning(f"Requested metadata for non-existent file {filename}")
             return None
-        return path_group[METADATA][data_index], path_group[SERIESNAMES].asstr()[data_index].split(NAME_SEPARATOR)
+        return path_group[METADATA][data_index], path_group[SERIESNAMES].asstr()[
+            data_index
+        ].split(NAME_SEPARATOR)
 
     def clear_filelist(self):
         self.__generation = uuid.uuid4()
@@ -1264,7 +1269,7 @@ class HDF5FileList(object):
 
     def remove_files_from_filelist(self, urls):
         self.__generation = uuid.uuid4()
-        dt = string_dtype(encoding='utf-8')
+        dt = string_dtype(encoding="utf-8")
         parent = self.get_filelist_group()
         storage_map = collections.defaultdict(list)
         for url in urls:
@@ -1280,7 +1285,9 @@ class HDF5FileList(object):
                     metadataset = path_group[METADATA]
                     seriesnameset = path_group[SERIESNAMES]
                     data_array = dataset.asstr()[:]
-                    indices_to_delete = numpy.argwhere(numpy.isin(data_array, filenames))
+                    indices_to_delete = numpy.argwhere(
+                        numpy.isin(data_array, filenames)
+                    )
                     data_array = numpy.delete(data_array, indices_to_delete)
                     metadata_array = numpy.delete(metadataset[:], indices_to_delete)
                     names_array = numpy.delete(seriesnameset[:], indices_to_delete)
@@ -1323,7 +1330,7 @@ class HDF5FileList(object):
             if head == ROOT:
                 self._temp += node.asstr()[:].tolist()
             else:
-                if head.startswith('file:'):
+                if head.startswith("file:"):
                     head = FILE_SUB.sub(FILE_REPLACE, head)
                 else:
                     head = URL_SUB.sub(URL_REPLACE, head)
@@ -1337,7 +1344,7 @@ class HDF5FileList(object):
             if head == ROOT:
                 self._temp += node.asstr()[:].tolist()
             else:
-                if head.startswith('file:'):
+                if head.startswith("file:"):
                     head = FILE_SUB.sub(FILE_REPLACE, head)
                 else:
                     head = URL_SUB.sub(URL_REPLACE, head)
@@ -1351,13 +1358,17 @@ class HDF5FileList(object):
         self._meta = meta = []
         self._names = names = []
         if group.attrs.get(A_CLASS, None) == CLASS_FILELIST_GROUP:
-            LOGGER.error("Project file is from an older version of "
-                         "CellProfiler, cannot load file list")
+            LOGGER.error(
+                "Project file is from an older version of "
+                "CellProfiler, cannot load file list"
+            )
             # Remove old-format data from cloned HDF5.
             parent = group.parent
             del parent[group.name]
         elif root_url is not None and root_url not in group:
-            LOGGER.warning(f"Requested file list from non-existent directory {root_url}")
+            LOGGER.warning(
+                f"Requested file list from non-existent directory {root_url}"
+            )
         else:
             with self.lock:
                 if root_url is None:
@@ -2130,7 +2141,9 @@ class VStringArray(object):
                 for idx in idx_not_nulls[i:iend]:
                     sbegin = index[idx, 0] - begin
                     send = index[idx, 1] - begin
-                    scat[sbegin:send] = numpy.frombuffer(strings[idx].encode("utf-8"), "S1").copy()
+                    scat[sbegin:send] = numpy.frombuffer(
+                        strings[idx].encode("utf-8"), "S1"
+                    ).copy()
                 self.data[begin:end] = scat
 
     def bisect_left(self, s):

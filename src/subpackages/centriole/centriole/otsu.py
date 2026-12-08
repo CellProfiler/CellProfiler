@@ -6,7 +6,7 @@ from centriole._np_compat import np_Inf, np_NaN
 
 def otsu(data, min_threshold=None, max_threshold=None, bins=256):
     """Compute a threshold using Otsu's method
-    
+
     data           - an array of intensity values between zero and one
     min_threshold  - only consider thresholds above this minimum value
     max_threshold  - only consider thresholds below this maximum value
@@ -72,7 +72,7 @@ def otsu(data, min_threshold=None, max_threshold=None, bins=256):
 
 def entropy(data, bins=256):
     """Compute a threshold using Ray's entropy measurement
-    
+
     data           - an array of intensity values between zero and one
     bins           - we bin the data into this many equally-spaced bins, then pick
                      the bin index that optimizes the metric
@@ -124,13 +124,13 @@ def entropy(data, bins=256):
 
 def otsu3(data, min_threshold=None, max_threshold=None, bins=128):
     """Compute a threshold using a 3-category Otsu-like method
-    
+
     data           - an array of intensity values between zero and one
     min_threshold  - only consider thresholds above this minimum value
     max_threshold  - only consider thresholds below this maximum value
     bins           - we bin the data into this many equally-spaced bins, then pick
                      the bin index that optimizes the metric
-    
+
     We find the maximum weighted variance, breaking the histogram into
     three pieces.
     Returns the lower and upper thresholds
@@ -161,13 +161,13 @@ def otsu3(data, min_threshold=None, max_threshold=None, bins=128):
     # Compute the middles
     #
     cs = data.cumsum()
-    cs2 = (data ** 2).cumsum()
+    cs2 = (data**2).cumsum()
     i, j = np.mgrid[0 : score_low.shape[0], 0 : score_high.shape[0]] * bin_len
     diff = (j - i).astype(float)
     w = diff
     mean = (cs[j] - cs[i]) / diff
     mean2 = (cs2[j] - cs2[i]) / diff
-    score_middle = w * (mean2 - mean ** 2)
+    score_middle = w * (mean2 - mean**2)
     score_middle[i >= j] = np_Inf
     score = (
         score_low[i * bins // len(data)]
@@ -181,11 +181,11 @@ def otsu3(data, min_threshold=None, max_threshold=None, bins=128):
 
 def entropy3(data, bins=128):
     """Compute a threshold using a 3-category Otsu-like method
-    
+
     data           - an array of intensity values between zero and one
     bins           - we bin the data into this many equally-spaced bins, then pick
                      the bin index that optimizes the metric
-    
+
     We find the maximum weighted variance, breaking the histogram into
     three pieces.
     Returns the lower and upper thresholds
@@ -211,13 +211,13 @@ def entropy3(data, bins=128):
     # Compute the middles
     #
     cs = data.cumsum()
-    cs2 = (data ** 2).cumsum()
+    cs2 = (data**2).cumsum()
     i, j = np.mgrid[0 : score_low.shape[0], 0 : score_high.shape[0]] * bin_len
     diff = (j - i).astype(float)
     w = diff / float(len(data))
     mean = (cs[j] - cs[i]) / diff
     mean2 = (cs2[j] - cs2[i]) / diff
-    score_middle = entropy_score(mean2 - mean ** 2 + 1.0 / 512.0, bins, w, False)
+    score_middle = entropy_score(mean2 - mean**2 + 1.0 / 512.0, bins, w, False)
     score_middle[(i >= j) | np.isnan(score_middle)] = np_Inf
     score = score_low[i // bin_len] + score_middle + score_high[j // bin_len]
     best_score = np.min(score)
@@ -226,9 +226,7 @@ def entropy3(data, bins=128):
 
 
 def entropy_score(var, bins, w=None, decimate=True):
-    """Compute entropy scores, given a variance and # of bins
-    
-    """
+    """Compute entropy scores, given a variance and # of bins"""
     if w is None:
         n = len(var)
         w = np.arange(0, n, n // bins) / float(n)
@@ -246,7 +244,7 @@ def weighted_variance(cs, cs2, lo, hi):
     w = (hi - lo) / float(len(cs))
     mean = (cs[hi] - cs[lo]) / (hi - lo)
     mean2 = (cs2[hi] - cs2[lo]) / (hi - lo)
-    return w * (mean2 - mean ** 2)
+    return w * (mean2 - mean**2)
 
 
 def otsu_entropy(cs, cs2, lo, hi):
@@ -255,12 +253,12 @@ def otsu_entropy(cs, cs2, lo, hi):
     w = (hi - lo) / float(len(cs))
     mean = (cs[hi] - cs[lo]) / (hi - lo)
     mean2 = (cs2[hi] - cs2[lo]) / (hi - lo)
-    return w * (np.log(w * (mean2 - mean ** 2) * np.sqrt(2 * np.pi * np.exp(1))))
+    return w * (np.log(w * (mean2 - mean**2) * np.sqrt(2 * np.pi * np.exp(1))))
 
 
 def running_variance(x):
     """Given a vector x, compute the variance for x[0:i]
-    
+
     Thank you http://www.johndcook.com/standard_deviation.html
     S[i] = S[i-1]+(x[i]-mean[i-1])*(x[i]-mean[i])
     var(i) = S[i] / (i-1)

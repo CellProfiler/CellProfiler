@@ -723,7 +723,9 @@ def do_teest(module, channels, expected_tags, expected_metadata, additional=None
     if additional is not None:
         del channels["Additional"]
     pipeline = cellprofiler_core.pipeline.Pipeline()
-    pipeline.set_image_plane_list([ImagePlane(image_file) for image_file in image_files])
+    pipeline.set_image_plane_list(
+        [ImagePlane(image_file) for image_file in image_files]
+    )
     pipeline.set_image_plane_details(None, list(metadata.keys()), module)
     module.set_module_num(1)
     pipeline.add_module(module)
@@ -748,6 +750,7 @@ def do_teest(module, channels, expected_tags, expected_metadata, additional=None
         assert channel_name in channel_descriptors
         channel_type = channel_descriptors[channel_name]
         from cellprofiler_core.constants.image import CT_OBJECTS
+
         for i, (expected_url, metadata) in enumerate(channels[channel_name]):
             image_number = i + 1
             if channel_type == CT_OBJECTS:
@@ -796,9 +799,7 @@ def test_01_all():
     n.assignment_method.value = cellprofiler_core.modules.namesandtypes.ASSIGN_ALL
     n.single_image_provider.value = C0
     data = {C0: [("images/1.jpg", {M0: "1"})]}
-    do_teest(
-        n, data, [cellprofiler_core.constants.measurement.IMAGE_NUMBER], []
-    )
+    do_teest(n, data, [cellprofiler_core.constants.measurement.IMAGE_NUMBER], [])
 
 
 def test_one():
@@ -818,9 +819,7 @@ def test_one():
             ("images/3.jpg", {M0: "k2"}),
         ]
     }
-    do_teest(
-        n, data, [cellprofiler_core.constants.measurement.IMAGE_NUMBER], []
-    )
+    do_teest(n, data, [cellprofiler_core.constants.measurement.IMAGE_NUMBER], [])
 
 
 def test_match_one_same_key():
@@ -1088,7 +1087,9 @@ def test_single_image_by_order():
     n.assignments[1].rule_filter.value = 'file does contain "%s"' % C1
     n.add_single_image()
     si = n.single_images[0]
-    si.image_plane.value = si.image_plane.build(ImagePlane(ImageFile(url_root + "/illum.tif")))
+    si.image_plane.value = si.image_plane.build(
+        ImagePlane(ImageFile(url_root + "/illum.tif"))
+    )
     si.image_name.value = C2
     si.load_as_choice.value = (
         cellprofiler_core.modules.namesandtypes.LOAD_AS_GRAYSCALE_IMAGE
@@ -1135,7 +1136,9 @@ def test_single_image_by_metadata():
     )
     n.add_single_image()
     si = n.single_images[0]
-    si.image_plane.value = si.image_plane.build(ImagePlane(ImageFile(url_root + "/illum.tif")))
+    si.image_plane.value = si.image_plane.build(
+        ImagePlane(ImageFile(url_root + "/illum.tif"))
+    )
     si.image_name.value = C2
     si.load_as_choice.value = (
         cellprofiler_core.modules.namesandtypes.LOAD_AS_GRAYSCALE_IMAGE
@@ -1651,7 +1654,10 @@ def run_workspace(
         load_as_type = d["load_as_type"]
         name = d["name"]
         names.append(name)
-        rescale_method = d.get("rescale_method", cellprofiler_core.modules.namesandtypes.INTENSITY_RESCALING_BY_METADATA)
+        rescale_method = d.get(
+            "rescale_method",
+            cellprofiler_core.modules.namesandtypes.INTENSITY_RESCALING_BY_METADATA,
+        )
         n.add_single_image()
         si = n.single_images[-1]
         si.image_name.value = name
@@ -1908,21 +1914,31 @@ def test_load_objects():
         == target.shape[1]
     )
 
+
 def test_load_objects_3D():
-    path = os.path.realpath(os.path.join(os.path.dirname(__file__), "../data/3d_monolayer_xy1_ch2_labels.tiff"))
-    #target = bioformats.load_image(path, rescale_method=False)
+    path = os.path.realpath(
+        os.path.join(
+            os.path.dirname(__file__), "../data/3d_monolayer_xy1_ch2_labels.tiff"
+        )
+    )
+    # target = bioformats.load_image(path, rescale_method=False)
     target = skimage.io.imread(path)
 
     with open(path, "rb") as fd:
         md5 = hashlib.md5(fd.read()).hexdigest()
     workspace = run_workspace(
-        path, cellprofiler_core.modules.namesandtypes.LOAD_AS_OBJECTS, volume=True, rescale_method=False,
+        path,
+        cellprofiler_core.modules.namesandtypes.LOAD_AS_OBJECTS,
+        volume=True,
+        rescale_method=False,
     )
     o = workspace.object_set.get_objects(OBJECTS_NAME)
     assert isinstance(o, cellprofiler_core.object.Objects)
     areas = o.areas
-    assert o.dimensions == target.ndim, "Object dimension mismatch"                          
-    assert len(areas)==len(numpy.unique(target[target!=0])), "Number of objects changed after loading label matrix" 
+    assert o.dimensions == target.ndim, "Object dimension mismatch"
+    assert len(areas) == len(numpy.unique(target[target != 0])), (
+        "Number of objects changed after loading label matrix"
+    )
 
 
 def test_load_overlapped_objects():
@@ -1963,7 +1979,7 @@ def test_load_rescaled():
         for rescale_method in (
             cellprofiler_core.modules.namesandtypes.INTENSITY_RESCALING_BY_METADATA,
             cellprofiler_core.modules.namesandtypes.INTENSITY_RESCALING_BY_DATATYPE,
-            float(2 ** 17),
+            float(2**17),
         ):
             for load_as in (
                 cellprofiler_core.modules.namesandtypes.LOAD_AS_COLOR_IMAGE,

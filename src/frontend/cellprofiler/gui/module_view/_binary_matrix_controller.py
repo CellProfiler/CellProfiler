@@ -7,8 +7,7 @@ from ..utilities.module_view import edit_control_name
 
 
 class BinaryMatrixController:
-    """A controller for the BinaryMatrix setting
-    """
+    """A controller for the BinaryMatrix setting"""
 
     def __init__(self, module_view, v):
         """Initialize the controller

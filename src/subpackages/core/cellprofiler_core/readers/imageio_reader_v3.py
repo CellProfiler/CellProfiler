@@ -2,15 +2,23 @@ import collections
 import numpy
 import imageio.v3
 
-from ..constants.image import MD_SIZE_S, MD_SIZE_C, MD_SIZE_Z, MD_SIZE_T, MD_SIZE_Y, MD_SIZE_X
+from ..constants.image import (
+    MD_SIZE_S,
+    MD_SIZE_C,
+    MD_SIZE_Z,
+    MD_SIZE_T,
+    MD_SIZE_Y,
+    MD_SIZE_X,
+)
 from ..preferences import config_read_typed
 from ..reader import Reader
 
 
-SUPPORTED_EXTENSIONS = {'.png', '.bmp', '.jpeg', '.jpg', '.gif'}
+SUPPORTED_EXTENSIONS = {".png", ".bmp", ".jpeg", ".jpg", ".gif"}
 # bioformats returns 2 for these, imageiov3 reader returns 3
-SEMI_SUPPORTED_EXTENSIONS = {'.tiff', '.tif', '.ome.tif', '.ome.tiff'}
-SUPPORTED_SCHEMES = {'file', 'http', 'https', 'ftp', 'ftps'}
+SEMI_SUPPORTED_EXTENSIONS = {".tiff", ".tif", ".ome.tif", ".ome.tiff"}
+SUPPORTED_SCHEMES = {"file", "http", "https", "ftp", "ftps"}
+
 
 # TODO - LIS: Very much incomplete, and only (currently) usec for reading the example pipeline
 # for example calling reader.get_length (extract image planes button in Images module) doesn't work
@@ -38,22 +46,23 @@ class ImageIOReaderV3(Reader):
         if self._reader is None or volume != self._volume:
             path = self.file.path
             if volume:
-                self._reader = imageio.v3.imopen(path, 'rv')
+                self._reader = imageio.v3.imopen(path, "rv")
             else:
-                self._reader = imageio.v3.imopen(path, 'ri')
+                self._reader = imageio.v3.imopen(path, "ri")
             self._volume = volume
         return self._reader
 
-    def read(self,
-             wants_metadata_rescale=False,
-             series=None,
-             index=None,
-             c=None,
-             z=None,
-             t=None,
-             xywh=None,
-             channel_names=None,
-             ):
+    def read(
+        self,
+        wants_metadata_rescale=False,
+        series=None,
+        index=None,
+        c=None,
+        z=None,
+        t=None,
+        xywh=None,
+        channel_names=None,
+    ):
         """Read a single plane from the image file.
         :param wants_metadata_rescale: if `True`, return a tuple of image and a
                tuple of (min, max) for range values of image dtype gathered from
@@ -82,29 +91,30 @@ class ImageIOReaderV3(Reader):
             # e.g.: https://imageio.readthedocs.io/en/stable/_autosummary/imageio.plugins.tifffile_v3.TifffilePlugin.metadata.html#imageio.plugins.tifffile_v3.TifffilePlugin.metadata
             meta = reader.metadata(index=series)
             scale = getattr(meta, "MaxSampleValue", None)
-            return data, (0.0, float(2**scale-1)) if scale else None
+            return data, (0.0, float(2**scale - 1)) if scale else None
         return data
 
-    def read_volume(self,
-                    wants_metadata_rescale=False,
-                    series=None,
-                    c=None,
-                    z=None,
-                    t=None,
-                    xywh=None,
-                    channel_names=None,
-                    ):
+    def read_volume(
+        self,
+        wants_metadata_rescale=False,
+        series=None,
+        c=None,
+        z=None,
+        t=None,
+        xywh=None,
+        channel_names=None,
+    ):
         reader = self.get_reader(volume=True)
         if series is None:
             series = 0
         img = reader.read(index=series)
         data = numpy.asarray(img)
         if c is not None and len(data.shape) > 3:
-            data = data[:, :, :,  c, ...]
+            data = data[:, :, :, c, ...]
         if wants_metadata_rescale == True:
             # tiff-specific
             scale = getattr(img.meta, "BitsPerSample", None)
-            return data, (0.0, float(2**scale-1)) if scale else None
+            return data, (0.0, float(2**scale - 1)) if scale else None
         return data
 
     @classmethod
@@ -130,7 +140,9 @@ class ImageIOReaderV3(Reader):
         if image_file.file_extension in SUPPORTED_EXTENSIONS:
             return 2
         if image_file.full_extension in SEMI_SUPPORTED_EXTENSIONS:
-            if config_read_typed(f"Reader.{ImageIOReaderV3.reader_name}.read_tif", bool):
+            if config_read_typed(
+                f"Reader.{ImageIOReaderV3.reader_name}.read_tif", bool
+            ):
                 return 2
             return 3
 
@@ -171,14 +183,16 @@ class ImageIOReaderV3(Reader):
     @staticmethod
     def get_settings():
         return [
-            ('read_tif',
-             "Read TIFF files",
-             """
+            (
+                "read_tif",
+                "Read TIFF files",
+                """
              If enabled, this reader will attempt to read TIFF files.
              Note that this reader cannot properly handle complex, multi-series
              TIFF formats or special compression methods. 
              Only enable this option if you're loading simple TIFF images.
              """,
-             bool,
-             False)
+                bool,
+                False,
+            )
         ]

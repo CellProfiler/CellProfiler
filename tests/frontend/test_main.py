@@ -66,6 +66,7 @@ def test_get_batch_commands_grouped_by_metadata_batch_data(resources, capsys):
 
     assert groups == expected_groups
 
+
 def test_print_groups(resources, capsys):
     batch_file = os.path.join(resources, "batch_data.h5")
 
@@ -82,9 +83,9 @@ def test_print_groups(resources, capsys):
 
         imnr = g[1][0]
         # Assert internal consistency between group metadata and image number
-        assert int(g[0]['ImageNumber']) == imnr
+        assert int(g[0]["ImageNumber"]) == imnr
         # Assert order correctly
-        assert i+1 == imnr
+        assert i + 1 == imnr
 
 
 @pytest.mark.parametrize(
@@ -92,7 +93,11 @@ def test_print_groups(resources, capsys):
     [
         ("linux", {"WAYLAND_DISPLAY": "wayland-0"}, "x11,wayland"),
         ("linux", {"WAYLAND_DISPLAY": "wayland-0", "DISPLAY": ":0"}, "x11,wayland"),
-        ("linux", {"WAYLAND_DISPLAY": "wayland-0", "GDK_BACKEND": "wayland"}, "wayland"),
+        (
+            "linux",
+            {"WAYLAND_DISPLAY": "wayland-0", "GDK_BACKEND": "wayland"},
+            "wayland",
+        ),
         ("linux", {"DISPLAY": ":0"}, None),
         ("linux", {"WAYLAND_DISPLAY": ""}, None),
         ("darwin", {"WAYLAND_DISPLAY": "wayland-0"}, None),

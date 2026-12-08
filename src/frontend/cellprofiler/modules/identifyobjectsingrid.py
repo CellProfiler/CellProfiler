@@ -60,9 +60,7 @@ See also
 ^^^^^^^^
 
 See also **DefineGrid**.
-""".format(
-    **{"HELP_ON_SAVING_OBJECTS": _help.HELP_ON_SAVING_OBJECTS}
-)
+""".format(**{"HELP_ON_SAVING_OBJECTS": _help.HELP_ON_SAVING_OBJECTS})
 
 import numpy
 from centriole.cpmorphology import centers_of_labels
@@ -178,9 +176,7 @@ specified manually)*
 
 Enter the diameter to be used for each grid circle, in pixels.
 {dist}
-""".format(
-                dist=HELP_ON_MEASURING_DISTANCES
-            ),
+""".format(dist=HELP_ON_MEASURING_DISTANCES),
         )
 
         self.guiding_object_name = LabelSubscriber(

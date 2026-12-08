@@ -6,7 +6,7 @@ The **MatchTemplate** module uses `normalized cross-correlation`_ to
 match a template to a single-channel two-or-three dimensional image or
 multi-channel two-dimensional image. The output of the module is an
 image where each pixel corresponds to the `Pearson product-moment
-correlation coefficient`_ between the image and the template. Practically, this 
+correlation coefficient`_ between the image and the template. Practically, this
 allows you to crop a single object of interest (i.e., a cell) and predict where
 other such objects are in the image. Note that this is not rotation invariant, so
 this module will perform best when objects are approximately round or are angled
@@ -23,6 +23,7 @@ YES          NO           NO
 .. _normalized cross-correlation: http://en.wikipedia.org/wiki/Cross-correlation#Normalized_cross-correlation
 .. _Pearson product-moment correlation coefficient: http://en.wikipedia.org/wiki/Pearson_product-moment_correlation_coefficient
 """
+
 import imageio.v2 as imageio
 import skimage.feature
 from cellprofiler_core.image import Image

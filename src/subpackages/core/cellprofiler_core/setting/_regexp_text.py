@@ -5,8 +5,7 @@ from ._validation_error import ValidationError
 
 
 class RegexpText(Setting):
-    """A setting with a regexp button on the side
-    """
+    """A setting with a regexp button on the side"""
 
     GUESS_FILE = "file"
     GUESS_FOLDER = "folder"

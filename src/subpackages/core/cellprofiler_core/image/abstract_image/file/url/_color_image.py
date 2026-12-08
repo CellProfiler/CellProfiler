@@ -7,7 +7,17 @@ class ColorImage(URLImage):
     """Provide a color image, tripling a monochrome plane if needed"""
 
     def __init__(
-        self, name, url, series, index, rescale_range=None, metadata_rescale=False, volume=False, spacing=None, z=None, t=None
+        self,
+        name,
+        url,
+        series,
+        index,
+        rescale_range=None,
+        metadata_rescale=False,
+        volume=False,
+        spacing=None,
+        z=None,
+        t=None,
     ):
         URLImage.__init__(
             self,
@@ -20,7 +30,7 @@ class ColorImage(URLImage):
             volume=volume,
             spacing=spacing,
             z=z,
-            t=t
+            t=t,
         )
 
     def provide_image(self, image_set):

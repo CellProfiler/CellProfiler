@@ -3,8 +3,13 @@ import six.moves
 
 import cellprofiler_core.image
 import cellprofiler_core.measurement
-from cellprofiler_core.constants.measurement import COLTYPE_INTEGER, COLTYPE_FLOAT, NEIGHBORS, R_FIRST_OBJECT_NUMBER, \
-    R_SECOND_OBJECT_NUMBER
+from cellprofiler_core.constants.measurement import (
+    COLTYPE_INTEGER,
+    COLTYPE_FLOAT,
+    NEIGHBORS,
+    R_FIRST_OBJECT_NUMBER,
+    R_SECOND_OBJECT_NUMBER,
+)
 from cellprofiler_core.measurement import RelationshipKey
 
 import cellprofiler.modules.measureobjectneighbors
@@ -12,7 +17,13 @@ import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
 import tests.frontend.modules
-from cellprofiler_library.opts.measureobjectneighbors import DistanceMethod, Measurement, MeasurementScale, M_ALL, D_ALL
+from cellprofiler_library.opts.measureobjectneighbors import (
+    DistanceMethod,
+    Measurement,
+    MeasurementScale,
+    M_ALL,
+    D_ALL,
+)
 
 OBJECTS_NAME = "objectsname"
 NEIGHBORS_NAME = "neighborsname"
@@ -50,7 +61,9 @@ def make_workspace(labels, mode, distance=0, neighbors_labels=None):
 
 
 def test_load_v2():
-    file = tests.frontend.modules.get_test_resources_directory("measureobjectneighbors/v2.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "measureobjectneighbors/v2.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -68,9 +81,7 @@ def test_load_v2():
     )
     assert module.object_name == "glia"
     assert module.neighbors_name == "neurites"
-    assert (
-        module.distance_method == DistanceMethod.EXPAND
-    )
+    assert module.distance_method == DistanceMethod.EXPAND
     assert module.distance == 2
     assert not module.wants_count_image
     assert module.count_image_name == "countimage"
@@ -100,9 +111,7 @@ def test_empty():
         assert column[0] == OBJECTS_NAME
         assert column[1] in features
         assert column[2] == (
-            COLTYPE_INTEGER
-            if column[1].find("Number") != -1
-            else COLTYPE_FLOAT
+            COLTYPE_INTEGER if column[1].find("Number") != -1 else COLTYPE_FLOAT
         )
 
 
@@ -110,9 +119,7 @@ def test_one():
     """Test a labels matrix with a single object"""
     labels = numpy.zeros((10, 10), int)
     labels[3:5, 4:6] = 1
-    workspace, module = make_workspace(
-        labels, DistanceMethod.EXPAND, 5
-    )
+    workspace, module = make_workspace(labels, DistanceMethod.EXPAND, 5)
     module.run(workspace)
     m = workspace.measurements
     neighbors = m.get_current_measurement(
@@ -130,9 +137,7 @@ def test_two_expand():
     labels = numpy.zeros((10, 10), int)
     labels[2, 2] = 1
     labels[8, 7] = 2
-    workspace, module = make_workspace(
-        labels, DistanceMethod.EXPAND, 5
-    )
+    workspace, module = make_workspace(labels, DistanceMethod.EXPAND, 5)
     module.run(workspace)
     assert tuple(module.get_categories(None, OBJECTS_NAME)) == ("Neighbors",)
     assert tuple(module.get_measurements(None, OBJECTS_NAME, "Neighbors")) == tuple(
@@ -192,9 +197,7 @@ def test_two_not_adjacent():
     labels = numpy.zeros((10, 10), int)
     labels[2, 2] = 1
     labels[8, 7] = 2
-    workspace, module = make_workspace(
-        labels, DistanceMethod.ADJACENT, 5
-    )
+    workspace, module = make_workspace(labels, DistanceMethod.ADJACENT, 5)
     module.run(workspace)
     assert tuple(
         module.get_measurement_scales(
@@ -217,9 +220,7 @@ def test_adjacent():
     labels = numpy.zeros((10, 10), int)
     labels[2, 2] = 1
     labels[2, 3] = 2
-    workspace, module = make_workspace(
-        labels, DistanceMethod.ADJACENT, 5
-    )
+    workspace, module = make_workspace(labels, DistanceMethod.ADJACENT, 5)
     module.run(workspace)
     m = workspace.measurements
     neighbors = m.get_current_measurement(
@@ -243,9 +244,7 @@ def test_manual_not_touching():
     labels = numpy.zeros((10, 10), int)
     labels[2, 2] = 1  # Pythagoras triangle 3-4-5
     labels[5, 6] = 2
-    workspace, module = make_workspace(
-        labels, DistanceMethod.WITHIN, 4
-    )
+    workspace, module = make_workspace(labels, DistanceMethod.WITHIN, 4)
     module.run(workspace)
     assert tuple(
         module.get_measurement_scales(
@@ -266,9 +265,7 @@ def test_manual_touching():
     labels = numpy.zeros((10, 10), int)
     labels[2, 2] = 1  # Pythagoras triangle 3-4-5
     labels[5, 6] = 2
-    workspace, module = make_workspace(
-        labels, DistanceMethod.WITHIN, 5
-    )
+    workspace, module = make_workspace(labels, DistanceMethod.WITHIN, 5)
     module.run(workspace)
     m = workspace.measurements
     neighbors = m.get_current_measurement(OBJECTS_NAME, "Neighbors_NumberOfNeighbors_5")
@@ -290,9 +287,7 @@ def test_three():
     labels[2, 2] = 1  # x=3,y=4,5 triangle
     labels[2, 5] = 2
     labels[6, 2] = 3
-    workspace, module = make_workspace(
-        labels, DistanceMethod.WITHIN, 5
-    )
+    workspace, module = make_workspace(labels, DistanceMethod.WITHIN, 5)
     module.run(workspace)
     m = workspace.measurements
     fo = m.get_current_measurement(OBJECTS_NAME, "Neighbors_FirstClosestObjectNumber_5")
@@ -327,9 +322,7 @@ def test_touching_discarded():
     """
     labels = numpy.zeros((10, 10), int)
     labels[2, 3] = 1
-    workspace, module = make_workspace(
-        labels, DistanceMethod.ADJACENT, 5
-    )
+    workspace, module = make_workspace(labels, DistanceMethod.ADJACENT, 5)
     object_set = workspace.object_set
     assert isinstance(object_set, cellprofiler_core.object.ObjectSet)
     objects = object_set.get_objects(OBJECTS_NAME)
@@ -368,9 +361,7 @@ def test_all_discarded():
     Regression test of a follow-on bug to IMG-1012
     """
     labels = numpy.zeros((10, 10), int)
-    workspace, module = make_workspace(
-        labels, DistanceMethod.ADJACENT, 5
-    )
+    workspace, module = make_workspace(labels, DistanceMethod.ADJACENT, 5)
     object_set = workspace.object_set
     assert isinstance(object_set, cellprofiler_core.object.ObjectSet)
     objects = object_set.get_objects(OBJECTS_NAME)
@@ -401,9 +392,7 @@ def test_NeighborCountImage():
     labels[2, 2] = 1  # x=3,y=4,5 triangle
     labels[2, 5] = 2
     labels[6, 2] = 3
-    workspace, module = make_workspace(
-        labels, DistanceMethod.WITHIN, 4
-    )
+    workspace, module = make_workspace(labels, DistanceMethod.WITHIN, 4)
     module.wants_count_image.value = True
     module.count_image_name.value = "my_image"
     module.count_colormap.value = "jet"
@@ -425,9 +414,7 @@ def test_PercentTouchingImage():
     labels[2, 5] = 2
     labels[6, 2] = 3
     labels[7, 2] = 3
-    workspace, module = make_workspace(
-        labels, DistanceMethod.WITHIN, 4
-    )
+    workspace, module = make_workspace(labels, DistanceMethod.WITHIN, 4)
     module.wants_percent_touching_image.value = True
     module.touching_image_name.value = "my_image"
     module.touching_colormap.value = "jet"
@@ -523,7 +510,7 @@ def test_neighbors_zeros():
             )
             module.run(workspace)
             m = workspace.measurements
-            assert isinstance(m,cellprofiler_core.measurement.Measurements)
+            assert isinstance(m, cellprofiler_core.measurement.Measurements)
             for feature in module.all_features:
                 v = m.get_current_measurement(
                     OBJECTS_NAME, module.get_measurement_name(feature)
@@ -545,41 +532,31 @@ def test_one_neighbor():
         )
         module.run(workspace)
         m = workspace.measurements
-        assert isinstance(m,cellprofiler_core.measurement.Measurements)
+        assert isinstance(m, cellprofiler_core.measurement.Measurements)
         v = m.get_current_measurement(
             OBJECTS_NAME,
-            module.get_measurement_name(
-                Measurement.FIRST_CLOSEST_OBJECT_NUMBER
-            ),
+            module.get_measurement_name(Measurement.FIRST_CLOSEST_OBJECT_NUMBER),
         )
         assert len(v) == 1
         assert v[0] == 1
         v = m.get_current_measurement(
             OBJECTS_NAME,
-            module.get_measurement_name(
-                Measurement.SECOND_CLOSEST_OBJECT_NUMBER
-            ),
+            module.get_measurement_name(Measurement.SECOND_CLOSEST_OBJECT_NUMBER),
         )
         assert len(v) == 1
         assert v[0] == 0
         v = m.get_current_measurement(
             OBJECTS_NAME,
-            module.get_measurement_name(
-                Measurement.FIRST_CLOSEST_DISTANCE
-            ),
+            module.get_measurement_name(Measurement.FIRST_CLOSEST_DISTANCE),
         )
         assert len(v) == 1
-        assert round(abs(v[0] - numpy.sqrt(16 ** 2 + 6 ** 2)), 7) == 0
+        assert round(abs(v[0] - numpy.sqrt(16**2 + 6**2)), 7) == 0
         v = m.get_current_measurement(
             OBJECTS_NAME,
-            module.get_measurement_name(
-                Measurement.NUMBER_OF_NEIGHBORS
-            ),
+            module.get_measurement_name(Measurement.NUMBER_OF_NEIGHBORS),
         )
         assert len(v) == 1
-        assert v[0] == (
-            0 if mode == DistanceMethod.ADJACENT else 1
-        )
+        assert v[0] == (0 if mode == DistanceMethod.ADJACENT else 1)
 
 
 def test_two_neighbors():
@@ -599,44 +576,34 @@ def test_two_neighbors():
     )
     module.run(workspace)
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     v = m.get_current_measurement(
         OBJECTS_NAME,
-        module.get_measurement_name(
-            Measurement.FIRST_CLOSEST_OBJECT_NUMBER
-        ),
+        module.get_measurement_name(Measurement.FIRST_CLOSEST_OBJECT_NUMBER),
     )
     assert len(v) == 1
     assert v[0] == 2
     v = m.get_current_measurement(
         OBJECTS_NAME,
-        module.get_measurement_name(
-            Measurement.SECOND_CLOSEST_OBJECT_NUMBER
-        ),
+        module.get_measurement_name(Measurement.SECOND_CLOSEST_OBJECT_NUMBER),
     )
     assert len(v) == 1
     assert v[0] == 1
     v = m.get_current_measurement(
         OBJECTS_NAME,
-        module.get_measurement_name(
-            Measurement.FIRST_CLOSEST_DISTANCE
-        ),
+        module.get_measurement_name(Measurement.FIRST_CLOSEST_DISTANCE),
     )
     assert len(v) == 1
     assert round(abs(v[0] - 3), 7) == 0
     v = m.get_current_measurement(
         OBJECTS_NAME,
-        module.get_measurement_name(
-            Measurement.SECOND_CLOSEST_DISTANCE
-        ),
+        module.get_measurement_name(Measurement.SECOND_CLOSEST_DISTANCE),
     )
     assert len(v) == 1
     assert round(abs(v[0] - 4), 7) == 0
     v = m.get_current_measurement(
         OBJECTS_NAME,
-        module.get_measurement_name(
-            Measurement.ANGLE_BETWEEN_NEIGHBORS
-        ),
+        module.get_measurement_name(Measurement.ANGLE_BETWEEN_NEIGHBORS),
     )
     assert len(v) == 1
     assert round(abs(v[0] - 90), 7) == 0
@@ -659,44 +626,34 @@ def test_different_neighbors_touching():
     )
     module.run(workspace)
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     v = m.get_current_measurement(
         OBJECTS_NAME,
-        module.get_measurement_name(
-            Measurement.FIRST_CLOSEST_OBJECT_NUMBER
-        ),
+        module.get_measurement_name(Measurement.FIRST_CLOSEST_OBJECT_NUMBER),
     )
     assert len(v) == 1
     assert v[0] == 2
     v = m.get_current_measurement(
         OBJECTS_NAME,
-        module.get_measurement_name(
-            Measurement.SECOND_CLOSEST_OBJECT_NUMBER
-        ),
+        module.get_measurement_name(Measurement.SECOND_CLOSEST_OBJECT_NUMBER),
     )
     assert len(v) == 1
     assert v[0] == 1
     v = m.get_current_measurement(
         OBJECTS_NAME,
-        module.get_measurement_name(
-            Measurement.FIRST_CLOSEST_DISTANCE
-        ),
+        module.get_measurement_name(Measurement.FIRST_CLOSEST_DISTANCE),
     )
     assert len(v) == 1
     assert v[0] == 2
     v = m.get_current_measurement(
         OBJECTS_NAME,
-        module.get_measurement_name(
-            Measurement.SECOND_CLOSEST_DISTANCE
-        ),
+        module.get_measurement_name(Measurement.SECOND_CLOSEST_DISTANCE),
     )
     assert len(v) == 1
     assert round(v[0], 7) == round(5 ** (0.5), 7)
     v = m.get_current_measurement(
         OBJECTS_NAME,
-        module.get_measurement_name(
-            Measurement.PERCENT_TOUCHING
-        ),
+        module.get_measurement_name(Measurement.PERCENT_TOUCHING),
     )
     assert len(v) == 1
     assert round(v[0], 7) == 62.5
@@ -719,12 +676,10 @@ def test_relationships():
         ]
     )
 
-    workspace, module = make_workspace(
-        labels, DistanceMethod.WITHIN, 2
-    )
+    workspace, module = make_workspace(labels, DistanceMethod.WITHIN, 2)
     module.run(workspace)
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     k = m.get_relationship_groups()
     assert len(k) == 1
     k = k[0]
@@ -780,12 +735,10 @@ def test_neighbors():
         ]
     )
 
-    workspace, module = make_workspace(
-        labels, DistanceMethod.WITHIN, 2, nlabels
-    )
+    workspace, module = make_workspace(labels, DistanceMethod.WITHIN, 2, nlabels)
     module.run(workspace)
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     k = m.get_relationship_groups()
     assert len(k) == 1
     k = k[0]
@@ -812,9 +765,7 @@ def test_missing_object():
     labels = numpy.zeros((10, 10), int)
     labels[2, 2] = 1
     labels[2, 3] = 3
-    workspace, module = make_workspace(
-        labels, DistanceMethod.ADJACENT, 5
-    )
+    workspace, module = make_workspace(labels, DistanceMethod.ADJACENT, 5)
     module.run(workspace)
     m = workspace.measurements
     neighbors = m.get_current_measurement(
@@ -856,9 +807,7 @@ def test_small_removed():
     m = workspace.measurements
     v = m[
         OBJECTS_NAME,
-        module.get_measurement_name(
-            Measurement.NUMBER_OF_NEIGHBORS
-        ),
+        module.get_measurement_name(Measurement.NUMBER_OF_NEIGHBORS),
         1,
     ]
     assert len(v) == 1
@@ -887,10 +836,8 @@ def test_object_is_missing():
     )
     module.run(workspace)
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
-    ftr = module.get_measurement_name(
-        Measurement.FIRST_CLOSEST_OBJECT_NUMBER
-    )
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
+    ftr = module.get_measurement_name(Measurement.FIRST_CLOSEST_OBJECT_NUMBER)
     values = m[OBJECTS_NAME, ftr]
     assert values[1] == 1
 
@@ -906,9 +853,7 @@ def test_small_removed_same():
     objects_unedited = objects.copy()
     objects_unedited[0:2, 0:2] = 3
 
-    workspace, module = make_workspace(
-        objects, DistanceMethod.EXPAND, distance=1
-    )
+    workspace, module = make_workspace(objects, DistanceMethod.EXPAND, distance=1)
     no = workspace.object_set.get_objects(OBJECTS_NAME)
     no.unedited_segmented = objects_unedited
     no.small_removed_segmented = objects
@@ -916,9 +861,7 @@ def test_small_removed_same():
     m = workspace.measurements
     v = m[
         OBJECTS_NAME,
-        module.get_measurement_name(
-            Measurement.NUMBER_OF_NEIGHBORS
-        ),
+        module.get_measurement_name(Measurement.NUMBER_OF_NEIGHBORS),
         1,
     ]
     assert len(v) == 2

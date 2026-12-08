@@ -1,5 +1,5 @@
-"""Directory for tests of individual modules
-"""
+"""Directory for tests of individual modules"""
+
 import logging
 import base64
 import hashlib
@@ -54,9 +54,7 @@ def example_images_directory():
 
 def get_test_resources_directory(file):
     folder = os.path.dirname(tests.frontend.__file__)
-    return os.path.abspath(
-        os.path.join(folder, "resources/modules", file)
-    )
+    return os.path.abspath(os.path.join(folder, "resources/modules", file))
 
 
 def svn_mirror_url():
@@ -102,9 +100,9 @@ def testimages_url():
 
 class testExampleImagesDirectory:
     def test_got_something(self):
-        assert (
-            example_images_directory()
-        ), "You need to have the example images checked out to run these tests"
+        assert example_images_directory(), (
+            "You need to have the example images checked out to run these tests"
+        )
 
 
 def load_pipeline(test_case, encoded_data):
@@ -174,7 +172,9 @@ def maybe_download_example_image(folders, file_name, shape=None):
         image = (random_state.uniform(size=shape) * 255).astype(np.uint8)
 
         if len(shape) > 2:
-            skimage.io.imsave(local_path, numpy.transpose(image, (2,0,1)), imagej=True)
+            skimage.io.imsave(
+                local_path, numpy.transpose(image, (2, 0, 1)), imagej=True
+            )
         else:
             skimage.io.imsave(local_path, image)
 
@@ -201,7 +201,7 @@ def make_12_bit_image(folder, filename, shape):
         os.makedirs(os.path.dirname(path))
 
     if len(shape) > 2:
-        skimage.io.imsave(path, numpy.transpose(img, (2,0,1)), imagej=True)
+        skimage.io.imsave(path, numpy.transpose(img, (2, 0, 1)), imagej=True)
     else:
         skimage.io.imsave(path, img)
     #
@@ -288,9 +288,7 @@ def maybe_download_sbs():
 
     for filename in ["Channel1ILLUM.mat", "Channel2ILLUM.mat"]:
         pixels = np.ones((20, 30))
-        scipy.io.savemat(
-            os.path.join(path, filename), {"Image": pixels}, format="5"
-        )
+        scipy.io.savemat(os.path.join(path, filename), {"Image": pixels}, format="5")
     return path
 
 

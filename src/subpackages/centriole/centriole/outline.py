@@ -4,7 +4,7 @@ import numpy
 
 def outline(labels):
     """Given a label matrix, return a matrix of the outlines of the labeled objects
-    
+
     If a pixel is not zero and has at least one neighbor with a different
     value, then it is part of the outline.
     """

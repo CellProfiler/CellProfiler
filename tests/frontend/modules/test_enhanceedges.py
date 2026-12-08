@@ -165,7 +165,7 @@ def test_log_manual():
 def test_canny():
     """Test the canny method"""
     i, j = numpy.mgrid[-20:20, -20:20]
-    image = numpy.logical_and(i > j, i ** 2 + j ** 2 < 300).astype(numpy.float32)
+    image = numpy.logical_and(i > j, i**2 + j**2 < 300).astype(numpy.float32)
     numpy.random.seed(0)
     image = image * 0.5 + numpy.random.uniform(size=image.shape) * 0.3
     image = numpy.ascontiguousarray(image, numpy.float32)

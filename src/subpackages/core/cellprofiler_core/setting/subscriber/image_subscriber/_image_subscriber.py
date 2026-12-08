@@ -2,8 +2,7 @@ from .._subscriber import Subscriber
 
 
 class ImageSubscriber(Subscriber):
-    """A setting that provides an image name
-    """
+    """A setting that provides an image name"""
 
     def __init__(
         self,

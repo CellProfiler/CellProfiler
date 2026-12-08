@@ -3,7 +3,7 @@ Opening
 =======
 
 **Opening** is the dilation of the erosion of an image. It’s used to
-remove salt noise (small bright spots) and connect small dark cracks. 
+remove salt noise (small bright spots) and connect small dark cracks.
 See `this tutorial <https://scikit-image.org/docs/dev/auto_examples/applications/plot_morphology.html#opening>`__ for more information.
 
 |
@@ -48,11 +48,9 @@ class Opening(ImageProcessing):
         return __settings__ + [self.structuring_element]
 
     def run(self, workspace):
-        self.function = (
-            lambda image, structuring_element: opening(
-                image,
-                structuring_element=structuring_element,
-            )
+        self.function = lambda image, structuring_element: opening(
+            image,
+            structuring_element=structuring_element,
         )
 
         super(Opening, self).run(workspace)

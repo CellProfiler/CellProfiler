@@ -14,6 +14,7 @@ import cellprofiler_core.preferences
 LOGGER = logging.getLogger(__name__)
 BIOFORMATS_VERSION = "7.3.1"
 
+
 def start_java():
     """Start CellProfiler's JVM via Javabridge
 
@@ -102,7 +103,9 @@ def configure_java_logging():
     try:
         level = java_log_level(logging.root.getEffectiveLevel())
         context = scyjava.jimport("org.slf4j.LoggerFactory").getILoggerFactory()
-        JoranConfigurator = scyjava.jimport("ch.qos.logback.classic.joran.JoranConfigurator")
+        JoranConfigurator = scyjava.jimport(
+            "ch.qos.logback.classic.joran.JoranConfigurator"
+        )
         ByteArrayInputStream = scyjava.jimport("java.io.ByteArrayInputStream")
         configurator = JoranConfigurator()
         configurator.setContext(context)
@@ -116,6 +119,7 @@ def configure_java_logging():
 def stop_java():
     LOGGER.info("Shutting down Java Virtual Machine")
     scyjava.shutdown_jvm()
+
 
 def jimport(package):
     start_java()

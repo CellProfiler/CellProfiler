@@ -14,6 +14,7 @@ from ...constants.worker import NOTIFY_STOP, NOTIFY_RUN
 
 LOGGER = logging.getLogger(__name__)
 
+
 class Boundary:
     """This object serves as the interface between a ZMQ socket passing
     Requests and Replies, and a thread or threads serving those requests.
@@ -160,15 +161,15 @@ class Boundary:
             # socket for handling downward notifications
             selfnotify_socket = self.zmq_context.socket(zmq.SUB)
             selfnotify_socket.connect(
-                cellprofiler_core.utilities.zmq.NOTIFY_SOCKET_ADDR)
+                cellprofiler_core.utilities.zmq.NOTIFY_SOCKET_ADDR
+            )
             selfnotify_socket.setsockopt(zmq.SUBSCRIBE, b"")
 
             # socket where we receive Requests
             request_socket = self.zmq_context.socket(zmq.ROUTER)
             request_socket.setsockopt(zmq.LINGER, 0)
             request_socket.set_hwm(2000)
-            request_port = request_socket.bind_to_random_port(
-                self.zmq_address)
+            request_port = request_socket.bind_to_random_port(self.zmq_address)
             self.request_address = self.zmq_address + (":%d" % request_port)
 
             poller = zmq.Poller()
@@ -261,9 +262,7 @@ class Boundary:
                     # thread so there will be an orderly shutdown.
                     #
                     response_queue = queue.Queue()
-                    request_class_queue.put(
-                        [self, self.NOTIFY_STOP, response_queue]
-                    )
+                    request_class_queue.put([self, self.NOTIFY_STOP, response_queue])
                     thread = response_queue.get()
                     LOGGER.debug("joining on thread from response_queue")
                     if isinstance(thread, threading.Thread):
@@ -277,9 +276,9 @@ class Boundary:
             # Pretty bad - a logic error or something extremely unexpected
             #              We're close to hosed here, better die an ugly death.
             #
-            LOGGER.critical("Unhandled exception in boundary thread.",
-                             exc_info=True)
+            LOGGER.critical("Unhandled exception in boundary thread.", exc_info=True)
             import os
+
             os._exit(-1)
 
     def send_to_boundary_thread(self, msg, arg):

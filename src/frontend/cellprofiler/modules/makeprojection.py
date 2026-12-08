@@ -136,23 +136,27 @@ References
 
 .. _(link): https://doi.org/10.1371/journal.pone.0007497
 """.format(
-            **{
-                "P_AVERAGE": ProjectionType.AVERAGE.value,
-                "P_MAXIMUM": ProjectionType.MAXIMUM.value,
-                "P_MINIMUM": ProjectionType.MINIMUM.value,
-                "P_SUM": ProjectionType.SUM.value,
-                "P_VARIANCE": ProjectionType.VARIANCE.value,
-                "P_POWER": ProjectionType.POWER.value,
-                "P_BRIGHTFIELD": ProjectionType.BRIGHTFIELD.value,
-                "P_MASK": ProjectionType.MASK.value,
-            })
+                **{
+                    "P_AVERAGE": ProjectionType.AVERAGE.value,
+                    "P_MAXIMUM": ProjectionType.MAXIMUM.value,
+                    "P_MINIMUM": ProjectionType.MINIMUM.value,
+                    "P_SUM": ProjectionType.SUM.value,
+                    "P_VARIANCE": ProjectionType.VARIANCE.value,
+                    "P_POWER": ProjectionType.POWER.value,
+                    "P_BRIGHTFIELD": ProjectionType.BRIGHTFIELD.value,
+                    "P_MASK": ProjectionType.MASK.value,
+                }
+            ),
         )
 
         self.projection_image_name = ImageName(
             "Name the output image",
             "ProjectionBlue",
             doc="Enter the name for the projected image.",
-            provided_attributes={"aggregate_image": True, "available_on_last": True,},
+            provided_attributes={
+                "aggregate_image": True,
+                "available_on_last": True,
+            },
         )
         self.frequency = Float(
             "Frequency",
@@ -165,10 +169,11 @@ This setting controls the frequency at which the power is measured. A
 frequency of 2 will respond most strongly to pixels that alternate
 between dark and light in successive z-stack slices. A frequency of N
 will respond most strongly to pixels whose brightness cycles every N
-slices.""".format(**
-        {
-           "P_PROJECTION": ProjectionType.POWER.value,
-        })
+slices.""".format(
+                **{
+                    "P_PROJECTION": ProjectionType.POWER.value,
+                }
+            ),
         )
 
     def settings(self):
@@ -305,7 +310,7 @@ class ImageProvider(AbstractImage):
         frequency = d[ImageProvider.D_FREQUENCY]
         method = d[ImageProvider.D_METHOD]
         library_accumulator = d.get(ImageProvider.D_LIBRARY_STATE, None)
-        
+
         provider = ImageProvider.create(name, method, frequency)
         provider.library_accumulator = library_accumulator
         return provider
@@ -323,31 +328,31 @@ class ImageProvider(AbstractImage):
         self._cached_image = None
         self.library_accumulator = makeprojection(
             self.method,
-            image.pixel_data, 
+            image.pixel_data,
             image.mask,
             self.frequency,
         )
 
     def accumulate_image(self, image):
         self._cached_image = None
-        
+
         pixels = image.pixel_data
         mask = image.mask if image.has_mask else None
-        
+
         self.library_accumulator = self.library_accumulator.accumulate(pixels, mask)
 
     def provide_image(self, image_set):
         """Return the final projected image."""
         if self._cached_image is not None:
             return self._cached_image
-            
+
         pixels, mask = self.library_accumulator.finalize()
-        
+
         if numpy.all(mask):
             self._cached_image = Image(pixels)
         else:
             self._cached_image = Image(pixels, mask=mask)
-            
+
         return self._cached_image
 
     def get_name(self):

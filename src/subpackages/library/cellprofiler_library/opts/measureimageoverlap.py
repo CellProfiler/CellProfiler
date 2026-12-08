@@ -1,9 +1,11 @@
 from enum import Enum
 
+
 # Decimation Method for Earh Mover's Distance
 class DM(Enum):
     KMEANS = "K Means"
     SKELETON = "Skeleton"
+
 
 class Feature(str, Enum):
     F_FACTOR = "Ffactor"
@@ -16,6 +18,7 @@ class Feature(str, Enum):
     RAND_INDEX = "RandIndex"
     ADJUSTED_RAND_INDEX = "AdjustedRandIndex"
     EARTH_MOVERS_DISTANCE = "EarthMoversDistance"
+
 
 ALL_FEATURES = [
     Feature.F_FACTOR,

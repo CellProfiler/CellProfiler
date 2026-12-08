@@ -30,13 +30,16 @@ def test_default_font_renders_annotation(monkeypatch, measurement):
     )
     workspace, module = make_workspace(measurement)
     try:
-        module.saved_image_contents.value = cellprofiler.modules.displaydataonimage.E_IMAGE
+        module.saved_image_contents.value = (
+            cellprofiler.modules.displaydataonimage.E_IMAGE
+        )
         module.text_color.value = "red"
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("always")
             module.run(workspace)
         assert not [
-            warning for warning in caught
+            warning
+            for warning in caught
             if "Glyph" in str(warning.message) and "missing" in str(warning.message)
         ]
         pixels = workspace.image_set.get_image(OUTPUT_IMAGE_NAME).pixel_data
@@ -63,7 +66,9 @@ def test_pipeline_preserves_selected_font(font):
 
 
 def test_load_v4():
-    file = tests.frontend.modules.get_test_resources_directory("displaydataonimage/v4.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "displaydataonimage/v4.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -95,7 +100,9 @@ def test_load_v4():
 
 
 def test_load_v5():
-    file = tests.frontend.modules.get_test_resources_directory("displaydataonimage/v5.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "displaydataonimage/v5.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -134,7 +141,9 @@ def test_load_v5():
 
 @pytest.mark.skip(reason="Outdated pipeline")
 def test_load_v6():
-    file = tests.frontend.modules.get_test_resources_directory("displaydataonimage/v6.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "displaydataonimage/v6.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 

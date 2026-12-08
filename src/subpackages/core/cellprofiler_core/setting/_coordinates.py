@@ -3,8 +3,7 @@ from ._validation_error import ValidationError
 
 
 class Coordinates(Setting):
-    """A setting representing X and Y coordinates on an image
-    """
+    """A setting representing X and Y coordinates on an image"""
 
     def __init__(self, text, value=(0, 0), *args, **kwargs):
         """Initialize an integer range
@@ -14,8 +13,7 @@ class Coordinates(Setting):
         super(Coordinates, self).__init__(text, "%d,%d" % value, *args, **kwargs)
 
     def set_value(self, value):
-        """Convert integer tuples to string
-        """
+        """Convert integer tuples to string"""
         try:
             if len(value) == 2:
                 super(Coordinates, self).set_value("%d,%d" % (value[0], value[1]))

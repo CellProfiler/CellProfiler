@@ -138,7 +138,7 @@ def test_load_v3():
         if combine is not None:
             assert flag.combination_choice == combine
         assert len(measurements) == flag.measurement_count.value
-        for (measurement, (measurement_name, min_value, max_value, rules_file)) in zip(
+        for measurement, (measurement_name, min_value, max_value, rules_file) in zip(
             flag.measurement_settings, measurements
         ):
             assert isinstance(measurement, cellprofiler_core.setting.SettingsGroup)
@@ -311,7 +311,7 @@ def test_positive_image_measurement():
     measurement.maximum_value.value = 0.95
     module.run(workspace)
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     assert MEASUREMENT_NAME in m.get_feature_names("Image")
     assert m.get_current_image_measurement(MEASUREMENT_NAME) == 1
     assert workspace.disposition == DISPOSITION_CONTINUE
@@ -329,7 +329,7 @@ def test_negative_image_measurement():
     measurement.wants_maximum.value = False
     module.run(workspace)
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     assert MEASUREMENT_NAME in m.get_feature_names("Image")
     assert m.get_current_image_measurement(MEASUREMENT_NAME) == 0
 
@@ -356,10 +356,8 @@ def test_no_ave_object_measurement():
             measurement.maximum_value.value = 0.2
         module.run(workspace)
         m = workspace.measurements
-        assert isinstance(m,cellprofiler_core.measurement.Measurements)
-        assert MEASUREMENT_NAME in m.get_feature_names(
-            "Image"
-        )
+        assert isinstance(m, cellprofiler_core.measurement.Measurements)
+        assert MEASUREMENT_NAME in m.get_feature_names("Image")
         assert m.get_current_image_measurement(MEASUREMENT_NAME) == 1
 
 
@@ -385,10 +383,8 @@ def test_positive_ave_object_measurement():
             measurement.maximum_value.value = 0.2
         module.run(workspace)
         m = workspace.measurements
-        assert isinstance(m,cellprofiler_core.measurement.Measurements)
-        assert MEASUREMENT_NAME in m.get_feature_names(
-            "Image"
-        )
+        assert isinstance(m, cellprofiler_core.measurement.Measurements)
+        assert MEASUREMENT_NAME in m.get_feature_names("Image")
         assert m.get_current_image_measurement(MEASUREMENT_NAME) == 1
 
 
@@ -414,10 +410,8 @@ def test_negative_ave_object_measurement():
             measurement.maximum_value.value = 0.3
         module.run(workspace)
         m = workspace.measurements
-        assert isinstance(m,cellprofiler_core.measurement.Measurements)
-        assert MEASUREMENT_NAME in m.get_feature_names(
-            "Image"
-        )
+        assert isinstance(m, cellprofiler_core.measurement.Measurements)
+        assert MEASUREMENT_NAME in m.get_feature_names("Image")
         assert m.get_current_image_measurement(MEASUREMENT_NAME) == 0
 
 
@@ -441,10 +435,8 @@ def test_no_object_measurements():
             measurement.minimum_value.value = 0.15
         module.run(workspace)
         m = workspace.measurements
-        assert isinstance(m,cellprofiler_core.measurement.Measurements)
-        assert MEASUREMENT_NAME in m.get_feature_names(
-            "Image"
-        )
+        assert isinstance(m, cellprofiler_core.measurement.Measurements)
+        assert MEASUREMENT_NAME in m.get_feature_names("Image")
         assert m.get_current_image_measurement(MEASUREMENT_NAME) == 1
 
 
@@ -468,10 +460,8 @@ def test_positive_object_measurement():
             measurement.minimum_value.value = 0.15
         module.run(workspace)
         m = workspace.measurements
-        assert isinstance(m,cellprofiler_core.measurement.Measurements)
-        assert MEASUREMENT_NAME in m.get_feature_names(
-            "Image"
-        )
+        assert isinstance(m, cellprofiler_core.measurement.Measurements)
+        assert MEASUREMENT_NAME in m.get_feature_names("Image")
         assert m.get_current_image_measurement(MEASUREMENT_NAME) == 1
 
 
@@ -495,10 +485,8 @@ def test_negative_object_measurement():
             measurement.minimum_value.value = 0.05
         module.run(workspace)
         m = workspace.measurements
-        assert isinstance(m,cellprofiler_core.measurement.Measurements)
-        assert MEASUREMENT_NAME in m.get_feature_names(
-            "Image"
-        )
+        assert isinstance(m, cellprofiler_core.measurement.Measurements)
+        assert MEASUREMENT_NAME in m.get_feature_names("Image")
         assert m.get_current_image_measurement(MEASUREMENT_NAME) == 0
 
 
@@ -518,10 +506,8 @@ def test_two_measurements_any():
             measurement.maximum_value.value = 0.5
         module.run(workspace)
         m = workspace.measurements
-        assert isinstance(m,cellprofiler_core.measurement.Measurements)
-        assert MEASUREMENT_NAME in m.get_feature_names(
-            "Image"
-        )
+        assert isinstance(m, cellprofiler_core.measurement.Measurements)
+        assert MEASUREMENT_NAME in m.get_feature_names("Image")
         assert m.get_current_image_measurement(MEASUREMENT_NAME) == expected
 
 
@@ -541,10 +527,8 @@ def test_two_measurements_all():
             measurement.maximum_value.value = 0.5
         module.run(workspace)
         m = workspace.measurements
-        assert isinstance(m,cellprofiler_core.measurement.Measurements)
-        assert MEASUREMENT_NAME in m.get_feature_names(
-            "Image"
-        )
+        assert isinstance(m, cellprofiler_core.measurement.Measurements)
+        assert MEASUREMENT_NAME in m.get_feature_names("Image")
         assert m.get_current_image_measurement(MEASUREMENT_NAME) == expected
 
 
@@ -572,18 +556,9 @@ def test_get_measurement_columns():
     assert len(categories) == 2
     assert "Foo" in categories
     assert "Hello" in categories
-    assert (
-        len(
-            module.get_measurements(
-                None, "Image", "Whatever"
-            )
-        )
-        == 0
-    )
+    assert len(module.get_measurements(None, "Image", "Whatever")) == 0
     for category, feature in (("Foo", "Bar"), ("Hello", "World")):
-        features = module.get_measurements(
-            None, "Image", category
-        )
+        features = module.get_measurements(None, "Image", category)
         assert len(features) == 1
         assert features[0] == feature
 
@@ -601,7 +576,7 @@ def test_skip():
     measurement.maximum_value.value = 0.95
     module.run(workspace)
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     assert MEASUREMENT_NAME in m.get_feature_names("Image")
     assert m.get_current_image_measurement(MEASUREMENT_NAME) == 1
     assert workspace.disposition == DISPOSITION_SKIP
@@ -620,7 +595,7 @@ def test_dont_skip():
     measurement.wants_maximum.value = False
     module.run(workspace)
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     assert MEASUREMENT_NAME in m.get_feature_names("Image")
     assert m.get_current_image_measurement(MEASUREMENT_NAME) == 0
     assert workspace.disposition == DISPOSITION_CONTINUE
@@ -657,10 +632,8 @@ def test_filter_by_rule():
             measurement.rules_class.set_value([str(choice)])
             module.run(workspace)
             m = workspace.measurements
-            assert isinstance(m,cellprofiler_core.measurement.Measurements)
-            assert MEASUREMENT_NAME in m.get_feature_names(
-                "Image"
-            )
+            assert isinstance(m, cellprofiler_core.measurement.Measurements)
+            assert MEASUREMENT_NAME in m.get_feature_names("Image")
             assert m.get_current_image_measurement(MEASUREMENT_NAME) == expected
     finally:
         os.remove(rules_path)
@@ -699,16 +672,15 @@ def test_filter_by_3class_rule():
                 measurement.rules_class.set_value(rules_classes)
 
                 m = workspace.measurements
-                assert isinstance(m,cellprofiler_core.measurement.Measurements)
+                assert isinstance(m, cellprofiler_core.measurement.Measurements)
                 module.run(workspace)
-                assert MEASUREMENT_NAME in m.get_feature_names(
-                    "Image"
-                )
+                assert MEASUREMENT_NAME in m.get_feature_names("Image")
                 value = m.get_current_image_measurement(MEASUREMENT_NAME)
                 expected_value = 1 if expected_class in rules_classes else 0
                 assert value == expected_value
     finally:
         os.remove(rules_path)
+
 
 def test_filter_by_fuzzy_rule():
     rules_file_contents = "IF (%s > 2.0, [1.0,-1.0], [-1.0,1.0])\n" % (
@@ -742,10 +714,8 @@ def test_filter_by_fuzzy_rule():
             measurement.allow_fuzzy.value = True
             module.run(workspace)
             m = workspace.measurements
-            assert isinstance(m,cellprofiler_core.measurement.Measurements)
-            assert MEASUREMENT_NAME in m.get_feature_names(
-                "Image"
-            )
+            assert isinstance(m, cellprofiler_core.measurement.Measurements)
+            assert MEASUREMENT_NAME in m.get_feature_names("Image")
             print(m.get_measurement_columns())
             assert m.get_current_image_measurement(MEASUREMENT_NAME) == expected
             measurement.allow_fuzzy.value = False

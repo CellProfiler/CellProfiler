@@ -24,6 +24,7 @@ import cellprofiler_core.object
 from cellprofiler_core.module.image_segmentation import ObjectProcessing
 from cellprofiler_library.modules._shrinktoobjectcenters import shrink_to_object_centers
 
+
 class ShrinkToObjectCenters(ObjectProcessing):
     module_name = "ShrinkToObjectCenters"
 
@@ -43,7 +44,7 @@ class ShrinkToObjectCenters(ObjectProcessing):
         output_small_removed_segmented = None
         if input_objects.has_small_removed_segmented:
             input_small_removed_segmented = input_objects.small_removed_segmented
-        
+
         input_unedited_segmented = None
         output_unedited_segmented = None
         if input_objects.has_unedited_segmented:
@@ -55,11 +56,15 @@ class ShrinkToObjectCenters(ObjectProcessing):
         output_segmented = shrink_to_object_centers(input_segemnted)
 
         if input_small_removed_segmented is not None:
-            output_small_removed_segmented = shrink_to_object_centers(input_small_removed_segmented)
+            output_small_removed_segmented = shrink_to_object_centers(
+                input_small_removed_segmented
+            )
 
         if input_unedited_segmented is not None:
-            output_unedited_segmented = shrink_to_object_centers(input_unedited_segmented)
-        
+            output_unedited_segmented = shrink_to_object_centers(
+                input_unedited_segmented
+            )
+
         #
         # Create output objects
         #
@@ -79,4 +84,3 @@ class ShrinkToObjectCenters(ObjectProcessing):
             workspace.display_data.x_data = input_objects.segmented
             workspace.display_data.y_data = output_objects.segmented
             workspace.display_data.dimensions = input_objects.dimensions
-

@@ -89,9 +89,7 @@ def test_get_measurements_image_skeleton(module, pipeline):
 
     expected_measurements = ["Branches", "Endpoints"]
 
-    measurements = module.get_measurements(
-        pipeline, "Image", "Skeleton"
-    )
+    measurements = module.get_measurements(pipeline, "Image", "Skeleton")
 
     assert measurements == expected_measurements
 
@@ -101,9 +99,7 @@ def test_get_measurements_image_other(module, pipeline):
 
     expected_measurements = []
 
-    measurements = module.get_measurements(
-        pipeline, "Image", "foo"
-    )
+    measurements = module.get_measurements(pipeline, "Image", "foo")
 
     assert measurements == expected_measurements
 

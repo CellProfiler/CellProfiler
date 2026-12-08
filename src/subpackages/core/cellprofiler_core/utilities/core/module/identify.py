@@ -12,7 +12,9 @@ from cellprofiler_core.constants.measurement import (
 )
 from cellprofiler_library.measurements.wrappers import wrap_object_location_measurements
 from cellprofiler_library.measurements.wrappers import wrap_object_count_measurements
-from cellprofiler_core.utilities.core.workspace import add_library_measurements_to_workspace_measurements
+from cellprofiler_core.utilities.core.workspace import (
+    add_library_measurements_to_workspace_measurements,
+)
 
 
 def add_object_location_measurements(
@@ -27,9 +29,12 @@ def add_object_location_measurements(
                    takes the maximum value in the labels matrix which is
                    usually correct.
     """
-    object_location_measurements = wrap_object_location_measurements(object_name, labels, object_count)
-    add_library_measurements_to_workspace_measurements(measurements, object_location_measurements)
-
+    object_location_measurements = wrap_object_location_measurements(
+        object_name, labels, object_count
+    )
+    add_library_measurements_to_workspace_measurements(
+        measurements, object_location_measurements
+    )
 
 
 def add_object_location_measurements_ijv(
@@ -48,20 +53,30 @@ def add_object_location_measurements_ijv(
         center_x = numpy.bincount(ijv[:, 2], ijv[:, 1])[1:] / areas
         center_y = numpy.bincount(ijv[:, 2], ijv[:, 0])[1:] / areas
     measurements.add_measurement(
-        object_name, M_LOCATION_CENTER_X, center_x,
+        object_name,
+        M_LOCATION_CENTER_X,
+        center_x,
     )
     measurements.add_measurement(
-        object_name, M_LOCATION_CENTER_Y, center_y,
+        object_name,
+        M_LOCATION_CENTER_Y,
+        center_y,
     )
     measurements.add_measurement(
-        object_name, M_NUMBER_OBJECT_NUMBER, numpy.arange(1, object_count + 1),
+        object_name,
+        M_NUMBER_OBJECT_NUMBER,
+        numpy.arange(1, object_count + 1),
     )
 
 
 def add_object_count_measurements(measurements, object_name, object_count):
     """Add the # of objects to the measurements"""
-    object_count_measurements = wrap_object_count_measurements(object_name, object_count)
-    add_library_measurements_to_workspace_measurements(measurements, object_count_measurements)
+    object_count_measurements = wrap_object_count_measurements(
+        object_name, object_count
+    )
+    add_library_measurements_to_workspace_measurements(
+        measurements, object_count_measurements
+    )
 
 
 def get_object_measurement_columns(object_name):
@@ -73,8 +88,24 @@ def get_object_measurement_columns(object_name):
     add_object_count_measurements.
     """
     return [
-        (object_name, M_LOCATION_CENTER_X, COLTYPE_FLOAT,),
-        (object_name, M_LOCATION_CENTER_Y, COLTYPE_FLOAT,),
-        (object_name, M_NUMBER_OBJECT_NUMBER, COLTYPE_INTEGER,),
-        (IMAGE, FF_COUNT % object_name, COLTYPE_INTEGER,),
+        (
+            object_name,
+            M_LOCATION_CENTER_X,
+            COLTYPE_FLOAT,
+        ),
+        (
+            object_name,
+            M_LOCATION_CENTER_Y,
+            COLTYPE_FLOAT,
+        ),
+        (
+            object_name,
+            M_NUMBER_OBJECT_NUMBER,
+            COLTYPE_INTEGER,
+        ),
+        (
+            IMAGE,
+            FF_COUNT % object_name,
+            COLTYPE_INTEGER,
+        ),
     ]

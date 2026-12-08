@@ -17,7 +17,7 @@ def dump(pipeline, fp, save_image_plane_details, sanitize=False):
     module_count = len(pipeline.modules(False))
 
     fp.write("CellProfiler Pipeline: http://www.cellprofiler.org\n")
-    fp.write(f"Version:{cellprofiler_core.constants.pipeline.NATIVE_VERSION :d}\n")
+    fp.write(f"Version:{cellprofiler_core.constants.pipeline.NATIVE_VERSION:d}\n")
     fp.write(f"DateRevision:{ver:d}\n")
     fp.write(f"GitHash:{''}\n")
     fp.write(f"ModuleCount:{module_count:d}\n")

@@ -531,9 +531,7 @@ they are within this distance. To determine a suitable pixel distance,
 you can look at the axis increments on each image (shown in pixel units)
 or use the distance measurement tool.
 {}
-""".format(
-                HELP_ON_MEASURING_DISTANCES
-            ),
+""".format(HELP_ON_MEASURING_DISTANCES),
         )
 
         self.model = Choice(
@@ -571,9 +569,7 @@ variance in position that follows a Gaussian distribution.
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
 .. |image1| image:: {PROTIP_RECOMMEND_ICON}
 .. |image2| image:: {PROTIP_RECOMMEND_ICON}
-""".format(
-                **{"M_RANDOM": M_RANDOM, "PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}
-            ),
+""".format(**{"M_RANDOM": M_RANDOM, "PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}),
         )
 
         self.radius_std = Float(
@@ -598,9 +594,7 @@ error times the number of standard deviations that you enter here.
    increase the search area and thereby make the frame-to-frame linkage.
 
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
-""".format(
-                **{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}
-            ),
+""".format(**{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}),
         )
 
         self.radius_limit = FloatRange(
@@ -641,9 +635,7 @@ constrains the search radius to reasonable values.
    large displacement, this value may need to be increased.
 
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
-""".format(
-                **{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}
-            ),
+""".format(**{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}),
         )
 
         self.wants_second_phase = Binary(
@@ -694,9 +686,7 @@ pixels, of the displacement of the object between frames.
    to gaps caused by mis-segmentation.
 
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
-""".format(
-                **{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}
-            ),
+""".format(**{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}),
         )
 
         self.split_cost = Integer(
@@ -730,9 +720,7 @@ is (conceptually) subtracted from the cost of making the split.
    data, the cost can be set to 1 (the minimum value possible)
 
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
-""".format(
-                **{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}
-            ),
+""".format(**{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}),
         )
 
         self.merge_cost = Integer(
@@ -765,9 +753,7 @@ The merge cost is measured in pixels. The merge alternative cost is
    data, the cost can be set to 1 (the minimum value possible)
 
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
-""".format(
-                **{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}
-            ),
+""".format(**{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}),
         )
 
         self.mitosis_cost = Integer(
@@ -796,9 +782,7 @@ Area(daughters) / Area(parent) and Area(parent) / Area(daughters)).
    decrease it to prevent more mitoses candidates from being accepted.
 
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
-""".format(
-                **{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}
-            ),
+""".format(**{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}),
         )
 
         self.mitosis_max_distance = Integer(
@@ -839,9 +823,7 @@ during the second phase.
    fame-to-frame despite optimizing the LAP first-pass settings.
 
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
-""".format(
-                **{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}
-            ),
+""".format(**{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}),
         )
 
         self.max_merge_score = Integer(
@@ -867,9 +849,7 @@ merge score has two components:
    will not be considered for merging.
 
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
-""".format(
-                **{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}
-            ),
+""".format(**{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}),
         )
 
         self.max_split_score = Integer(
@@ -894,9 +874,7 @@ split score has two components:
    will not be considered for splitting.
 
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
-""".format(
-                **{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}
-            ),
+""".format(**{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}),
         )
 
         self.max_frame_distance = Integer(
@@ -923,9 +901,7 @@ find an object in one or more frames.
    object (e.g., if the cell dies or moves off-screen).
 
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
-""".format(
-                **{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}
-            ),
+""".format(**{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}),
         )
 
         self.average_cell_diameter = Float(
@@ -972,9 +948,7 @@ cells (from t+1) rather then classified as missing.
    between the frames.
 
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
-""".format(
-                **{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}
-            ),
+""".format(**{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}),
         )
 
         self.area_weight = Float(
@@ -1013,9 +987,7 @@ Note that if you use lifetime filtering the output images generated by
 generated before filtering is done and not edited afterward.
 
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
-""".format(
-                **{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}
-            ),
+""".format(**{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}),
         )
 
         self.wants_minimum_lifetime = Binary(
@@ -1025,9 +997,7 @@ generated before filtering is done and not edited afterward.
 *(Used only if objects are filtered by lifetime)*
 
 Select "*Yes*" to filter the object on the basis of a minimum number
-of frames.""".format(
-                **{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}
-            ),
+of frames.""".format(**{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}),
         )
 
         self.min_lifetime = Integer(
@@ -1407,24 +1377,24 @@ Enter a name to give the color-coded image of tracked labels.""",
         """Track objects based on following neighbors"""
 
         def calculate_iteration_value(param, initial_value):
-            iteration_default = NeighbourMovementTrackingParameters.parameters_cost_iteration[
-                param
-            ]
-            initial_default = NeighbourMovementTrackingParameters.parameters_cost_initial[
-                param
-            ]
+            iteration_default = (
+                NeighbourMovementTrackingParameters.parameters_cost_iteration[param]
+            )
+            initial_default = (
+                NeighbourMovementTrackingParameters.parameters_cost_initial[param]
+            )
             return float(iteration_default) / initial_default * initial_value
 
         tracker = NeighbourMovementTracking()
-        tracker.parameters_tracking[
-            "avgCellDiameter"
-        ] = self.average_cell_diameter.value
+        tracker.parameters_tracking["avgCellDiameter"] = (
+            self.average_cell_diameter.value
+        )
         tracker.parameters_tracking["max_distance"] = self.pixel_radius.value
 
         tracker.parameters_cost_initial["default_empty_cost"] = self.drop_cost.value
-        tracker.parameters_cost_iteration[
-            "default_empty_cost"
-        ] = calculate_iteration_value("default_empty_cost", self.drop_cost.value)
+        tracker.parameters_cost_iteration["default_empty_cost"] = (
+            calculate_iteration_value("default_empty_cost", self.drop_cost.value)
+        )
 
         tracker.parameters_cost_initial["area_weight"] = self.area_weight.value
         tracker.parameters_cost_iteration["area_weight"] = calculate_iteration_value(
@@ -1690,12 +1660,12 @@ Enter a name to give the color-coded image of tracked labels.""",
         m = workspace.measurements
         assert isinstance(m, Measurements)
         m.add_measurement(self.object_name.value, self.measurement_name(F_AREA), areas)
-        m[
-            self.object_name.value, self.measurement_name(F_LINKING_DISTANCE)
-        ] = linking_distance
-        m[
-            self.object_name.value, self.measurement_name(F_STANDARD_DEVIATION)
-        ] = standard_deviation
+        m[self.object_name.value, self.measurement_name(F_LINKING_DISTANCE)] = (
+            linking_distance
+        )
+        m[self.object_name.value, self.measurement_name(F_STANDARD_DEVIATION)] = (
+            standard_deviation
+        )
         m[self.object_name.value, self.measurement_name(F_MOVEMENT_MODEL)] = model_type
         m[self.object_name.value, self.measurement_name(F_LINK_TYPE)] = link_type
         self.save_kalman_measurements(workspace)
@@ -1922,7 +1892,8 @@ Enter a name to give the color-coded image of tracked labels.""",
         ]
         group_indices, new_object_count, lost_object_count, merge_count, split_count = [
             np.array(
-                [m.get_measurement("Image", feature, i) or 0 for i in image_numbers], int,
+                [m.get_measurement("Image", feature, i) or 0 for i in image_numbers],
+                int,
             )
             for feature in (
                 GROUP_INDEX,
@@ -2507,12 +2478,12 @@ Enter a name to give the color-coded image of tracked labels.""",
                 parent_image_index = int(L[yi, IIDX])
                 parent_object_number = int(L[yi, ONIDX])
                 parent_image_number = image_numbers[parent_image_index]
-                parent_image_numbers[my_image_index][
-                    my_object_index
-                ] = parent_image_number
-                parent_object_numbers[my_image_index][
-                    my_object_index
-                ] = parent_object_number
+                parent_image_numbers[my_image_index][my_object_index] = (
+                    parent_image_number
+                )
+                parent_object_numbers[my_image_index][my_object_index] = (
+                    parent_object_number
+                )
                 relationships.append(
                     (
                         (parent_image_index, parent_object_number),
@@ -2557,12 +2528,12 @@ Enter a name to give the color-coded image of tracked labels.""",
                 parent_object_number = int(P2[p2_idx, ONIDX])
                 b[i + 1] = P2[p2_idx, LIDX]
                 c[b[i + 1]] = i + 1
-                parent_image_numbers[my_image_index][
-                    my_object_index
-                ] = parent_image_number
-                parent_object_numbers[my_image_index][
-                    my_object_index
-                ] = parent_object_number
+                parent_image_numbers[my_image_index][my_object_index] = (
+                    parent_image_number
+                )
+                parent_object_numbers[my_image_index][my_object_index] = (
+                    parent_object_number
+                )
                 relationships.append(
                     (
                         (parent_image_index, parent_object_number),
@@ -2667,12 +2638,12 @@ Enter a name to give the color-coded image of tracked labels.""",
 
                 b[idx + 1] = int(L[mpidx, LIDX])
                 c[b[idx + 1]] = idx + 1
-                parent_image_numbers[my_image_index][
-                    my_object_index
-                ] = parent_image_number
-                parent_object_numbers[my_image_index][
-                    my_object_index
-                ] = parent_object_number
+                parent_image_numbers[my_image_index][my_object_index] = (
+                    parent_image_number
+                )
+                parent_object_numbers[my_image_index][my_object_index] = (
+                    parent_object_number
+                )
                 relationships.append(
                     (
                         (parent_image_index, parent_object_number),
@@ -3185,7 +3156,9 @@ Enter a name to give the color-coded image of tracked labels.""",
             if self.wants_lifetime_filtering.value:
                 if len(labels_to_filter) > 0:
                     this_label = label[index].astype(float)
-                    this_label[np.isin(this_label, np.array(labels_to_filter)).ravel()] = np.nan
+                    this_label[
+                        np.isin(this_label, np.array(labels_to_filter)).ravel()
+                    ] = np.nan
                     label[index] = this_label
         m.add_experiment_measurement(F_EXPT_ORIG_NUMTRACKS, nlabels)
         if self.wants_lifetime_filtering.value:
@@ -3463,9 +3436,9 @@ Enter a name to give the color-coded image of tracked labels.""",
             if any(next_has_link):
                 next_parents = parent_object_number[next_slice]
                 next_object_number = np.arange(counts[i + 1]) + 1
-                child_object_number[
-                    next_parents[next_has_link] - 1
-                ] = next_object_number[next_has_link]
+                child_object_number[next_parents[next_has_link] - 1] = (
+                    next_object_number[next_has_link]
+                )
             has_child = child_object_number != 0
             if np.any(has_child):
                 kid_idx = child_object_number[has_child] - 1
@@ -3559,7 +3532,11 @@ Enter a name to give the color-coded image of tracked labels.""",
                 )
             ]
             result += [
-                (self.object_name.value, self.measurement_name(name), COLTYPE_FLOAT,)
+                (
+                    self.object_name.value,
+                    self.measurement_name(name),
+                    COLTYPE_FLOAT,
+                )
                 for name in list(self.get_kalman_feature_names())
             ]
             if self.wants_second_phase:

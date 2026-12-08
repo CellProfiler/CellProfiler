@@ -18,7 +18,14 @@ def plugin_directory(tmp_path, monkeypatch):
             sys.modules.pop(name, None)
 
 
-@pytest.mark.parametrize("fullname", ["other.plugin", "cellprofiler.modules.plugins", "cellprofiler.modules.plugins.nested.plugin"])
+@pytest.mark.parametrize(
+    "fullname",
+    [
+        "other.plugin",
+        "cellprofiler.modules.plugins",
+        "cellprofiler.modules.plugins.nested.plugin",
+    ],
+)
 def test_ignores_other_namespaces(plugin_directory, fullname):
     (plugin_directory / "plugin.py").write_text("VALUE = 19\n")
     assert _plugin_importer.PluginImporter().find_spec(fullname) is None
@@ -26,7 +33,12 @@ def test_ignores_other_namespaces(plugin_directory, fullname):
 
 def test_missing_directory(monkeypatch):
     monkeypatch.setattr(_plugin_importer, "get_plugin_directory", lambda: None)
-    assert _plugin_importer.PluginImporter().find_spec("cellprofiler.modules.plugins.missing") is None
+    assert (
+        _plugin_importer.PluginImporter().find_spec(
+            "cellprofiler.modules.plugins.missing"
+        )
+        is None
+    )
 
 
 def test_import_relative_and_reload(plugin_directory):
@@ -45,7 +57,14 @@ def test_import_relative_and_reload(plugin_directory):
     assert module.VALUE == 19
 
 
-@pytest.mark.parametrize("source, error", [("raise RuntimeError('plugin error')\n", RuntimeError), ("def invalid(:\n", SyntaxError), ("raise SystemExit(2)\n", SystemExit)])
+@pytest.mark.parametrize(
+    "source, error",
+    [
+        ("raise RuntimeError('plugin error')\n", RuntimeError),
+        ("def invalid(:\n", SyntaxError),
+        ("raise SystemExit(2)\n", SystemExit),
+    ],
+)
 @pytest.mark.parametrize("legacy", [False, True])
 def test_failed_import_cleanup(plugin_directory, source, error, legacy):
     (plugin_directory / "migration_failed.py").write_text(source)

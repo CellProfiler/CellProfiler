@@ -309,9 +309,7 @@ Leave this setting blank if you do not want a prefix.
 This setting lets you choose the folder for the output files. {fcht}
 
 {mht}
-""".format(
-                    fcht=IO_FOLDER_CHOICE_HELP_TEXT, mht=IO_WITH_METADATA_HELP_TEXT
-                ),
+""".format(fcht=IO_FOLDER_CHOICE_HELP_TEXT, mht=IO_WITH_METADATA_HELP_TEXT),
             ),
         )
 
@@ -348,8 +346,7 @@ This setting lets you choose the folder for the output files. {fcht}
         )
 
     def visible_settings(self):
-        """The settings that are visible in the UI
-        """
+        """The settings that are visible in the UI"""
         result = [self.grouping_values]
         for index, dose_value in enumerate(self.dose_values):
             if index > 0:
@@ -562,7 +559,7 @@ This setting lets you choose the folder for the output files. {fcht}
         return numpy.asanyarray(v).dtype.kind not in "OSU"
 
     def validate_module_warnings(self, pipeline):
-        """Warn user re: Test mode """
+        """Warn user re: Test mode"""
         if pipeline.test_mode:
             raise ValidationError(
                 "CalculateStatistics will not produce any output in test mode",
@@ -612,16 +609,16 @@ This setting lets you choose the folder for the output files. {fcht}
 ########################################################
 def z_factors(xcol, ymatr):
     """xcol is (Nobservations,1) column vector of grouping values
-           (in terms of dose curve it may be Dose).
-       ymatr is (Nobservations, Nmeasures) matrix, where rows correspond to
-           observations and columns corresponds to different measures.
+        (in terms of dose curve it may be Dose).
+    ymatr is (Nobservations, Nmeasures) matrix, where rows correspond to
+        observations and columns corresponds to different measures.
 
-       returns v, z, z_one_tailed, OrderedUniqueDoses, OrderedAverageValues
-       z and z_bwtn_mean are (1, Nmeasures) row vectors containing Z'- and
-       between-mean Z'-factors for the corresponding measures.
+    returns v, z, z_one_tailed, OrderedUniqueDoses, OrderedAverageValues
+    z and z_bwtn_mean are (1, Nmeasures) row vectors containing Z'- and
+    between-mean Z'-factors for the corresponding measures.
 
-       When ranges are zero, we set the Z' factors to a very negative
-       value."""
+    When ranges are zero, we set the Z' factors to a very negative
+    value."""
 
     xs, avers, stds = loc_shrink_mean_std(xcol, ymatr)
     # Z' factor is defined by the positive and negative controls, so we take the
@@ -668,11 +665,11 @@ def z_factors(xcol, ymatr):
 
 def v_factors(xcol, ymatr):
     """xcol is (Nobservations,1) column vector of grouping values
-           (in terms of dose curve it may be Dose).
-       ymatr is (Nobservations, Nmeasures) matrix, where rows correspond to
-           observations and columns corresponds to different measures.
+        (in terms of dose curve it may be Dose).
+    ymatr is (Nobservations, Nmeasures) matrix, where rows correspond to
+        observations and columns corresponds to different measures.
 
-        Calculate the V factor = 1-6 * mean standard deviation / range
+     Calculate the V factor = 1-6 * mean standard deviation / range
     """
     xs, avers, stds = loc_shrink_mean_std(xcol, ymatr)
     #
@@ -760,23 +757,23 @@ def loc_vector_labels(x):
 #######################################################
 def calculate_ec50(conc, responses, Logarithmic):
     """EC50 Function to fit a dose-response data to a 4 parameter dose-response
-       curve.
+    curve.
 
-       Inputs: 1. a 1 dimensional array of drug concentrations
-               2. the corresponding m x n array of responses
-       Algorithm: generate a set of initial coefficients including the Hill
-                  coefficient
-                  fit the data to the 4 parameter dose-response curve using
-                  nonlinear least squares
-       Output: a matrix of the 4 parameters
-               results[m,1]=min
-               results[m,2]=max
-               results[m,3]=ec50
-               results[m,4]=Hill coefficient
+    Inputs: 1. a 1 dimensional array of drug concentrations
+            2. the corresponding m x n array of responses
+    Algorithm: generate a set of initial coefficients including the Hill
+               coefficient
+               fit the data to the 4 parameter dose-response curve using
+               nonlinear least squares
+    Output: a matrix of the 4 parameters
+            results[m,1]=min
+            results[m,2]=max
+            results[m,3]=ec50
+            results[m,4]=Hill coefficient
 
-       Original Matlab code Copyright 2004 Carlos Evangelista
-       send comments to CCEvangelista@aol.com
-       """
+    Original Matlab code Copyright 2004 Carlos Evangelista
+    send comments to CCEvangelista@aol.com
+    """
     # If we are using a log-domain set of doses, we have a better chance of
     # fitting a sigmoid to the curve if the concentrations are
     # log-transformed.
@@ -819,11 +816,11 @@ def sigmoid(v, x):
 
 def calc_init_params(x, y):
     """This generates the min, max, x value at the mid-y value, and Hill
-      coefficient. These values are starting points for the sigmoid fitting.
+    coefficient. These values are starting points for the sigmoid fitting.
 
-      x & y are the points to be fit
-      returns minimum, maximum, ec50 and hill coefficient starting points
-      """
+    x & y are the points to be fit
+    returns minimum, maximum, ec50 and hill coefficient starting points
+    """
     min_0 = min(y)
     max_0 = max(y)
 

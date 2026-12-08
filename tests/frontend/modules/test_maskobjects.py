@@ -5,9 +5,24 @@ import cellprofiler_core.image
 import cellprofiler_core.measurement
 import cellprofiler_core.measurement
 import cellprofiler_core.modules
-from cellprofiler_core.constants.measurement import FF_COUNT, COLTYPE_INTEGER, M_LOCATION_CENTER_X, COLTYPE_FLOAT, \
-    M_LOCATION_CENTER_Y, FF_PARENT, M_NUMBER_OBJECT_NUMBER, FF_CHILDREN_COUNT, C_COUNT, C_LOCATION, C_NUMBER, C_PARENT, \
-    C_CHILDREN, FTR_CENTER_X, FTR_CENTER_Y, FTR_OBJECT_NUMBER
+from cellprofiler_core.constants.measurement import (
+    FF_COUNT,
+    COLTYPE_INTEGER,
+    M_LOCATION_CENTER_X,
+    COLTYPE_FLOAT,
+    M_LOCATION_CENTER_Y,
+    FF_PARENT,
+    M_NUMBER_OBJECT_NUMBER,
+    FF_CHILDREN_COUNT,
+    C_COUNT,
+    C_LOCATION,
+    C_NUMBER,
+    C_PARENT,
+    C_CHILDREN,
+    FTR_CENTER_X,
+    FTR_CENTER_Y,
+    FTR_OBJECT_NUMBER,
+)
 
 
 import cellprofiler.modules.maskobjects
@@ -24,7 +39,9 @@ OUTPUT_OUTLINES = "outputoutlines"
 
 
 def test_load_v1():
-    file = tests.frontend.modules.get_test_resources_directory("maskobjects/v1.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "maskobjects/v1.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -89,7 +106,9 @@ def test_load_v1():
 
 
 def test_load_v2():
-    file = tests.frontend.modules.get_test_resources_directory("maskobjects/v2.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "maskobjects/v2.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -116,7 +135,9 @@ def test_load_v2():
 
 
 def test_load_v3():
-    file = tests.frontend.modules.get_test_resources_directory("maskobjects/v3.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "maskobjects/v3.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -251,9 +272,7 @@ def test_measurement_categories():
     categories = module.get_categories(workspace.pipeline, "Foo")
     assert len(categories) == 0
 
-    categories = module.get_categories(
-        workspace.pipeline, "Image"
-    )
+    categories = module.get_categories(workspace.pipeline, "Image")
     assert len(categories) == 1
     assert categories[0] == C_COUNT
 
@@ -280,9 +299,7 @@ def test_measurements():
         cellprofiler.modules.maskobjects.P_MASK,
         numpy.zeros((20, 10), int),
     )
-    ftr_count = (
-        FF_CHILDREN_COUNT % OUTPUT_OBJECTS
-    ).split("_", 1)[1]
+    ftr_count = (FF_CHILDREN_COUNT % OUTPUT_OBJECTS).split("_", 1)[1]
     d = {
         "Foo": {},
         "Image": {
@@ -296,9 +313,7 @@ def test_measurements():
                 FTR_CENTER_Y,
             ],
             C_PARENT: [INPUT_OBJECTS],
-            C_NUMBER: [
-                FTR_OBJECT_NUMBER
-            ],
+            C_NUMBER: [FTR_OBJECT_NUMBER],
         },
         INPUT_OBJECTS: {
             "Foo": [],
@@ -325,10 +340,8 @@ def test_mask_nothing():
     )
     module.run(workspace)
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
-    value = m.get_current_image_measurement(
-        FF_COUNT % OUTPUT_OBJECTS
-    )
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
+    value = m.get_current_image_measurement(FF_COUNT % OUTPUT_OBJECTS)
     assert value == 0
     for object_name, feature in (
         (OUTPUT_OBJECTS, M_LOCATION_CENTER_X),
@@ -364,10 +377,8 @@ def test_mask_with_objects():
     expected_x = numpy.array([4, 4])
     expected_y = numpy.array([5, 14])
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
-    value = m.get_current_image_measurement(
-        FF_COUNT % OUTPUT_OBJECTS
-    )
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
+    value = m.get_current_image_measurement(FF_COUNT % OUTPUT_OBJECTS)
     assert value == 2
 
     for object_name, feature, expected in (
@@ -413,10 +424,8 @@ def test_mask_with_image():
     expected_x = numpy.array([4, 4])
     expected_y = numpy.array([5, 14])
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
-    value = m.get_current_image_measurement(
-        FF_COUNT % OUTPUT_OBJECTS
-    )
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
+    value = m.get_current_image_measurement(FF_COUNT % OUTPUT_OBJECTS)
     assert value == 2
 
     for object_name, feature, expected in (
@@ -464,10 +473,8 @@ def test_mask_renumber():
     expected_x = numpy.array([4, 4])
     expected_y = numpy.array([5, 14])
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
-    value = m.get_current_image_measurement(
-        FF_COUNT % OUTPUT_OBJECTS
-    )
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
+    value = m.get_current_image_measurement(FF_COUNT % OUTPUT_OBJECTS)
     assert value == 2
 
     for object_name, feature, expected in (
@@ -517,10 +524,8 @@ def test_mask_retain():
     expected_x = numpy.array([4, None, 4])
     expected_y = numpy.array([5, None, 14])
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
-    value = m.get_current_image_measurement(
-        FF_COUNT % OUTPUT_OBJECTS
-    )
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
+    value = m.get_current_image_measurement(FF_COUNT % OUTPUT_OBJECTS)
     assert value == 3
 
     for object_name, feature, expected in (

@@ -99,4 +99,11 @@ class ExtensionPredicate(FilterPredicate):
                 return True
 
     def test_valid(self, pipeline, *args):
-        self((FileCollectionDisplay.NODE_FILE, ["/imaging", "test.tif"], None,), *args)
+        self(
+            (
+                FileCollectionDisplay.NODE_FILE,
+                ["/imaging", "test.tif"],
+                None,
+            ),
+            *args,
+        )

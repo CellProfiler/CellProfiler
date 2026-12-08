@@ -2,10 +2,11 @@
 
 """Preferences.py - singleton preferences for CellProfiler
 
-   TO-DO - load the default preferences from somewhere.
-           Create a function to save the preferences.
-           Create a function to populate a handles structure with preferences.
+TO-DO - load the default preferences from somewhere.
+        Create a function to save the preferences.
+        Create a function to populate a handles structure with preferences.
 """
+
 import json
 import logging
 import os
@@ -317,7 +318,7 @@ def preferences_as_dict():
     # Now get the reader settings
     for reader_name, reader_class in ALL_READERS.items():
         config_stem = f"Reader.{reader_name}."
-        enabled_key = config_stem + 'enabled'
+        enabled_key = config_stem + "enabled"
         enabled_val = config_read_typed(enabled_key, bool)
         if enabled_val is not None:
             pref_dict[enabled_key] = enabled_val
@@ -399,8 +400,7 @@ def config_read(key):
 
 
 def config_write(key, value):
-    """Write the given configuration value
-    """
+    """Write the given configuration value"""
     if not __is_headless:
         #
         # Keeps popup box from appearing during testing I hope
@@ -495,10 +495,10 @@ def export_to_json(path):
     assert not __is_headless, "wx Config can't be read in headless mode"
     config_dict = preferences_as_dict()
     # Remove recent file keys, these aren't useful.
-    bad_keys = [key for key in config_dict.keys() if key.startswith('RecentFile')]
+    bad_keys = [key for key in config_dict.keys() if key.startswith("RecentFile")]
     for key in bad_keys:
         del config_dict[key]
-    with open(path, mode='wt') as fd:
+    with open(path, mode="wt") as fd:
         json.dump(config_dict, fd)
         LOGGER.info(f"Wrote config to {path}")
 
@@ -641,8 +641,15 @@ SPP_ALL = [
 ]
 
 # Registry Key Types
-BOOL_KEYS = {SHOW_SAMPLING, TELEMETRY, TELEMETRY_PROMPT, STARTUPBLURB, 
-             CONSERVE_MEMORY, ALWAYS_CONTINUE, WIDGET_INSPECTOR}
+BOOL_KEYS = {
+    SHOW_SAMPLING,
+    TELEMETRY,
+    TELEMETRY_PROMPT,
+    STARTUPBLURB,
+    CONSERVE_MEMORY,
+    ALWAYS_CONTINUE,
+    WIDGET_INSPECTOR,
+}
 INT_KEYS = {SKIPVERSION, OMERO_PORT, MAX_WORKERS, JVM_HEAP_MB}
 FLOAT_KEYS = {TITLE_FONT_SIZE, TABLE_FONT_SIZE, PIXEL_SIZE}
 
@@ -1046,16 +1053,12 @@ __image_directory_listeners = []
 
 
 def add_image_directory_listener(listener):
-    """Add a listener that will be notified when the image directory changes
-
-    """
+    """Add a listener that will be notified when the image directory changes"""
     __image_directory_listeners.append(listener)
 
 
 def remove_image_directory_listener(listener):
-    """Remove a previously-added image directory listener
-
-    """
+    """Remove a previously-added image directory listener"""
     if listener in __image_directory_listeners:
         __image_directory_listeners.remove(listener)
 
@@ -1112,16 +1115,12 @@ __output_directory_listeners = []
 
 
 def add_output_directory_listener(listener):
-    """Add a listener that will be notified when the output directory changes
-
-    """
+    """Add a listener that will be notified when the output directory changes"""
     __output_directory_listeners.append(listener)
 
 
 def remove_output_directory_listener(listener):
-    """Remove a previously-added image directory listener
-
-    """
+    """Remove a previously-added image directory listener"""
     if listener in __output_directory_listeners:
         __output_directory_listeners.remove(listener)
 
@@ -2221,7 +2220,10 @@ def cancel_progress():
     """
     report_progress(None, None, None)
 
+
 __always_continue = None
+
+
 def get_always_continue():
     global __always_continue
     if __always_continue is not None:
@@ -2237,7 +2239,10 @@ def set_always_continue(val, globally=True):
     if globally:
         config_write(ALWAYS_CONTINUE, val)
 
+
 __widget_inspector = None
+
+
 # global_only - only return True if local is set
 # ie ignore config settings
 def get_widget_inspector(global_only=False):

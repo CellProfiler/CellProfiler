@@ -6,7 +6,6 @@ Author: AJ Pretorius
         a.j.pretorius@leeds.ac.uk
 """
 
-
 import os
 import traceback
 
@@ -272,7 +271,7 @@ class ParameterSampleFrame(wx.Frame):
                         self.__settings_scrolled_window, wx.ID_ANY, size=wx.DefaultSize
                     )  # NB: if not set, spin buttons are hidden
                     lower_spin_ctrl.SetDigits(FLOAT_DIGITS_TO_ROUND_TO)
-                    lower_spin_ctrl.SetIncrement(10 ** -FLOAT_DIGITS_TO_ROUND_TO)
+                    lower_spin_ctrl.SetIncrement(10**-FLOAT_DIGITS_TO_ROUND_TO)
                     lower_spin_ctrl.SetRange(FLOAT_LOWER_BOUND, FLOAT_UPPER_BOUND)
                     lower_spin_ctrl.Bind(
                         wx.lib.agw.floatspin.EVT_FLOATSPIN, self.on_lower_float_spin
@@ -282,7 +281,7 @@ class ParameterSampleFrame(wx.Frame):
                         self.__settings_scrolled_window, wx.ID_ANY, size=wx.DefaultSize
                     )  # NB: if not set, spin buttons are hidden
                     upper_spin_ctrl.SetDigits(FLOAT_DIGITS_TO_ROUND_TO)
-                    upper_spin_ctrl.SetIncrement(10 ** -FLOAT_DIGITS_TO_ROUND_TO)
+                    upper_spin_ctrl.SetIncrement(10**-FLOAT_DIGITS_TO_ROUND_TO)
                     upper_spin_ctrl.SetRange(FLOAT_LOWER_BOUND, FLOAT_UPPER_BOUND)
                     upper_spin_ctrl.Bind(
                         wx.lib.agw.floatspin.EVT_FLOATSPIN, self.on_upper_float_spin
@@ -928,7 +927,6 @@ class ParameterSampleFrame(wx.Frame):
                 style=wx.ICON_QUESTION | wx.OK | wx.CANCEL,
             )
             if sample_dialog.ShowModal() == wx.ID_OK:
-
                 save_dialog = wx.FileDialog(
                     event.GetEventObject(),
                     message="Save sampled output",

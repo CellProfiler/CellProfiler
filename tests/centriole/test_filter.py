@@ -190,7 +190,7 @@ class TestLaplacianOfGaussian(unittest.TestCase):
         """The LoG should have its lowest value in the center of the ring"""
         i, j = np.mgrid[-20:21, -20:21].astype(float)
         # A ring of radius 3, more or less
-        image = (np.abs(i ** 2 + j ** 2 - 3) < 2).astype(float)
+        image = (np.abs(i**2 + j**2 - 3) < 2).astype(float)
         result = F.laplacian_of_gaussian(image, None, 9, 3)
         self.assertTrue(
             (np.argmin(result) % 41, int(np.argmin(result) / 41)) == (20, 20)
@@ -494,16 +494,16 @@ class TestEnhanceDarkHoles(unittest.TestCase):
 
         i, j = np.mgrid[-25:26, -25:26].astype(float)
         for r in range(5, 11):
-            image = (np.abs(np.sqrt(i ** 2 + j ** 2) - r) <= 0.5).astype(float)
+            image = (np.abs(np.sqrt(i**2 + j**2) - r) <= 0.5).astype(float)
             eimg = F.enhance_dark_holes(image, r - 1, r)
-            self.assertTrue(np.all(eimg[np.sqrt(i ** 2 + j ** 2) < r - 1] == 1))
-            self.assertTrue(np.all(eimg[np.sqrt(i ** 2 + j ** 2) >= r] == 0))
+            self.assertTrue(np.all(eimg[np.sqrt(i**2 + j**2) < r - 1] == 1))
+            self.assertTrue(np.all(eimg[np.sqrt(i**2 + j**2) >= r] == 0))
 
     def test_01_01_negative(self):
         """See if we miss holes of the wrong size"""
         i, j = np.mgrid[-25:26, -25:26].astype(float)
         for r in range(5, 11):
-            image = (np.abs(np.sqrt(i ** 2 + j ** 2) - r) <= 0.5).astype(float)
+            image = (np.abs(np.sqrt(i**2 + j**2) - r) <= 0.5).astype(float)
             for lo, hi in ((r - 3, r - 2), (r + 1, r + 2)):
                 eimg = F.enhance_dark_holes(image, lo, hi)
                 self.assertTrue(np.all(eimg == 0))
@@ -1073,7 +1073,7 @@ class TestConvexHullTransform(unittest.TestCase):
         # Make an image that monotonically decreases from the center
         #
         i, j = np.mgrid[-50:51, -50:51].astype(float) / 100.0
-        image = 1 - np.sqrt(i ** 2 + j ** 2)
+        image = 1 - np.sqrt(i**2 + j**2)
         expected = image.copy()
         #
         # Riddle it with holes
@@ -1095,7 +1095,7 @@ class TestConvexHullTransform(unittest.TestCase):
         # Make an image that monotonically decreases from the center
         #
         i, j = np.mgrid[-50:51, -50:51].astype(float) / 100.0
-        image = 1 - np.sqrt(i ** 2 + j ** 2)
+        image = 1 - np.sqrt(i**2 + j**2)
         #
         # Riddle it with holes
         #

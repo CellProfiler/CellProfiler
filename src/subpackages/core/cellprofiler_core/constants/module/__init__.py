@@ -217,9 +217,7 @@ pixel diameter with various structuring elements.
 |StrelImage|
 
 .. |StrelImage| image:: {StrelImage}
-""".format(
-    **{"StrelImage": StrelImage}
-)
+""".format(**{"StrelImage": StrelImage})
 PROTIP_RECOMMEND_ICON = image_resource("thumb-up.png")
 PROTIP_AVOID_ICON = image_resource("thumb-down.png")
 TECH_NOTE_ICON = image_resource("gear.png")

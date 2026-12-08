@@ -1,6 +1,5 @@
 # coding=utf-8
-"""plateviewer.py - a user interface to view the image files for a plate
-"""
+"""plateviewer.py - a user interface to view the image files for a plate"""
 
 import multiprocessing
 import threading
@@ -211,9 +210,7 @@ class PlateViewer(object):
         self.channel_grid.SetColLabelValue(3, "Alpha")
         self.channel_grid.SetDefaultEditor(wx.grid.GridCellNumberEditor())
         self.channel_grid.SetDefaultRenderer(wx.grid.GridCellNumberRenderer())
-        control_sizer.Add(
-            self.channel_grid, 0, wx.ALIGN_TOP | wx.ALL | wx.EXPAND, 5
-        )
+        control_sizer.Add(self.channel_grid, 0, wx.ALIGN_TOP | wx.ALL | wx.EXPAND, 5)
         self.figure = matplotlib.figure.Figure()
         self.axes = self.figure.add_axes((0.05, 0.05, 0.9, 0.9))
         self.subcanvaspanel = wx.Panel(self.canvas_panel)
@@ -545,6 +542,7 @@ class PlateViewer(object):
                         else:
                             from cellprofiler_core.reader import get_image_reader
                             from cellprofiler_core.pipeline import ImageFile
+
                             reader = get_image_reader(ImageFile(url))
                             img = reader.read()
                         with self.image_dict_lock:
@@ -583,7 +581,10 @@ class PlateViewer(object):
                 site_name = self.site_grid.GetRowLabelValue(i)
                 site_dict[site_name] = numpy.array(
                     # "or 1" because it might return an empty string for no value
-                    [float(self.site_grid.GetCellValue(i, j) or 1) - 1 for j in range(2)]
+                    [
+                        float(self.site_grid.GetCellValue(i, j) or 1) - 1
+                        for j in range(2)
+                    ]
                 )[::-1]
                 tile_dims = [
                     max(i0, i1) for i0, i1 in zip(site_dict[site_name], tile_dims)

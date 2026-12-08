@@ -16,7 +16,7 @@ import cellprofiler.gui.utilities.icon
 import cellprofiler.modules
 
 MENU_HELP = {
-    #TODO: disabled until CellProfiler/CellProfiler#4684 is resolved
+    # TODO: disabled until CellProfiler/CellProfiler#4684 is resolved
     # "Accessing Images From OMERO": cellprofiler.gui.help.content.read_content(
     #     "other_omero.rst"
     # ),
@@ -142,9 +142,7 @@ class Search(wx.Frame):
     <header></header>Could not find "{search_text}" in CellProfiler's help documentation
 </body>
 </html>
-        """.format(
-                    **{"search_text": search_text}
-                )
+        """.format(**{"search_text": search_text})
 
                 results_view.SetPage(no_results_message)
             else:
@@ -307,9 +305,7 @@ def search_module_help(text):
     <ul></ul>
 </body>
 </html>
-""".format(
-        **{"count": count, "es": "" if count == 1 else "es"}
-    )
+""".format(**{"count": count, "es": "" if count == 1 else "es"})
 
     body = "<br>"
 

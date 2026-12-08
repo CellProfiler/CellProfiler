@@ -48,9 +48,9 @@ class Request(Communicable):
         """send a reply to a request.  If please_reply is True, wait for and
         return a reply to the reply.  Note that that reply should be treated
         like a Request object, i.e., it should be replied to."""
-        assert isinstance(
-            reply_obj, Reply
-        ), "send_reply() called with something other than a Reply object!"
+        assert isinstance(reply_obj, Reply), (
+            "send_reply() called with something other than a Reply object!"
+        )
         if self._boundary is None:
             return Communicable.reply(self, reply_obj, please_reply)
         else:

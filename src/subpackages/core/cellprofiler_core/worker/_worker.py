@@ -36,12 +36,18 @@ from ..reader import fill_readers
 
 LOGGER = logging.getLogger(__name__)
 
+
 class Worker:
-    """An analysis worker processing work at a given address
+    """An analysis worker processing work at a given address"""
 
-    """
-
-    def __init__(self, context: zmq.Context, analysis_id, work_request_address, keepalive_address, with_stop_run_loop=True):
+    def __init__(
+        self,
+        context: zmq.Context,
+        analysis_id,
+        work_request_address,
+        keepalive_address,
+        with_stop_run_loop=True,
+    ):
 
         self.context = context
         self.work_request_address = work_request_address
@@ -53,7 +59,7 @@ class Worker:
         self.preferences = None
         self.initial_measurements = None
 
-        #TODO: disabled until CellProfiler/CellProfiler#4684 is resolved
+        # TODO: disabled until CellProfiler/CellProfiler#4684 is resolved
         # from ..bioformats.formatreader import set_omero_login_hook
         # set_omero_login_hook(self.omero_login_handler)
 
@@ -82,9 +88,7 @@ class Worker:
         self.work_socket.close()
 
     class AnalysisWorkerThreadObject(object):
-        """Provide the scope needed by the analysis worker thread
-
-        """
+        """Provide the scope needed by the analysis worker thread"""
 
         def __init__(self, worker):
             self.worker = worker
@@ -102,6 +106,7 @@ class Worker:
 
     def exit_thread(self):
         from cellprofiler_core.constants.reader import ALL_READERS
+
         for reader in ALL_READERS.values():
             reader.clear_cached_readers()
 
@@ -300,7 +305,9 @@ class Worker:
                         )
                         del last_workspace
                     else:
-                        LOGGER.error("No workspace from last image set, cannot run post group")
+                        LOGGER.error(
+                            "No workspace from last image set, cannot run post group"
+                        )
 
             # send measurements back to server
             req = MeasurementsReport(
@@ -313,7 +320,9 @@ class Worker:
                     rep = self.send(req, timeout=4000)
                     break
                 except PollTimeoutException:
-                    LOGGER.debug(f"Worker timeout on sending MeasurementsReport; reconstructing socket and retry for job {str(job.image_set_numbers)}")
+                    LOGGER.debug(
+                        f"Worker timeout on sending MeasurementsReport; reconstructing socket and retry for job {str(job.image_set_numbers)}"
+                    )
                     self.work_socket.close(linger=0)
                     self.work_socket = self.context.socket(zmq.REQ)
                     self.work_socket.set_hwm(2000)
@@ -352,9 +361,7 @@ class Worker:
         return rep.result
 
     def cancel_handler(self):
-        """Handle a cancel request by sending AnalysisCancelRequest
-
-        """
+        """Handle a cancel request by sending AnalysisCancelRequest"""
         self.send(AnalysisCancel(self.current_analysis_id))
 
     def display_handler(self, module, display_data, image_set_number):
@@ -376,7 +383,7 @@ class Worker:
         )
         rep = self.send(req)
 
-    #TODO: disabled until CellProfiler/CellProfiler#4684 is resolved
+    # TODO: disabled until CellProfiler/CellProfiler#4684 is resolved
     # def omero_login_handler(self):
     #     """Handle requests for an Omero login"""
     #     from cellprofiler_core.bioformats.formatreader import use_omero_credentials
@@ -433,7 +440,9 @@ class Worker:
                             "response from %s" % str(req)
                         )
                     else:
-                        LOGGER.error("Unexpected message on keepalive: " + notify_msg.decode())
+                        LOGGER.error(
+                            "Unexpected message on keepalive: " + notify_msg.decode()
+                        )
                 elif socket == work_socket:
                     response = req.recv(work_socket)
         if isinstance(response, (UpstreamExit, ServerExited)):
@@ -506,7 +515,8 @@ class Worker:
                     def pc(port):
                         print("GOT PORT ", port)
                         debug_reply[0] = self.send(
-                            DebugWaiting(self.current_analysis_id, port), report_socket,
+                            DebugWaiting(self.current_analysis_id, port),
+                            report_socket,
                         )
 
                     print("HASH", reply.verification_hash)

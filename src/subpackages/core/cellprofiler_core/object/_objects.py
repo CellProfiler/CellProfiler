@@ -10,8 +10,12 @@ from cellprofiler_library.functions.segmentation import convert_ijv_to_sparse
 from cellprofiler_library.functions.segmentation import make_rgb_outlines
 from cellprofiler_library.functions.segmentation import find_ijv_overlaps
 from cellprofiler_library.functions.segmentation import center_of_labels_mass
-from cellprofiler_library.functions.segmentation import histogram_from_labels as _histogram_from_labels
-from cellprofiler_library.functions.segmentation import relate_histogram as _relate_histogram
+from cellprofiler_library.functions.segmentation import (
+    histogram_from_labels as _histogram_from_labels,
+)
+from cellprofiler_library.functions.segmentation import (
+    relate_histogram as _relate_histogram,
+)
 from cellprofiler_library.functions.segmentation import relate_labels as _relate_labels
 
 from ._segmentation import Segmentation
@@ -106,15 +110,15 @@ class Objects:
 
     @staticmethod
     def __segmentation_to_labels(segmentation):
-        assert isinstance(
-            segmentation, Segmentation
-        ), "Operation failed because objects were not initialized"
+        assert isinstance(segmentation, Segmentation), (
+            "Operation failed because objects were not initialized"
+        )
 
         dense, indices = segmentation.get_dense()
 
-        assert (
-            len(dense) == 1
-        ), "Operation failed because objects overlapped. Please try with non-overlapping objects"
+        assert len(dense) == 1, (
+            "Operation failed because objects overlapped. Please try with non-overlapping objects"
+        )
 
         if dense.shape[3] == 1:
             return dense.reshape(dense.shape[-2:])
@@ -156,11 +160,11 @@ class Objects:
         return convert_sparse_to_ijv(sparse, validate=False)
 
     ijv = property(get_ijv, set_ijv)
-    
+
     def get_dense(self):
         dense, _ = self.__segmented.get_dense()
         return dense
-    
+
     def set_dense(self, dense):
         self.__segmented = Segmentation(dense=dense)
 
@@ -251,9 +255,7 @@ class Objects:
 
     @property
     def has_parent_image(self):
-        """True if the objects were derived from a parent image
-
-        """
+        """True if the objects were derived from a parent image"""
         return self.__parent_image is not None
 
     def crop_image_similarly(self, image):

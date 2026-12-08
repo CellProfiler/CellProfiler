@@ -138,7 +138,7 @@ You would use “%(O_ROW)s” to label these because the ordering is by row and 
         row_text_indexes = [
             x % 26
             for x in reversed(
-                [int(row_index / (26 ** i)) for i in range(self.row_digits)]
+                [int(row_index / (26**i)) for i in range(self.row_digits)]
             )
         ]
 

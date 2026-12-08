@@ -66,7 +66,7 @@ class TestOtsu(unittest.TestCase):
 
     def test_05_threshold_of_flat(self):
         """Test Otsu with a threshold and all input values the same
-        
+
         This is a regression test of an apparent bug where the Otsu
         of an all-zero image has a threshold of zero even though
         the min_threshold was .1

@@ -160,9 +160,7 @@ class Figure(wx.Frame):
         self.many_plots = False
         self.remove_menu = []
         self.figure = matplotlib.pyplot.Figure(constrained_layout=True)
-        self.figure.get_layout_engine().set(
-            w_pad=0.1, h_pad=0.05, wspace=0, hspace=0
-        )
+        self.figure.get_layout_engine().set(w_pad=0.1, h_pad=0.05, wspace=0, hspace=0)
         self.panel = matplotlib.backends.backend_wxagg.FigureCanvasWxAgg(
             self, -1, self.figure
         )
@@ -266,9 +264,9 @@ class Figure(wx.Frame):
         if hasattr(self, "subplots"):
             self.subplots[:, :] = None
         # Remove the subplot menus
-        for (x, y) in self.subplot_menus:
+        for x, y in self.subplot_menus:
             self.menu_subplots.Remove(self.subplot_menus[(x, y)])
-        for (x, y) in self.event_bindings:
+        for x, y in self.event_bindings:
             [self.figure.canvas.mpl_disconnect(b) for b in self.event_bindings[(x, y)]]
         self.subplot_menus = {}
         self.subplot_params = {}
@@ -403,7 +401,6 @@ class Figure(wx.Frame):
             self.on_measure_length(event)
         elif self.mouse_mode == MODE_MEASURE_LENGTH:
             self.mouse_mode = MODE_NONE
-
 
     def on_measure_length(self, event):
         """Measure length menu item selected."""
@@ -767,7 +764,9 @@ class Figure(wx.Frame):
             if self.__gridspec:
                 # Add the plot to a premade subplot layout
                 plot = self.figure.add_subplot(
-                    self.__gridspec[y, x], sharex=sharex, sharey=sharey,
+                    self.__gridspec[y, x],
+                    sharex=sharex,
+                    sharey=sharey,
                 )
             else:
                 rows, cols = self.subplots.shape
@@ -792,7 +791,9 @@ class Figure(wx.Frame):
         else:
             fontsize = get_title_font_size()
         self.subplot(x, y).set_title(
-            textwrap.fill(title, 30 if fontsize > 10 else 50), fontname=fontname, fontsize=fontsize,
+            textwrap.fill(title, 30 if fontsize > 10 else 50),
+            fontname=fontname,
+            fontsize=fontsize,
         )
 
     def clear_subplot(self, x, y):
@@ -886,7 +887,7 @@ class Figure(wx.Frame):
             item_nearest.Check()
 
         def open_image_in_new_figure(evt):
-            """Callback for "Open image in new window" popup menu item """
+            """Callback for "Open image in new window" popup menu item"""
             # Store current zoom limits
             xlims = self.subplot(x, y).get_xlim()
             ylims = self.subplot(x, y).get_ylim()
@@ -952,7 +953,9 @@ class Figure(wx.Frame):
                 sizer = wx.BoxSizer(wx.VERTICAL)
                 dlg.Sizer.Add(sizer, 1, wx.EXPAND | wx.ALL, border=5)
                 sizer.Add(
-                    wx.StaticText(dlg, label="Normalization Mode"), 0, wx.ALIGN_LEFT,
+                    wx.StaticText(dlg, label="Normalization Mode"),
+                    0,
+                    wx.ALIGN_LEFT,
                 )
 
                 method_select = wx.ComboBox(
@@ -965,7 +968,9 @@ class Figure(wx.Frame):
                 sizer.Add(method_select, flag=wx.ALL | wx.EXPAND, border=3)
 
                 sizer.Add(
-                    wx.StaticText(dlg, label="Minimum Brightness"), 0, wx.ALIGN_LEFT,
+                    wx.StaticText(dlg, label="Minimum Brightness"),
+                    0,
+                    wx.ALIGN_LEFT,
                 )
                 slidermin = wx.Slider(
                     dlg,
@@ -993,7 +998,9 @@ class Figure(wx.Frame):
                 sizer.Add(minbright_sizer, 1, wx.EXPAND)
 
                 sizer.Add(
-                    wx.StaticText(dlg, label="Maximum Brightness"), 0, wx.ALIGN_LEFT,
+                    wx.StaticText(dlg, label="Maximum Brightness"),
+                    0,
+                    wx.ALIGN_LEFT,
                 )
                 slidermax = wx.Slider(
                     dlg,
@@ -1021,7 +1028,9 @@ class Figure(wx.Frame):
                 sizer.Add(maxbright_sizer, 1, wx.EXPAND)
                 normtext = wx.StaticText(dlg, label="Normalization Factor")
                 sizer.Add(
-                    normtext, 0, wx.ALIGN_LEFT,
+                    normtext,
+                    0,
+                    wx.ALIGN_LEFT,
                 )
                 slidernorm = wx.Slider(
                     dlg,
@@ -1218,7 +1227,7 @@ class Figure(wx.Frame):
             elif evt.Id == MENU_INTERPOLATION_BICUBIC:
                 params["interpolation"] = "bicubic"
             axes = self.subplot(x, y)
-            if hasattr(axes, 'displayed') and hasattr(axes.displayed, "_interpolation"):
+            if hasattr(axes, "displayed") and hasattr(axes.displayed, "_interpolation"):
                 # Directly update interpolation if the subplot is an image object
                 axes.displayed._interpolation = params["interpolation"]
             for artist in axes.artists:
@@ -1646,11 +1655,13 @@ class Figure(wx.Frame):
         if self.dimensions == 3:
             self.navtoolbar.set_volumetric()
             z = image.shape[0]
-            self.current_plane = min(z // 2,self.navtoolbar.slider.GetValue())
+            self.current_plane = min(z // 2, self.navtoolbar.slider.GetValue())
 
         image = self.normalize_image(self.images[(x, y)], **kwargs)
 
-        self.subplot(x, y).displayed = subplot.imshow(image, interpolation=interpolation)
+        self.subplot(x, y).displayed = subplot.imshow(
+            image, interpolation=interpolation
+        )
 
         self.update_line_labels(subplot, kwargs)
 
@@ -1704,7 +1715,11 @@ class Figure(wx.Frame):
 
         if hist_fig:
             hist_fig.subplot_histogram(
-                0, 0, self.images[(x, y)].flatten(), bins=200, xlabel="pixel intensity",
+                0,
+                0,
+                self.images[(x, y)].flatten(),
+                bins=200,
+                xlabel="pixel intensity",
             )
 
             hist_fig.figure.canvas.draw()
@@ -1739,7 +1754,7 @@ class Figure(wx.Frame):
                 change_plane(event.GetInt())
 
             def change_text(event):
-                if event.String != '':
+                if event.String != "":
                     change_plane(int(event.String))
 
             def display_plane():
@@ -1790,7 +1805,15 @@ class Figure(wx.Frame):
 
     @allow_sharexy
     def subplot_imshow_color(
-        self, x, y, image, title=None, normalize=False, rgb_mask=None, volumetric=False, **kwargs,
+        self,
+        x,
+        y,
+        image,
+        title=None,
+        normalize=False,
+        rgb_mask=None,
+        volumetric=False,
+        **kwargs,
     ):
         if rgb_mask is None:
             rgb_mask = [1, 1, 1]
@@ -1810,7 +1833,6 @@ class Figure(wx.Frame):
             )
 
             if not volumetric:
-
                 return self.subplot_imshow(
                     x,
                     y,
@@ -1820,9 +1842,8 @@ class Figure(wx.Frame):
                     rgb_mask=rgb_mask,
                     **kwargs,
                 )
-            
-            else:
 
+            else:
                 return self.subplot_imshow(
                     x,
                     y,
@@ -1912,7 +1933,10 @@ class Figure(wx.Frame):
         if nindexes is not None:
             nindexes = max(nindexes, 255)
         # Get the colormap from the user preferences
-        colormap = matplotlib.pyplot.get_cmap(get_default_colormap(), lut=nindexes,)
+        colormap = matplotlib.pyplot.get_cmap(
+            get_default_colormap(),
+            lut=nindexes,
+        )
         # Initialize the colormap so we have access to the LUT
         colormap._init()
         # N is the number of "entries" in the LUT. `_lut` goes a little bit beyond that,
@@ -2061,7 +2085,7 @@ class Figure(wx.Frame):
         if self.dimensions == 3:
             orig_image_max = image.max()
             if self.current_plane >= image.shape[0]:
-                image = image[image.shape[0]-1, :, :]
+                image = image[image.shape[0] - 1, :, :]
             else:
                 image = image[self.current_plane, :, :]
         if isinstance(colormap, matplotlib.cm.ScalarMappable):
@@ -2121,7 +2145,7 @@ class Figure(wx.Frame):
             # Apply display bounds
             if vmin is not None and vmax is not None:
                 image = skimage.exposure.rescale_intensity(image, in_range=(vmin, vmax))
-        
+
         if not self.is_color_image(image):
             if not normalize:
                 if self.dimensions == 3:

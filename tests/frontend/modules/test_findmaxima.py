@@ -181,7 +181,9 @@ def test_run_unlabeled_maxima(image, module, image_set, workspace):
 
 def test_zero_image(module, image_set_list, workspace_empty, image_set_empty):
     """Test FindMaxima on an image with all zeros"""
-    zero_image = cellprofiler_core.image.Image(image=numpy.zeros((20, 20)), dimensions=2)
+    zero_image = cellprofiler_core.image.Image(
+        image=numpy.zeros((20, 20)), dimensions=2
+    )
     image_set_empty.add("zero", zero_image)
 
     module.x_name.value = "zero"
@@ -297,7 +299,7 @@ def test_volume_3d(module, image_set_list, workspace_empty, image_set_empty):
     # Verify dimensions are preserved
     assert actual.pixel_data.shape == data.shape
     assert actual.dimensions == 3
-    
+
     # Should find two maxima
     assert numpy.sum(actual.pixel_data > 0) == 2
     assert actual.pixel_data[5, 10, 10] > 0

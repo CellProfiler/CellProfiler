@@ -129,37 +129,62 @@ class TestObjects:
     def test_overlapping(self):
         pass
 
-    def test_relate_children_monotonically_increasing_parent_ids(self, create_lil_shaped_objects):
+    def test_relate_children_monotonically_increasing_parent_ids(
+        self, create_lil_shaped_objects
+    ):
         # Create an image like "|:|" or "lil" where there is one long vertical object, with two small objects on the right followed by a large vertical object
         parent, child = create_lil_shaped_objects
         children_per_parent, parents_of_children = parent.relate_children(child)
         assert sum(children_per_parent) == len(children_per_parent)
-        assert sum([i == j for i, j in zip(parents_of_children, range(1, len(children_per_parent) + 1))]) == len(children_per_parent)
-        
+        assert sum(
+            [
+                i == j
+                for i, j in zip(
+                    parents_of_children, range(1, len(children_per_parent) + 1)
+                )
+            ]
+        ) == len(children_per_parent)
 
-    def test_relate_children_monotonically_increasing_parent_ids_transposed(self, create_lil_shaped_objects):
+    def test_relate_children_monotonically_increasing_parent_ids_transposed(
+        self, create_lil_shaped_objects
+    ):
         # Create an image like "|:|" or "lil" where there is one long vertical object, with two small objects on the right followed by a large vertical object
         parent, child = create_lil_shaped_objects
         parent.segmented = numpy.transpose(parent.segmented)
         child.segmented = numpy.transpose(child.segmented)
         children_per_parent, parents_of_children = parent.relate_children(child)
         assert sum(children_per_parent) == len(children_per_parent)
-        assert sum([i == j for i, j in zip(parents_of_children, range(1, len(children_per_parent) + 1))]) == len(children_per_parent)
+        assert sum(
+            [
+                i == j
+                for i, j in zip(
+                    parents_of_children, range(1, len(children_per_parent) + 1)
+                )
+            ]
+        ) == len(children_per_parent)
 
-
-    def test_relate_children_monotonically_increasing_parent_ids_one_object_removed(self, create_lil_shaped_objects):
+    def test_relate_children_monotonically_increasing_parent_ids_one_object_removed(
+        self, create_lil_shaped_objects
+    ):
         # Create an image like "|:|" or "lil" where there is one long vertical object, with two small objects on the right followed by a large vertical object
         parent, child = create_lil_shaped_objects
         obj_num = 2
         child.segmented[parent.segmented == obj_num] = 0
         children_per_parent, parents_of_children = parent.relate_children(child)
-        assert sum(children_per_parent) == len(children_per_parent) -1 
-        assert sum([i == j for i, j in zip(parents_of_children, range(1, len(children_per_parent) + 1))]) != len(children_per_parent)
+        assert sum(children_per_parent) == len(children_per_parent) - 1
+        assert sum(
+            [
+                i == j
+                for i, j in zip(
+                    parents_of_children, range(1, len(children_per_parent) + 1)
+                )
+            ]
+        ) != len(children_per_parent)
 
 
 @pytest.fixture(
-    scope="function", 
-    params= [
+    scope="function",
+    params=[
         (1, 2, 3, 4),
         (4, 3, 2, 1),
         (1, 3, 2, 4),
@@ -168,8 +193,8 @@ class TestObjects:
         (3, 1, 4, 2),
         (2, 4, 1, 3),
         (3, 2, 4, 1),
-    ]
-    )
+    ],
+)
 def create_lil_shaped_objects(request):
     # parent is always bigger than child
     # Create an image like "|:|" or "lil" where there is one long vertical object, with two small objects on the right followed by a large vertical object
@@ -192,21 +217,23 @@ def create_lil_shaped_objects(request):
 
     return objects, child
 
+
 @pytest.fixture(scope="function")
 def create_object_primary_overflows_equal_parts_into_other_object():
     # Create an image where we have two cells with one nucleus each but one of the nucleus overflows into parts of the other cell
     objects = Objects()
     object_labels = numpy.zeros((10, 30))
     object_labels[1:9, 2:8] = 1
-    object_labels[1:9, 10: 15] = 2
+    object_labels[1:9, 10:15] = 2
     objects.segmented = object_labels
 
     child = Objects()
     child_labels = numpy.zeros((10, 30))
     child_labels[2:8, 3:7] = 1
-    child_labels[3:6, 6: 12] = 2
+    child_labels[3:6, 6:12] = 2
     child.segmented = child_labels
-    return objects, child 
+    return objects, child
+
 
 @pytest.fixture(scope="function")
 def create_object_primary_overflows_unequal_parts_into_other_object():
@@ -214,17 +241,16 @@ def create_object_primary_overflows_unequal_parts_into_other_object():
     objects = Objects()
     object_labels = numpy.zeros((10, 30))
     object_labels[1:9, 2:8] = 1
-    object_labels[1:9, 10: 15] = 2
+    object_labels[1:9, 10:15] = 2
     objects.segmented = object_labels
 
     child = Objects()
     child_labels = numpy.zeros((10, 30))
     child_labels[2:8, 3:7] = 1
-    child_labels[3:6, 6: 12] = 2
+    child_labels[3:6, 6:12] = 2
     child.segmented = child_labels
-    return objects, child 
+    return objects, child
+
 
 IMAGE1_NAME = "image1"
 OBJECT1_NAME = "object1"
-
-

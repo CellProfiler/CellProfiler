@@ -8,7 +8,6 @@ import unittest
 import centriole.threshold as T
 
 
-
 class TestThreshold(unittest.TestCase):
     def test_float32_background_threshold_precision(self):
         data = np.random.RandomState(0).rand(17, 19).astype(np.float32)
@@ -205,7 +204,7 @@ class TestThreshold(unittest.TestCase):
 
     def make_mog_image(self, loc1, sigma1, loc2, sigma2, frac1, size):
         """Make an image that is a mixture of gaussians
-        
+
         loc{1,2} - mean of distribution # 1 and 2
         sigma{1,2} - standard deviation of distribution # 1 and 2
         frac1 - the fraction of pixels that are in distribution 1

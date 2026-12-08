@@ -1,9 +1,11 @@
 from enum import Enum
 
+
 class DistanceMethod(str, Enum):
     ADJACENT = "Adjacent"
     EXPAND = "Expand until adjacent"
     WITHIN = "Within a specified distance"
+
 
 class Measurement(str, Enum):
     NUMBER_OF_NEIGHBORS = "NumberOfNeighbors"
@@ -13,6 +15,7 @@ class Measurement(str, Enum):
     SECOND_CLOSEST_OBJECT_NUMBER = "SecondClosestObjectNumber"
     SECOND_CLOSEST_DISTANCE = "SecondClosestDistance"
     ANGLE_BETWEEN_NEIGHBORS = "AngleBetweenNeighbors"
+
 
 D_ALL = [
     DistanceMethod.ADJACENT.value,
@@ -30,8 +33,10 @@ M_ALL = [
     Measurement.ANGLE_BETWEEN_NEIGHBORS.value,
 ]
 
+
 class MeasurementScale(str, Enum):
     EXPANDED = "Expanded"
     ADJACENT = "Adjacent"
+
 
 C_NEIGHBORS = "Neighbors"

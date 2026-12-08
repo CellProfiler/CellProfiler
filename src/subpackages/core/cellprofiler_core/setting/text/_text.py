@@ -2,9 +2,7 @@ from .._setting import Setting
 
 
 class Text(Setting):
-    """A setting that displays as an edit box, accepting a string
-
-    """
+    """A setting that displays as an edit box, accepting a string"""
 
     def __init__(self, text, value, *args, **kwargs):
         kwargs = kwargs.copy()

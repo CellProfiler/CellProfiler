@@ -49,11 +49,15 @@ from cellprofiler_library.opts.measureobjectintensitydistribution import (
 
 import cellprofiler.gui.help.content
 
-MeasureObjectIntensityDistribution_Magnitude_Phase = cellprofiler.gui.help.content.image_resource(
-    "MeasureObjectIntensityDistribution_Magnitude_Phase.png"
+MeasureObjectIntensityDistribution_Magnitude_Phase = (
+    cellprofiler.gui.help.content.image_resource(
+        "MeasureObjectIntensityDistribution_Magnitude_Phase.png"
+    )
 )
-MeasureObjectIntensityDistribution_Edges_Centers = cellprofiler.gui.help.content.image_resource(
-    "MeasureObjectIntensityDistribution_Edges_Centers.png"
+MeasureObjectIntensityDistribution_Edges_Centers = (
+    cellprofiler.gui.help.content.image_resource(
+        "MeasureObjectIntensityDistribution_Edges_Centers.png"
+    )
 )
 
 __doc__ = """
@@ -335,9 +339,7 @@ distance. For this option, you will be asked to specify a maximum
 distance so that each object will have the same measurements (which
 might be zero for small objects) and so that the measurements can be
 taken without knowing the maximum object radius before the run starts.
-""".format(
-                    **{"YES": "Yes", "NO": "No"}
-                ),
+""".format(**{"YES": "Yes", "NO": "No"}),
             ),
         )
 
@@ -470,9 +472,7 @@ actual image measurement.""",
 This setting allows you to save the heatmap display as an image that can
 be output using the **SaveImages** module. Choose *{YES}* to save the
 display or *{NO}* if the display is not needed.
-""".format(
-                    **{"YES": "Yes", "NO": "No"}
-                ),
+""".format(**{"YES": "Yes", "NO": "No"}),
             ),
         )
 
@@ -486,9 +486,7 @@ display or *{NO}* if the display is not needed.
 
 This setting names the heatmap image so that the name you enter here can
 be selected in a later **SaveImages** or other module.
-""".format(
-                    **{"YES": "Yes"}
-                ),
+""".format(**{"YES": "Yes"}),
             ),
         )
 
@@ -729,7 +727,6 @@ be selected in a later **SaveImages** or other module.
         for heatmap, (heatmap_img, mask) in zip(
             self.heatmaps, workspace.display_data.heatmaps
         ):
-
             heatmap_img = numpy.ma.array(heatmap_img, mask=~mask)
 
             if heatmap_img is not None:
@@ -818,7 +815,9 @@ be selected in a later **SaveImages** or other module.
                 and heatmap.image_name.get_image_name() == image_name
                 and heatmap.get_number_of_bins() == bin_count
             ):
-                template: TemplateMeasurementFormat = MEASUREMENT_ALIASES[heatmap.measurement.value]
+                template: TemplateMeasurementFormat = MEASUREMENT_ALIASES[
+                    heatmap.measurement.value
+                ]
                 heatmap_template_to_id[template] = id(heatmap)
 
         cache_key = (
@@ -859,7 +858,9 @@ be selected in a later **SaveImages** or other module.
         distance_cache[cache_key] = cached
 
         m = workspace.measurements
-        for feature_name, value in lib_measurements.objects.get(object_name, {}).items():
+        for feature_name, value in lib_measurements.objects.get(
+            object_name, {}
+        ).items():
             m.add_measurement(object_name, feature_name, value)
 
         for template, heatmap_id in heatmap_template_to_id.items():
@@ -871,9 +872,7 @@ be selected in a later **SaveImages** or other module.
     def calculate_zernikes(self, workspace):
         meas = workspace.measurements
 
-        wants_phase = (
-            self.wants_zernikes == ZernikeMode.MAGNITUDES_AND_PHASE.value
-        )
+        wants_phase = self.wants_zernikes == ZernikeMode.MAGNITUDES_AND_PHASE.value
 
         for o in self.objects:
             object_name = o.object_name.value
@@ -882,11 +881,13 @@ be selected in a later **SaveImages** or other module.
 
             ijv = objects.ijv
 
-            label_vec, zernike_polynomials, zernike_indexes = prepare_object_zernike_polynomials(
-                list(objects.get_labels()),
-                objects.count,
-                ijv,
-                self.zernike_degree.value,
+            label_vec, zernike_polynomials, zernike_indexes = (
+                prepare_object_zernike_polynomials(
+                    list(objects.get_labels()),
+                    objects.count,
+                    ijv,
+                    self.zernike_degree.value,
+                )
             )
 
             for image_name in self.images_list.value:
@@ -907,7 +908,9 @@ be selected in a later **SaveImages** or other module.
                     wants_phase,
                 )
 
-                for feature_name, value in lib_measurements.objects.get(object_name, {}).items():
+                for feature_name, value in lib_measurements.objects.get(
+                    object_name, {}
+                ).items():
                     meas.add_measurement(object_name, feature_name, value)
 
     def get_measurement_columns(self, pipeline):
@@ -947,13 +950,20 @@ be selected in a later **SaveImages** or other module.
 
                         if not wants_scaling:
                             columns.append(
-                                (object_name, ofeature % image_name, COLTYPE_FLOAT,)
+                                (
+                                    object_name,
+                                    ofeature % image_name,
+                                    COLTYPE_FLOAT,
+                                )
                             )
 
                     if self.wants_zernikes != ZernikeMode.NONE.value:
                         name_fns = [get_zernike_magnitude_name]
 
-                        if self.wants_zernikes == ZernikeMode.MAGNITUDES_AND_PHASE.value:
+                        if (
+                            self.wants_zernikes
+                            == ZernikeMode.MAGNITUDES_AND_PHASE.value
+                        ):
                             name_fns.append(get_zernike_phase_name)
 
                         max_n = self.zernike_degree.value
@@ -962,7 +972,13 @@ be selected in a later **SaveImages** or other module.
                             for n, m in get_zernike_indexes(max_n + 1):
                                 ftr = name_fn(image_name, n, m)
 
-                                columns.append((object_name, ftr, COLTYPE_FLOAT,))
+                                columns.append(
+                                    (
+                                        object_name,
+                                        ftr,
+                                        COLTYPE_FLOAT,
+                                    )
+                                )
 
         return columns
 
@@ -980,7 +996,10 @@ be selected in a later **SaveImages** or other module.
             if self.wants_zernikes == ZernikeMode.MAGNITUDES.value:
                 return F_ALL + [Feature.ZERNIKE_MAGNITUDE.value]
 
-            return F_ALL + [Feature.ZERNIKE_MAGNITUDE.value, Feature.ZERNIKE_PHASE.value]
+            return F_ALL + [
+                Feature.ZERNIKE_MAGNITUDE.value,
+                Feature.ZERNIKE_PHASE.value,
+            ]
 
         return []
 
@@ -995,12 +1014,14 @@ be selected in a later **SaveImages** or other module.
         if image_name in self.get_measurement_images(
             pipeline, object_name, category, feature
         ):
-            if feature in (Feature.ZERNIKE_MAGNITUDE.value, Feature.ZERNIKE_PHASE.value):
+            if feature in (
+                Feature.ZERNIKE_MAGNITUDE.value,
+                Feature.ZERNIKE_PHASE.value,
+            ):
                 n_max = self.zernike_degree.value
 
                 result = [
-                    "{}_{}".format(n, m)
-                    for n, m in get_zernike_indexes(n_max + 1)
+                    "{}_{}".format(n, m) for n, m in get_zernike_indexes(n_max + 1)
                 ]
             else:
                 result = [

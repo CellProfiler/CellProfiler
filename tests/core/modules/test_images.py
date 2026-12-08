@@ -102,7 +102,9 @@ class TestImages:
         Loaded pipelines from older versions should enable extraction if the method was removed
         from Metadata.
         """
-        pipeline_file = os.path.join(get_data_directory(), "modules/images/migration.pipeline")
+        pipeline_file = os.path.join(
+            get_data_directory(), "modules/images/migration.pipeline"
+        )
         with open(pipeline_file, "r") as fd:
             data = fd.read()
 
@@ -185,13 +187,17 @@ class TestImages:
             module.prepare_run(workspace)
             assert file_object.extracted
             plane_meta = file_object.metadata
-            assert plane_meta['SizeS'] == 1
+            assert plane_meta["SizeS"] == 1
             expected_meta = [3, 1, 1, 21, 31]
-            plane_metadata = [plane_meta[k][0] for k in ('SizeC', 'SizeZ', 'SizeT', 'SizeY', 'SizeX')]
+            plane_metadata = [
+                plane_meta[k][0] for k in ("SizeC", "SizeZ", "SizeT", "SizeY", "SizeX")
+            ]
             stored_metadata, stored_names = hdf5_list.get_metadata(url)
             assert len(stored_metadata) == len(expected_meta)
             assert len(stored_names) == len(expected_meta) // 5
-            for expected, obj, hdf5 in zip(expected_meta, plane_metadata, stored_metadata):
+            for expected, obj, hdf5 in zip(
+                expected_meta, plane_metadata, stored_metadata
+            ):
                 assert expected == obj == hdf5
 
     def test_filter_standard(self):

@@ -51,7 +51,7 @@ class TestPreferences(unittest.TestCase):
         ):
             assert value in list(
                 cellprofiler_core.preferences.FOLDER_CHOICE_TRANSLATIONS.keys()
-            ), ("%s not in dictionary" % value)
+            ), "%s not in dictionary" % value
             assert (
                 expected
                 == cellprofiler_core.preferences.FOLDER_CHOICE_TRANSLATIONS[value]
@@ -291,7 +291,9 @@ class TestCopyLegacyConfig:
         assert legacy_path.read_text() == "legacy\n"
 
     def test_no_legacy_config(self, monkeypatch, tmp_path):
-        self._set_legacy_path(monkeypatch, tmp_path / "legacy" / "CellProfilerLocal.cfg")
+        self._set_legacy_path(
+            monkeypatch, tmp_path / "legacy" / "CellProfilerLocal.cfg"
+        )
         config_path = tmp_path / "data" / "CellProfilerLocal.cfg"
         config_path.parent.mkdir()
 
@@ -325,9 +327,9 @@ class TestPreferences_02(unittest.TestCase):
 
     def tearDown(self):
         cellprofiler_core.preferences.__dict__["__is_headless"] = self.old_headless
-        cellprofiler_core.preferences.__dict__[
-            "__headless_config"
-        ] = self.old_headless_config
+        cellprofiler_core.preferences.__dict__["__headless_config"] = (
+            self.old_headless_config
+        )
 
     def test_01_01_default_directory_none(self):
         print((cellprofiler_core.preferences.get_default_image_directory()))

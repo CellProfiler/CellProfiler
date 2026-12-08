@@ -18,7 +18,9 @@ PROJECTED_IMAGE_NAME = "projectedimage"
 
 
 def test_load_v2():
-    file = tests.frontend.modules.get_test_resources_directory("makeprojection/v2.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "makeprojection/v2.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -106,7 +108,9 @@ def run_image_set(projection_type, images_and_masks, frequency=9, run_last=True)
     )
     module.run(w)
     image_provider = image_set.get_image_provider(PROJECTED_IMAGE_NAME)
-    agg_image_count = image_provider.library_accumulator.finalize.keywords["agg_image_count"]
+    agg_image_count = image_provider.library_accumulator.finalize.keywords[
+        "agg_image_count"
+    ]
     assert numpy.max(agg_image_count) == 1
 
     return image
@@ -122,9 +126,7 @@ def test_average():
     for image, mask in images_and_masks:
         expected += image
     expected = expected / len(images_and_masks)
-    image = run_image_set(
-        ProjectionType.AVERAGE.value, images_and_masks
-    )
+    image = run_image_set(ProjectionType.AVERAGE.value, images_and_masks)
     assert not image.has_mask
     assert numpy.all(numpy.abs(image.pixel_data - expected) < numpy.finfo(float).eps)
 
@@ -146,9 +148,7 @@ def test_average_mask():
         expected_count[mask] += 1
         expected_mask = mask | expected_mask
     expected = expected / expected_count
-    image = run_image_set(
-        ProjectionType.AVERAGE.value, images_and_masks
-    )
+    image = run_image_set(ProjectionType.AVERAGE.value, images_and_masks)
     assert image.has_mask
     assert numpy.all(expected_mask == image.mask)
     numpy.testing.assert_almost_equal(
@@ -166,9 +166,7 @@ def test_average_color():
     for image, mask in images_and_masks:
         expected += image
     expected = expected / len(images_and_masks)
-    image = run_image_set(
-        ProjectionType.AVERAGE.value, images_and_masks
-    )
+    image = run_image_set(ProjectionType.AVERAGE.value, images_and_masks)
     assert not image.has_mask
     assert numpy.all(numpy.abs(image.pixel_data - expected) < numpy.finfo(float).eps)
 
@@ -190,9 +188,7 @@ def test_average_masked_color():
         expected_count[mask] += 1
         expected_mask = mask | expected_mask
     expected = expected / expected_count[:, :, numpy.newaxis]
-    image = run_image_set(
-        ProjectionType.AVERAGE.value, images_and_masks
-    )
+    image = run_image_set(ProjectionType.AVERAGE.value, images_and_masks)
     assert image.has_mask
     numpy.testing.assert_equal(image.mask, expected_mask)
     numpy.testing.assert_almost_equal(
@@ -209,9 +205,7 @@ def test_maximum():
     expected = numpy.zeros((10, 10), numpy.float32)
     for image, mask in images_and_masks:
         expected = numpy.maximum(expected, image)
-    image = run_image_set(
-        ProjectionType.MAXIMUM.value, images_and_masks
-    )
+    image = run_image_set(ProjectionType.MAXIMUM.value, images_and_masks)
     assert not image.has_mask
     assert numpy.all(numpy.abs(image.pixel_data - expected) < numpy.finfo(float).eps)
 
@@ -230,9 +224,7 @@ def test_maximum_mask():
     for image, mask in images_and_masks:
         expected[mask] = numpy.maximum(expected[mask], image[mask])
         expected_mask = mask | expected_mask
-    image = run_image_set(
-        ProjectionType.MAXIMUM.value, images_and_masks
-    )
+    image = run_image_set(ProjectionType.MAXIMUM.value, images_and_masks)
     assert image.has_mask
     assert numpy.all(expected_mask == image.mask)
     assert numpy.all(
@@ -250,9 +242,7 @@ def test_maximum_color():
     expected = numpy.zeros((10, 10, 3), numpy.float32)
     for image, mask in images_and_masks:
         expected = numpy.maximum(expected, image)
-    image = run_image_set(
-        ProjectionType.MAXIMUM.value, images_and_masks
-    )
+    image = run_image_set(ProjectionType.MAXIMUM.value, images_and_masks)
     assert not image.has_mask
     assert numpy.all(numpy.abs(image.pixel_data - expected) < numpy.finfo(float).eps)
 
@@ -263,13 +253,11 @@ def test_variance():
         (numpy.random.uniform(size=(20, 10)).astype(numpy.float32), None)
         for i in range(10)
     ]
-    image = run_image_set(
-        ProjectionType.VARIANCE.value, images_and_masks
-    )
+    image = run_image_set(ProjectionType.VARIANCE.value, images_and_masks)
     images = numpy.array([x[0] for x in images_and_masks])
     x = numpy.sum(images, 0)
-    x2 = numpy.sum(images ** 2, 0)
-    expected = x2 / 10.0 - x ** 2 / 100.0
+    x2 = numpy.sum(images**2, 0)
+    expected = x2 / 10.0 - x**2 / 100.0
     numpy.testing.assert_almost_equal(image.pixel_data, expected, 4)
 
 
@@ -278,9 +266,7 @@ def test_power():
     images_and_masks = [(image.copy(), None) for i in range(9)]
     for i, (img, _) in enumerate(images_and_masks):
         img[5, 5] *= numpy.sin(2 * numpy.pi * float(i) / 9.0)
-    image_out = run_image_set(
-        ProjectionType.POWER.value, images_and_masks, frequency=9
-    )
+    image_out = run_image_set(ProjectionType.POWER.value, images_and_masks, frequency=9)
     i, j = numpy.mgrid[: image.shape[0], : image.shape[1]]
     numpy.testing.assert_almost_equal(image_out.pixel_data[(i != 5) & (j != 5)], 0)
     assert image_out.pixel_data[5, 5] > 1
@@ -294,9 +280,7 @@ def test_brightfield():
             img[:5, :5] = 0
         else:
             img[:5, 5:] = 0
-    image_out = run_image_set(
-        ProjectionType.BRIGHTFIELD.value, images_and_masks
-    )
+    image_out = run_image_set(ProjectionType.BRIGHTFIELD.value, images_and_masks)
     i, j = numpy.mgrid[: image.shape[0], : image.shape[1]]
     numpy.testing.assert_almost_equal(image_out.pixel_data[(i > 5) | (j < 5)], 0)
     numpy.testing.assert_almost_equal(image_out.pixel_data[(i < 5) & (j >= 5)], 1)
@@ -311,9 +295,7 @@ def test_minimum():
     expected = numpy.ones((10, 10), numpy.float32)
     for image, mask in images_and_masks:
         expected = numpy.minimum(expected, image)
-    image = run_image_set(
-        ProjectionType.MINIMUM.value, images_and_masks
-    )
+    image = run_image_set(ProjectionType.MINIMUM.value, images_and_masks)
     assert not image.has_mask
     assert numpy.all(numpy.abs(image.pixel_data - expected) < numpy.finfo(float).eps)
 
@@ -332,9 +314,7 @@ def test_minimum_mask():
     for image, mask in images_and_masks:
         expected[mask] = numpy.minimum(expected[mask], image[mask])
         expected_mask = mask | expected_mask
-    image = run_image_set(
-        ProjectionType.MINIMUM.value, images_and_masks
-    )
+    image = run_image_set(ProjectionType.MINIMUM.value, images_and_masks)
     assert image.has_mask
     assert numpy.any(image.mask == False)
     assert numpy.all(expected_mask == image.mask)
@@ -354,9 +334,7 @@ def test_minimum_color():
     expected = numpy.ones((10, 10, 3), numpy.float32)
     for image, mask in images_and_masks:
         expected = numpy.minimum(expected, image)
-    image = run_image_set(
-        ProjectionType.MINIMUM.value, images_and_masks
-    )
+    image = run_image_set(ProjectionType.MINIMUM.value, images_and_masks)
     assert not image.has_mask
     assert numpy.all(numpy.abs(image.pixel_data - expected) < numpy.finfo(float).eps)
 

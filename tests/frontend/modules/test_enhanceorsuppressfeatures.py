@@ -20,7 +20,12 @@ import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
 
 import tests.frontend
-from cellprofiler_library.opts.enhanceorsuppressfeatures import OperationMethod, EnhanceMethod, NeuriteMethod, SpeckleAccuracy
+from cellprofiler_library.opts.enhanceorsuppressfeatures import (
+    OperationMethod,
+    EnhanceMethod,
+    NeuriteMethod,
+    SpeckleAccuracy,
+)
 
 
 @pytest.fixture(scope="function")
@@ -89,7 +94,9 @@ def test_suppress_zero(image, module, workspace):
     assert numpy.all(actual == 0)
 
 
-@pytest.fixture(params=[SpeckleAccuracy.SLOW.value, SpeckleAccuracy.FAST.value], scope="function")
+@pytest.fixture(
+    params=[SpeckleAccuracy.SLOW.value, SpeckleAccuracy.FAST.value], scope="function"
+)
 def accuracy(request):
     return request.param
 
@@ -101,13 +108,13 @@ def test_enhance(accuracy, image, module, workspace):
 
     i, j = numpy.mgrid[-10:10, -10:20]
 
-    data[i ** 2 + j ** 2 <= 7 ** 2] = 1
+    data[i**2 + j**2 <= 7**2] = 1
 
     i, j = numpy.mgrid[-10:10, -25:5]
 
-    data[i ** 2 + j ** 2 <= 9] = 1
+    data[i**2 + j**2 <= 9] = 1
 
-    expected[i ** 2 + j ** 2 <= 9] = 1
+    expected[i**2 + j**2 <= 9] = 1
 
     image.pixel_data = data
 
@@ -142,7 +149,9 @@ def test_enhance_speckles_fast_matches_slow(object_size, dimensions):
     for accuracy in (SpeckleAccuracy.SLOW, SpeckleAccuracy.FAST):
         image = cellprofiler_core.image.Image(data, dimensions=dimensions)
 
-        module = cellprofiler.modules.enhanceorsuppressfeatures.EnhanceOrSuppressFeatures()
+        module = (
+            cellprofiler.modules.enhanceorsuppressfeatures.EnhanceOrSuppressFeatures()
+        )
 
         module.x_name.value = "input"
 
@@ -187,13 +196,13 @@ def test_enhance_volume(accuracy, image, module, workspace):
 
     k, i, j = numpy.mgrid[-10:10, -10:10, -10:20]
 
-    data[k ** 2 + i ** 2 + j ** 2 <= 7 ** 2] = 1
+    data[k**2 + i**2 + j**2 <= 7**2] = 1
 
     k, i, j = numpy.mgrid[-10:10, -10:10, -25:5]
 
-    data[k ** 2 + i ** 2 + j ** 2 <= 9] = 1
+    data[k**2 + i**2 + j**2 <= 9] = 1
 
-    expected[k ** 2 + i ** 2 + j ** 2 <= 9] = 1
+    expected[k**2 + i**2 + j**2 <= 9] = 1
 
     image.pixel_data = data
 
@@ -223,13 +232,13 @@ def test_enhance_masked(accuracy, image, module, workspace):
 
     i, j = numpy.mgrid[-10:10, -10:20]
 
-    data[i ** 2 + j ** 2 <= 7 ** 2] = 1
+    data[i**2 + j**2 <= 7**2] = 1
 
-    mask[i ** 2 + j ** 2 <= 7 ** 2] = False
+    mask[i**2 + j**2 <= 7**2] = False
 
     i, j = numpy.mgrid[-10:10, -25:5]
 
-    data[i ** 2 + j ** 2 <= 9] = 1
+    data[i**2 + j**2 <= 9] = 1
 
     expected = data
 
@@ -261,13 +270,13 @@ def test_enhance_masked_volume(accuracy, image, module, workspace):
 
     k, i, j = numpy.mgrid[-10:10, -10:10, -10:20]
 
-    data[k ** 2 + i ** 2 + j ** 2 <= 7 ** 2] = 1
+    data[k**2 + i**2 + j**2 <= 7**2] = 1
 
-    mask[k ** 2 + i ** 2 + j ** 2 <= 7 ** 2] = False
+    mask[k**2 + i**2 + j**2 <= 7**2] = False
 
     k, i, j = numpy.mgrid[-10:10, -10:10, -25:5]
 
-    data[k ** 2 + i ** 2 + j ** 2 <= 9] = 1
+    data[k**2 + i**2 + j**2 <= 9] = 1
 
     expected = data
 
@@ -301,13 +310,13 @@ def test_suppress(image, module, workspace):
 
     i, j = numpy.mgrid[-10:10, -10:20]
 
-    data[i ** 2 + j ** 2 <= 7 ** 2] = 1
+    data[i**2 + j**2 <= 7**2] = 1
 
-    expected[i ** 2 + j ** 2 <= 7 ** 2] = 1
+    expected[i**2 + j**2 <= 7**2] = 1
 
     i, j = numpy.mgrid[-10:10, -25:5]
 
-    data[i ** 2 + j ** 2 <= 9] = 1
+    data[i**2 + j**2 <= 9] = 1
 
     image.pixel_data = data
 
@@ -331,13 +340,13 @@ def test_suppress_volume(image, module, workspace):
 
     k, i, j = numpy.mgrid[-10:10, -10:10, -10:20]
 
-    data[k ** 2 + i ** 2 + j ** 2 <= 7 ** 2] = 1
+    data[k**2 + i**2 + j**2 <= 7**2] = 1
 
-    expected[k ** 2 + i ** 2 + j ** 2 <= 7 ** 2] = 1
+    expected[k**2 + i**2 + j**2 <= 7**2] = 1
 
     k, i, j = numpy.mgrid[-10:10, -10:10, -25:5]
 
-    data[k ** 2 + i ** 2 + j ** 2 <= 9] = 1
+    data[k**2 + i**2 + j**2 <= 9] = 1
 
     image.pixel_data = data
 
@@ -363,13 +372,13 @@ def test_suppress_masked(image, module, workspace):
 
     i, j = numpy.mgrid[-10:10, -10:20]
 
-    data[i ** 2 + j ** 2 <= 7 ** 2] = 1
+    data[i**2 + j**2 <= 7**2] = 1
 
     i, j = numpy.mgrid[-10:10, -25:5]
 
-    data[i ** 2 + j ** 2 <= 9] = 1
+    data[i**2 + j**2 <= 9] = 1
 
-    mask[i ** 2 + j ** 2 <= 9] = False
+    mask[i**2 + j**2 <= 9] = False
 
     expected = data
 
@@ -397,13 +406,13 @@ def test_suppress_masked_volume(image, module, workspace):
 
     k, i, j = numpy.mgrid[-10:10, -10:10, -10:20]
 
-    data[k ** 2 + i ** 2 + j ** 2 <= 7 ** 2] = 1
+    data[k**2 + i**2 + j**2 <= 7**2] = 1
 
     k, i, j = numpy.mgrid[-10:10, -10:10, -25:5]
 
-    data[k ** 2 + i ** 2 + j ** 2 <= 9] = 1
+    data[k**2 + i**2 + j**2 <= 9] = 1
 
-    mask[k ** 2 + i ** 2 + j ** 2 <= 9] = False
+    mask[k**2 + i**2 + j**2 <= 9] = False
 
     expected = data
 
@@ -756,9 +765,7 @@ def test_enhance_circles_masked_volume(image, module, workspace):
 
     module.method.value = OperationMethod.ENHANCE.value
 
-    module.enhance_method.value = (
-        EnhanceMethod.CIRCLES.value
-    )
+    module.enhance_method.value = EnhanceMethod.CIRCLES.value
 
     module.object_size.value = 12
 
@@ -806,10 +813,10 @@ def test_enhance_texture(image, module, workspace):
     gaussian = skimage.filters.gaussian(data, sigma, mode="constant") / gaussian_mask
 
     squared_gaussian = (
-        skimage.filters.gaussian(data ** 2, sigma, mode="constant") / gaussian_mask
+        skimage.filters.gaussian(data**2, sigma, mode="constant") / gaussian_mask
     )
 
-    expected = squared_gaussian - gaussian ** 2
+    expected = squared_gaussian - gaussian**2
 
     actual = workspace.image_set.get_image("output").pixel_data
 
@@ -850,11 +857,10 @@ def test_enhance_texture_masked(image, module, workspace):
     )
 
     squared_gaussian = (
-        skimage.filters.gaussian(masked_data ** 2, sigma, mode="constant")
-        / gaussian_mask
+        skimage.filters.gaussian(masked_data**2, sigma, mode="constant") / gaussian_mask
     )
 
-    expected = squared_gaussian - gaussian ** 2
+    expected = squared_gaussian - gaussian**2
 
     expected[~mask] = data[~mask]
 
@@ -891,10 +897,10 @@ def test_enhance_texture_volume(image, module, workspace):
     gaussian = skimage.filters.gaussian(data, sigma, mode="constant") / gaussian_mask
 
     squared_gaussian = (
-        skimage.filters.gaussian(data ** 2, sigma, mode="constant") / gaussian_mask
+        skimage.filters.gaussian(data**2, sigma, mode="constant") / gaussian_mask
     )
 
-    expected = squared_gaussian - gaussian ** 2
+    expected = squared_gaussian - gaussian**2
 
     actual = workspace.image_set.get_image("output").pixel_data
 
@@ -937,11 +943,10 @@ def test_enhance_texture_masked_volume(image, module, workspace):
     )
 
     squared_gaussian = (
-        skimage.filters.gaussian(masked_data ** 2, sigma, mode="constant")
-        / gaussian_mask
+        skimage.filters.gaussian(masked_data**2, sigma, mode="constant") / gaussian_mask
     )
 
-    expected = squared_gaussian - gaussian ** 2
+    expected = squared_gaussian - gaussian**2
 
     expected[~mask] = data[~mask]
 
@@ -1112,19 +1117,14 @@ def test_load_v3():
     assert module.x_name == "DNA"
     assert module.y_name == "EnhancedTexture"
     assert module.method == OperationMethod.ENHANCE.value
-    assert (
-        module.enhance_method
-        == EnhanceMethod.TEXTURE.value
-    )
+    assert module.enhance_method == EnhanceMethod.TEXTURE.value
     assert module.smoothing == 3.5
     assert module.object_size == 10
     assert module.hole_size.min == 1
     assert module.hole_size.max == 10
     assert module.angle == 45
     assert module.decay == 0.9
-    assert (
-        module.speckle_accuracy == SpeckleAccuracy.SLOW.value
-    )
+    assert module.speckle_accuracy == SpeckleAccuracy.SLOW.value
 
     module = pipeline.modules()[1]
     assert isinstance(
@@ -1155,29 +1155,20 @@ def test_load_v4():
     assert module.x_name == "Dendrite"
     assert module.y_name == "EnhancedDendrite"
     assert module.method == OperationMethod.ENHANCE.value
-    assert (
-        module.enhance_method
-        == EnhanceMethod.NEURITES.value
-    )
+    assert module.enhance_method == EnhanceMethod.NEURITES.value
     assert module.smoothing == 2.0
     assert module.object_size == 10
     assert module.hole_size.min == 1
     assert module.hole_size.max == 10
     assert module.angle == 0
     assert module.decay == 0.95
-    assert (
-        module.neurite_choice
-        == NeuriteMethod.TUBENESS.value
-    )
+    assert module.neurite_choice == NeuriteMethod.TUBENESS.value
 
     module = pipeline.modules()[1]
     assert isinstance(
         module, cellprofiler.modules.enhanceorsuppressfeatures.EnhanceOrSuppressFeatures
     )
-    assert (
-        module.neurite_choice
-        == NeuriteMethod.GRADIENT.value
-    )
+    assert module.neurite_choice == NeuriteMethod.GRADIENT.value
 
 
 def test_load_v5():
@@ -1202,29 +1193,18 @@ def test_load_v5():
     assert module.x_name == "Dendrite"
     assert module.y_name == "EnhancedDendrite"
     assert module.method == OperationMethod.ENHANCE.value
-    assert (
-        module.enhance_method
-        == EnhanceMethod.NEURITES.value
-    )
+    assert module.enhance_method == EnhanceMethod.NEURITES.value
     assert module.smoothing == 2.0
     assert module.object_size == 10
     assert module.hole_size.min == 1
     assert module.hole_size.max == 10
     assert module.angle == 0
     assert module.decay == 0.95
-    assert (
-        module.neurite_choice
-        == NeuriteMethod.TUBENESS.value
-    )
-    assert (
-        module.speckle_accuracy.value
-        == SpeckleAccuracy.SLOW.value
-    )
+    assert module.neurite_choice == NeuriteMethod.TUBENESS.value
+    assert module.speckle_accuracy.value == SpeckleAccuracy.SLOW.value
 
     module = pipeline.modules()[1]
     assert isinstance(
         module, cellprofiler.modules.enhanceorsuppressfeatures.EnhanceOrSuppressFeatures
     )
-    assert (
-        module.speckle_accuracy == SpeckleAccuracy.FAST.value
-    )
+    assert module.speckle_accuracy == SpeckleAccuracy.FAST.value

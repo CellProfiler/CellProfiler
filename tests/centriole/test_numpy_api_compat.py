@@ -47,10 +47,13 @@ def test_principal_components_keep_real_dtype_and_order(dtype):
 @pytest.mark.parametrize("dtype", [np.complex64, np.complex128])
 @pytest.mark.parametrize("phase", [1, 1 + 1j])
 def test_principal_components_keep_complex_dtype(dtype, phase):
-    observations = np.asarray(
-        ((1, 0, 0), (-1, 0, 0), (0, 2, 0), (0, -2, 0), (0, 0, 3), (0, 0, -3)),
-        dtype=dtype,
-    ) * phase
+    observations = (
+        np.asarray(
+            ((1, 0, 0), (-1, 0, 0), (0, 2, 0), (0, -2, 0), (0, 0, 3), (0, 0, -3)),
+            dtype=dtype,
+        )
+        * phase
+    )
     coefficients = princomp(observations)
     assert coefficients.dtype == np.dtype(dtype)
     np.testing.assert_array_equal(coefficients, np.eye(3, dtype=dtype)[:, ::-1])

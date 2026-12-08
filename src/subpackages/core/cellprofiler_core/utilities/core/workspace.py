@@ -2,7 +2,11 @@ import h5py
 
 from ..hdf5_dict import HDF5FileList
 from ..hdf5_dict import HDF5Dict
-from cellprofiler_library.measurements.measurement_model import LibraryMeasurements, R_FIRST_OBJECT_NUMBER, R_SECOND_OBJECT_NUMBER
+from cellprofiler_library.measurements.measurement_model import (
+    LibraryMeasurements,
+    R_FIRST_OBJECT_NUMBER,
+    R_SECOND_OBJECT_NUMBER,
+)
 import numpy
 
 
@@ -18,7 +22,10 @@ def is_workspace_file(path):
     finally:
         h5file.close()
 
-def add_library_measurements_to_workspace_measurements(workspace_measurements, library_measurements: LibraryMeasurements, module_num=None):
+
+def add_library_measurements_to_workspace_measurements(
+    workspace_measurements, library_measurements: LibraryMeasurements, module_num=None
+):
     """Add the library measurements to the workspace measurements
 
     workspace_measurements - the Measurements instance to add to
@@ -31,11 +38,11 @@ def add_library_measurements_to_workspace_measurements(workspace_measurements, l
     # assume isinstance(workspace, Workspace)
     m = workspace_measurements
     # assume isinstance(m, Measurements)
-    
+
     # Record Image Measurements
     for feature_name, value in library_measurements.image.items():
         m.add_image_measurement(feature_name, value)
-    
+
     # Record Object Measurements
     for object_name, features in library_measurements.objects.items():
         for feature_name, data in features.items():
@@ -51,7 +58,7 @@ def add_library_measurements_to_workspace_measurements(workspace_measurements, l
         data = library_measurements.get_relationships(
             relationship.relationship,
             relationship.object_name1,
-            relationship.object_name2
+            relationship.object_name2,
         )
         n_records = len(data)
         img_nums = numpy.ones(n_records, int) * m.image_set_number

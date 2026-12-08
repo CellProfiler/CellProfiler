@@ -1,6 +1,5 @@
 # coding=utf-8
-"""metadatadlg.py - dialog for editing an expression that might contain metadata
-"""
+"""metadatadlg.py - dialog for editing an expression that might contain metadata"""
 
 import wx
 import wx.lib.masked

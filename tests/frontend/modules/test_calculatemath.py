@@ -70,14 +70,10 @@ def test_add_image_image():
     measurements = run_workspace(
         cellprofiler.modules.calculatemath.O_ADD, True, 2, True, 2
     )
-    assert measurements.has_feature(
-        "Image", MATH_OUTPUT_MEASUREMENTS
-    )
+    assert measurements.has_feature("Image", MATH_OUTPUT_MEASUREMENTS)
     for i in range(2):
         assert not measurements.has_feature(OBJECT[i], MATH_OUTPUT_MEASUREMENTS)
-    data = measurements.get_current_measurement(
-        "Image", MATH_OUTPUT_MEASUREMENTS
-    )
+    data = measurements.get_current_measurement("Image", MATH_OUTPUT_MEASUREMENTS)
     assert round(abs(data - 4), 7) == 0
 
 
@@ -86,9 +82,7 @@ def test_add_image_object():
     measurements = run_workspace(
         cellprofiler.modules.calculatemath.O_ADD, True, 2, False, numpy.array([1, 4, 9])
     )
-    assert not measurements.has_feature(
-        "Image", MATH_OUTPUT_MEASUREMENTS
-    )
+    assert not measurements.has_feature("Image", MATH_OUTPUT_MEASUREMENTS)
     assert measurements.has_feature(OBJECT[1], MATH_OUTPUT_MEASUREMENTS)
     data = measurements.get_current_measurement(OBJECT[1], MATH_OUTPUT_MEASUREMENTS)
     assert numpy.all(data == numpy.array([3, 6, 11]))
@@ -99,9 +93,7 @@ def test_add_object_image():
     measurements = run_workspace(
         cellprofiler.modules.calculatemath.O_ADD, False, numpy.array([1, 4, 9]), True, 2
     )
-    assert not measurements.has_feature(
-        "Image", MATH_OUTPUT_MEASUREMENTS
-    )
+    assert not measurements.has_feature("Image", MATH_OUTPUT_MEASUREMENTS)
     assert measurements.has_feature(OBJECT[0], MATH_OUTPUT_MEASUREMENTS)
     data = measurements.get_current_measurement(OBJECT[0], MATH_OUTPUT_MEASUREMENTS)
     assert numpy.all(data == numpy.array([3, 6, 11]))
@@ -116,9 +108,7 @@ def test_add_premultiply():
         cellprofiler.modules.calculatemath.O_ADD, True, 5, True, 7, fn
     )
     expected = 2 * 5 + 3 * 7
-    data = measurements.get_current_measurement(
-        "Image", MATH_OUTPUT_MEASUREMENTS
-    )
+    data = measurements.get_current_measurement("Image", MATH_OUTPUT_MEASUREMENTS)
     assert round(abs(data - expected), 7) == 0
 
 
@@ -130,10 +120,8 @@ def test_add_pre_exponentiate():
     measurements = run_workspace(
         cellprofiler.modules.calculatemath.O_ADD, True, 5, True, 7, fn
     )
-    expected = 5 ** 2 + 7 ** 3
-    data = measurements.get_current_measurement(
-        "Image", MATH_OUTPUT_MEASUREMENTS
-    )
+    expected = 5**2 + 7**3
+    data = measurements.get_current_measurement("Image", MATH_OUTPUT_MEASUREMENTS)
     assert round(abs(data - expected), 7) == 0
 
 
@@ -145,9 +133,7 @@ def test_add_postmultiply():
         cellprofiler.modules.calculatemath.O_ADD, True, 5, True, 7, fn
     )
     expected = (5 + 7) * 3
-    data = measurements.get_current_measurement(
-        "Image", MATH_OUTPUT_MEASUREMENTS
-    )
+    data = measurements.get_current_measurement("Image", MATH_OUTPUT_MEASUREMENTS)
     assert round(abs(data - expected), 7) == 0
 
 
@@ -159,9 +145,7 @@ def test_add_postexponentiate():
         cellprofiler.modules.calculatemath.O_ADD, True, 5, True, 7, fn
     )
     expected = (5 + 7) ** 3
-    data = measurements.get_current_measurement(
-        "Image", MATH_OUTPUT_MEASUREMENTS
-    )
+    data = measurements.get_current_measurement("Image", MATH_OUTPUT_MEASUREMENTS)
     assert round(abs(data - expected), 7) == 0
 
 
@@ -173,9 +157,7 @@ def test_add_log():
         cellprofiler.modules.calculatemath.O_ADD, True, 5, True, 7, fn
     )
     expected = numpy.log10(5 + 7)
-    data = measurements.get_current_measurement(
-        "Image", MATH_OUTPUT_MEASUREMENTS
-    )
+    data = measurements.get_current_measurement("Image", MATH_OUTPUT_MEASUREMENTS)
     assert round(abs(data - expected), 7) == 0
 
 
@@ -187,9 +169,7 @@ def test_add_object_object():
         False,
         numpy.array([1, 4, 9]),
     )
-    assert not measurements.has_feature(
-        "Image", MATH_OUTPUT_MEASUREMENTS
-    )
+    assert not measurements.has_feature("Image", MATH_OUTPUT_MEASUREMENTS)
     for i in range(2):
         assert measurements.has_feature(OBJECT[i], MATH_OUTPUT_MEASUREMENTS)
         data = measurements.get_current_measurement(OBJECT[i], MATH_OUTPUT_MEASUREMENTS)
@@ -200,9 +180,7 @@ def test_subtract():
     measurements = run_workspace(
         cellprofiler.modules.calculatemath.O_SUBTRACT, True, 7, True, 5
     )
-    data = measurements.get_current_measurement(
-        "Image", MATH_OUTPUT_MEASUREMENTS
-    )
+    data = measurements.get_current_measurement("Image", MATH_OUTPUT_MEASUREMENTS)
     assert round(abs(data - 2), 7) == 0
 
 
@@ -210,9 +188,7 @@ def test_multiply():
     measurements = run_workspace(
         cellprofiler.modules.calculatemath.O_MULTIPLY, True, 7, True, 5
     )
-    data = measurements.get_current_measurement(
-        "Image", MATH_OUTPUT_MEASUREMENTS
-    )
+    data = measurements.get_current_measurement("Image", MATH_OUTPUT_MEASUREMENTS)
     assert round(abs(data - 35), 7) == 0
 
 
@@ -220,9 +196,7 @@ def test_divide():
     measurements = run_workspace(
         cellprofiler.modules.calculatemath.O_DIVIDE, True, 35, True, 5
     )
-    data = measurements.get_current_measurement(
-        "Image", MATH_OUTPUT_MEASUREMENTS
-    )
+    data = measurements.get_current_measurement("Image", MATH_OUTPUT_MEASUREMENTS)
     assert round(abs(data - 7), 7) == 0
 
 
@@ -237,10 +211,7 @@ def test_measurement_columns_image():
     assert columns[0][1] == MATH_OUTPUT_MEASUREMENTS
     assert columns[0][2] == COLTYPE_FLOAT
     assert module.get_categories(None, "Image")[0] == "Math"
-    assert (
-        module.get_measurements(None, "Image", "Math")[0]
-        == OUTPUT_MEASUREMENTS
-    )
+    assert module.get_measurements(None, "Image", "Math")[0] == OUTPUT_MEASUREMENTS
 
 
 def test_measurement_columns_image_object():
@@ -339,9 +310,7 @@ def test_img_379():
     measurements = run_workspace(
         cellprofiler.modules.calculatemath.O_DIVIDE, True, 35, True, 0
     )
-    data = measurements.get_current_measurement(
-        "Image", MATH_OUTPUT_MEASUREMENTS
-    )
+    data = measurements.get_current_measurement("Image", MATH_OUTPUT_MEASUREMENTS)
     assert numpy.isnan(data)
 
     measurements = run_workspace(
@@ -369,9 +338,7 @@ def test_none_operation():
         numpy.array([1, 4, 9]),
         fn,
     )
-    assert not measurements.has_feature(
-        "Image", MATH_OUTPUT_MEASUREMENTS
-    )
+    assert not measurements.has_feature("Image", MATH_OUTPUT_MEASUREMENTS)
     # There should be only one operand and a measurement for that operand only
     assert len(OBJECT), 1
     assert measurements.has_feature(OBJECT[0], MATH_OUTPUT_MEASUREMENTS)
@@ -542,7 +509,7 @@ def test_02_different_image_sets():
 
         def setup_fn(module, workspace, oo0=oo0, oo1=oo1):
             m = workspace.measurements
-            assert isinstance(m,cellprofiler_core.measurement.Measurements)
+            assert isinstance(m, cellprofiler_core.measurement.Measurements)
             m.add_relate_measurement(
                 1,
                 R_PARENT,
@@ -629,9 +596,7 @@ def test_postadd():
         cellprofiler.modules.calculatemath.O_ADD, True, 5, True, 7, fn
     )
     expected = (5 + 7) + 1.5
-    data = measurements.get_current_measurement(
-        "Image", MATH_OUTPUT_MEASUREMENTS
-    )
+    data = measurements.get_current_measurement("Image", MATH_OUTPUT_MEASUREMENTS)
     assert round(abs(data - expected), 7) == 0
 
 
@@ -646,9 +611,7 @@ def test_constrain_lower():
         cellprofiler.modules.calculatemath.O_SUBTRACT, True, 5, True, 7, fn
     )
     expected = 0
-    data = measurements.get_current_measurement(
-        "Image", MATH_OUTPUT_MEASUREMENTS
-    )
+    data = measurements.get_current_measurement("Image", MATH_OUTPUT_MEASUREMENTS)
     assert round(abs(data - expected), 7) == 0
 
 
@@ -663,9 +626,7 @@ def test_constrain_upper():
         cellprofiler.modules.calculatemath.O_ADD, True, 5, True, 7, fn
     )
     expected = 10
-    data = measurements.get_current_measurement(
-        "Image", MATH_OUTPUT_MEASUREMENTS
-    )
+    data = measurements.get_current_measurement("Image", MATH_OUTPUT_MEASUREMENTS)
     assert round(abs(data - expected), 7) == 0
 
 
@@ -684,9 +645,7 @@ def test_round_digit_1():
         numpy.array([1, 4, 9]),
         fn,
     )
-    assert not measurements.has_feature(
-        "Image", MATH_OUTPUT_MEASUREMENTS
-    )
+    assert not measurements.has_feature("Image", MATH_OUTPUT_MEASUREMENTS)
     assert measurements.has_feature(OBJECT[1], MATH_OUTPUT_MEASUREMENTS)
     data = measurements.get_current_measurement(OBJECT[1], MATH_OUTPUT_MEASUREMENTS)
     numpy.testing.assert_almost_equal(data, numpy.array([3.1, 6.1, 11.1]))
@@ -707,9 +666,7 @@ def test_round_digit_0():
         numpy.array([1, 4, 9]),
         fn,
     )
-    assert not measurements.has_feature(
-        "Image", MATH_OUTPUT_MEASUREMENTS
-    )
+    assert not measurements.has_feature("Image", MATH_OUTPUT_MEASUREMENTS)
     assert measurements.has_feature(OBJECT[1], MATH_OUTPUT_MEASUREMENTS)
     data = measurements.get_current_measurement(OBJECT[1], MATH_OUTPUT_MEASUREMENTS)
     numpy.testing.assert_almost_equal(data, numpy.array([3, 6, 11]))
@@ -729,9 +686,7 @@ def test_round_floor():
         numpy.array([1, 4, 9]),
         fn,
     )
-    assert not measurements.has_feature(
-        "Image", MATH_OUTPUT_MEASUREMENTS
-    )
+    assert not measurements.has_feature("Image", MATH_OUTPUT_MEASUREMENTS)
     assert measurements.has_feature(OBJECT[1], MATH_OUTPUT_MEASUREMENTS)
     data = measurements.get_current_measurement(OBJECT[1], MATH_OUTPUT_MEASUREMENTS)
     numpy.testing.assert_almost_equal(data, numpy.array([3, 6, 11]))
@@ -751,9 +706,7 @@ def test_round_ceil():
         numpy.array([1, 4, 9]),
         fn,
     )
-    assert not measurements.has_feature(
-        "Image", MATH_OUTPUT_MEASUREMENTS
-    )
+    assert not measurements.has_feature("Image", MATH_OUTPUT_MEASUREMENTS)
     assert measurements.has_feature(OBJECT[1], MATH_OUTPUT_MEASUREMENTS)
     data = measurements.get_current_measurement(OBJECT[1], MATH_OUTPUT_MEASUREMENTS)
     numpy.testing.assert_almost_equal(data, numpy.array([4, 7, 12]))

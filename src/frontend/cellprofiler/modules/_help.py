@@ -236,9 +236,7 @@ pixel diameter with various structuring elements.
 |StrelImage|
 
 .. |StrelImage| image:: {StrelImage}
-""".format(
-    **{"StrelImage": StrelImage}
-)
+""".format(**{"StrelImage": StrelImage})
 
 PROTIP_RECOMMEND_ICON = cellprofiler.gui.help.content.image_resource("thumb-up.png")
 

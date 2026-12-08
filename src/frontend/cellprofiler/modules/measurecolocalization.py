@@ -73,7 +73,7 @@ References
    J Cell Sci. 2018;131(3):jcs211847. Published 2018 Feb 8. doi:10.1242/jcs.211847
 
 
-   
+
 .. _SVI website: http://svi.nl/ColocalizationTheory
 """
 
@@ -93,10 +93,24 @@ from cellprofiler_core.setting.do_something import DoSomething, RemoveSettingBut
 from cellprofiler_core.utilities.core.object import size_similarly
 from cellprofiler_core.setting.text import ImageName
 from cellprofiler_core.image import Image
-from cellprofiler_library.functions.image_processing import apply_threshold_to_objects, apply_threshold, get_global_threshold
+from cellprofiler_library.functions.image_processing import (
+    apply_threshold_to_objects,
+    apply_threshold,
+    get_global_threshold,
+)
 import cellprofiler_library.opts.threshold as Threshold
-from cellprofiler_library.opts.measurecolocalization import MeasurementType, TemplateMeasurementFormat, Target, CostesMethod
-from cellprofiler_library.modules._measurecolocalization import run_image_pair_images, run_image_pair_objects, crop_image_pair_similarly, crop_image_pair_and_object_similarly
+from cellprofiler_library.opts.measurecolocalization import (
+    MeasurementType,
+    TemplateMeasurementFormat,
+    Target,
+    CostesMethod,
+)
+from cellprofiler_library.modules._measurecolocalization import (
+    run_image_pair_images,
+    run_image_pair_objects,
+    crop_image_pair_similarly,
+    crop_image_pair_and_object_similarly,
+)
 from cellprofiler_library.measurements.measurement_model import LibraryMeasurements
 
 # The number of settings per threshold
@@ -105,8 +119,9 @@ THRESHOLD_SETTING_COUNT = 2
 # The number of settings per save mask
 SAVE_MASK_SETTING_COUNT = 3
 
-# The number of settings other than the threshold or save image mask settings 
+# The number of settings other than the threshold or save image mask settings
 FIXED_SETTING_COUNT = 17
+
 
 class MeasureColocalization(Module):
     module_name = "MeasureColocalization"
@@ -150,7 +165,11 @@ measurements.
 
         self.images_or_objects = Choice(
             "Select where to measure correlation",
-            [Target.IMAGES.value, Target.OBJECTS.value, Target.IMAGES_AND_OBJECTS.value],
+            [
+                Target.IMAGES.value,
+                Target.OBJECTS.value,
+                Target.IMAGES_AND_OBJECTS.value,
+            ],
             doc="""\
 You can measure the correlation in several ways:
 
@@ -164,9 +183,9 @@ You can measure the correlation in several ways:
 All methods measure correlation on a pixel by pixel basis.
 """.format(
                 **{
-                    "M_OBJECTS": Target.OBJECTS.value, 
-                    "M_IMAGES": Target.IMAGES.value, 
-                    "M_IMAGES_AND_OBJECTS": Target.IMAGES_AND_OBJECTS.value
+                    "M_OBJECTS": Target.OBJECTS.value,
+                    "M_IMAGES": Target.IMAGES.value,
+                    "M_IMAGES_AND_OBJECTS": Target.IMAGES_AND_OBJECTS.value,
                 }
             ),
         )
@@ -179,9 +198,7 @@ All methods measure correlation on a pixel by pixel basis.
             False,
             doc="""\
 Select *{YES}* to specify a unique threshold for selected images. Default value set above will be used for all selected images without a custom threshold.
-        """.format(
-                **{"YES": "Yes"}
-            ),
+        """.format(**{"YES": "Yes"}),
             callback=self.__auto_add_threshold_input_box,
         )
         self.wants_threshold_visualization = Binary(
@@ -189,18 +206,14 @@ Select *{YES}* to specify a unique threshold for selected images. Default value 
             False,
             doc="""
 Select *{YES}* to choose images to visualize the thresholding output. This outputs the image mask that is generated after thresholding.
-        """.format(
-                **{"YES": "Yes"}
-            )
+        """.format(**{"YES": "Yes"}),
         )
         self.threshold_visualization_list = ImageListSubscriber(
             "Select images to visualize thresholds",
             [],
             doc="""
 Select images to visualize the thresholding output.
-        """.format(
-                **{"YES": "Yes"}
-            ),
+        """.format(**{"YES": "Yes"}),
         )
 
         self.do_all = Binary(
@@ -211,9 +224,7 @@ Select *{YES}* to run all of CellProfiler's correlation
 and colocalization algorithms on your images and/or objects; 
 otherwise select *{NO}* to pick which correlation and 
 colocalization algorithms to run.
-""".format(
-                **{"YES": "Yes", "NO": "No"}
-            ),
+""".format(**{"YES": "Yes", "NO": "No"}),
         )
 
         self.do_corr_and_slope = Binary(
@@ -221,9 +232,7 @@ colocalization algorithms to run.
             True,
             doc="""\
 Select *{YES}* to run the Pearson correlation and slope metrics.
-""".format(
-                **{"YES": "Yes"}
-            ),
+""".format(**{"YES": "Yes"}),
         )
 
         self.do_manders = Binary(
@@ -231,9 +240,7 @@ Select *{YES}* to run the Pearson correlation and slope metrics.
             True,
             doc="""\
 Select *{YES}* to run the Manders coefficients.
-""".format(
-                **{"YES": "Yes"}
-            ),
+""".format(**{"YES": "Yes"}),
         )
 
         self.do_rwc = Binary(
@@ -241,9 +248,7 @@ Select *{YES}* to run the Manders coefficients.
             True,
             doc="""\
 Select *{YES}* to run the Rank Weighted Colocalization coefficients.
-""".format(
-                **{"YES": "Yes"}
-            ),
+""".format(**{"YES": "Yes"}),
         )
 
         self.do_overlap = Binary(
@@ -251,9 +256,7 @@ Select *{YES}* to run the Rank Weighted Colocalization coefficients.
             True,
             doc="""\
 Select *{YES}* to run the Overlap coefficients.
-""".format(
-                **{"YES": "Yes"}
-            ),
+""".format(**{"YES": "Yes"}),
         )
 
         self.do_costes = Binary(
@@ -261,14 +264,16 @@ Select *{YES}* to run the Overlap coefficients.
             True,
             doc="""\
 Select *{YES}* to run the Manders coefficients using Costes auto threshold.
-""".format(
-                **{"YES": "Yes"}
-            ),
+""".format(**{"YES": "Yes"}),
         )
 
         self.fast_costes = Choice(
             "Method for Costes thresholding",
-            [CostesMethod.FASTER.value, CostesMethod.FAST.value, CostesMethod.ACCURATE.value],
+            [
+                CostesMethod.FASTER.value,
+                CostesMethod.FAST.value,
+                CostesMethod.ACCURATE.value,
+            ],
             doc="""\
 This setting determines the method used to calculate the threshold for use within the
 Costes calculations. The *{M_FAST}* and *{M_ACCURATE}* modes will test candidate thresholds
@@ -286,23 +291,27 @@ Alternatively, you may want to disable these specific measurements entirely
 (available when "*Run All Metrics?*" is set to "*No*").
 """.format(
                 **{
-                    "M_FAST": CostesMethod.FAST.value, 
-                    "M_FASTER": CostesMethod.FASTER.value, 
-                    "M_ACCURATE": CostesMethod.ACCURATE.value
+                    "M_FAST": CostesMethod.FAST.value,
+                    "M_FASTER": CostesMethod.FASTER.value,
+                    "M_ACCURATE": CostesMethod.ACCURATE.value,
                 }
             ),
         )
-        self.add_threshold_button = DoSomething("", "Add another threshold", self.add_threshold)
+        self.add_threshold_button = DoSomething(
+            "", "Add another threshold", self.add_threshold
+        )
         self.save_mask_list = []
         self.save_image_mask_count = HiddenCount(self.save_mask_list, "Save mask count")
         self.wants_masks_saved = Binary(
             "Save thresholded mask?",
             False,
             doc="""Select *{YES}* to save the masks obtained after performing the thresholding operation.
-            """.format(**{'YES': "Yes"}),
+            """.format(**{"YES": "Yes"}),
             callback=self.__auto_add_save_mask_input_box,
         )
-        self.add_save_mask_button = DoSomething("", "Add another save mask", self.add_save_mask)
+        self.add_save_mask_button = DoSomething(
+            "", "Add another save mask", self.add_save_mask
+        )
 
     def __auto_add_threshold_input_box(self, _):
         if not self.wants_channel_thresholds.value:
@@ -313,11 +322,11 @@ Alternatively, you may want to disable these specific measurements entirely
         if not self.wants_masks_saved.value:
             if self.save_image_mask_count.value == 0:
                 self.add_save_mask()
-        
+
     def add_threshold(self, removable=True):
         group = SettingsGroup()
         group.removable = removable
-        
+
         group.append(
             "image_name",
             ImageSubscriber(
@@ -342,7 +351,12 @@ You can set a different threshold for each image selected in the module.
         )
 
         if removable:
-            group.append("remover", RemoveSettingButton("", "Remove this image", self.thresholds_list, group))
+            group.append(
+                "remover",
+                RemoveSettingButton(
+                    "", "Remove this image", self.thresholds_list, group
+                ),
+            )
         group.append("divider", Divider())
         self.thresholds_list.append(group)
 
@@ -351,14 +365,14 @@ You can set a different threshold for each image selected in the module.
         group = SettingsGroup()
         group.removable = removable
         """Save the thresholded mask to the image set"""
-        
+
         # The name of the image from the image set
         group.append(
             "image_name",
             ImageSubscriber(
                 "Which image mask would you like to save",
                 doc="""Select the image mask that you would like to save. The default thresholding value will be used unless an image specific threshold is specified. The mask will be saved as a new image in the image set.""",
-            )
+            ),
         )
 
         # ask if the user wants to perform thresholding over the entire image or a specific object
@@ -369,11 +383,9 @@ You can set a different threshold for each image selected in the module.
                 False,
                 doc="""\
     Select *{YES}* to use obejcts when performing the thresholding operation.
-            """.format(
-                    **{"YES": "Yes"}
-                ),
+            """.format(**{"YES": "Yes"}),
                 callback=self.__auto_add_threshold_input_box,
-            )
+            ),
         )
 
         # The name of the object that the user would like to use for thresholding (this is visible only if save_mask_wants_objects is selected)
@@ -382,31 +394,33 @@ You can set a different threshold for each image selected in the module.
             LabelSubscriber(
                 "Select an Object for threhsolding",
                 "Select an Object",
-                doc="""Select the name of the object that you would like to use to generate the mask. Custom threshold is applied if previously specified; default value will be used otherwise"""
-            )
+                doc="""Select the name of the object that you would like to use to generate the mask. Custom threshold is applied if previously specified; default value will be used otherwise""",
+            ),
         )
-        
+
         # This is the name that will be given to the new image (mask) that is created by thresholding
         group.append(
             "save_image_name",
             ImageName(
-            "Name the output image",
-            "ColocalizationMask",
-            doc="""Enter the name you want to call the image mask produced by this module. """,
-            )
+                "Name the output image",
+                "ColocalizationMask",
+                doc="""Enter the name you want to call the image mask produced by this module. """,
+            ),
         )
 
         if removable:
-            group.append("remover", RemoveSettingButton("", "Remove this image", self.save_mask_list, group))
+            group.append(
+                "remover",
+                RemoveSettingButton(
+                    "", "Remove this image", self.save_mask_list, group
+                ),
+            )
         group.append("divider", Divider())
         self.save_mask_list.append(group)
 
     def settings(self):
         """Return the settings to be saved in the pipeline"""
-        result = [
-            self.images_list,
-            self.threshold_percentage
-            ]
+        result = [self.images_list, self.threshold_percentage]
         result += [self.wants_channel_thresholds, self.thresholds_count]
         for threshold in self.thresholds_list:
             result += [threshold.image_name, threshold.threshold_for_channel]
@@ -428,9 +442,9 @@ You can set a different threshold for each image selected in the module.
         for save_mask in self.save_mask_list:
             # image_name is the name of the image in the image set
             # save_image_name is the name that the user would like to give to the output mask
-            result += [save_mask.image_name, save_mask.save_mask_wants_objects] 
+            result += [save_mask.image_name, save_mask.save_mask_wants_objects]
             if save_mask.save_mask_wants_objects.value:
-                result += [save_mask.choose_object] 
+                result += [save_mask.choose_object]
             result += [save_mask.save_image_name]
 
         return result
@@ -451,7 +465,9 @@ You can set a different threshold for each image selected in the module.
         result += [self.wants_threshold_visualization]
         if self.wants_threshold_visualization.value == True:
             result += [self.threshold_visualization_list]
-        result += [self.images_or_objects,]
+        result += [
+            self.images_or_objects,
+        ]
         if self.wants_objects():
             result += [self.objects_list]
         result += [self.do_all]
@@ -466,7 +482,7 @@ You can set a different threshold for each image selected in the module.
         if self.do_all or self.do_costes:
             result += [self.fast_costes]
         result += [Divider(line=True)]
-        result += [ self.wants_masks_saved ]
+        result += [self.wants_masks_saved]
         if self.wants_masks_saved.value:
             for save_mask in self.save_mask_list:
                 result += [save_mask.image_name, save_mask.save_mask_wants_objects]
@@ -487,27 +503,25 @@ You can set a different threshold for each image selected in the module.
             self.wants_channel_thresholds,
             self.wants_threshold_visualization,
             self.threshold_visualization_list,
-
             self.images_list,
             self.objects_list,
             self.do_all,
             self.fast_costes,
-            self.wants_masks_saved
+            self.wants_masks_saved,
         ]
         return help_settings
-    
+
     def prepare_settings(self, setting_values):
         value_count = len(setting_values)
         threshold_count = int(setting_values[3])
 
-        # compute the index at which the save image settings count is stored 
+        # compute the index at which the save image settings count is stored
         # 4 fixed settings + <n settings for threshold> + 12 fixed settings
         fixed_settings_set_1 = (
             self.images_list,
             self.threshold_percentage,
             self.wants_channel_thresholds,
-            self.thresholds_count
-
+            self.thresholds_count,
         )
         fixed_settings_set_2 = (
             self.wants_threshold_visualization,
@@ -523,16 +537,16 @@ You can set a different threshold for each image selected in the module.
             self.fast_costes,
             self.wants_masks_saved,
         )
-        save_image_settings_count_idx = len(fixed_settings_set_1) + (threshold_count * THRESHOLD_SETTING_COUNT) + len(fixed_settings_set_2)
-
+        save_image_settings_count_idx = (
+            len(fixed_settings_set_1)
+            + (threshold_count * THRESHOLD_SETTING_COUNT)
+            + len(fixed_settings_set_2)
+        )
 
         save_image_count = int(setting_values[save_image_settings_count_idx])
-        assert (
-            (value_count - FIXED_SETTING_COUNT)  
-            - (THRESHOLD_SETTING_COUNT * threshold_count) 
-            - (SAVE_MASK_SETTING_COUNT * save_image_count) 
-            == 0
-            )
+        assert (value_count - FIXED_SETTING_COUNT) - (
+            THRESHOLD_SETTING_COUNT * threshold_count
+        ) - (SAVE_MASK_SETTING_COUNT * save_image_count) == 0
         del self.thresholds_list[threshold_count:]
         while len(self.thresholds_list) < threshold_count:
             self.add_threshold(removable=True)
@@ -554,12 +568,18 @@ You can set a different threshold for each image selected in the module.
 
     def wants_images(self):
         """True if the user wants to measure correlation on whole images"""
-        return self.images_or_objects.value in (Target.IMAGES, Target.IMAGES_AND_OBJECTS)
+        return self.images_or_objects.value in (
+            Target.IMAGES,
+            Target.IMAGES_AND_OBJECTS,
+        )
 
     def wants_objects(self):
         """True if the user wants to measure per-object correlations"""
-        return self.images_or_objects.value in (Target.OBJECTS, Target.IMAGES_AND_OBJECTS)
-    
+        return self.images_or_objects.value in (
+            Target.OBJECTS,
+            Target.IMAGES_AND_OBJECTS,
+        )
+
     def verify_image_dims(self, workspace, image_name1, image_name2):
         """Verify that the images have the same dimensions and return the dimensions"""
         image1_dims = workspace.image_set.get_image(image_name1).dimensions
@@ -567,57 +587,85 @@ You can set a different threshold for each image selected in the module.
         if image1_dims != image2_dims:
             raise ValidationError(
                 f"Image dimensions do not match for {image_name1}({image1_dims}) and {image_name2}({image2_dims}). ",
-                self.images_list
+                self.images_list,
             )
         return image1_dims
-        
+
     def prepare_images(self, workspace, first_image_name, second_image_name):
         im1 = workspace.image_set.get_image(first_image_name, must_be_grayscale=True)
         im2 = workspace.image_set.get_image(second_image_name, must_be_grayscale=True)
-        im1_pixel_data, im2_pixel_data, mask = crop_image_pair_similarly(im1.pixel_data, im2.pixel_data, im1.mask, im2.mask, im1.crop_mask, im2.crop_mask)
+        im1_pixel_data, im2_pixel_data, mask = crop_image_pair_similarly(
+            im1.pixel_data,
+            im2.pixel_data,
+            im1.mask,
+            im2.mask,
+            im1.crop_mask,
+            im2.crop_mask,
+        )
         im1_thr_percentage = self.get_image_threshold_value(first_image_name)
         im2_thr_percentage = self.get_image_threshold_value(second_image_name)
-        return im1_pixel_data, im2_pixel_data, mask, im1_thr_percentage, im2_thr_percentage
+        return (
+            im1_pixel_data,
+            im2_pixel_data,
+            mask,
+            im1_thr_percentage,
+            im2_thr_percentage,
+        )
 
-    def prepare_images_objects(self, workspace, first_image_name, second_image_name, object_name):
-        im1= workspace.image_set.get_image(first_image_name, must_be_grayscale=True) # NDArray[np.float32]
+    def prepare_images_objects(
+        self, workspace, first_image_name, second_image_name, object_name
+    ):
+        im1 = workspace.image_set.get_image(
+            first_image_name, must_be_grayscale=True
+        )  # NDArray[np.float32]
         im2 = workspace.image_set.get_image(second_image_name, must_be_grayscale=True)
         objects = workspace.object_set.get_objects(object_name)
         labels = objects.segmented
         object_count = objects.count
 
-        obj_parent_crop_mask = objects.parent_image.crop_mask if (objects.parent_image is not None and objects.parent_image.has_crop_mask) else None
-        (
-            im1_pixels, 
-            im2_pixels, 
-            labels, 
-            mask, 
-            im1_costes_pixels, 
-            im2_costes_pixels
-        ) = crop_image_pair_and_object_similarly(
-            im1.pixel_data, 
-            im2.pixel_data, 
-            objects.segmented, 
-            im1.mask, 
-            im2.mask, 
-            objects.parent_image.pixel_data if objects.parent_image is not None else None, 
-            obj_parent_crop_mask, 
-            im1.crop_mask, 
-            im2.crop_mask
+        obj_parent_crop_mask = (
+            objects.parent_image.crop_mask
+            if (objects.parent_image is not None and objects.parent_image.has_crop_mask)
+            else None
+        )
+        (im1_pixels, im2_pixels, labels, mask, im1_costes_pixels, im2_costes_pixels) = (
+            crop_image_pair_and_object_similarly(
+                im1.pixel_data,
+                im2.pixel_data,
+                objects.segmented,
+                im1.mask,
+                im2.mask,
+                objects.parent_image.pixel_data
+                if objects.parent_image is not None
+                else None,
+                obj_parent_crop_mask,
+                im1.crop_mask,
+                im2.crop_mask,
+            )
         )
         im1_thr_percentage = self.get_image_threshold_value(first_image_name)
         im2_thr_percentage = self.get_image_threshold_value(second_image_name)
-        return im1_costes_pixels, im2_costes_pixels, labels, object_count, mask, im1_pixels, im2_pixels, im1_thr_percentage, im2_thr_percentage
-    
+        return (
+            im1_costes_pixels,
+            im2_costes_pixels,
+            labels,
+            object_count,
+            mask,
+            im1_pixels,
+            im2_pixels,
+            im1_thr_percentage,
+            im2_thr_percentage,
+        )
+
     def run(self, workspace):
         """Calculate measurements on an image set"""
         col_labels = ["First image", "Second image", "Objects", "Measurement", "Value"]
         statistics = []
         image_dims = None
-        
+
         # Accumulate all measurements here and unpack once at the end
         all_measurements = LibraryMeasurements()
-        
+
         if len(self.images_list.value) < 2:
             raise ValueError("At least 2 images must be selected for analysis.")
         for im1_name, im2_name in self.get_image_pairs():
@@ -627,7 +675,13 @@ You can set a different threshold for each image selected in the module.
                 #
                 # Prepare the images for the measurements
                 #
-                im1_pixel_data, im2_pixel_data, mask, im1_thr_percentage, im2_thr_percentage = self.prepare_images(workspace, im1_name, im2_name)
+                (
+                    im1_pixel_data,
+                    im2_pixel_data,
+                    mask,
+                    im1_thr_percentage,
+                    im2_thr_percentage,
+                ) = self.prepare_images(workspace, im1_name, im2_name)
                 measurement_types = self.get_measurement_types()
                 if MeasurementType.COSTES in measurement_types:
                     costes_method = self.fast_costes.value
@@ -637,23 +691,23 @@ You can set a different threshold for each image selected in the module.
                     costes_method = None
                     first_image_scale = None
                     second_image_scale = None
-                
+
                 #
                 # Run colocalization measurements on the images
                 #
                 lib_measurements, lib_display = run_image_pair_images(
-                    im1_pixel_data = im1_pixel_data, 
-                    im2_pixel_data = im2_pixel_data, 
-                    im1_name = im1_name, 
-                    im2_name = im2_name, 
-                    mask = mask, 
-                    im1_thr_percentage = im1_thr_percentage, 
-                    im2_thr_percentage = im2_thr_percentage, 
-                    measurement_types = measurement_types, 
-                    im1_scale = first_image_scale,
-                    im2_scale = second_image_scale,
-                    costes_method = costes_method,
-                    return_visualization_data = True,
+                    im1_pixel_data=im1_pixel_data,
+                    im2_pixel_data=im2_pixel_data,
+                    im1_name=im1_name,
+                    im2_name=im2_name,
+                    mask=mask,
+                    im1_thr_percentage=im1_thr_percentage,
+                    im2_thr_percentage=im2_thr_percentage,
+                    measurement_types=measurement_types,
+                    im1_scale=first_image_scale,
+                    im2_scale=second_image_scale,
+                    costes_method=costes_method,
+                    return_visualization_data=True,
                 )
                 statistics += lib_display.statistics
                 all_measurements = all_measurements.merge(lib_measurements)
@@ -664,16 +718,18 @@ You can set a different threshold for each image selected in the module.
                     # Prepare the images and objects for the measurements
                     #
                     (
-                        first_image_costes_pixels, 
-                        second_image_costes_pixels, 
-                        labels, 
-                        object_count, 
-                        mask, 
-                        first_pixels, 
-                        second_pixels, 
-                        im1_thr_percentage, 
-                        im2_thr_percentage
-                    ) = self.prepare_images_objects(workspace, im1_name, im2_name, object_name)
+                        first_image_costes_pixels,
+                        second_image_costes_pixels,
+                        labels,
+                        object_count,
+                        mask,
+                        first_pixels,
+                        second_pixels,
+                        im1_thr_percentage,
+                        im2_thr_percentage,
+                    ) = self.prepare_images_objects(
+                        workspace, im1_name, im2_name, object_name
+                    )
 
                     measurement_types = self.get_measurement_types()
                     if MeasurementType.COSTES.value in measurement_types:
@@ -689,34 +745,38 @@ You can set a different threshold for each image selected in the module.
                     # Run colocalization measurements on the objects
                     #
                     lib_measurements, lib_display = run_image_pair_objects(
-                        im1_pixels = first_pixels.astype(numpy.float32), 
-                        im2_pixels = second_pixels.astype(numpy.float32), 
-                        labels = labels, 
-                        object_count = object_count, 
-                        im1_name = im1_name, 
-                        im2_name = im2_name, 
-                        object_name = object_name, 
-                        mask = mask, 
-                        im1_thr_percentage = im1_thr_percentage, 
-                        im2_thr_percentage = im2_thr_percentage, 
-                        im1_costes_pixels = first_image_costes_pixels, 
-                        im2_costes_pixels = second_image_costes_pixels, 
-                        measurement_types = measurement_types, 
-                        im1_scale = im1_scale,
-                        im2_scale = im2_scale,
-                        costes_method = costes_method,
-                        return_visualization_data = True,
+                        im1_pixels=first_pixels.astype(numpy.float32),
+                        im2_pixels=second_pixels.astype(numpy.float32),
+                        labels=labels,
+                        object_count=object_count,
+                        im1_name=im1_name,
+                        im2_name=im2_name,
+                        object_name=object_name,
+                        mask=mask,
+                        im1_thr_percentage=im1_thr_percentage,
+                        im2_thr_percentage=im2_thr_percentage,
+                        im1_costes_pixels=first_image_costes_pixels,
+                        im2_costes_pixels=second_image_costes_pixels,
+                        measurement_types=measurement_types,
+                        im1_scale=im1_scale,
+                        im2_scale=im2_scale,
+                        costes_method=costes_method,
+                        return_visualization_data=True,
                     )
                     statistics += lib_display.statistics
                     all_measurements = all_measurements.merge(lib_measurements)
 
         # Unpack all measurements to workspace
         for measurement_name, measurement_value in all_measurements.image.items():
-            workspace.measurements.add_image_measurement(measurement_name, measurement_value)
-            
+            workspace.measurements.add_image_measurement(
+                measurement_name, measurement_value
+            )
+
         for object_name, features in all_measurements.objects.items():
             for measurement_name, measurement_value in features.items():
-                workspace.measurements.add_measurement(object_name, measurement_name, measurement_value)
+                workspace.measurements.add_measurement(
+                    object_name, measurement_name, measurement_value
+                )
 
         if self.wants_masks_saved.value:
             self.save_requested_masks(workspace)
@@ -724,7 +784,7 @@ You can set a different threshold for each image selected in the module.
             workspace.display_data.statistics = statistics
             workspace.display_data.col_labels = col_labels
             workspace.display_data.dimensions = image_dims
-            
+
     def get_measurement_types(self):
         measurement_types = []
         if self.do_corr_and_slope:
@@ -741,10 +801,13 @@ You can set a different threshold for each image selected in the module.
 
     def display(self, workspace, figure):
         statistics = workspace.display_data.statistics
-        num_image_rows = 1 # for the original images
-        num_image_cols = 2 # for the results table + padding before the results table to prevent overlap
+        num_image_rows = 1  # for the original images
+        num_image_cols = 2  # for the results table + padding before the results table to prevent overlap
         # For each image, create a new column and for each object, create a new row of subplot
-        if self.wants_threshold_visualization.value and self.threshold_visualization_list.value:
+        if (
+            self.wants_threshold_visualization.value
+            and self.threshold_visualization_list.value
+        ):
             num_image_cols += len(self.threshold_visualization_list.value)
             if self.wants_objects():
                 num_image_rows += len(self.objects_list.value)
@@ -754,15 +817,21 @@ You can set a different threshold for each image selected in the module.
             # set subplot dimensions to enable 3d visualization
             figure.set_subplots(
                 dimensions=workspace.display_data.dimensions,
-                subplots=(num_image_cols, num_image_rows)
+                subplots=(num_image_cols, num_image_rows),
             )
             self.show_threshold_visualization(figure, workspace)
         else:
             num_image_cols -= 1
             figure.set_subplots((1, 1))
-            
+
         figure.subplot_table(
-            num_image_cols-1, 0, statistics, workspace.display_data.col_labels, title='', n_cols=1, n_rows=num_image_rows
+            num_image_cols - 1,
+            0,
+            statistics,
+            workspace.display_data.col_labels,
+            title="",
+            n_cols=1,
+            n_rows=num_image_rows,
         )
 
     def show_threshold_visualization(self, figure, workspace):
@@ -784,8 +853,8 @@ You can set a different threshold for each image selected in the module.
                 idx,
                 plotting_row,
                 image.pixel_data,
-                title = image_name + " (Original)",
-                sharexy=figure.subplot(0, 0)
+                title=image_name + " (Original)",
+                sharexy=figure.subplot(0, 0),
             )
             plotting_row += 1
 
@@ -795,22 +864,25 @@ You can set a different threshold for each image selected in the module.
                 thr_i_out = self.get_thresholded_mask(image_name, workspace)
                 figure.subplot_imshow_grayscale(
                     idx,
-                    plotting_row, 
+                    plotting_row,
                     thr_i_out,
-                    title = image_name + f" (Threshold = {threshold_value})",
-                    sharexy=figure.subplot(0, 0)
-                    )
-                
+                    title=image_name + f" (Threshold = {threshold_value})",
+                    sharexy=figure.subplot(0, 0),
+                )
+
                 plotting_row += 1
             if self.wants_objects():
                 for object_name in self.objects_list.value:
-                    threshold_mask_image = self.get_thresholded_mask(image_name, workspace, object_name=object_name)
+                    threshold_mask_image = self.get_thresholded_mask(
+                        image_name, workspace, object_name=object_name
+                    )
                     figure.subplot_imshow_grayscale(
                         idx,
                         plotting_row,
                         threshold_mask_image,
-                        title=image_name  + f" ({object_name}), (Threshold: {threshold_value})",
-                        sharexy=figure.subplot(0, 0)
+                        title=image_name
+                        + f" ({object_name}), (Threshold: {threshold_value})",
+                        sharexy=figure.subplot(0, 0),
                     )
                     plotting_row += 1
 
@@ -825,9 +897,14 @@ You can set a different threshold for each image selected in the module.
         output_image_arr = numpy.zeros_like(image_pixel_data)
         if object_name is None:
             # perform on the entire image
-            
+
             if numpy.any(image_mask):
-                thr_i = get_global_threshold(image_pixel_data, None, Threshold.Method.MAX_INTENSITY_PERCENTAGE, max_intensity_percentage=t_val)
+                thr_i = get_global_threshold(
+                    image_pixel_data,
+                    None,
+                    Threshold.Method.MAX_INTENSITY_PERCENTAGE,
+                    max_intensity_percentage=t_val,
+                )
                 output_image_arr, _ = apply_threshold(image_pixel_data, thr_i)
         else:
             # perform on the object
@@ -840,7 +917,9 @@ You can set a different threshold for each image selected in the module.
                 image_pixels, m1 = size_similarly(labels, image_pixel_data)
                 image_mask, m1 = size_similarly(labels, image_mask)
                 image_mask[~m1] = False
-            output_image_arr = apply_threshold_to_objects(image_pixels, labels, t_val, image_mask)  
+            output_image_arr = apply_threshold_to_objects(
+                image_pixels, labels, t_val, image_mask
+            )
 
         return output_image_arr
 
@@ -848,16 +927,24 @@ You can set a different threshold for each image selected in the module.
         # Iterate over the list of save masks
         for save_mask in self.save_mask_list:
             image_name = save_mask.image_name.value
-            object_name = save_mask.choose_object.value if save_mask.save_mask_wants_objects.value else None
+            object_name = (
+                save_mask.choose_object.value
+                if save_mask.save_mask_wants_objects.value
+                else None
+            )
             save_image_name = save_mask.save_image_name.value
-            original_image = workspace.image_set.get_image(image_name, must_be_grayscale=True)
-            
+            original_image = workspace.image_set.get_image(
+                image_name, must_be_grayscale=True
+            )
+
             # Call the relevant funcitons to get the thresholded masks
-            output_image = Image(self.get_thresholded_mask(image_name, workspace, object_name), parent_image=original_image)
+            output_image = Image(
+                self.get_thresholded_mask(image_name, workspace, object_name),
+                parent_image=original_image,
+            )
 
             # Save the mask to the image set
             workspace.image_set.add(save_image_name, output_image)
-            
 
     def get_image_threshold_value(self, image_name):
         if self.wants_channel_thresholds.value:
@@ -875,12 +962,14 @@ You can set a different threshold for each image selected in the module.
                     columns += [
                         (
                             "Image",
-                            TemplateMeasurementFormat.CORRELATION_FORMAT % (first_image, second_image),
+                            TemplateMeasurementFormat.CORRELATION_FORMAT
+                            % (first_image, second_image),
                             COLTYPE_FLOAT,
                         ),
                         (
                             "Image",
-                            TemplateMeasurementFormat.SLOPE_FORMAT % (first_image, second_image),
+                            TemplateMeasurementFormat.SLOPE_FORMAT
+                            % (first_image, second_image),
                             COLTYPE_FLOAT,
                         ),
                     ]
@@ -888,17 +977,20 @@ You can set a different threshold for each image selected in the module.
                     columns += [
                         (
                             "Image",
-                            TemplateMeasurementFormat.OVERLAP_FORMAT % (first_image, second_image),
+                            TemplateMeasurementFormat.OVERLAP_FORMAT
+                            % (first_image, second_image),
                             COLTYPE_FLOAT,
                         ),
                         (
                             "Image",
-                            TemplateMeasurementFormat.K_FORMAT % (first_image, second_image),
+                            TemplateMeasurementFormat.K_FORMAT
+                            % (first_image, second_image),
                             COLTYPE_FLOAT,
                         ),
                         (
                             "Image",
-                            TemplateMeasurementFormat.K_FORMAT % (second_image, first_image),
+                            TemplateMeasurementFormat.K_FORMAT
+                            % (second_image, first_image),
                             COLTYPE_FLOAT,
                         ),
                     ]
@@ -906,12 +998,14 @@ You can set a different threshold for each image selected in the module.
                     columns += [
                         (
                             "Image",
-                            TemplateMeasurementFormat.MANDERS_FORMAT % (first_image, second_image),
+                            TemplateMeasurementFormat.MANDERS_FORMAT
+                            % (first_image, second_image),
                             COLTYPE_FLOAT,
                         ),
                         (
                             "Image",
-                            TemplateMeasurementFormat.MANDERS_FORMAT % (second_image, first_image),
+                            TemplateMeasurementFormat.MANDERS_FORMAT
+                            % (second_image, first_image),
                             COLTYPE_FLOAT,
                         ),
                     ]
@@ -920,12 +1014,14 @@ You can set a different threshold for each image selected in the module.
                     columns += [
                         (
                             "Image",
-                            TemplateMeasurementFormat.RWC_FORMAT % (first_image, second_image),
+                            TemplateMeasurementFormat.RWC_FORMAT
+                            % (first_image, second_image),
                             COLTYPE_FLOAT,
                         ),
                         (
                             "Image",
-                            TemplateMeasurementFormat.RWC_FORMAT % (second_image, first_image),
+                            TemplateMeasurementFormat.RWC_FORMAT
+                            % (second_image, first_image),
                             COLTYPE_FLOAT,
                         ),
                     ]
@@ -933,12 +1029,14 @@ You can set a different threshold for each image selected in the module.
                     columns += [
                         (
                             "Image",
-                            TemplateMeasurementFormat.COSTES_FORMAT % (first_image, second_image),
+                            TemplateMeasurementFormat.COSTES_FORMAT
+                            % (first_image, second_image),
                             COLTYPE_FLOAT,
                         ),
                         (
                             "Image",
-                            TemplateMeasurementFormat.COSTES_FORMAT % (second_image, first_image),
+                            TemplateMeasurementFormat.COSTES_FORMAT
+                            % (second_image, first_image),
                             COLTYPE_FLOAT,
                         ),
                     ]
@@ -950,7 +1048,8 @@ You can set a different threshold for each image selected in the module.
                         columns += [
                             (
                                 object_name,
-                                TemplateMeasurementFormat.CORRELATION_FORMAT % (first_image, second_image),
+                                TemplateMeasurementFormat.CORRELATION_FORMAT
+                                % (first_image, second_image),
                                 COLTYPE_FLOAT,
                             )
                         ]
@@ -958,17 +1057,20 @@ You can set a different threshold for each image selected in the module.
                         columns += [
                             (
                                 object_name,
-                                TemplateMeasurementFormat.OVERLAP_FORMAT % (first_image, second_image),
+                                TemplateMeasurementFormat.OVERLAP_FORMAT
+                                % (first_image, second_image),
                                 COLTYPE_FLOAT,
                             ),
                             (
                                 object_name,
-                                TemplateMeasurementFormat.K_FORMAT % (first_image, second_image),
+                                TemplateMeasurementFormat.K_FORMAT
+                                % (first_image, second_image),
                                 COLTYPE_FLOAT,
                             ),
                             (
                                 object_name,
-                                TemplateMeasurementFormat.K_FORMAT % (second_image, first_image),
+                                TemplateMeasurementFormat.K_FORMAT
+                                % (second_image, first_image),
                                 COLTYPE_FLOAT,
                             ),
                         ]
@@ -976,12 +1078,14 @@ You can set a different threshold for each image selected in the module.
                         columns += [
                             (
                                 object_name,
-                                TemplateMeasurementFormat.MANDERS_FORMAT % (first_image, second_image),
+                                TemplateMeasurementFormat.MANDERS_FORMAT
+                                % (first_image, second_image),
                                 COLTYPE_FLOAT,
                             ),
                             (
                                 object_name,
-                                TemplateMeasurementFormat.MANDERS_FORMAT % (second_image, first_image),
+                                TemplateMeasurementFormat.MANDERS_FORMAT
+                                % (second_image, first_image),
                                 COLTYPE_FLOAT,
                             ),
                         ]
@@ -989,12 +1093,14 @@ You can set a different threshold for each image selected in the module.
                         columns += [
                             (
                                 object_name,
-                                TemplateMeasurementFormat.RWC_FORMAT % (first_image, second_image),
+                                TemplateMeasurementFormat.RWC_FORMAT
+                                % (first_image, second_image),
                                 COLTYPE_FLOAT,
                             ),
                             (
                                 object_name,
-                                TemplateMeasurementFormat.RWC_FORMAT % (second_image, first_image),
+                                TemplateMeasurementFormat.RWC_FORMAT
+                                % (second_image, first_image),
                                 COLTYPE_FLOAT,
                             ),
                         ]
@@ -1002,12 +1108,14 @@ You can set a different threshold for each image selected in the module.
                         columns += [
                             (
                                 object_name,
-                                TemplateMeasurementFormat.COSTES_FORMAT % (first_image, second_image),
+                                TemplateMeasurementFormat.COSTES_FORMAT
+                                % (first_image, second_image),
                                 COLTYPE_FLOAT,
                             ),
                             (
                                 object_name,
-                                TemplateMeasurementFormat.COSTES_FORMAT % (second_image, first_image),
+                                TemplateMeasurementFormat.COSTES_FORMAT
+                                % (second_image, first_image),
                                 COLTYPE_FLOAT,
                             ),
                         ]
@@ -1059,16 +1167,21 @@ You can set a different threshold for each image selected in the module.
     def validate_module(self, pipeline):
         """Make sure chosen objects are selected only once"""
         if len(self.images_list.value) < 2:
-            raise ValidationError("This module needs at least 2 images to be selected", self.images_list)
+            raise ValidationError(
+                "This module needs at least 2 images to be selected", self.images_list
+            )
 
         if self.wants_objects():
             if len(self.objects_list.value) == 0:
                 raise ValidationError("No object sets selected", self.objects_list)
-            
+
         # Raise validation error if threshold is set twice
         thresholds_list_image_names = [i.image_name.value for i in self.thresholds_list]
         if len(thresholds_list_image_names) != len(set(thresholds_list_image_names)):
-            raise ValidationError("Thresholds are set for the same image more than once", thresholds_list_image_names)
+            raise ValidationError(
+                "Thresholds are set for the same image more than once",
+                thresholds_list_image_names,
+            )
 
     def upgrade_settings(self, setting_values, variable_revision_number, module_name):
         """Adjust the setting values for pipelines saved under old revisions"""
@@ -1112,26 +1225,34 @@ You can set a different threshold for each image selected in the module.
         if variable_revision_number == 5:
             # Settings values returned by upgrade_settings() should match the setting values in settings()
             # Version upgrade from 4 --> 5 does not apply this rule so it is fixed here:
-            
+
             # To determine if the upgrade is needed, check the total number of settings
             if len(setting_values) == 5:
                 # Assumption: `run_all` is set to "Yes" by default
-                setting_values = setting_values[:-1] + ['Yes']*6 + setting_values[-1:]
+                setting_values = setting_values[:-1] + ["Yes"] * 6 + setting_values[-1:]
 
             if len(setting_values) != 11:
-                raise Warning(f"The Measure Colocalization module contains an invalid number of settings. Please check the module configuration and save a new pipeline. ")
-            
+                raise Warning(
+                    f"The Measure Colocalization module contains an invalid number of settings. Please check the module configuration and save a new pipeline. "
+                )
+
             """
             add 'No' for custom thresholds and '0' for custom threshold counts
             """
-            setting_values = setting_values[:2] + ['No', '0', 'No', ''] + setting_values[2:] + ['No', '0']
-            
+            setting_values = (
+                setting_values[:2]
+                + ["No", "0", "No", ""]
+                + setting_values[2:]
+                + ["No", "0"]
+            )
+
             variable_revision_number = 6
 
         return setting_values, variable_revision_number
 
     def volumetric(self):
         return True
+
 
 def get_scale(scale_1, scale_2):
     if scale_1 is not None and scale_2 is not None:

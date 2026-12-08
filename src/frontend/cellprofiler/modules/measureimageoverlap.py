@@ -43,8 +43,8 @@ while a background pixel in the test image that overlaps with foreground
 in the ground truth will be considered a “false negative” (since it was
 labeled as part of the background, but should not be).
 
-For 3D images, all image planes are concatenated into one large XY image and 
-the overlap is computed on the transformed image. 
+For 3D images, all image planes are concatenated into one large XY image and
+the overlap is computed on the transformed image.
 
 |
 
@@ -97,7 +97,12 @@ from cellprofiler_core.setting import Binary
 from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.subscriber import ImageSubscriber
 from cellprofiler_core.setting.text import Integer
-from cellprofiler_library.opts.measureimageoverlap import DM, Feature, ALL_FEATURES, C_IMAGE_OVERLAP
+from cellprofiler_library.opts.measureimageoverlap import (
+    DM,
+    Feature,
+    ALL_FEATURES,
+    C_IMAGE_OVERLAP,
+)
 
 O_OBJ = "Segmented objects"
 O_IMG = "Foreground/background segmentation"
@@ -274,8 +279,8 @@ the two images. Set this setting to “No” to assess no penalty.""",
         test_pixels = test_image.pixel_data
 
         lib_measurements, lib_display = measureimageoverlap(
-            ground_truth_pixels, 
-            test_pixels, 
+            ground_truth_pixels,
+            test_pixels,
             self.test_img.value,
             mask=mask,
             calculate_emd=self.wants_emd.value,
@@ -284,32 +289,41 @@ the two images. Set this setting to “No” to assess no penalty.""",
             max_points=self.max_points.value,
             penalize_missing=self.penalize_missing.value,
             return_visualization_data=True,
-            )
+        )
 
         m = workspace.measurements
 
         for feature_name, value in lib_measurements.image.items():
             if feature_name.startswith(C_IMAGE_OVERLAP + "_"):
-                 m.add_image_measurement(feature_name, value)
+                m.add_image_measurement(feature_name, value)
 
         if self.show_window:
-           
             workspace.display_data.dimensions = test_image.dimensions
-           
-            workspace.display_data.true_positives = lib_measurements.image["true_positives"]
 
-            workspace.display_data.true_negatives = lib_measurements.image["true_negatives"]
+            workspace.display_data.true_positives = lib_measurements.image[
+                "true_positives"
+            ]
 
-            workspace.display_data.false_positives = lib_measurements.image["false_positives"]
+            workspace.display_data.true_negatives = lib_measurements.image[
+                "true_negatives"
+            ]
 
-            workspace.display_data.false_negatives = lib_measurements.image["false_negatives"]
+            workspace.display_data.false_positives = lib_measurements.image[
+                "false_positives"
+            ]
+
+            workspace.display_data.false_negatives = lib_measurements.image[
+                "false_negatives"
+            ]
 
             def get_val(feature):
-                 return lib_measurements.image[self.measurement_name(feature)]
+                return lib_measurements.image[self.measurement_name(feature)]
 
             workspace.display_data.rand_index = get_val(Feature.RAND_INDEX)
 
-            workspace.display_data.adjusted_rand_index = get_val(Feature.ADJUSTED_RAND_INDEX)
+            workspace.display_data.adjusted_rand_index = get_val(
+                Feature.ADJUSTED_RAND_INDEX
+            )
 
             workspace.display_data.statistics = lib_display.statistics
 
@@ -366,7 +380,11 @@ the two images. Set this setting to “No” to assess no penalty.""",
 
     def get_measurement_columns(self, pipeline):
         return [
-            ("Image", self.measurement_name(feature), COLTYPE_FLOAT,)
+            (
+                "Image",
+                self.measurement_name(feature),
+                COLTYPE_FLOAT,
+            )
             for feature in self.all_features()
         ]
 

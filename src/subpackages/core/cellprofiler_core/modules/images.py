@@ -2,7 +2,13 @@
 import itertools
 import logging
 
-from cellprofiler_core.constants.measurement import C_SERIES_NAME, C_C, C_SERIES, C_Z, C_T
+from cellprofiler_core.constants.measurement import (
+    C_SERIES_NAME,
+    C_C,
+    C_SERIES,
+    C_Z,
+    C_T,
+)
 from cellprofiler_core.pipeline import ImagePlane
 from cellprofiler_core.constants.module import FILTER_RULES_BUTTONS_HELP
 from cellprofiler_core.constants.modules.images import FILTER_CHOICE_ALL
@@ -171,9 +177,11 @@ class Images(Module):
 
     def create_settings(self):
         self.workspace = None
-        module_explanation = f"To begin creating your project, use the {self.module_name} module to compile a list " \
-                             f"of files and/or folders that you want to analyze. You can also specify a set of rules " \
-                             f"to include only the desired files in your selected folders."
+        module_explanation = (
+            f"To begin creating your project, use the {self.module_name} module to compile a list "
+            f"of files and/or folders that you want to analyze. You can also specify a set of rules "
+            f"to include only the desired files in your selected folders."
+        )
         self.set_notes(module_explanation)
 
         self.path_list_display = PathListDisplay()
@@ -221,9 +229,7 @@ Several options are available for this setting:
 Specify a set of rules to narrow down the files to be analyzed.
 
 {FILTER_RULES_BUTTONS_HELP}
-""".format(
-                **{"FILTER_RULES_BUTTONS_HELP": FILTER_RULES_BUTTONS_HELP}
-            ),
+""".format(**{"FILTER_RULES_BUTTONS_HELP": FILTER_RULES_BUTTONS_HELP}),
         )
 
         self.update_button = PathListRefreshButton(
@@ -237,27 +243,55 @@ pass the current filter.
 """,
         )
 
-        self.want_split = Binary("Extract image planes", False,
-                                 doc="Choose whether to search for multiple images within files")
-        self.split_C = Binary("Split channels", True,
-                              doc="Choose whether to split color images into greyscale channels")
-        self.split_Z = Binary("Split z-planes", True,
-                              doc="Choose whether to split z-stacks into individual planes")
-        self.split_T = Binary("Split timepoints", True,
-                              doc="Choose whether to split time series into individual planes")
+        self.want_split = Binary(
+            "Extract image planes",
+            False,
+            doc="Choose whether to search for multiple images within files",
+        )
+        self.split_C = Binary(
+            "Split channels",
+            True,
+            doc="Choose whether to split color images into greyscale channels",
+        )
+        self.split_Z = Binary(
+            "Split z-planes",
+            True,
+            doc="Choose whether to split z-stacks into individual planes",
+        )
+        self.split_T = Binary(
+            "Split timepoints",
+            True,
+            doc="Choose whether to split time series into individual planes",
+        )
 
         self.extract_metadata = PathListExtractButton(
-            "Run extraction", "Scan files",
-            doc="Perform extraction to identify multiple images within a single file.")
+            "Run extraction",
+            "Scan files",
+            doc="Perform extraction to identify multiple images within a single file.",
+        )
 
     def help_settings(self):
-        return [self.filter_choice, self.filter, self.update_button,
-                self.want_split, self.split_C, self.split_Z, self.split_T, self.extract_metadata]
-
+        return [
+            self.filter_choice,
+            self.filter,
+            self.update_button,
+            self.want_split,
+            self.split_C,
+            self.split_Z,
+            self.split_T,
+            self.extract_metadata,
+        ]
 
     def settings(self):
-        return [self.path_list_display, self.filter_choice, self.filter,
-                self.want_split, self.split_C, self.split_Z, self.split_T]
+        return [
+            self.path_list_display,
+            self.filter_choice,
+            self.filter,
+            self.want_split,
+            self.split_C,
+            self.split_Z,
+            self.split_T,
+        ]
 
     def visible_settings(self):
         result = [self.path_list_display, self.filter_choice]
@@ -293,18 +327,26 @@ pass the current filter.
     def filter_file_list(self, workspace):
         file_list = workspace.pipeline.file_list
         if file_list and not workspace.file_list.has_files():
-            LOGGER.warning("Workspace file list is empty, will populate from pipeline."
-                            "This may happen if you're running in headless mode.")
+            LOGGER.warning(
+                "Workspace file list is empty, will populate from pipeline."
+                "This may happen if you're running in headless mode."
+            )
             workspace.file_list.add_files_to_filelist([f.url for f in file_list])
         if self.filter_choice != FILTER_CHOICE_NONE:
             if self.filter_choice == FILTER_CHOICE_IMAGES:
-                file_list = [image_file for image_file in file_list if is_image(image_file.url)]
+                file_list = [
+                    image_file for image_file in file_list if is_image(image_file.url)
+                ]
             else:
                 new_file_list = []
                 for image_file in file_list:
                     modpath = image_file.modpath
                     if self.filter.evaluate(
-                        (FileCollectionDisplay.NODE_FILE, modpath, None,)
+                        (
+                            FileCollectionDisplay.NODE_FILE,
+                            modpath,
+                            None,
+                        )
                     ):
                         new_file_list.append(image_file)
                 file_list = new_file_list
@@ -330,15 +372,34 @@ pass the current filter.
         planes = []
         for image_file in file_list:
             if self.want_split:
-                for seriesIdx, sizeC, sizeZ, sizeT, sizeY, sizeX, seriesName in image_file.get_plane_iterator():
-                    to_split = [range(sizeC) if self.split_C.value else [None],
-                                range(sizeZ) if self.split_Z.value else [None],
-                                range(sizeT) if self.split_T.value else [None]]
+                for (
+                    seriesIdx,
+                    sizeC,
+                    sizeZ,
+                    sizeT,
+                    sizeY,
+                    sizeX,
+                    seriesName,
+                ) in image_file.get_plane_iterator():
+                    to_split = [
+                        range(sizeC) if self.split_C.value else [None],
+                        range(sizeZ) if self.split_Z.value else [None],
+                        range(sizeT) if self.split_T.value else [None],
+                    ]
                     is_color = sizeC > 1 and not self.split_C.value
 
                     for C, Z, T in itertools.product(*to_split):
-                        planes.append(ImagePlane(image_file, series=seriesIdx, channel=C, z=Z, t=T, color=is_color,
-                                                 name=seriesName))
+                        planes.append(
+                            ImagePlane(
+                                image_file,
+                                series=seriesIdx,
+                                channel=C,
+                                z=Z,
+                                t=T,
+                                color=is_color,
+                                name=seriesName,
+                            )
+                        )
             else:
                 planes.append(ImagePlane(image_file))
         workspace.pipeline.set_image_plane_list(planes)

@@ -143,7 +143,9 @@ def best_cast(sequence, coltype=None):
         return COLTYPE_INTEGER
 
     ldtype = functools.reduce(
-        fn, [get_loaddata_type(x) for x in sequence], COLTYPE_INTEGER,
+        fn,
+        [get_loaddata_type(x) for x in sequence],
+        COLTYPE_INTEGER,
     )
     if ldtype == COLTYPE_VARCHAR:
         return numpy.array(sequence)

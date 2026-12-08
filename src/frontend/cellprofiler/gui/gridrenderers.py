@@ -2,6 +2,7 @@ import wx
 import wx.lib.mixins.gridlabelrenderer as wxglr
 from cellprofiler.icons import get_builtin_image
 
+
 class GridLabelRenderer(wxglr.GridLabelRenderer):
     def DrawBorder(self, grid, dc, rect):
         """
@@ -26,12 +27,16 @@ class GridLabelRenderer(wxglr.GridLabelRenderer):
             dc.DrawLine(left + 1, top + 1, right - 1, top + 1)
         dc.SetPen(old_pen)
 
+
 class RowLabelRenderer(wxglr.GridDefaultRowLabelRenderer, GridLabelRenderer):
     def Draw(self, grid, dc, rect, row):
         super().Draw(grid, dc, rect, row)
+
+
 class ColLabelRenderer(wxglr.GridDefaultColLabelRenderer, GridLabelRenderer):
     def Draw(self, grid, dc, rect, row):
         super().Draw(grid, dc, rect, row)
+
 
 class CornerLabelRenderer(wxglr.GridDefaultCornerLabelRenderer):
     def __init__(self, grid, fn_clicked, tooltip, label):

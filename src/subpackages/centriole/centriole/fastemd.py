@@ -37,6 +37,7 @@ booktitle = {ICCV},
 year = {2009}
 }
 """
+
 from __future__ import absolute_import
 from ._fastemd import (
     EMD_NO_FLOW,

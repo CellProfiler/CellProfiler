@@ -59,7 +59,9 @@ class FileCollectionDisplayController:
         COLOR_IMAGE_INDEX = IMAGE_LIST.Add(
             get_builtin_image("microscope-color_16").ConvertToBitmap()
         )
-        MOVIE_IMAGE_INDEX = IMAGE_LIST.Add(get_builtin_image("movie_16").ConvertToBitmap())
+        MOVIE_IMAGE_INDEX = IMAGE_LIST.Add(
+            get_builtin_image("movie_16").ConvertToBitmap()
+        )
 
         ACTIVE_COLOR = wx.SystemSettings.GetColour(wx.SYS_COLOUR_WINDOWTEXT)
         FILTERED_COLOR = wx.SystemSettings.GetColour(wx.SYS_COLOUR_GRAYTEXT)
@@ -203,7 +205,9 @@ class FileCollectionDisplayController:
             dc.SetTextForeground(wx.SystemSettings.GetColour(wx.SYS_COLOUR_GRAYTEXT))
             dc.SetFont(font)
             text_width, text_height = dc.GetTextExtent(text)
-            dc.DrawText(text, int((width - text_width) / 2), int((height - text_height) / 2))
+            dc.DrawText(
+                text, int((width - text_width) / 2), int((height - text_height) / 2)
+            )
 
     def on_browse(self, event):
         LOGGER.debug("Browsing for file collection directory")
@@ -357,7 +361,10 @@ class FileCollectionDisplayController:
             try:
                 delete_menu_items = []
                 for context_item in context_menu:
-                    if isinstance(context_item, FileCollectionDisplay.DeleteMenuItem,):
+                    if isinstance(
+                        context_item,
+                        FileCollectionDisplay.DeleteMenuItem,
+                    ):
                         delete_menu_items.append(menu.Append(-1, context_item.text).Id)
                     else:
                         menu.Append(-1, context_item)

@@ -17,7 +17,9 @@ def output_image_name(idx):
 
 
 def test_load_v1():
-    file = tests.frontend.modules.get_test_resources_directory("unmixcolors/v1.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "unmixcolors/v1.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -102,7 +104,7 @@ def make_image(expected, absorbances):
     absorbance = 1 - expected
     log_absorbance = numpy.log(absorbance + eps)
     absorbances = numpy.array(absorbances)
-    absorbances = absorbances / numpy.sqrt(numpy.sum(absorbances ** 2))
+    absorbances = absorbances / numpy.sqrt(numpy.sum(absorbances**2))
     log_absorbance = (
         log_absorbance[:, :, numpy.newaxis]
         * absorbances[numpy.newaxis, numpy.newaxis, :]

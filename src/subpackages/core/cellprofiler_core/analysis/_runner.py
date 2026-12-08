@@ -40,6 +40,7 @@ from ..workspace import Workspace
 
 LOGGER = logging.getLogger(__name__)
 
+
 class Runner:
     """The Runner manages two threads (per instance) and all of the
     workers (per class, i.e., singletons).
@@ -76,7 +77,11 @@ class Runner:
     ]
 
     def __init__(
-        self, analysis_id, pipeline, initial_measurements_buf, event_listener,
+        self,
+        analysis_id,
+        pipeline,
+        initial_measurements_buf,
+        event_listener,
     ):
         self.initial_measurements_buf = initial_measurements_buf
 
@@ -245,7 +250,12 @@ class Runner:
             # The shared dicts are needed in jobserver()
             self.shared_dicts = [m.get_dictionary() for m in self.pipeline.modules()]
             workspace = Workspace(
-                self.pipeline, None, None, None, measurements, ImageSetList(),
+                self.pipeline,
+                None,
+                None,
+                None,
+                measurements,
+                ImageSetList(),
             )
 
             if image_set_end is None:
@@ -271,10 +281,14 @@ class Runner:
                     group_status = {}
                     for image_number in measurements.get_image_numbers():
                         group_number = measurements[
-                            "Image", "Group_Number", image_number,
+                            "Image",
+                            "Group_Number",
+                            image_number,
                         ]
                         status = measurements[
-                            "Image", self.STATUS, image_number,
+                            "Image",
+                            self.STATUS,
+                            image_number,
                         ]
                         if status != self.STATUS_DONE:
                             group_status[group_number] = self.STATUS_UNPROCESSED
@@ -288,25 +302,34 @@ class Runner:
                     overwrite
                     or (
                         not measurements.has_measurements(
-                            "Image", self.STATUS, image_set_number,
+                            "Image",
+                            self.STATUS,
+                            image_set_number,
                         )
                     )
                     or (
-                        measurements["Image", self.STATUS, image_set_number,]
+                        measurements[
+                            "Image",
+                            self.STATUS,
+                            image_set_number,
+                        ]
                         != self.STATUS_DONE
                     )
                 ):
                     needs_reset = True
                 elif has_groups:
                     group_number = measurements[
-                        "Image", "Group_Number", image_set_number,
+                        "Image",
+                        "Group_Number",
+                        image_set_number,
                     ]
                     if group_status[group_number] != self.STATUS_DONE:
                         needs_reset = True
                 if needs_reset:
                     new_image_sets_to_process.append(image_set_number)
-            measurements["Image", self.STATUS, new_image_sets_to_process] = \
-                [self.STATUS_UNPROCESSED] * len(new_image_sets_to_process)
+            measurements["Image", self.STATUS, new_image_sets_to_process] = [
+                self.STATUS_UNPROCESSED
+            ] * len(new_image_sets_to_process)
             image_sets_to_process = new_image_sets_to_process
 
             # Find image groups.  These are written into measurements prior to
@@ -316,10 +339,14 @@ class Runner:
                 job_groups = {}
                 for image_set_number in image_sets_to_process:
                     group_number = measurements[
-                        "Image", "Group_Number", image_set_number,
+                        "Image",
+                        "Group_Number",
+                        image_set_number,
                     ]
                     group_index = measurements[
-                        "Image", "Group_Index", image_set_number,
+                        "Image",
+                        "Group_Index",
+                        image_set_number,
                     ]
                     job_groups[group_number] = job_groups.get(group_number, []) + [
                         (group_index, image_set_number)
@@ -355,7 +382,6 @@ class Runner:
 
             # We loop until every image is completed, or an outside event breaks the loop.
             while not self.cancelled:
-
                 # gather measurements
                 while not self.received_measurements_queue.empty():
                     image_numbers, buf = self.received_measurements_queue.get()
@@ -372,23 +398,30 @@ class Runner:
                     image_set_numbers = self.in_process_queue.get()
                     for image_set_number in image_set_numbers:
                         measurements[
-                            "Image", self.STATUS, int(image_set_number),
+                            "Image",
+                            self.STATUS,
+                            int(image_set_number),
                         ] = self.STATUS_IN_PROCESS
 
                 # check for finished jobs that haven't returned measurements, yet
                 while not self.finished_queue.empty():
                     finished_req = self.finished_queue.get()
                     measurements[
-                        "Image", self.STATUS, int(finished_req.image_set_number),
+                        "Image",
+                        self.STATUS,
+                        int(finished_req.image_set_number),
                     ] = self.STATUS_FINISHED_WAITING
                     if waiting_for_first_imageset:
                         assert isinstance(
-                            finished_req, anareply.ImageSetSuccessWithDictionary,
+                            finished_req,
+                            anareply.ImageSetSuccessWithDictionary,
                         )
                         self.shared_dicts = finished_req.shared_dicts
                         waiting_for_first_imageset = False
                         assert len(self.shared_dicts) == len(self.pipeline.modules())
-                        for worker_dict, module in zip(self.shared_dicts, self.pipeline.modules()):
+                        for worker_dict, module in zip(
+                            self.shared_dicts, self.pipeline.modules()
+                        ):
                             # Apply those imported states to the master pipeline
                             module.get_dictionary().update(worker_dict)
                         # if we had jobs waiting for the first image set to finish,
@@ -399,7 +432,11 @@ class Runner:
 
                 # check progress and report
                 counts = collections.Counter(
-                    measurements["Image", self.STATUS, image_set_number,]
+                    measurements[
+                        "Image",
+                        self.STATUS,
+                        image_set_number,
+                    ]
                     for image_set_number in image_sets_to_process
                 )
                 self.post_event(Progress(counts))
@@ -510,7 +547,6 @@ class Runner:
 
         # start serving work until the analysis is done (or changed)
         while not self.cancelled:
-
             with self.jobserver_work_cv:
                 if self.paused and not i_was_paused_before:
                     self.post_event(Paused())
@@ -633,7 +669,9 @@ class Runner:
         did_block = False
         if self.received_measurements_queue.full():
             did_block = True
-            LOGGER.debug("Received measurements queue is full, blocking until space is available")
+            LOGGER.debug(
+                "Received measurements queue is full, blocking until space is available"
+            )
         self.received_measurements_queue.put((image_set_numbers, measurements))
         if did_block:
             LOGGER.debug("Received measurements queue no longer blocked")
@@ -673,7 +711,7 @@ class Runner:
             "--always-continue",
             str(get_always_continue()),
             "--log-level",
-            str(get_cp_log_level())
+            str(get_cp_log_level()),
         ]
         if third_party_logging_enabled():
             aw_args.append("--log-third-party")
@@ -703,7 +741,11 @@ class Runner:
                 )
             else:
                 worker = subprocess.Popen(
-                    [find_python(), "-u", find_analysis_worker_source(),]  # unbuffered
+                    [
+                        find_python(),
+                        "-u",
+                        find_analysis_worker_source(),
+                    ]  # unbuffered
                     + aw_args,
                     env=find_worker_env(idx),
                     stdin=subprocess.PIPE,
@@ -725,7 +767,9 @@ class Runner:
                         line = line.decode("utf-8")
                         if not line:
                             break
-                        log_msg_match = re.match(fr"{workR.pid}\|(10|20|30|40|50)\|(.*)", line)
+                        log_msg_match = re.match(
+                            rf"{workR.pid}\|(10|20|30|40|50)\|(.*)", line
+                        )
                         if log_msg_match:
                             levelno = int(log_msg_match.group(1))
                             msg = log_msg_match.group(2)
@@ -733,14 +777,22 @@ class Runner:
                             levelno = 20
                             msg = line
 
-                        LOGGER.log(levelno, "\n\r  [Worker %d (%d)] %s", widx, workR.pid, msg.rstrip())
+                        LOGGER.log(
+                            levelno,
+                            "\n\r  [Worker %d (%d)] %s",
+                            widx,
+                            workR.pid,
+                            msg.rstrip(),
+                        )
 
                     except Exception as e:
                         LOGGER.exception(e)
                         break
 
             start_daemon_thread(
-                target=run_logger, args=(worker, idx), name="worker stdout logger thread"
+                target=run_logger,
+                args=(worker, idx),
+                name="worker stdout logger thread",
             )
 
             self.workers += [worker]

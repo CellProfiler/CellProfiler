@@ -15,6 +15,7 @@ import cellprofiler.modules.watershed
 
 instance = cellprofiler.modules.watershed.Watershed()
 
+
 # Override conftest images with bioimages
 @pytest.fixture(
     scope="module",
@@ -114,7 +115,9 @@ def test_run_distance_declump_intensity(
         image.pixel_data = skimage.color.rgb2gray(image.pixel_data)
 
     # Create an intensity image that is similar to the input
-    intensity_image = skimage.filters.rank.median(skimage.util.img_as_ubyte(image.pixel_data))
+    intensity_image = skimage.filters.rank.median(
+        skimage.util.img_as_ubyte(image.pixel_data)
+    )
 
     image_set.add(
         "intensity",
@@ -167,7 +170,7 @@ def test_run_distance_declump_intensity(
             threshold_rel=0,
             footprint=maxima_footprint,
             num_peaks=numpy.inf,
-            exclude_border=False
+            exclude_border=False,
         )
         seeds = numpy.zeros(distance.shape, dtype=bool)
         seeds[tuple(seed_coords.T)] = True
@@ -270,7 +273,7 @@ def test_run_distance_declump_shape(
             threshold_rel=0,
             footprint=maxima_footprint,
             num_peaks=numpy.inf,
-            exclude_border=False
+            exclude_border=False,
         )
         seeds = numpy.zeros(distance.shape, dtype=bool)
         seeds[tuple(seed_coords.T)] = True
@@ -323,7 +326,7 @@ def test_run_markers_declump_shape(
         min_distance=1,
         threshold_rel=0,
         num_peaks=numpy.inf,
-        exclude_border=False
+        exclude_border=False,
     )
     markers_image = numpy.zeros(image.pixel_data.shape, dtype=bool)
     markers_image[tuple(seed_coords.T)] = True
@@ -429,7 +432,7 @@ def test_run_markers_declump_intensity(
         min_distance=1,
         threshold_rel=0,
         num_peaks=numpy.inf,
-        exclude_border=False
+        exclude_border=False,
     )
     markers_image = numpy.zeros(image.pixel_data.shape, dtype=bool)
     markers_image[tuple(seed_coords.T)] = True
@@ -452,7 +455,9 @@ def test_run_markers_declump_intensity(
     )
 
     # Create an intensity image that is similar to the input
-    intensity_image = skimage.filters.rank.median(skimage.util.img_as_ubyte(image.pixel_data))
+    intensity_image = skimage.filters.rank.median(
+        skimage.util.img_as_ubyte(image.pixel_data)
+    )
 
     image_set.add(
         "intensity",
@@ -583,7 +588,7 @@ def test_non_advanced(
         min_distance=1,
         threshold_rel=0,
         num_peaks=numpy.inf,
-        exclude_border=False
+        exclude_border=False,
     )
     seeds = numpy.zeros(image.pixel_data.shape, dtype=bool)
     seeds[tuple(seed_coords.T)] = True
@@ -636,7 +641,9 @@ def test_run_intensity_declump_shape(
         image.pixel_data = skimage.color.rgb2gray(image.pixel_data)
 
     # Create an intensity image that is similar to the input
-    intensity_image = skimage.filters.rank.median(skimage.util.img_as_ubyte(image.pixel_data))
+    intensity_image = skimage.filters.rank.median(
+        skimage.util.img_as_ubyte(image.pixel_data)
+    )
 
     image_set.add(
         "intensity",
@@ -681,7 +688,7 @@ def test_run_intensity_declump_shape(
             threshold_rel=0,
             footprint=maxima_footprint,
             num_peaks=numpy.inf,
-            exclude_border=False
+            exclude_border=False,
         )
         seeds = numpy.zeros(intensity_image.shape, dtype=bool)
         seeds[tuple(seed_coords.T)] = True

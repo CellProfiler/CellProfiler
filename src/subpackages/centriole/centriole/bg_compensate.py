@@ -52,8 +52,8 @@ def prcntiles(x, percents):
 
 def automode(data):
     """Tries to guess if the image contains dark objects on a bright background (1)
-or if the image contains bright objects on a dark background (-1),
-or if it contains both dark and bright objects on a gray background (0)."""
+    or if the image contains bright objects on a dark background (-1),
+    or if it contains both dark and bright objects on a gray background (0)."""
 
     pct = prcntiles(np.array(data), [1, 20, 80, 99])
 
@@ -103,9 +103,9 @@ def spline_factors(u):
     X = np.array(
         [
             (1.0 - u) ** 3,
-            4 - (6.0 * (u ** 2)) + (3.0 * (u ** 3)),
-            1.0 + (3.0 * u) + (3.0 * (u ** 2)) - (3.0 * (u ** 3)),
-            u ** 3,
+            4 - (6.0 * (u**2)) + (3.0 * (u**3)),
+            1.0 + (3.0 * u) + (3.0 * (u**2)) - (3.0 * (u**3)),
+            u**3,
         ]
     ) * (1.0 / 6)
 
@@ -114,7 +114,7 @@ def spline_factors(u):
 
 def pick(picklist, val):
     """Index to first value in picklist that is larger than val.
-If none is larger, index=len(picklist)."""
+    If none is larger, index=len(picklist)."""
 
     assert np.all(np.sort(picklist) == picklist), "pick list is not ordered correctly"
     val = np.array(val)
@@ -134,7 +134,7 @@ If none is larger, index=len(picklist)."""
 
 def confine(x, low, high):
     """Confine x to [low,high]. Values outside are set to low/high.
-See also restrict."""
+    See also restrict."""
 
     y = x.copy()
     y[y < low] = low
@@ -144,7 +144,7 @@ See also restrict."""
 
 def gauss(x, m_y, sigma):
     """returns the gaussian with mean m_y and std. dev. sigma,
-calculated at the points of x."""
+    calculated at the points of x."""
 
     e_y = [
         np.exp((1.0 / (2 * float(sigma) ** 2) * -((n - m_y) ** 2))) for n in np.array(x)
@@ -156,11 +156,9 @@ calculated at the points of x."""
 
 def d2gauss(x, m_y, sigma):
     """returns the second derivative of the gaussian with mean m_y,
-and standard deviation sigma, calculated at the points of x."""
+    and standard deviation sigma, calculated at the points of x."""
 
-    return gauss(x, m_y, sigma) * [
-        -1 / sigma ** 2 + (n - m_y) ** 2 / sigma ** 4 for n in x
-    ]
+    return gauss(x, m_y, sigma) * [-1 / sigma**2 + (n - m_y) ** 2 / sigma**4 for n in x]
 
 
 def spline_matrix(x, px):
@@ -194,7 +192,7 @@ def spline_matrix(x, px):
 
 def spline_matrix2d(x, y, px, py, mask=None):
     """For boundary constraints, the first two and last two spline pieces are constrained
-to be part of the same cubic curve."""
+    to be part of the same cubic curve."""
     V = np.kron(spline_matrix(x, px), spline_matrix(y, py))
 
     lenV = len(V)
@@ -213,7 +211,7 @@ to be part of the same cubic curve."""
 
 def splinefit2d(x, y, z, px, py, mask=None):
     """Make a least squares fit of the spline (px,py,pz) to the surface (x,y,z).
-If mask is given, only masked points are used for the regression."""
+    If mask is given, only masked points are used for the regression."""
 
     if mask is None:
         V = np.array(spline_matrix2d(x, y, px, py))
@@ -227,7 +225,7 @@ If mask is given, only masked points are used for the regression."""
         # indices is empty when mask changes to all zeros
         else:
             a = np.array((z.T.flatten()[indices[0]]))
-            pz = np.linalg.lstsq(V.T, a.T,rcond=-1)[0].T
+            pz = np.linalg.lstsq(V.T, a.T, rcond=-1)[0].T
 
     pz = pz.reshape((len(py), len(px)))
     return pz.transpose()
@@ -278,18 +276,18 @@ def backgr(
     convergence=0.001,
 ):
     """Iterative spline-based background correction.
-    
-    mode - one of MODE_AUTO, MODE_DARK, MODE_BRIGHT or MODE_GRAY
-    thresh - thresh is threshold to cut at, in units of sigma. 
-    splinepoints - # of points in spline in each direction
-    scale - scale the image by this factor (e.g. 2 = operate on 1/2 of the points)
-    maxiter - maximum # of iterations
-    convergence - result has converged when the standard deviation of the
-                  difference between iterations is this fraction of the
-                  maximum image intensity.
-Spline mesh is splinepoints x splinepoints. Modes are
-defined by the background intensity, Larger thresh->slower but
-more stable convergence. Returns background matrix."""
+
+        mode - one of MODE_AUTO, MODE_DARK, MODE_BRIGHT or MODE_GRAY
+        thresh - thresh is threshold to cut at, in units of sigma.
+        splinepoints - # of points in spline in each direction
+        scale - scale the image by this factor (e.g. 2 = operate on 1/2 of the points)
+        maxiter - maximum # of iterations
+        convergence - result has converged when the standard deviation of the
+                      difference between iterations is this fraction of the
+                      maximum image intensity.
+    Spline mesh is splinepoints x splinepoints. Modes are
+    defined by the background intensity, Larger thresh->slower but
+    more stable convergence. Returns background matrix."""
 
     assert img.ndim == 2, "Image must be 2-d"
     assert splinepoints >= 3, "The minimum grid size is 3x3"

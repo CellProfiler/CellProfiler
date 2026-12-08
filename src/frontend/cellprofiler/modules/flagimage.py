@@ -109,9 +109,7 @@ When set to *{YES}*, this option allows you to bypass skipping on the last
 cycle of an image group.  This behavior is usually not desired, but may be 
 useful when using SaveImages 'Save on last cycle' option for an image made
 by any other module than MakeProjection, CorrectIlluminationCalculate, and Tile.
-""".format(
-                **{"YES": "Yes"}
-            ),
+""".format(**{"YES": "Yes"}),
         )
 
     def add_flag(self, can_delete=True):
@@ -270,9 +268,7 @@ Select the objects whose measurements you want to use for flagging.
 
 Select the location of the rules file that will be used for flagging images.
 {folder_choice}
-""".format(
-                    rules=S_RULES, folder_choice=IO_FOLDER_CHOICE_HELP_TEXT
-                ),
+""".format(rules=S_RULES, folder_choice=IO_FOLDER_CHOICE_HELP_TEXT),
             ),
         )
 
@@ -413,7 +409,7 @@ image is not flagged.
 
         group.append("divider2", Divider(line=True))
         self.rules.create_settings()
-        group.append("allow_fuzzy",self.rules.settings()[0])
+        group.append("allow_fuzzy", self.rules.settings()[0])
         measurement_settings.append(group)
 
     def settings(self):
@@ -440,7 +436,9 @@ image is not flagged.
                     mg.rules_class,
                     mg.allow_fuzzy,
                 ]
-        result += [self.ignore_flag_on_last,]
+        result += [
+            self.ignore_flag_on_last,
+        ]
         return result
 
     def prepare_settings(self, setting_values):
@@ -538,18 +536,21 @@ image is not flagged.
                             measurement_setting.rules_file_name,
                         )
                     for r in rules.rules:
-                        if Rule.return_fuzzy_measurement_name(
-                            pipeline.get_measurement_columns(self),
-                            "Image",
-                            r.feature,
-                            True,
-                            measurement_setting.allow_fuzzy
-                            ) == '':
-                                raise ValidationError(
-                                    "The rule described by %s has not been measured earlier in the pipeline."
-                                    %r.feature,
-                                    measurement_setting.rules_file_name,
-                                )
+                        if (
+                            Rule.return_fuzzy_measurement_name(
+                                pipeline.get_measurement_columns(self),
+                                "Image",
+                                r.feature,
+                                True,
+                                measurement_setting.allow_fuzzy,
+                            )
+                            == ""
+                        ):
+                            raise ValidationError(
+                                "The rule described by %s has not been measured earlier in the pipeline."
+                                % r.feature,
+                                measurement_setting.rules_file_name,
+                            )
                 elif measurement_setting.source_choice == S_CLASSIFIER:
                     try:
                         self.get_classifier(measurement_setting)
@@ -660,7 +661,6 @@ image is not flagged.
                 def GetColLabelValue(self, col):
                     if col == sort_col[0]:
                         if sort_ascending[0]:
-
                             return statistics[0][col] + " v"
                         else:
                             return statistics[0][col] + " ^"
@@ -827,7 +827,9 @@ image is not flagged.
             image_features = workspace.measurements.get_feature_names(IMAGE)
             measurement_columns = workspace.measurements.get_measurement_columns()
             for feature_name in self.get_classifier_features(ms):
-                feature_name = Rule.return_fuzzy_measurement_name(measurement_columns,IMAGE,feature_name,False,ms.allow_fuzzy)
+                feature_name = Rule.return_fuzzy_measurement_name(
+                    measurement_columns, IMAGE, feature_name, False, ms.allow_fuzzy
+                )
                 features.append(feature_name)
 
             feature_vector = numpy.array(
@@ -890,7 +892,7 @@ image is not flagged.
 
     def volumetric(self):
         return True
-    
+
     def upgrade_settings(self, setting_values, variable_revision_number, module_name):
         if variable_revision_number == 1:
             new_setting_values = [setting_values[0]]
@@ -960,7 +962,7 @@ image is not flagged.
             variable_revision_number = 4
 
         if variable_revision_number == 4:
-            #Add ability to do fuzzy matching, skip flag on last prev added
+            # Add ability to do fuzzy matching, skip flag on last prev added
             new_setting_values = setting_values[:1]
             idx = 1
             for flag_idx in range(int(setting_values[0])):

@@ -3,7 +3,7 @@ Closing
 =======
 
 **Closing** is the erosion of the dilation of an image. It’s used to
-remove pepper noise (small dark spots) and connect small bright cracks. 
+remove pepper noise (small dark spots) and connect small bright cracks.
 See `this tutorial <https://scikit-image.org/docs/dev/auto_examples/applications/plot_morphology.html#closing>`__ for more information.
 
 |
@@ -49,11 +49,9 @@ class Closing(ImageProcessing):
 
     def run(self, workspace):
 
-        self.function = (
-            lambda image, structuring_element: closing(
-                image,
-                structuring_element=structuring_element,
-            )
+        self.function = lambda image, structuring_element: closing(
+            image,
+            structuring_element=structuring_element,
         )
 
         super(Closing, self).run(workspace)

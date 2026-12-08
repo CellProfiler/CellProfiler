@@ -20,7 +20,12 @@ import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
 import tests.frontend.modules
-from cellprofiler.modules.splitormergeobjects import RelabelOption, MergeOption, MergingMethod, ObjectIntensityMethod
+from cellprofiler.modules.splitormergeobjects import (
+    RelabelOption,
+    MergeOption,
+    MergingMethod,
+    ObjectIntensityMethod,
+)
 
 INPUT_OBJECTS_NAME = "inputobjects"
 OUTPUT_OBJECTS_NAME = "outputobjects"
@@ -29,7 +34,9 @@ OUTLINE_NAME = "outlines"
 
 
 def test_load_v5():
-    file = tests.frontend.modules.get_test_resources_directory("splitormergeobjects/v5.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "splitormergeobjects/v5.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -56,7 +63,9 @@ def test_load_v5():
 
 
 def test_load_v4():
-    file = tests.frontend.modules.get_test_resources_directory("splitormergeobjects/v4.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "splitormergeobjects/v4.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -74,38 +83,22 @@ def test_load_v4():
     )
     assert module.objects_name == "blobs"
     assert module.output_objects_name == "RelabeledBlobs"
-    assert (
-        module.relabel_option == RelabelOption.MERGE.value
-    )
+    assert module.relabel_option == RelabelOption.MERGE.value
     assert module.distance_threshold == 2
     assert not module.wants_image
     assert module.image_name == "Guide"
     assert module.minimum_intensity_fraction == 0.8
-    assert (
-        module.where_algorithm
-        == ObjectIntensityMethod.CLOSEST_POINT.value
-    )
+    assert module.where_algorithm == ObjectIntensityMethod.CLOSEST_POINT.value
     assert module.merge_option == MergeOption.UNIFY_PARENT.value
     assert module.parent_object == "Nuclei"
-    assert (
-        module.merging_method == MergingMethod.CONVEX_HULL.value
-    )
+    assert module.merging_method == MergingMethod.CONVEX_HULL.value
 
     module = pipeline.modules()[1]
-    assert (
-        module.relabel_option == RelabelOption.SPLIT.value
-    )
+    assert module.relabel_option == RelabelOption.SPLIT.value
     assert module.wants_image
-    assert (
-        module.where_algorithm == ObjectIntensityMethod.CENTROIDS.value
-    )
-    assert (
-        module.merge_option == MergeOption.UNIFY_DISTANCE.value
-    )
-    assert (
-        module.merging_method
-        == MergingMethod.DISCONNECTED.value
-    )
+    assert module.where_algorithm == ObjectIntensityMethod.CENTROIDS.value
+    assert module.merge_option == MergeOption.UNIFY_DISTANCE.value
+    assert module.merging_method == MergingMethod.DISCONNECTED.value
 
 
 def rruunn(
@@ -185,7 +178,7 @@ def test_split_zero():
 
     assert isinstance(workspace, cellprofiler_core.workspace.Workspace)
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     count = m.get_current_image_measurement(FF_COUNT % OUTPUT_OBJECTS_NAME)
     assert count == 0
     for feature_name in (
@@ -202,12 +195,36 @@ def test_split_zero():
     columns = module.get_measurement_columns(workspace.pipeline)
     assert len(columns) == 6
     for object_name, feature_name, coltype in (
-        (OUTPUT_OBJECTS_NAME, M_LOCATION_CENTER_X, COLTYPE_FLOAT,),
-        (OUTPUT_OBJECTS_NAME, M_LOCATION_CENTER_Y, COLTYPE_FLOAT,),
-        (OUTPUT_OBJECTS_NAME, M_NUMBER_OBJECT_NUMBER, COLTYPE_INTEGER,),
-        (INPUT_OBJECTS_NAME, FF_CHILDREN_COUNT % OUTPUT_OBJECTS_NAME, COLTYPE_INTEGER,),
-        (OUTPUT_OBJECTS_NAME, FF_PARENT % INPUT_OBJECTS_NAME, COLTYPE_INTEGER,),
-        ("Image", FF_COUNT % OUTPUT_OBJECTS_NAME, COLTYPE_INTEGER,),
+        (
+            OUTPUT_OBJECTS_NAME,
+            M_LOCATION_CENTER_X,
+            COLTYPE_FLOAT,
+        ),
+        (
+            OUTPUT_OBJECTS_NAME,
+            M_LOCATION_CENTER_Y,
+            COLTYPE_FLOAT,
+        ),
+        (
+            OUTPUT_OBJECTS_NAME,
+            M_NUMBER_OBJECT_NUMBER,
+            COLTYPE_INTEGER,
+        ),
+        (
+            INPUT_OBJECTS_NAME,
+            FF_CHILDREN_COUNT % OUTPUT_OBJECTS_NAME,
+            COLTYPE_INTEGER,
+        ),
+        (
+            OUTPUT_OBJECTS_NAME,
+            FF_PARENT % INPUT_OBJECTS_NAME,
+            COLTYPE_INTEGER,
+        ),
+        (
+            "Image",
+            FF_COUNT % OUTPUT_OBJECTS_NAME,
+            COLTYPE_INTEGER,
+        ),
     ):
         assert any(
             [
@@ -248,14 +265,12 @@ def test_split_zero():
 def test_split_one():
     labels = numpy.zeros((10, 20), int)
     labels[2:5, 3:8] = 1
-    labels_out, workspace = rruunn(
-        labels, RelabelOption.SPLIT.value
-    )
+    labels_out, workspace = rruunn(labels, RelabelOption.SPLIT.value)
     assert numpy.all(labels == labels_out)
 
     assert isinstance(workspace, cellprofiler_core.workspace.Workspace)
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     count = m.get_current_image_measurement(FF_COUNT % OUTPUT_OBJECTS_NAME)
     assert count == 1
     for feature_name, value in (
@@ -268,7 +283,8 @@ def test_split_one():
         assert round(abs(values[0] - value), 7) == 0
 
     values = m.get_current_measurement(
-        INPUT_OBJECTS_NAME, FF_CHILDREN_COUNT % OUTPUT_OBJECTS_NAME,
+        INPUT_OBJECTS_NAME,
+        FF_CHILDREN_COUNT % OUTPUT_OBJECTS_NAME,
     )
     assert len(values) == 1
     assert values[0] == 1
@@ -279,9 +295,7 @@ def test_split_touching_objects_stay_separate():
     labels[2:5, 3:8] = 1
     labels[2:5, 8:13] = 2
     labels[6:8, 3:8] = 2
-    labels_out, workspace = rruunn(
-        labels, RelabelOption.SPLIT.value
-    )
+    labels_out, workspace = rruunn(labels, RelabelOption.SPLIT.value)
     assert len(numpy.unique(labels_out[labels_out > 0])) == 3
     assert len(numpy.unique(labels_out[labels == 1])) == 1
     assert len(numpy.unique(labels_out[2:5, 8:13])) == 1
@@ -301,9 +315,7 @@ def test_split_one_into_two():
     labels = numpy.zeros((10, 20), int)
     labels[2:5, 3:8] = 1
     labels[2:5, 13:18] = 1
-    labels_out, workspace = rruunn(
-        labels, RelabelOption.SPLIT.value
-    )
+    labels_out, workspace = rruunn(labels, RelabelOption.SPLIT.value)
     index = numpy.array([labels_out[3, 5], labels_out[3, 15]])
     assert index[0] != index[1]
     assert all([x in index for x in (1, 2)])
@@ -313,12 +325,14 @@ def test_split_one_into_two():
     assert numpy.all(labels_out == expected)
     m = workspace.measurements
     values = m.get_current_measurement(
-        OUTPUT_OBJECTS_NAME, FF_PARENT % INPUT_OBJECTS_NAME,
+        OUTPUT_OBJECTS_NAME,
+        FF_PARENT % INPUT_OBJECTS_NAME,
     )
     assert len(values) == 2
     assert numpy.all(values == 1)
     values = m.get_current_measurement(
-        INPUT_OBJECTS_NAME, FF_CHILDREN_COUNT % OUTPUT_OBJECTS_NAME,
+        INPUT_OBJECTS_NAME,
+        FF_CHILDREN_COUNT % OUTPUT_OBJECTS_NAME,
     )
     assert len(values) == 1
     assert values[0] == 2
@@ -337,9 +351,7 @@ def test_unify_zero():
 def test_unify_one():
     labels = numpy.zeros((10, 20), int)
     labels[2:5, 3:8] = 1
-    labels_out, workspace = rruunn(
-        labels, RelabelOption.MERGE.value
-    )
+    labels_out, workspace = rruunn(labels, RelabelOption.MERGE.value)
     assert numpy.all(labels == labels_out)
 
 
@@ -492,6 +504,7 @@ def test_unify_nothing():
             parents_of=numpy.zeros(0, int),
         )
         assert numpy.all(labels_out == 0)
+
 
 def test_unify_per_parent_non_consecutive():
     labels = numpy.zeros((10, 20), int)

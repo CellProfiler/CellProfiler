@@ -7,9 +7,9 @@ import cellprofiler_core.image.abstract_image._callback_image
 class TestImageSetList:
     def test_init(self):
         x = cellprofiler_core.image.ImageSetList()
-        assert (
-            x.count() == 0
-        ), "# of elements of an empty image set list is %d, not zero" % (x.count())
+        assert x.count() == 0, (
+            "# of elements of an empty image set list is %d, not zero" % (x.count())
+        )
 
     def test_add_image_set_by_number(self):
         x = cellprofiler_core.image.ImageSetList()
@@ -39,9 +39,9 @@ class TestImageSetList:
         assert y.number == 0, "The image set should be #0, was %d" % y.number
         assert z.number == 1, "The image set should be #1, was %d" % y.number
         assert y == x.get_image_set(0), "The first image set was not retrieved by index"
-        assert z == x.get_image_set(
-            1
-        ), "The second image set was not retrieved by index"
+        assert z == x.get_image_set(1), (
+            "The second image set was not retrieved by index"
+        )
 
     def test_add_image_provider(self):
         x = cellprofiler_core.image.ImageSetList()
@@ -49,9 +49,9 @@ class TestImageSetList:
         img = cellprofiler_core.image.Image(numpy.ones((10, 10)))
 
         def fn(image_set, image_provider):
-            assert (
-                y == image_set
-            ), "Callback was not called with the correct image provider"
+            assert y == image_set, (
+                "Callback was not called with the correct image provider"
+            )
             return img
 
         z = cellprofiler_core.image.abstract_image._callback_image.CallbackImage(

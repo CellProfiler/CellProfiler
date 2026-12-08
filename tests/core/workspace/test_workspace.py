@@ -13,6 +13,7 @@ from cellprofiler_core.utilities.hdf5_dict import FILE_LIST_GROUP, TOP_LEVEL_GRO
 
 LOGGER = logging.getLogger(__name__)
 
+
 class TestWorkspace:
     def setup_method(self):
         self.workspace_files = []

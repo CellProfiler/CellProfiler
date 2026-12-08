@@ -81,9 +81,9 @@ class TestIndexes(unittest.TestCase):
         for i, count in enumerate(ind.counts.transpose()):
             hits = np.zeros(count)
             n = np.prod(count)
-            hits[
-                ind.idx[0, start : (start + n)], ind.idx[1, start : (start + n)]
-            ] = np.arange(np.prod(count))
+            hits[ind.idx[0, start : (start + n)], ind.idx[1, start : (start + n)]] = (
+                np.arange(np.prod(count))
+            )
             self.assertEqual(len(np.unique(hits.ravel())), n)
             start += n
 
@@ -100,9 +100,9 @@ class TestIndexes(unittest.TestCase):
                 continue
             hits = np.zeros(count)
             n = np.prod(count)
-            hits[
-                ind.idx[0, start : (start + n)], ind.idx[1, start : (start + n)]
-            ] = np.arange(np.prod(count))
+            hits[ind.idx[0, start : (start + n)], ind.idx[1, start : (start + n)]] = (
+                np.arange(np.prod(count))
+            )
             self.assertEqual(len(np.unique(hits.ravel())), n)
             start += n
 

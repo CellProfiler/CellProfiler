@@ -43,9 +43,7 @@ def test_divide():
     image.image_name.value = "InputImage"
     image.illum_correct_function_image_name.value = "IllumImage"
     image.corrected_image_name.value = "OutputImage"
-    image.divide_or_subtract.value = (
-        Method.DIVIDE.value
-    )
+    image.divide_or_subtract.value = Method.DIVIDE.value
     image.rescale_option = cellprofiler.modules.correctilluminationapply.RE_NONE
     image_set_list = cellprofiler_core.image.ImageSetList()
     measurements = cellprofiler_core.measurement.Measurements()
@@ -97,9 +95,7 @@ def test_divide_with_clip():
     image.image_name.value = "InputImage"
     image.illum_correct_function_image_name.value = "IllumImage"
     image.corrected_image_name.value = "OutputImage"
-    image.divide_or_subtract.value = (
-        Method.DIVIDE.value
-    )
+    image.divide_or_subtract.value = Method.DIVIDE.value
     image.rescale_option = cellprofiler.modules.correctilluminationapply.RE_NONE
     image_set_list = cellprofiler_core.image.ImageSetList()
     measurements = cellprofiler_core.measurement.Measurements()
@@ -120,6 +116,7 @@ def test_divide_with_clip():
     module.run(workspace)
     output_image = workspace.image_set.get_image("OutputImage")
     assert numpy.all(output_image.pixel_data == expected)
+
 
 def test_subtract():
     """Test correction by subtraction"""
@@ -147,9 +144,7 @@ def test_subtract():
     image.image_name.value = "InputImage"
     image.illum_correct_function_image_name.value = "IllumImage"
     image.corrected_image_name.value = "OutputImage"
-    image.divide_or_subtract.value = (
-        Method.SUBTRACT.value
-    )
+    image.divide_or_subtract.value = Method.SUBTRACT.value
     image.rescale_option = cellprofiler.modules.correctilluminationapply.RE_NONE
     measurements = cellprofiler_core.measurement.Measurements()
     image_set_list = cellprofiler_core.image.ImageSetList()
@@ -199,9 +194,7 @@ def test_color_by_bw():
     image.image_name.value = "InputImage"
     image.illum_correct_function_image_name.value = "IllumImage"
     image.corrected_image_name.value = "OutputImage"
-    image.divide_or_subtract.value = (
-        Method.SUBTRACT.value
-    )
+    image.divide_or_subtract.value = Method.SUBTRACT.value
     image.rescale_option = cellprofiler.modules.correctilluminationapply.RE_NONE
     measurements = cellprofiler_core.measurement.Measurements()
     image_set_list = cellprofiler_core.image.ImageSetList()
@@ -251,9 +244,7 @@ def test_color_by_color():
     image.image_name.value = "InputImage"
     image.illum_correct_function_image_name.value = "IllumImage"
     image.corrected_image_name.value = "OutputImage"
-    image.divide_or_subtract.value = (
-        Method.SUBTRACT.value
-    )
+    image.divide_or_subtract.value = Method.SUBTRACT.value
     image.rescale_option = cellprofiler.modules.correctilluminationapply.RE_NONE
     measurements = cellprofiler_core.measurement.Measurements()
     image_set_list = cellprofiler_core.image.ImageSetList()

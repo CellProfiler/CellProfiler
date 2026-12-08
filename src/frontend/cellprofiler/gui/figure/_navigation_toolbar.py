@@ -27,7 +27,7 @@ class NavigationToolbar(matplotlib.backends.backend_wxagg.NavigationToolbar2WxAg
                 "MeasureLength",
                 self.bmp_error,
                 kind=wx.ITEM_CHECK,
-                shortHelp="Measure Length"
+                shortHelp="Measure Length",
             )
             self.InsertTool(6, self.measure_tool)
         self.Realize()
@@ -65,7 +65,13 @@ class NavigationToolbar(matplotlib.backends.backend_wxagg.NavigationToolbar2WxAg
             self.InsertControl(pos + 3, self.planetext, "Plane Number")
             self.InsertControl(pos + 4, self.nextplane, "Next Plane")
             self.AddStretchableSpace()
-            for control in (self.planelabel, self.slider, self.prevplane, self.planetext, self.nextplane):
+            for control in (
+                self.planelabel,
+                self.slider,
+                self.prevplane,
+                self.planetext,
+                self.nextplane,
+            ):
                 # Hacky fix for OSX display issues
                 control.Hide()
                 control.Show()
@@ -100,34 +106,34 @@ class NavigationToolbar(matplotlib.backends.backend_wxagg.NavigationToolbar2WxAg
     def zoom(self, *args):
         matplotlib.backends.backend_wxagg.NavigationToolbar2WxAgg.zoom(self, *args)
         if "Measure" in self.wx_ids:
-            self.ToggleTool(self.wx_ids['Measure'], False)
+            self.ToggleTool(self.wx_ids["Measure"], False)
         self.__send_mode_change_event()
 
     def pan(self, *args):
         matplotlib.backends.backend_wxagg.NavigationToolbar2WxAgg.pan(self, *args)
         if "Measure" in self.wx_ids:
-            self.ToggleTool(self.wx_ids['Measure'], False)
+            self.ToggleTool(self.wx_ids["Measure"], False)
         self.__send_mode_change_event()
 
     def measure(self, *args):
         self.mode = NAV_MODE_MEASURE
         if "Pan" in self.wx_ids:
-            self.ToggleTool(self.wx_ids['Pan'], False)
+            self.ToggleTool(self.wx_ids["Pan"], False)
         if "Zoom" in self.wx_ids:
-            self.ToggleTool(self.wx_ids['Zoom'], False)
+            self.ToggleTool(self.wx_ids["Zoom"], False)
         self.__send_mode_change_event()
-        if self._active == 'MEASURE':
+        if self._active == "MEASURE":
             self._active = None
         else:
-            self._active = 'MEASURE'
+            self._active = "MEASURE"
 
         if self._idPress is not None:
             self._idPress = self.canvas.mpl_disconnect(self._idPress)
-            self.mode = ''
+            self.mode = ""
 
         if self._idRelease is not None:
             self._idRelease = self.canvas.mpl_disconnect(self._idRelease)
-            self.mode = ''
+            self.mode = ""
 
         if self._active:
             self.canvas.widgetlock(self)

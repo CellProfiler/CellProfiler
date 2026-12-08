@@ -6,9 +6,22 @@ from functools import cached_property
 
 import numpy
 
-from cellprofiler_core.constants.image import MD_SIZE_S, MD_SIZE_C, MD_SIZE_Z, MD_SIZE_T, MD_SIZE_Y, MD_SIZE_X, \
-    MD_SIZE_KEYS, MD_SERIES_NAME
-from cellprofiler_core.constants.modules.metadata import COL_PATH, COL_SERIES, COL_INDEX, COL_URL
+from cellprofiler_core.constants.image import (
+    MD_SIZE_S,
+    MD_SIZE_C,
+    MD_SIZE_Z,
+    MD_SIZE_T,
+    MD_SIZE_Y,
+    MD_SIZE_X,
+    MD_SIZE_KEYS,
+    MD_SERIES_NAME,
+)
+from cellprofiler_core.constants.modules.metadata import (
+    COL_PATH,
+    COL_SERIES,
+    COL_INDEX,
+    COL_URL,
+)
 from cellprofiler_core.constants.measurement import RESERVED_METADATA_KEYS
 from cellprofiler_core.reader import get_image_reader, Reader
 from cellprofiler_core.utilities.image import url_to_modpath, is_file_url
@@ -95,25 +108,34 @@ class ImageFile:
             self.release_reader()
             return
         elif MD_SERIES_NAME not in meta_dict:
-            meta_dict[MD_SERIES_NAME] = [''] * meta_dict[MD_SIZE_S]
-        assert MD_SIZE_KEYS.issubset(meta_dict.keys()), "Returned metadata keys are incomplete"
+            meta_dict[MD_SERIES_NAME] = [""] * meta_dict[MD_SIZE_S]
+        assert MD_SIZE_KEYS.issubset(meta_dict.keys()), (
+            "Returned metadata keys are incomplete"
+        )
         self.metadata.update(meta_dict)
         for S, C, Z, T, Y, X, name in self.get_plane_iterator():
-            self._plane_details.append(f"Series {S:>2}{f' ({name})' if name else ''}"
-                                       f": {X:>5} x {Y:<5}, {C} Channels, {Z:>2} Planes, {T:>2} Timepoints")
+            self._plane_details.append(
+                f"Series {S:>2}{f' ({name})' if name else ''}"
+                f": {X:>5} x {Y:<5}, {C} Channels, {Z:>2} Planes, {T:>2} Timepoints"
+            )
         if workspace is not None:
-            metadata_array = numpy.transpose([
-                self.metadata[MD_SIZE_C],
-                self.metadata[MD_SIZE_Z],
-                self.metadata[MD_SIZE_T],
-                self.metadata[MD_SIZE_Y],
-                self.metadata[MD_SIZE_X]])
+            metadata_array = numpy.transpose(
+                [
+                    self.metadata[MD_SIZE_C],
+                    self.metadata[MD_SIZE_Z],
+                    self.metadata[MD_SIZE_T],
+                    self.metadata[MD_SIZE_Y],
+                    self.metadata[MD_SIZE_X],
+                ]
+            )
             names_array = self.metadata[MD_SERIES_NAME]
-            workspace.file_list.add_metadata(self.url, metadata_array.flatten(), names_array)
+            workspace.file_list.add_metadata(
+                self.url, metadata_array.flatten(), names_array
+            )
         self._extracted = True
         self.release_reader()
 
-    def load_plane_metadata(self, data, names=''):
+    def load_plane_metadata(self, data, names=""):
         # Metadata is stored in the HDF5 file as an array of int values, 5 per series for axis sizes (CZTYX)
         if len(data) < 5 or len(data) % 5 != 0:
             # No metadata or bad format
@@ -136,7 +158,8 @@ class ImageFile:
         for S, C, Z, T, Y, X, name in self.get_plane_iterator():
             self._plane_details.append(
                 f"Series {S:>2}{f' ({name})' if name else ''}"
-                f": {X:>5} x {Y:<5}, {C} Channels, {Z:>2} Planes, {T:>2} Timepoints")
+                f": {X:>5} x {Y:<5}, {C} Channels, {Z:>2} Planes, {T:>2} Timepoints"
+            )
         self._extracted = True
 
     @property
@@ -155,7 +178,7 @@ class ImageFile:
     def scheme(self):
         protocol_idx = self._url.find(":")
         if protocol_idx >= 0:
-            return self._url.lower()[0: protocol_idx]
+            return self._url.lower()[0:protocol_idx]
         else:
             return None
 
@@ -189,7 +212,7 @@ class ImageFile:
     @cached_property
     def full_extension(self):
         file_name = os.path.basename(self.path).lower()
-        return file_name[file_name.find('.'):]
+        return file_name[file_name.find(".") :]
 
     @property
     def metadata(self):
@@ -209,9 +232,15 @@ class ImageFile:
     def get_plane_iterator(self):
         # Returns an iterator which provides an entry for each series
         # in the file consisting of a tuple of the Series number, C, Z, T, Y and X dimension sizes.
-        return zip(range(self.metadata[MD_SIZE_S]), self.metadata[MD_SIZE_C], self.metadata[MD_SIZE_Z],
-                   self.metadata[MD_SIZE_T], self.metadata[MD_SIZE_Y], self.metadata[MD_SIZE_X],
-                   self.metadata[MD_SERIES_NAME])
+        return zip(
+            range(self.metadata[MD_SIZE_S]),
+            self.metadata[MD_SIZE_C],
+            self.metadata[MD_SIZE_Z],
+            self.metadata[MD_SIZE_T],
+            self.metadata[MD_SIZE_Y],
+            self.metadata[MD_SIZE_X],
+            self.metadata[MD_SERIES_NAME],
+        )
 
     @property
     def plane_details_text(self):
@@ -221,8 +250,10 @@ class ImageFile:
         # Used to bulk-add metadata keys from the Metadata module. Other modules should use set_metadata method.
         for key, value in meta_dict.items():
             if key in RESERVED_METADATA_KEYS:
-                LOGGER.error(f"Unable to set protected metadata key '{key}' to '{value}' for file {self.filename}. "
-                             f"Please choose another key name.")
+                LOGGER.error(
+                    f"Unable to set protected metadata key '{key}' to '{value}' for file {self.filename}. "
+                    f"Please choose another key name."
+                )
                 continue
             self._metadata_dict[key] = value
 
@@ -231,10 +262,23 @@ class ImageFile:
             raise PermissionError(f"Cannot override protected metadata key '{key}'")
         else:
             if force:
-                LOGGER.warning(f"Overwriting protected key {key}. This may break functionality.")
+                LOGGER.warning(
+                    f"Overwriting protected key {key}. This may break functionality."
+                )
             self._metadata_dict[key] = value
 
     def clear_metadata(self):
-        keep = (COL_PATH, COL_URL, COL_SERIES, COL_INDEX, MD_SIZE_S,
-                MD_SIZE_C, MD_SIZE_Z, MD_SIZE_T, MD_SIZE_Y, MD_SIZE_X, MD_SERIES_NAME)
+        keep = (
+            COL_PATH,
+            COL_URL,
+            COL_SERIES,
+            COL_INDEX,
+            MD_SIZE_S,
+            MD_SIZE_C,
+            MD_SIZE_Z,
+            MD_SIZE_T,
+            MD_SIZE_Y,
+            MD_SIZE_X,
+            MD_SERIES_NAME,
+        )
         self._metadata_dict = {k: self._metadata_dict[k] for k in keep}

@@ -14,7 +14,6 @@ YES          YES          NO
 ============ ============ ===============
 """
 
-
 from cellprofiler_core.image import Image
 from cellprofiler_core.module import ImageProcessing
 from cellprofiler_core.setting.text import Integer
@@ -78,4 +77,3 @@ risk of blurring other features.
             workspace.display_data.y_data = y_data
 
             workspace.display_data.dimensions = dimensions
-

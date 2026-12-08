@@ -35,7 +35,7 @@ class PluginsDialog(wx.Dialog):
     An indicator is placed next to apposed plugins, with the ability
     to build their environments, rather than auto-building when they
     are run the first time.
-    
+
     Environment builds have a two-phase progress bar,
     1) the dependency solve phase
     2) the download/install phase
@@ -56,9 +56,15 @@ class PluginsDialog(wx.Dialog):
         self.build_verb = "Building"
 
         self.image_list = wx.ImageList(16, 16)
-        self.image_ok = self.image_list.Add(get_builtin_image("IMG_DISABLED").ConvertToBitmap())
-        self.image_error = self.image_list.Add(get_builtin_image("IMG_ERROR").ConvertToBitmap())
-        self.image_appose = self.image_list.Add(get_builtin_image("IMG_UPDATE").ConvertToBitmap())
+        self.image_ok = self.image_list.Add(
+            get_builtin_image("IMG_DISABLED").ConvertToBitmap()
+        )
+        self.image_error = self.image_list.Add(
+            get_builtin_image("IMG_ERROR").ConvertToBitmap()
+        )
+        self.image_appose = self.image_list.Add(
+            get_builtin_image("IMG_UPDATE").ConvertToBitmap()
+        )
         blank_image = wx.Image(16, 16)
         blank_image.InitAlpha()
         blank_image.SetAlpha(bytes(16 * 16))
@@ -76,7 +82,9 @@ class PluginsDialog(wx.Dialog):
         download_sizer.Add(self.download_button, 0, wx.RIGHT, 10)
         self.status_label = wx.StaticText(self)
         download_sizer.Add(self.status_label, 0, wx.ALIGN_CENTER_VERTICAL)
-        main_sizer.Add(download_sizer, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+        main_sizer.Add(
+            download_sizer, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10
+        )
 
         self.progress_gauge = wx.Gauge(self, range=100)
         self.progress_gauge.Hide()
@@ -153,7 +161,9 @@ class PluginsDialog(wx.Dialog):
         row_index = self.list_ctrl.GetItemCount()
         image_index = self.image_ok if status["loaded"] else self.image_error
         self.list_ctrl.InsertItem(row_index, "", image_index)
-        appose_image_index = self.image_appose if status.get("appose_env_spec") else self.image_blank
+        appose_image_index = (
+            self.image_appose if status.get("appose_env_spec") else self.image_blank
+        )
         self.list_ctrl.SetItemColumnImage(row_index, 1, appose_image_index)
         self.list_ctrl.SetItem(row_index, 2, status["name"])
         self.list_ctrl.SetItem(row_index, 3, (status["kind"] or "unknown").capitalize())
@@ -221,7 +231,9 @@ class PluginsDialog(wx.Dialog):
         self.build_env_button.Disable()
         self.refresh_button.Disable()
         self.build_verb = "Rebuilding" if rebuild else "Building"
-        self.status_label.SetLabel(f"{self.build_verb} environment for {status['name']}...")
+        self.status_label.SetLabel(
+            f"{self.build_verb} environment for {status['name']}..."
+        )
         self.progress_gauge.Show()
         self.pulse_timer.Start(100)
         self.Layout()

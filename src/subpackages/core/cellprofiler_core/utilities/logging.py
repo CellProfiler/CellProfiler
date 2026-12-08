@@ -57,7 +57,14 @@ def route_wx_logging():
             py_level = python_level(level)
             if wx_logger.isEnabledFor(py_level):
                 record = wx_logger.makeRecord(
-                    wx_logger.name, py_level, "", 0, level_label.sub("", msg), (), None, func="wxLog"
+                    wx_logger.name,
+                    py_level,
+                    "",
+                    0,
+                    level_label.sub("", msg),
+                    (),
+                    None,
+                    func="wxLog",
                 )
                 wx_logger.handle(record)
 
@@ -82,7 +89,7 @@ def set_log_level(log_level, subprocess=False, third_party=False):
             for name in CP_LOGGER_PREFIXES:
                 logging.getLogger(name).setLevel(logging.NOTSET)
             # silence matplotlib debug messages, they're super annoying
-            logging.getLogger('matplotlib').setLevel(logging.WARNING)
+            logging.getLogger("matplotlib").setLevel(logging.WARNING)
         else:
             for name in CP_LOGGER_PREFIXES:
                 logging.getLogger(name).setLevel(level)
@@ -91,9 +98,13 @@ def set_log_level(log_level, subprocess=False, third_party=False):
         if len(logging.root.handlers) == 0:
             stream_handler = logging.StreamHandler()
             if subprocess:
-                fmt = logging.Formatter("%(process)d|%(levelno)s|%(name)s::%(funcName)s: %(message)s")
+                fmt = logging.Formatter(
+                    "%(process)d|%(levelno)s|%(name)s::%(funcName)s: %(message)s"
+                )
             else:
-                fmt = SourceFormatter("[%(source)s - %(levelname)s] %(name)s::%(funcName)s: %(message)s")
+                fmt = SourceFormatter(
+                    "[%(source)s - %(levelname)s] %(name)s::%(funcName)s: %(message)s"
+                )
             stream_handler.setFormatter(fmt)
             logging.root.addHandler(stream_handler)
     except ValueError as e:

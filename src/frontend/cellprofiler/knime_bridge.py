@@ -4,6 +4,7 @@ The knime bridge supports a ZMQ protocol that lets a single client
 run an analysis worker to get pipeline metadata and run a pipeline on
 an image set.
 """
+
 import json
 import logging
 import threading
@@ -222,8 +223,14 @@ class KnimeBridgeServer(threading.Thread):
         pipeline, m, object_set = self.prepare_run(message, session_id)
         if pipeline is None:
             return
-        m["Image", GROUP_NUMBER,] = 1
-        m["Image", GROUP_INDEX,] = 1
+        m[
+            "Image",
+            GROUP_NUMBER,
+        ] = 1
+        m[
+            "Image",
+            GROUP_INDEX,
+        ] = 1
         input_modules, other_modules = self.split_pipeline(pipeline)
         for module in other_modules:
             workspace = cellprofiler_core.workspace.Workspace(
@@ -239,7 +246,10 @@ class KnimeBridgeServer(threading.Thread):
                     "Running module # %d: %s" % (module.module_num, module.module_name)
                 )
                 pipeline.run_module(module, workspace)
-                if workspace.disposition in (DISPOSITION_SKIP, DISPOSITION_CANCEL,):
+                if workspace.disposition in (
+                    DISPOSITION_SKIP,
+                    DISPOSITION_CANCEL,
+                ):
                     break
             except Exception as e:
                 msg = 'Encountered error while running module, "%s": %s' % (
@@ -369,8 +379,16 @@ class KnimeBridgeServer(threading.Thread):
 
         image_numbers = numpy.arange(1, n_image_sets + 1)
         for image_number in image_numbers:
-            m["Image", GROUP_NUMBER, image_number,] = 1
-            m["Image", GROUP_INDEX, image_number,] = image_number
+            m[
+                "Image",
+                GROUP_NUMBER,
+                image_number,
+            ] = 1
+            m[
+                "Image",
+                GROUP_INDEX,
+                image_number,
+            ] = image_number
         input_modules, other_modules = self.split_pipeline(pipeline)
         workspace = cellprofiler_core.workspace.Workspace(
             pipeline, None, m, None, m, None
@@ -401,7 +419,10 @@ class KnimeBridgeServer(threading.Thread):
                         % (module.module_num, module.module_name)
                     )
                     pipeline.run_module(module, workspace)
-                    if workspace.disposition in (DISPOSITION_SKIP, DISPOSITION_CANCEL,):
+                    if workspace.disposition in (
+                        DISPOSITION_SKIP,
+                        DISPOSITION_CANCEL,
+                    ):
                         break
                 except Exception as e:
                     msg = 'Encountered error while running module, "%s": %s' % (
@@ -446,7 +467,9 @@ class KnimeBridgeServer(threading.Thread):
                 object_counts = [] * n_image_sets
             else:
                 object_numbers = m[
-                    object_name, OBJECT_NUMBER, image_numbers,
+                    object_name,
+                    OBJECT_NUMBER,
+                    image_numbers,
                 ]
                 object_counts = [len(x) for x in object_numbers]
             for feature, data_type in features:
@@ -697,12 +720,14 @@ class KnimeBridgeServer(threading.Thread):
                 strides=tuple(strides_out),
             )
         except ValueError:
-            raise ValueError("strides is not compatible with available memory") from None
+            raise ValueError(
+                "strides is not compatible with available memory"
+            ) from None
         except TypeError:
             raise TypeError("invalid strides") from None
 
 
-__all__ = ['KnimeBridgeServer']
+__all__ = ["KnimeBridgeServer"]
 #
 # For testing only
 #

@@ -18,5 +18,5 @@ class STKFrameImage(FileImage):
             filename,
             rescale_range=rescale_range,
             metadata_rescale=False,
-            index=frame
+            index=frame,
         )

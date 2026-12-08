@@ -42,9 +42,7 @@ See also
 
 {HELP_ON_SAVING_OBJECTS}
 
-""".format(
-    **{"HELP_ON_SAVING_OBJECTS": _help.HELP_ON_SAVING_OBJECTS}
-)
+""".format(**{"HELP_ON_SAVING_OBJECTS": _help.HELP_ON_SAVING_OBJECTS})
 
 import numpy
 

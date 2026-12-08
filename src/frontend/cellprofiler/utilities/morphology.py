@@ -17,7 +17,6 @@ def dilation(x_data, structuring_element):
         y_data = numpy.zeros_like(x_data)
 
         for index, plane in enumerate(x_data):
-
             y_data[index] = skimage.morphology.dilation(plane, structuring_element)
 
         return y_data
@@ -41,7 +40,6 @@ def erosion(x_data, structuring_element):
         y_data = numpy.zeros_like(x_data)
 
         for index, plane in enumerate(x_data):
-
             y_data[index] = skimage.morphology.erosion(plane, structuring_element)
 
         return y_data
@@ -65,10 +63,7 @@ def binary_erosion(x_data, structuring_element):
         y_data = numpy.zeros_like(x_data)
 
         for index, plane in enumerate(x_data):
-
-            y_data[index] = erode_binary(
-                plane, structuring_element
-            )
+            y_data[index] = erode_binary(plane, structuring_element)
 
         return y_data
 

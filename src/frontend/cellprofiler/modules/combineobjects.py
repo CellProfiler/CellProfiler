@@ -39,9 +39,15 @@ from cellprofiler_core.object import Objects
 from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.subscriber import LabelSubscriber
 from cellprofiler_core.setting.text import LabelName
-from cellprofiler_core.utilities.core.module.identify import add_object_count_measurements
-from cellprofiler_core.utilities.core.module.identify import get_object_measurement_columns
-from cellprofiler_core.utilities.core.module.identify import add_object_location_measurements
+from cellprofiler_core.utilities.core.module.identify import (
+    add_object_count_measurements,
+)
+from cellprofiler_core.utilities.core.module.identify import (
+    get_object_measurement_columns,
+)
+from cellprofiler_core.utilities.core.module.identify import (
+    add_object_location_measurements,
+)
 from cellprofiler_library.modules import combineobjects
 
 
@@ -118,9 +124,9 @@ subsequent modules.""",
 
         dimensions = objects_x.dimensions
 
-        assert (
-            objects_x.shape == objects_y.shape
-        ), "Objects sets must have the same dimensions"
+        assert objects_x.shape == objects_y.shape, (
+            "Objects sets must have the same dimensions"
+        )
 
         labels_x = objects_x.segmented.copy().astype("uint16")
         labels_y = objects_y.segmented.copy().astype("uint16")
@@ -147,7 +153,9 @@ subsequent modules.""",
             workspace.display_data.dimensions = dimensions
 
     def display(self, workspace, figure):
-        figure.set_subplots(dimensions=workspace.display_data.dimensions, subplots=(2, 2))
+        figure.set_subplots(
+            dimensions=workspace.display_data.dimensions, subplots=(2, 2)
+        )
         cmap = figure.return_cmap()
 
         ax = figure.subplot_imshow_labels(
@@ -240,7 +248,6 @@ subsequent modules.""",
                 )
                 output[to_segment] = seeds[i[to_segment], j[to_segment], v[to_segment]]
 
-
         elif method == "Merge":
             to_segment = numpy.logical_or(labels_x > 0, labels_y > 0)
             if is_2d:
@@ -252,13 +259,16 @@ subsequent modules.""",
                 distances, (i, j, v) = scipy.ndimage.distance_transform_edt(
                     labels_x == 0, return_indices=True
                 )
-                output[to_segment] = labels_x[i[to_segment], j[to_segment], v[to_segment]]
-
+                output[to_segment] = labels_x[
+                    i[to_segment], j[to_segment], v[to_segment]
+                ]
 
         return output
 
     def get_categories(self, pipeline, object_name):
-        return self.get_object_categories(pipeline, object_name, {self.output_object.value: []})
+        return self.get_object_categories(
+            pipeline, object_name, {self.output_object.value: []}
+        )
 
     def get_measurements(self, pipeline, object_name, category):
         return self.get_object_measurements(

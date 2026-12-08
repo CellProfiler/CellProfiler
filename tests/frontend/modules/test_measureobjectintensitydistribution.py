@@ -27,7 +27,7 @@ from cellprofiler_library.opts.measureobjectintensitydistribution import (
     TemplateMeasurementFormat,
 )
 from cellprofiler_library.modules._measureobjectintensitydistribution import (
-    get_zernike_magnitude_name
+    get_zernike_magnitude_name,
 )
 
 OBJECT_NAME = "objectname"
@@ -69,7 +69,7 @@ def test_load_v2():
 Version:2
 DateRevision:20120126174947
 
-MeasureObjectIntensityDistribution:[module_num:8|svn_version:\'Unknown\'|variable_revision_number:2|show_window:True|notes:\x5B\x5D|batch_state:array(\x5B\x5D, dtype=uint8)]
+MeasureObjectIntensityDistribution:[module_num:8|svn_version:\'Unknown\'|variable_revision_number:2|show_window:True|notes:\x5b\x5d|batch_state:array(\x5b\x5d, dtype=uint8)]
 Hidden:2
 Hidden:2
 Hidden:2
@@ -105,15 +105,9 @@ Maximum radius:50
     assert module.bin_counts_count.value == 2
     assert {"OrigBlue", "EnhancedGreen"}.issubset(module.images_list.value)
     assert module.objects[0].object_name == "Nuclei"
-    assert (
-        module.objects[0].center_choice
-        == CenterChoice.SELF.value
-    )
+    assert module.objects[0].center_choice == CenterChoice.SELF.value
     assert module.objects[0].center_object_name == "Cells"
-    assert (
-        module.objects[1].center_choice
-        == CenterChoice.CENTERS_OF_OTHER.value
-    )
+    assert module.objects[1].center_choice == CenterChoice.CENTERS_OF_OTHER.value
     assert module.objects[1].center_object_name == "Cells"
     assert module.bin_counts[0].bin_count == 4
     assert not module.bin_counts[0].wants_scaled
@@ -147,20 +141,11 @@ def test_load_v3():
     assert module.bin_counts_count.value == 2
     assert {"OrigBlue", "EnhancedGreen"}.issubset(module.images_list.value)
     assert module.objects[0].object_name == "Nuclei"
-    assert (
-        module.objects[0].center_choice
-        == CenterChoice.SELF.value
-    )
+    assert module.objects[0].center_choice == CenterChoice.SELF.value
     assert module.objects[0].center_object_name == "Cells"
-    assert (
-        module.objects[1].center_choice
-        == CenterChoice.CENTERS_OF_OTHER.value
-    )
+    assert module.objects[1].center_choice == CenterChoice.CENTERS_OF_OTHER.value
     assert module.objects[1].center_object_name == "Cells"
-    assert (
-        module.objects[2].center_choice
-        == CenterChoice.EDGES_OF_OTHER.value
-    )
+    assert module.objects[2].center_choice == CenterChoice.EDGES_OF_OTHER.value
     assert module.objects[2].center_object_name == "Cells"
     assert module.bin_counts[0].bin_count == 4
     assert not module.bin_counts[0].wants_scaled
@@ -191,10 +176,7 @@ def test_load_v4():
         module,
         cellprofiler.modules.measureobjectintensitydistribution.MeasureObjectIntensityDistribution,
     )
-    assert (
-        module.wants_zernikes
-        == ZernikeMode.NONE.value
-    )
+    assert module.wants_zernikes == ZernikeMode.NONE.value
     assert module.zernike_degree == 9
     assert len(module.images_list.value) == 2
     assert {"CropGreen", "CropRed"}.issubset(module.images_list.value)
@@ -296,10 +278,7 @@ def test_load_v5():
         module,
         cellprofiler.modules.measureobjectintensitydistribution.MeasureObjectIntensityDistribution,
     )
-    assert (
-        module.wants_zernikes
-        == ZernikeMode.MAGNITUDES.value
-    )
+    assert module.wants_zernikes == ZernikeMode.MAGNITUDES.value
     assert module.zernike_degree == 7
     assert len(module.images_list.value) == 2
     assert {"CropGreen", "CropRed"}.issubset(module.images_list.value)
@@ -381,16 +360,11 @@ def test_load_v5():
         assert group.display_name == output_image_name
 
     module = pipeline.modules()[1]
-    assert (
-        module.wants_zernikes
-        == ZernikeMode.MAGNITUDES_AND_PHASE.value
-    )
+    assert module.wants_zernikes == ZernikeMode.MAGNITUDES_AND_PHASE.value
 
 
 def test_01_get_measurement_columns():
-    module = (
-        cellprofiler.modules.measureobjectintensitydistribution.MeasureObjectIntensityDistribution()
-    )
+    module = cellprofiler.modules.measureobjectintensitydistribution.MeasureObjectIntensityDistribution()
     module.images_list.value = "DNA, Cytoplasm, Actin"
     for i, object_name, center_name in (
         (0, "Nucleii", None),
@@ -401,17 +375,9 @@ def test_01_get_measurement_columns():
             module.add_object()
         module.objects[i].object_name.value = object_name
         if center_name is None:
-            module.objects[
-                i
-            ].center_choice.value = (
-                CenterChoice.SELF.value
-            )
+            module.objects[i].center_choice.value = CenterChoice.SELF.value
         else:
-            module.objects[
-                i
-            ].center_choice.value = (
-                CenterChoice.CENTERS_OF_OTHER.value
-            )
+            module.objects[i].center_choice.value = CenterChoice.CENTERS_OF_OTHER.value
             module.objects[i].center_object_name.value = center_name
     for i, bin_count in enumerate((4, 5, 6)):
         if i:
@@ -446,15 +412,11 @@ def test_01_get_measurement_columns():
 
 
 def test_02_get_zernike_columns():
-    module = (
-        cellprofiler.modules.measureobjectintensitydistribution.MeasureObjectIntensityDistribution()
-    )
+    module = cellprofiler.modules.measureobjectintensitydistribution.MeasureObjectIntensityDistribution()
     for wants_zernikes, ftrs in (
         (
             ZernikeMode.MAGNITUDES.value,
-            (
-                Feature.ZERNIKE_MAGNITUDE.value,
-            ),
+            (Feature.ZERNIKE_MAGNITUDE.value,),
         ),
         (
             ZernikeMode.MAGNITUDES_AND_PHASE.value,
@@ -498,9 +460,7 @@ def test_02_get_zernike_columns():
 
 
 def test_01_get_measurements():
-    module = (
-        cellprofiler.modules.measureobjectintensitydistribution.MeasureObjectIntensityDistribution()
-    )
+    module = cellprofiler.modules.measureobjectintensitydistribution.MeasureObjectIntensityDistribution()
     module.images_list.value = "DNA, Cytoplasm, Actin"
     for i, object_name, center_name in (
         (0, "Nucleii", None),
@@ -511,17 +471,9 @@ def test_01_get_measurements():
             module.add_object()
         module.objects[i].object_name.value = object_name
         if center_name is None:
-            module.objects[
-                i
-            ].center_choice.value = (
-                CenterChoice.SELF.value
-            )
+            module.objects[i].center_choice.value = CenterChoice.SELF.value
         else:
-            module.objects[
-                i
-            ].center_choice.value = (
-                CenterChoice.CENTERS_OF_OTHER.value
-            )
+            module.objects[i].center_choice.value = CenterChoice.CENTERS_OF_OTHER.value
             module.objects[i].center_object_name.value = center_name
     for i, bin_count in ((0, 4), (0, 5), (0, 6)):
         if i:
@@ -539,9 +491,7 @@ def test_01_get_measurements():
                 C_RADIAL_DISTRIBUTION,
             )
         for image_name in module.images_list.value:
-            for (
-                feature
-            ) in F_ALL:
+            for feature in F_ALL:
                 assert image_name in module.get_measurement_images(
                     None,
                     object_name,
@@ -550,9 +500,7 @@ def test_01_get_measurements():
                 )
             for bin_count in [x.bin_count.value for x in module.bin_counts]:
                 for bin in range(1, bin_count + 1):
-                    for (
-                        feature
-                    ) in F_ALL:
+                    for feature in F_ALL:
                         assert "%dof%d" % (
                             bin,
                             bin_count,
@@ -566,15 +514,11 @@ def test_01_get_measurements():
 
 
 def test_02_get_zernike_measurements():
-    module = (
-        cellprofiler.modules.measureobjectintensitydistribution.MeasureObjectIntensityDistribution()
-    )
+    module = cellprofiler.modules.measureobjectintensitydistribution.MeasureObjectIntensityDistribution()
     for wants_zernikes, ftrs in (
         (
             ZernikeMode.MAGNITUDES.value,
-            (
-                Feature.ZERNIKE_MAGNITUDE.value,
-            ),
+            (Feature.ZERNIKE_MAGNITUDE.value,),
         ),
         (
             ZernikeMode.MAGNITUDES_AND_PHASE.value,
@@ -597,17 +541,11 @@ def test_02_get_zernike_measurements():
                 module.add_object()
             module.objects[i].object_name.value = object_name
             if center_name is None:
-                module.objects[
-                    i
-                ].center_choice.value = (
-                    CenterChoice.SELF.value
-                )
+                module.objects[i].center_choice.value = CenterChoice.SELF.value
             else:
                 module.objects[
                     i
-                ].center_choice.value = (
-                    CenterChoice.CENTERS_OF_OTHER.value
-                )
+                ].center_choice.value = CenterChoice.CENTERS_OF_OTHER.value
                 module.objects[i].center_object_name.value = center_name
 
         for object_name in "Nucleii", "Cells", "Cytoplasm":
@@ -638,9 +576,7 @@ def test_02_get_zernike_measurements():
 
 
 def test_default_heatmap_values():
-    module = (
-        cellprofiler.modules.measureobjectintensitydistribution.MeasureObjectIntensityDistribution()
-    )
+    module = cellprofiler.modules.measureobjectintensitydistribution.MeasureObjectIntensityDistribution()
     module.add_heatmap()
     module.heatmaps[0].image_name.value = IMAGE_NAME
     module.heatmaps[0].object_name.value = OBJECT_NAME
@@ -683,9 +619,7 @@ def run_module(
                     centers
     bin_count - # of radial bins
     """
-    module = (
-        cellprofiler.modules.measureobjectintensitydistribution.MeasureObjectIntensityDistribution()
-    )
+    module = cellprofiler.modules.measureobjectintensitydistribution.MeasureObjectIntensityDistribution()
     module.wants_zernikes.value = wants_zernikes
     module.zernike_degree.value = zernike_degree
     module.images_list.value = IMAGE_NAME
@@ -695,11 +629,7 @@ def run_module(
     main_objects.segmented = labels
     object_set.add_objects(main_objects, OBJECT_NAME)
     if center_labels is None:
-        module.objects[
-            0
-        ].center_choice.value = (
-            CenterChoice.SELF.value
-        )
+        module.objects[0].center_choice.value = CenterChoice.SELF.value
     else:
         module.objects[0].center_choice.value = center_choice
         module.objects[0].center_object_name.value = CENTER_NAME
@@ -806,8 +736,7 @@ def test_circle():
         assert data[0] > area - 0.1
         assert data[0] < area + 0.1
         heatmap = workspace.image_set.get_image(
-            HEAT_MAP_NAME
-            + Feature.FRAC_AT_D.value
+            HEAT_MAP_NAME + Feature.FRAC_AT_D.value
         ).pixel_data
         data = data.astype(heatmap.dtype)
         assert scipy.stats.mode(heatmap[bins == bin], keepdims=True)[0][0] == data[0]
@@ -815,8 +744,7 @@ def test_circle():
         assert len(data) == 1
         assert round(abs(data[0] - 1), 2) == 0
         heatmap = workspace.image_set.get_image(
-            HEAT_MAP_NAME
-            + Feature.MEAN_FRAC.value
+            HEAT_MAP_NAME + Feature.MEAN_FRAC.value
         ).pixel_data
         data = data.astype(heatmap.dtype)
         assert scipy.stats.mode(heatmap[bins == bin], keepdims=True)[0][0] == data[0]
@@ -824,8 +752,7 @@ def test_circle():
         assert len(data) == 1
         assert round(abs(data[0] - 0), 2) == 0
         heatmap = workspace.image_set.get_image(
-            HEAT_MAP_NAME
-            + Feature.RADIAL_CV.value
+            HEAT_MAP_NAME + Feature.RADIAL_CV.value
         ).pixel_data
         data = data.astype(heatmap.dtype)
         assert scipy.stats.mode(heatmap[bins == bin], keepdims=True)[0][0] == data[0]
@@ -1075,35 +1002,38 @@ def test_two_circles():
         assert numpy.abs(data[0] - area) < 0.1
         assert numpy.abs(data[1] - area * bin_d) < 0.1
         heatmap = workspace.image_set.get_image(
-            HEAT_MAP_NAME
-            + Feature.FRAC_AT_D.value
+            HEAT_MAP_NAME + Feature.FRAC_AT_D.value
         ).pixel_data
         data = data.astype(heatmap.dtype)
         for label in 1, 2:
             mask = (bins == bin) & (labels == label)
-            assert scipy.stats.mode(heatmap[mask], keepdims=True)[0][0] == data[label - 1]
+            assert (
+                scipy.stats.mode(heatmap[mask], keepdims=True)[0][0] == data[label - 1]
+            )
         data = m.get_current_measurement(OBJECT_NAME, feature_mean_frac(bin, 4))
         assert len(data) == 2
         assert round(abs(data[0] - 1), 2) == 0
         heatmap = workspace.image_set.get_image(
-            HEAT_MAP_NAME
-            + Feature.MEAN_FRAC.value
+            HEAT_MAP_NAME + Feature.MEAN_FRAC.value
         ).pixel_data
         data = data.astype(heatmap.dtype)
         for label in 1, 2:
             mask = (bins == bin) & (labels == label)
-            assert scipy.stats.mode(heatmap[mask], keepdims=True)[0][0] == data[label - 1]
+            assert (
+                scipy.stats.mode(heatmap[mask], keepdims=True)[0][0] == data[label - 1]
+            )
         data = m.get_current_measurement(OBJECT_NAME, feature_radial_cv(bin, 4))
         assert len(data) == 2
         assert round(abs(data[0] - 0), 2) == 0
         heatmap = workspace.image_set.get_image(
-            HEAT_MAP_NAME
-            + Feature.RADIAL_CV.value
+            HEAT_MAP_NAME + Feature.RADIAL_CV.value
         ).pixel_data
         data = data.astype(heatmap.dtype)
         for label in 1, 2:
             mask = (bins == bin) & (labels == label)
-            assert scipy.stats.mode(heatmap[mask], keepdims=True)[0][0] == data[label - 1]
+            assert (
+                scipy.stats.mode(heatmap[mask], keepdims=True)[0][0] == data[label - 1]
+            )
 
 
 def test_img_607():
@@ -1202,7 +1132,7 @@ def test_more_labels_than_centers():
     ll = il + jl * 10 + 1
 
     center_labels = numpy.zeros((100, 100), int)
-    center_labels[ir ** 2 + jr ** 2 < 25] = ll[ir ** 2 + jr ** 2 < 25]
+    center_labels[ir**2 + jr**2 < 25] = ll[ir**2 + jr**2 < 25]
 
     labels = numpy.zeros((100, 100), int)
     i = numpy.random.randint(1, 98, 2000)
@@ -1232,7 +1162,7 @@ def test_more_centers_than_labels():
     ll = il + jl * 10 + 1
 
     labels = numpy.zeros((100, 100), int)
-    labels[ir ** 2 + jr ** 2 < 25] = ll[ir ** 2 + jr ** 2 < 25]
+    labels[ir**2 + jr**2 < 25] = ll[ir**2 + jr**2 < 25]
 
     center_labels = numpy.zeros((100, 100), int)
     i = numpy.random.randint(1, 98, 2000)

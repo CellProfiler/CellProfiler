@@ -48,7 +48,7 @@ def test_load_v2():
 Version:1
 SVNRevision:10865
 
-MeasureTexture:[module_num:1|svn_version:\'1\'|variable_revision_number:2|show_window:True|notes:\x5B\x5D]
+MeasureTexture:[module_num:1|svn_version:\'1\'|variable_revision_number:2|show_window:True|notes:\x5b\x5d]
 Hidden:2
 Hidden:2
 Hidden:2
@@ -61,7 +61,7 @@ Texture scale to measure:5
 Measure Gabor features?:Yes
 Number of angles to compute for Gabor:6
 
-MeasureTexture:[module_num:2|svn_version:\'1\'|variable_revision_number:2|show_window:True|notes:\x5B\x5D]
+MeasureTexture:[module_num:2|svn_version:\'1\'|variable_revision_number:2|show_window:True|notes:\x5b\x5d]
 Hidden:2
 Hidden:2
 Hidden:2
@@ -99,7 +99,7 @@ def test_load_v3():
 Version:1
 SVNRevision:10865
 
-MeasureTexture:[module_num:1|svn_version:\'1\'|variable_revision_number:3|show_window:True|notes:\x5B\x5D]
+MeasureTexture:[module_num:1|svn_version:\'1\'|variable_revision_number:3|show_window:True|notes:\x5b\x5d]
 Hidden:2
 Hidden:2
 Hidden:2
@@ -114,7 +114,7 @@ Angles to measure:Diagonal,Anti-diagonal
 Measure Gabor features?:Yes
 Number of angles to compute for Gabor:6
 
-MeasureTexture:[module_num:2|svn_version:\'1\'|variable_revision_number:3|show_window:True|notes:\x5B\x5D]
+MeasureTexture:[module_num:2|svn_version:\'1\'|variable_revision_number:3|show_window:True|notes:\x5b\x5d]
 Hidden:2
 Hidden:2
 Hidden:2
@@ -158,7 +158,7 @@ GitHash:b261e94
 ModuleCount:3
 HasImagePlaneDetails:False
 
-MeasureTexture:[module_num:1|svn_version:\'Unknown\'|variable_revision_number:4|show_window:True|notes:\x5B\x5D|batch_state:array(\x5B\x5D, dtype=uint8)|enabled:True|wants_pause:False]
+MeasureTexture:[module_num:1|svn_version:\'Unknown\'|variable_revision_number:4|show_window:True|notes:\x5b\x5d|batch_state:array(\x5b\x5d, dtype=uint8)|enabled:True|wants_pause:False]
 Hidden:2
 Hidden:2
 Hidden:2
@@ -174,7 +174,7 @@ Measure Gabor features?:Yes
 Number of angles to compute for Gabor:6
 Measure images or objects?:Images
 
-MeasureTexture:[module_num:2|svn_version:\'Unknown\'|variable_revision_number:4|show_window:True|notes:\x5B\x5D|batch_state:array(\x5B\x5D, dtype=uint8)|enabled:True|wants_pause:False]
+MeasureTexture:[module_num:2|svn_version:\'Unknown\'|variable_revision_number:4|show_window:True|notes:\x5b\x5d|batch_state:array(\x5b\x5d, dtype=uint8)|enabled:True|wants_pause:False]
 Hidden:2
 Hidden:2
 Hidden:2
@@ -190,7 +190,7 @@ Measure Gabor features?:No
 Number of angles to compute for Gabor:6
 Measure images or objects?:Objects
 
-MeasureTexture:[module_num:3|svn_version:\'Unknown\'|variable_revision_number:4|show_window:True|notes:\x5B\x5D|batch_state:array(\x5B\x5D, dtype=uint8)|enabled:True|wants_pause:False]
+MeasureTexture:[module_num:3|svn_version:\'Unknown\'|variable_revision_number:4|show_window:True|notes:\x5b\x5d|batch_state:array(\x5b\x5d, dtype=uint8)|enabled:True|wants_pause:False]
 Hidden:2
 Hidden:2
 Hidden:2
@@ -293,12 +293,12 @@ def test_many_objects():
                 INPUT_IMAGE_NAME,
                 2,
                 angle,
-                256
+                256,
             )
             assert mname in all_column_features
             values = m.get_current_measurement(INPUT_OBJECTS_NAME, mname)
             assert numpy.all(values != 0)
-            assert "{:d}_{:02d}_{:d}".format(2, angle,256) in all_scales
+            assert "{:d}_{:02d}_{:d}".format(2, angle, 256) in all_scales
 
 
 # def test_measurement_columns():
@@ -339,16 +339,12 @@ def test_categories():
         else:
             assert len(categories) == 0
     module.images_or_objects.value = MeasurementTarget.IMAGES
-    categories = module.get_categories(
-        workspace.pipeline, "Image"
-    )
+    categories = module.get_categories(workspace.pipeline, "Image")
     assert len(categories) == 1
     categories = module.get_categories(workspace.pipeline, INPUT_OBJECTS_NAME)
     assert len(categories) == 0
     module.images_or_objects.value = MeasurementTarget.OBJECTS
-    categories = module.get_categories(
-        workspace.pipeline, "Image"
-    )
+    categories = module.get_categories(workspace.pipeline, "Image")
     assert len(categories) == 0
     categories = module.get_categories(workspace.pipeline, INPUT_OBJECTS_NAME)
     assert len(categories) == 1
@@ -364,10 +360,16 @@ def test_measurements():
             workspace.pipeline, object_name, cellprofiler.modules.measuretexture.TEXTURE
         )
         assert all(
-            [HaralickFeatures(f) in cellprofiler.modules.measuretexture.F_HARALICK for f in features]
+            [
+                HaralickFeatures(f) in cellprofiler.modules.measuretexture.F_HARALICK
+                for f in features
+            ]
         )
         assert all(
-            [f.value in features for f in cellprofiler.modules.measuretexture.F_HARALICK]
+            [
+                f.value in features
+                for f in cellprofiler.modules.measuretexture.F_HARALICK
+            ]
         )
 
 
@@ -378,7 +380,7 @@ def test_zeros():
     )
     module.run(workspace)
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     for f in m.get_feature_names(INPUT_OBJECTS_NAME):
         if f.startswith(cellprofiler.modules.measuretexture.TEXTURE):
             values = m.get_current_measurement(INPUT_OBJECTS_NAME, f)

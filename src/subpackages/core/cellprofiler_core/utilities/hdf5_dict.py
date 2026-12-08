@@ -21,6 +21,8 @@ from future.standard_library import install_aliases
 from h5py.h5t import string_dtype, vlen_dtype
 
 import cellprofiler_core.utilities.legacy
+import operator
+import itertools
 
 LOGGER = logging.getLogger(__name__)
 
@@ -216,7 +218,7 @@ class HDF5Dict:
                     mgroup = self.hdf5_file[top_level_group_name]
                     if run_group_name is None:
                         if len(list(mgroup.keys())) > 0:
-                            run_group_name = sorted(mgroup.keys())[-1]
+                            run_group_name = max(mgroup.keys())
                         else:
                             run_group_name = default_run_group_name
                             mgroup.create_group(run_group_name)
@@ -229,7 +231,7 @@ class HDF5Dict:
                     )
             if not load_measurements:
                 if VERSION not in list(self.hdf5_file.keys()):
-                    vdataset = self.hdf5_file.create_dataset(
+                    self.hdf5_file.create_dataset(
                         VERSION, data=numpy.array([version_number], int)
                     )
                 self.version = VERSION
@@ -300,7 +302,7 @@ class HDF5Dict:
                             for (
                                 (prev_num_idx, prev_start, prev_stop),
                                 (next_num_idx, next_start, next_stop),
-                            ) in zip(src_index_dataset[:-1], src_index_dataset[1:]):
+                            ) in itertools.pairwise(src_index_dataset):
                                 if prev_stop != next_start:
                                     found_bad_case = True
                                     break
@@ -403,7 +405,7 @@ class HDF5Dict:
 
                 # We need to reopen the old group, not just the old file
                 mgroup = self.hdf5_file[self.top_level_group_name]
-                run_group_name = sorted(mgroup.keys())[-1]
+                run_group_name = max(mgroup.keys())
                 self.top_group = mgroup[run_group_name]
                 return mem
 
@@ -420,7 +422,7 @@ class HDF5Dict:
     @staticmethod
     def __is_positive_int(idx):
         """Return True if the index is a positive integer suitable for HDF5 indexing"""
-        return (isinstance(idx, int) or isinstance(idx, numpy.integer)) and idx >= 0
+        return (isinstance(idx, (int, numpy.integer))) and idx >= 0
 
     def __getitem__(self, idxs):
         assert isinstance(idxs, tuple), (
@@ -491,10 +493,8 @@ class HDF5Dict:
         if numpy.isscalar(vals):
             return vals is None
         return all(
-            [
-                x is None or (not numpy.isscalar(x) and HDF5Dict.__all_null(x))
-                for x in vals
-            ]
+            x is None or (not numpy.isscalar(x) and HDF5Dict.__all_null(x))
+            for x in vals
         )
 
     def __make_empty_feature(
@@ -572,12 +572,10 @@ class HDF5Dict:
                        and the second and third are start and stop values
                        for the slice.
         """
-        self.indices[object_name, feature_name] = dict(
-            [
-                (image_number, (slice(start, stop), i))
-                for i, (image_number, start, stop) in enumerate(index_slices)
-            ]
-        )
+        self.indices[object_name, feature_name] = {
+            image_number: (slice(start, stop), i)
+            for i, (image_number, start, stop) in enumerate(index_slices)
+        }
 
     def __setitem__(self, idxs, vals):
         assert isinstance(idxs, tuple), (
@@ -690,7 +688,9 @@ class HDF5Dict:
                 dataset = feature_group.create_dataset("data", **kwds)
             data_lengths = numpy.array([len(v) for v in vals], int)
             if dataset.dtype.kind in ("S", "U", "O"):
-                vals = sum([[str(v) for v in vector] for vector in vals], [])
+                vals = functools.reduce(
+                    operator.iadd, [[str(v) for v in vector] for vector in vals], []
+                )
                 vals = numpy.array(vals, object).flatten()
             else:
                 vals = numpy.hstack(vals).astype(dataset.dtype)
@@ -790,7 +790,7 @@ class HDF5Dict:
 
     def add_object(self, object_name):
         with self.lock:
-            object_group = self.top_group.require_group(object_name)
+            self.top_group.require_group(object_name)
 
     def has_feature(self, object_name, feature_name):
         if (object_name, feature_name) in self.indices:
@@ -801,7 +801,7 @@ class HDF5Dict:
 
     def add_feature(self, object_name, feature_name):
         with self.lock:
-            feature_group = self.top_group[object_name].require_group(feature_name)
+            self.top_group[object_name].require_group(feature_name)
             self.indices.setdefault((object_name, feature_name), {})
 
     def get_feature_dtype(self, object_name, feature_name):
@@ -992,15 +992,13 @@ class HDF5FileList:
         hdf5_file - an h5py.File
         """
         assert isinstance(hdf5_file, h5py.File)
-        if FILE_LIST_GROUP not in hdf5_file.keys():
+        if FILE_LIST_GROUP not in hdf5_file:
             return False
         elif empty_ok:
             # No need to validate that there are actually files in the list.
             return True
         flg = hdf5_file[FILE_LIST_GROUP]
-        if flg.visititems(cls.scan_for_datasets):
-            return True
-        return False
+        return bool(flg.visititems(cls.scan_for_datasets))
 
     @classmethod
     def copy(cls, src, dest):
@@ -1021,7 +1019,7 @@ class HDF5FileList:
         dest_flg = dest.require_group(FILE_LIST_GROUP)
         for key in list(dest_flg.keys()):
             del dest_flg[key]
-        for key in flg.keys():
+        for key in flg:
             dest.copy(flg[key], dest_flg)
 
     def __init__(self, hdf5_file, lock=None, filelist_name=DEFAULT_GROUP):
@@ -1161,7 +1159,7 @@ class HDF5FileList:
                     metadataset = path_group[METADATA]
                     seriesnameset = path_group[SERIESNAMES]
                     existing_files = set(dataset.asstr()[:])
-                    filenames = sorted(list(set(filenames) - existing_files))
+                    filenames = sorted(set(filenames) - existing_files)
                     existing = dataset.asstr()[:]
                     existing_meta = metadataset[:]
                     existing_names = seriesnameset.asstr()[:]
@@ -1208,7 +1206,7 @@ class HDF5FileList:
                         chunks=True,
                         maxshape=(None,),
                     )
-                    names = path_group.create_dataset(
+                    path_group.create_dataset(
                         SERIESNAMES,
                         compression="gzip",
                         shuffle=True,
@@ -1254,7 +1252,7 @@ class HDF5FileList:
         self.__generation = uuid.uuid4()
         group = self.get_filelist_group()
         with self.lock:
-            for key in group.keys():
+            for key in group:
                 del group[key]
             self.hdf5_file.flush()
         self.notify()
@@ -1267,7 +1265,7 @@ class HDF5FileList:
 
     def remove_files_from_filelist(self, urls):
         self.__generation = uuid.uuid4()
-        dt = string_dtype(encoding="utf-8")
+        string_dtype(encoding="utf-8")
         parent = self.get_filelist_group()
         storage_map = collections.defaultdict(list)
         for url in urls:
@@ -1318,9 +1316,7 @@ class HDF5FileList:
     def has_files(self):
         """Return True if there are files in the file list"""
         parent = self.get_filelist_group()
-        if parent.visititems(self.scan_for_datasets):
-            return True
-        return False
+        return bool(parent.visititems(self.scan_for_datasets))
 
     def recurse_for_files(self, name, node):
         head, tail = os.path.split(name)
@@ -1796,8 +1792,7 @@ class HDFCSV:
         return len(self.get_column_names())
 
     def __iter__(self):
-        for x in self.get_column_names():
-            yield x
+        yield from self.get_column_names()
 
     def keys(self):
         return self.get_column_names()
@@ -2162,7 +2157,7 @@ class VStringArray:
         while lo < hi:
             mid = int((lo + hi) / 2)
             i0, i1 = self.index[mid]
-            l = min(slen, i1 - i0)
+            min(slen, i1 - i0)
             for s0, s1 in zip(s, self.data[i0:i1]):
                 s0 = s0.encode("utf-8")
                 if s0 != s1:
@@ -2478,7 +2473,7 @@ class StringReferencer:
         """
         # the index of the ref that's promoted
         i1 = self.sr_alloc_block()
-        idx_len, data_len, i0, j0, leftmost_child = self.blockdesc[i, :]
+        idx_len, _data_len, i0, j0, leftmost_child = self.blockdesc[i, :]
         j = int((idx_len - 1) / 2)
 
         j_ref, j_data_idx, j_data_len, j_subblock = self.block[i, j, :]

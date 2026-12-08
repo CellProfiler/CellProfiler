@@ -288,9 +288,9 @@ def test_get_measurement_images():
                     )
                 ]
                 if mf in asymmetrical_measurement_formats:
-                    assert all([e in ans for e in expected])
+                    assert all(e in ans for e in expected)
                 else:
-                    assert any([e in ans for e in expected])
+                    assert any(e in ans for e in expected)
 
 
 def test_01_get_measurement_columns_images():
@@ -316,7 +316,7 @@ def test_01_get_measurement_columns_images():
     ]
     assert len(columns) == len(expected)
     for column in columns:
-        assert any([all([cf == ef for cf, ef in zip(column, ex)]) for ex in expected])
+        assert any(all(cf == ef for cf, ef in zip(column, ex)) for ex in expected)
 
 
 def test_02_get_measurement_columns_objects():
@@ -342,7 +342,7 @@ def test_02_get_measurement_columns_objects():
     ]
     assert len(columns) == len(expected)
     for column in columns:
-        assert any([all([cf == ef for cf, ef in zip(column, ex)]) for ex in expected])
+        assert any(all(cf == ef for cf, ef in zip(column, ex)) for ex in expected)
 
 
 def test_03_get_measurement_columns_both():
@@ -388,7 +388,7 @@ def test_03_get_measurement_columns_both():
 
     assert len(columns) == len(expected)
     for column in columns:
-        assert any([all([cf == ef for cf, ef in zip(column, ex)]) for ex in expected])
+        assert any(all(cf == ef for cf, ef in zip(column, ex)) for ex in expected)
 
 
 def test_correlated():
@@ -633,7 +633,7 @@ def test_no_objects():
 
 def test_wrong_size(uniform_random_image_20):
     """Regression test of IMG-961 - objects and images of different sizes"""
-    image1, i1 = uniform_random_image_20
+    _image1, i1 = uniform_random_image_20
     labels = numpy.zeros((10, 30), int)
     labels[:4, :4] = 1
     labels[6:, 6:] = 2

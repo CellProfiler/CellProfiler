@@ -139,7 +139,7 @@ class TestPipeline(unittest.TestCase):
             traceback.print_exc()
 
     def test_init(self):
-        x = Pipeline()
+        Pipeline()
 
     def test_is_txt_fd_sorry_for_your_proofpoint(self):
         # Regression test of issue #1318
@@ -166,7 +166,7 @@ HasImagePlaneDetails:False"""
         # Can't copy an empty pipeline
         #
         pipeline = Pipeline()
-        p2 = pipeline.copy()
+        pipeline.copy()
 
     def test_run_pipeline(self):
         x = exploding_pipeline(self)
@@ -185,77 +185,64 @@ HasImagePlaneDetails:False"""
         columns = x.get_measurement_columns()
         assert len(columns) == 10
         assert any(
-            [
-                column[0] == "Image"
-                and column[1] == "Group_Number"
-                and column[2] == COLTYPE_INTEGER
-                for column in columns
-            ]
+            column[0] == "Image"
+            and column[1] == "Group_Number"
+            and column[2] == COLTYPE_INTEGER
+            for column in columns
         )
         assert any(
-            [
-                column[0] == "Image"
-                and column[1] == "Group_Index"
-                and column[2] == COLTYPE_INTEGER
-                for column in columns
-            ]
+            column[0] == "Image"
+            and column[1] == "Group_Index"
+            and column[2] == COLTYPE_INTEGER
+            for column in columns
         )
         assert any(
-            [
-                column[0] == "Image"
-                and column[1] == "Group_Length"
-                and column[2] == COLTYPE_INTEGER
-                for column in columns
-            ]
+            column[0] == "Image"
+            and column[1] == "Group_Length"
+            and column[2] == COLTYPE_INTEGER
+            for column in columns
         )
         assert any(
-            [
-                column[0] == "Image" and column[1] == "ModuleError_01MeasurementFixture"
-                for column in columns
-            ]
+            column[0] == "Image" and column[1] == "ModuleError_01MeasurementFixture"
+            for column in columns
         )
         assert any(
-            [
-                column[0] == "Image"
-                and column[1] == "ExecutionTime_01MeasurementFixture"
-                for column in columns
-            ]
+            column[0] == "Image" and column[1] == "ExecutionTime_01MeasurementFixture"
+            for column in columns
         )
         assert any(
-            [column[0] == EXPERIMENT and column[1] == M_PIPELINE for column in columns]
+            column[0] == EXPERIMENT and column[1] == M_PIPELINE for column in columns
         )
         assert any(
-            [column[0] == EXPERIMENT and column[1] == M_VERSION for column in columns]
+            column[0] == EXPERIMENT and column[1] == M_VERSION for column in columns
         )
         assert any(
-            [column[0] == EXPERIMENT and column[1] == M_TIMESTAMP for column in columns]
+            column[0] == EXPERIMENT and column[1] == M_TIMESTAMP for column in columns
         )
         assert any(
-            [
-                len(columns) > 3
-                and column[0] == EXPERIMENT
-                and column[1] == M_MODIFICATION_TIMESTAMP
-                and column[3][MCA_AVAILABLE_POST_RUN]
-                for column in columns
-            ]
+            len(columns) > 3
+            and column[0] == EXPERIMENT
+            and column[1] == M_MODIFICATION_TIMESTAMP
+            and column[3][MCA_AVAILABLE_POST_RUN]
+            for column in columns
         )
 
-        assert any([column[1] == "foo" for column in columns])
+        assert any(column[1] == "foo" for column in columns)
         module.my_variable.value = "bar"
         columns = x.get_measurement_columns()
         assert len(columns) == 10
-        assert any([column[1] == "bar" for column in columns])
+        assert any(column[1] == "bar" for column in columns)
         module = MeasurementFixture()
         module.set_module_num(2)
         module.my_variable.value = "foo"
         x.add_module(module)
         columns = x.get_measurement_columns()
         assert len(columns) == 13
-        assert any([column[1] == "foo" for column in columns])
-        assert any([column[1] == "bar" for column in columns])
+        assert any(column[1] == "foo" for column in columns)
+        assert any(column[1] == "bar" for column in columns)
         columns = x.get_measurement_columns(module)
         assert len(columns) == 10
-        assert any([column[1] == "bar" for column in columns])
+        assert any(column[1] == "bar" for column in columns)
 
     def test_all_groups(self):
         """Test running a pipeline on all groups"""
@@ -268,7 +255,6 @@ HasImagePlaneDetails:False"""
         )
 
         def prepare_run(workspace):
-            image_set_list = workspace.image_set_list
             assert expects[0] == "PrepareRun"
             for group_number_idx, (grouping, image_numbers) in enumerate(groupings):
                 for group_idx, image_number in enumerate(image_numbers):
@@ -451,7 +437,7 @@ HasImagePlaneDetails:False"""
         )
         module.set_module_num(1)
         pipeline.add_module(module)
-        measurements = pipeline.run(grouping={"foo": "foo-B", "bar": "bar-B"})
+        pipeline.run(grouping={"foo": "foo-B", "bar": "bar-B"})
         assert expects[0] == "Done"
 
     def test_display(self):
@@ -666,7 +652,7 @@ HasImagePlaneDetails:False"""
             pipeline_v6 = json.load(fp)
 
         assert len(pipeline_groundtruth.keys()) == len(pipeline_v6.keys())
-        for key in pipeline_groundtruth.keys():
+        for key in pipeline_groundtruth:
             if "modules" in key:
                 for setting_v6, setting_gt in zip(
                     pipeline_v6["modules"][0]["settings"],
@@ -826,7 +812,7 @@ HasImagePlaneDetails:False"""
         assert len(lines) == 11
         text, value = lines[-3].split(":")
         assert value == "∑"
-        text, value = lines[-2].split(":")
+        _text, value = lines[-2].split(":")
         assert value == "∢8"
         mline = lines[7]
         idx0 = mline.find("notes:")
@@ -975,7 +961,7 @@ HasImagePlaneDetails:False"""
         pipeline.add_module(module)
         d = pipeline.get_provider_dictionary("imagegroup")
         assert len(d) == 1
-        assert list(d.keys())[0] == IMAGE_NAME
+        assert next(iter(d.keys())) == IMAGE_NAME
         providers = d[IMAGE_NAME]
         assert len(providers) == 1
         provider = providers[0]
@@ -992,7 +978,7 @@ HasImagePlaneDetails:False"""
         pipeline.add_module(module)
         d = pipeline.get_provider_dictionary("objectgroup")
         assert len(d) == 1
-        assert list(d.keys())[0] == OBJECT_NAME
+        assert next(iter(d.keys())) == OBJECT_NAME
         providers = d[OBJECT_NAME]
         assert len(providers) == 1
         provider = providers[0]
@@ -1016,7 +1002,7 @@ HasImagePlaneDetails:False"""
         pipeline.add_module(module)
         d = pipeline.get_provider_dictionary("measurementsgroup")
         assert len(d) == 1
-        key = list(d.keys())[0]
+        key = next(iter(d.keys()))
         assert len(key) == 2
         assert key[0] == OBJECT_NAME
         assert key[1] == FEATURE_NAME
@@ -1034,7 +1020,7 @@ HasImagePlaneDetails:False"""
         pipeline.add_module(module)
         d = pipeline.get_provider_dictionary("imagegroup")
         assert len(d) == 1
-        assert list(d.keys())[0] == IMAGE_NAME
+        assert next(iter(d.keys())) == IMAGE_NAME
         providers = d[IMAGE_NAME]
         assert len(providers) == 1
         provider = providers[0]
@@ -1088,7 +1074,7 @@ HasImagePlaneDetails:False"""
 
         d = pipeline.get_provider_dictionary("measurementsgroup")
         assert len(d) == 1
-        key = list(d.keys())[0]
+        key = next(iter(d.keys()))
         assert len(key) == 2
         assert key[0] == OBJECT_NAME
         assert key[1] == FEATURE_NAME
@@ -1122,7 +1108,7 @@ HasImagePlaneDetails:False"""
         assert IMAGE_NAME in d
         assert len(d[IMAGE_NAME]) == 2
         for module in (module1, module3):
-            assert any([x[0] == module for x in d[IMAGE_NAME]])
+            assert any(x[0] == module for x in d[IMAGE_NAME])
 
         d = pipeline.get_provider_dictionary("imagegroup", module1)
         assert len(d) == 0
@@ -1467,7 +1453,7 @@ class MyClassForTest1101(Module):
         return "cellprofiler_core.tests.Test_Pipeline.MyClassForTest1101"
 
     def prepare_run(self, workspace, *args):
-        image_set = workspace.image_set_list.get_image_set(0)
+        workspace.image_set_list.get_image_set(0)
         workspace.measurements.add_measurement("Image", "Foo", 1)
         return True
 

@@ -32,4 +32,4 @@ def convert_bytes_to_str(a, encoding="utf-8"):
     :return: 1-D container with bytes converted to str
     """
     a_type = type(a)
-    return a_type(map(lambda x: x.decode(encoding) if isinstance(x, bytes) else x, a))
+    return a_type((x.decode(encoding) if isinstance(x, bytes) else x for x in a))

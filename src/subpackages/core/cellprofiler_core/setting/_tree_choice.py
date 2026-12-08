@@ -97,6 +97,6 @@ class TreeChoice(Setting):
         self.get_selected_leaf()
 
     def get_tree(self):
-        if hasattr(self.__tree, "__call__"):
+        if callable(self.__tree):
             return self.__tree()
         return self.__tree

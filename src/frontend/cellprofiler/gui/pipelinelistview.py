@@ -833,9 +833,7 @@ class PipelineListView:
         return True
 
     def on_drop(self, x, y):
-        if not self.allow_drag(x, y):
-            return False
-        return True
+        return self.allow_drag(x, y)
 
     def get_input_item_count(self):
         """Return the number of input items in the pipeline"""
@@ -847,7 +845,7 @@ class PipelineListView:
 
     def where_to_drop(self, x, y):
         pt = wx.Point(x, y)
-        index, code = self.list_ctrl.HitTest(pt)
+        _index, code = self.list_ctrl.HitTest(pt)
         if code & wx.LIST_HITTEST_ONITEM:
             return self.list_ctrl.get_insert_index(pt)
         elif code & wx.LIST_HITTEST_BELOW:
@@ -1024,7 +1022,7 @@ class PipelineListView:
 
     def refresh_module_display(self, module):
         """Refresh the display of a module"""
-        list_ctrl, index = self.get_ctrl_and_index(module)
+        list_ctrl, _index = self.get_ctrl_and_index(module)
         list_ctrl.Refresh(eraseBackground=False)
 
     def get_active_module(self):
@@ -1079,9 +1077,9 @@ class PipelineListView:
 
         The debugging viewer needs to rewind to rerun a module after a change
         """
-        setting = event.get_setting()
+        event.get_setting()
         module = event.get_module()
-        list_ctrl, index = self.get_ctrl_and_index(module)
+        _list_ctrl, index = self.get_ctrl_and_index(module)
         if self.list_ctrl.running_item is not None:
             if not module.is_input_module() and self.list_ctrl.running_item > index:
                 self.list_ctrl.set_running_item(index)
@@ -1148,12 +1146,10 @@ class PipelineListView:
             elif isinstance(setting, Measurement):
                 measures_in.append(setting.value)
         if need_measure_outputs:
-            measures_out = set(
-                [
-                    measure[1]
-                    for measure in module.get_measurement_columns(self.__pipeline)
-                ]
-            )
+            measures_out = {
+                measure[1]
+                for measure in module.get_measurement_columns(self.__pipeline)
+            }
         else:
             measures_out = set()
         return set(inputs), set(outputs), set(measures_in), measures_out
@@ -1533,9 +1529,8 @@ class PipelineListCtrl(wx.ScrolledWindow):
             elif self.anchor > index:
                 self.anchor -= 1
 
-        if self.running_item:
-            if self.running_item > index:
-                self.running_item -= 1
+        if self.running_item and self.running_item > index:
+            self.running_item -= 1
 
         self.AdjustScrollbars()
 
@@ -1550,17 +1545,14 @@ class PipelineListCtrl(wx.ScrolledWindow):
         """
         self.items.insert(index, item)
 
-        if self.active_item:
-            if self.active_item >= index:
-                self.active_item += 1
+        if self.active_item and self.active_item >= index:
+            self.active_item += 1
 
-        if self.anchor:
-            if self.anchor >= index:
-                self.anchor += 1
+        if self.anchor and self.anchor >= index:
+            self.anchor += 1
 
-        if self.running_item:
-            if self.running_item >= index:
-                self.running_item += 1
+        if self.running_item and self.running_item >= index:
+            self.running_item += 1
 
         self.AdjustScrollbars()
 

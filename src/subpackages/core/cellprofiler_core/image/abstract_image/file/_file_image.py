@@ -93,7 +93,7 @@ class FileImage(AbstractImage):
 
         if pathname is None:
             self.__url = filename
-        elif any([pathname.startswith(s + ":") for s in PASSTHROUGH_SCHEMES]):
+        elif any(pathname.startswith(s + ":") for s in PASSTHROUGH_SCHEMES):
             if filename is not None:
                 self.__url = pathname + "/" + filename
             else:
@@ -406,7 +406,7 @@ class FileImage(AbstractImage):
             self.__cached_file = temppath
             try:
                 url = generate_presigned_url(url)
-                self.__cached_file, headers = urllib.request.urlretrieve(
+                self.__cached_file, _headers = urllib.request.urlretrieve(
                     url, filename=temppath
                 )
             finally:

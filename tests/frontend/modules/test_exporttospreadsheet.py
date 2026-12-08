@@ -174,15 +174,13 @@ def test_load_v5():
     assert not module.add_metadata
     assert module.pick_columns
     assert all(
-        [
-            module.columns.get_measurement_object(x) == "Image"
-            for x in module.columns.selections
-        ]
+        module.columns.get_measurement_object(x) == "Image"
+        for x in module.columns.selections
     )
     assert len(module.columns.selections) == 7
-    features = set(
-        [module.columns.get_measurement_feature(x) for x in module.columns.selections]
-    )
+    features = {
+        module.columns.get_measurement_feature(x) for x in module.columns.selections
+    }
     for feature in (
         "FileName_rawGFP",
         "FileName_IllumGFP",
@@ -242,15 +240,13 @@ def test_load_v6():
     assert not module.add_metadata
     assert module.pick_columns
     assert all(
-        [
-            module.columns.get_measurement_object(x) == "Image"
-            for x in module.columns.selections
-        ]
+        module.columns.get_measurement_object(x) == "Image"
+        for x in module.columns.selections
     )
     assert len(module.columns.selections) == 7
-    features = set(
-        [module.columns.get_measurement_feature(x) for x in module.columns.selections]
-    )
+    features = {
+        module.columns.get_measurement_feature(x) for x in module.columns.selections
+    }
     for feature in (
         "FileName_rawGFP",
         "FileName_IllumGFP",
@@ -614,7 +610,7 @@ def test_two_experiment_measurements(output_dir):
     fd = open(path, "r")
     try:
         reader = csv.reader(fd, delimiter=module.delimiter_char)
-        header = next(reader)
+        next(reader)
         row = next(reader)
         assert len(row) == 2
         assert row[0] == "my_measurement"
@@ -1125,7 +1121,7 @@ def test_nan_image_measurements(output_dir):
     with open(path, "r") as fd:
         reader = csv.reader(fd, delimiter=module.delimiter_char)
         header = next(reader)
-        d = dict([(h, i) for i, h in enumerate(header)])
+        d = {h: i for i, h in enumerate(header)}
         agg_meas = "Mean_%s_%s" % (OBJECTS_NAME, OBJ_MEAS)
         assert agg_meas in d
         assert IMG_MEAS in d
@@ -1202,7 +1198,7 @@ def test_null_image_measurements(output_dir):
     with open(path, "r") as fd:
         reader = csv.reader(fd, delimiter=module.delimiter_char)
         header = next(reader)
-        d = dict([(h, i) for i, h in enumerate(header)])
+        d = {h: i for i, h in enumerate(header)}
         agg_meas = "Mean_%s_%s" % (OBJECTS_NAME, OBJ_MEAS)
         assert agg_meas in d
         assert IMG_MEAS in d
@@ -1255,7 +1251,7 @@ def test_blob_image_measurements(output_dir):
     with open(path, "r") as fd:
         reader = csv.reader(fd, delimiter=module.delimiter_char)
         header = next(reader)
-        d = dict([(h, i) for i, h in enumerate(header)])
+        d = {h: i for i, h in enumerate(header)}
         assert IMG_MEAS in d
         row = next(reader)
         stringbytes = ast.literal_eval(row[d[IMG_MEAS]])
@@ -1294,7 +1290,7 @@ def test_blob_experiment_measurements(output_dir):
     module.post_run(workspace)
     with open(path, "r") as fd:
         reader = csv.reader(fd, delimiter=module.delimiter_char)
-        header = next(reader)
+        next(reader)
         for feature, value in reader:
             if feature == IMG_MEAS:
                 value = ast.literal_eval(value)
@@ -1661,7 +1657,7 @@ def test_overwrite_files_everything(output_dir):
 
 
 def test_overwrite_files_group(output_dir):
-    m = make_measurements(dict(Metadata_tag=["foo", "bar"]))
+    m = make_measurements({"Metadata_tag": ["foo", "bar"]})
     pipeline = make_measurements_pipeline(m)
     #
     # This will give ExportToSpreadsheet some objects to deal with
@@ -2471,7 +2467,7 @@ def test_basic_gct_check():
     try:
         m = pipeline.run()
         assert isinstance(m, cellprofiler_core.measurement.Measurements)
-        p, n = os.path.splitext(output_csv_filename)
+        p, _n = os.path.splitext(output_csv_filename)
         output_gct_filename = p + ".gct"
         with open(output_gct_filename, "r") as fd:
             reader = csv.reader(fd, delimiter="\t")
@@ -2532,7 +2528,7 @@ def test_make_gct_file_with_filename():
     try:
         m = pipeline.run()
         assert isinstance(m, cellprofiler_core.measurement.Measurements)
-        p, n = os.path.splitext(output_csv_filename)
+        p, _n = os.path.splitext(output_csv_filename)
         output_gct_filename = p + ".gct"
         fd = open(output_gct_filename, "r")
         reader = csv.reader(fd, delimiter="\t")
@@ -2584,7 +2580,7 @@ def test_make_gct_file_with_metadata():
     try:
         m = pipeline.run()
         assert isinstance(m, cellprofiler_core.measurement.Measurements)
-        p, n = os.path.splitext(output_csv_filename)
+        p, _n = os.path.splitext(output_csv_filename)
         output_gct_filename = p + ".gct"
         fd = open(output_gct_filename, "r")
         reader = csv.reader(fd, delimiter="\t")

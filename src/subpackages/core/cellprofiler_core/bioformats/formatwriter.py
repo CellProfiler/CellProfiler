@@ -22,7 +22,7 @@ def write_image(
     # https://javadoc.scijava.org/Bio-Formats/loci/formats/ImageWriter.html
     ImageWriter = jimport("loci.formats.ImageWriter")
     # https://www.javadoc.io/static/org.openmicroscopy/ome-xml/6.3.1/ome/xml/meta/IMetadata.html
-    IMetadata = jimport("loci.formats.meta.IMetadata")
+    jimport("loci.formats.meta.IMetadata")
 
     DimensionsOrder = jimport("ome.xml.model.enums.DimensionOrder")
     PixelType = jimport("ome.xml.model.enums.PixelType")

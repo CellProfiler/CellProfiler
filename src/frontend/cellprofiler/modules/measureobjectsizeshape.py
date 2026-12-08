@@ -347,7 +347,7 @@ module.""".format(YES="Yes", NO="No"),
                 lib_measurements = res
 
             # Unpack LibraryMeasurements into workspace
-            for obj_name, features in lib_measurements.objects.items():
+            for features in lib_measurements.objects.values():
                 for feature_name, values in features.items():
                     if not feature_name.startswith(
                         ObjectSizeShapeFeatures.AREA_SHAPE.value

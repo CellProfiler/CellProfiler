@@ -277,7 +277,7 @@ class PlateViewer:
 
     def on_subcanvaspanel_size(self, event):
         assert isinstance(event, wx.SizeEvent)
-        tw, th = self.navtoolbar.GetSize()
+        _tw, th = self.navtoolbar.GetSize()
         scw, sch = event.GetSize()
         ch = sch - th
         self.canvas.SetSize(wx.Size(scw, ch))
@@ -434,10 +434,10 @@ class PlateViewer:
     def on_paint_plate(self, evt):
         assert isinstance(evt, wx.PaintEvent)
         if self.plate_bitmap is None:
-            dc = wx.PaintDC(self.plate_panel)
+            wx.PaintDC(self.plate_panel)
             return
         else:
-            dc = wx.BufferedPaintDC(self.plate_panel, self.plate_bitmap)
+            wx.BufferedPaintDC(self.plate_panel, self.plate_bitmap)
 
     def on_erase_background(self, evt):
         pass
@@ -491,7 +491,7 @@ class PlateViewer:
 
         for col in range(self.data.plate_layout[1]):
             text = "%02d" % (col + 1)
-            w, h, descent, leading = gc.GetFullTextExtent(text)
+            w, h, _descent, _leading = gc.GetFullTextExtent(text)
             x = self.get_center(0, col, side)[0] - w / 2
             gc.DrawText(text, x, 3)
 
@@ -561,7 +561,7 @@ class PlateViewer:
         if self.image_dict is None:
             return
         with self.image_dict_lock:
-            image_dict = dict([(x, y.copy()) for x, y in list(self.image_dict.items())])
+            image_dict = {x: y.copy() for x, y in list(self.image_dict.items())}
         channel_dict = {}
         totals = numpy.zeros(4)
         for i in range(self.channel_grid.GetNumberRows()):
@@ -592,7 +592,7 @@ class PlateViewer:
         for sd in list(image_dict.values()):
             for channel in sd:
                 img_size = [max(i0, i1) for i0, i1 in zip(sd[channel].shape, img_size)]
-        if all([iii == 0 for iii in img_size]):
+        if all(iii == 0 for iii in img_size):
             return
         img_size = numpy.array(img_size)
         tile_dims = numpy.array(tile_dims) + 1

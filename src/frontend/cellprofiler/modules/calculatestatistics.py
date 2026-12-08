@@ -259,8 +259,7 @@ log-transform the dose values before fitting a sigmoid curve.
 
 Select *No* if your data values indicate only positive vs. negative
 controls.
-"""
-                % globals(),
+""",
             ),
         )
 
@@ -270,8 +269,7 @@ controls.
                 """Create dose-response plots?""",
                 False,
                 doc="""Select *Yes* if you want to create and save dose-response plots.
-You will be asked for information on how to save the plots."""
-                % globals(),
+You will be asked for information on how to save the plots.""",
             ),
         )
 
@@ -467,7 +465,7 @@ This setting lets you choose the folder for the output files. {IO_FOLDER_CHOICE_
                 measurements, object_name, feature_name
             )
 
-        z, z_one_tailed, OrderedUniqueDoses, OrderedAverageValues = z_factors(
+        z, z_one_tailed, _OrderedUniqueDoses, _OrderedAverageValues = z_factors(
             grouping_data, data
         )
         #
@@ -567,9 +565,6 @@ This setting lets you choose the folder for the output files. {IO_FOLDER_CHOICE_
             )
 
     def upgrade_settings(self, setting_values, variable_revision_number, module_name):
-
-        PC_DEFAULT = "Default output folder"
-        PC_WITH_IMAGE = "Same folder as image"
 
         if variable_revision_number == 1:
             #
@@ -671,7 +666,7 @@ def v_factors(xcol, ymatr):
 
      Calculate the V factor = 1-6 * mean standard deviation / range
     """
-    xs, avers, stds = loc_shrink_mean_std(xcol, ymatr)
+    _xs, avers, stds = loc_shrink_mean_std(xcol, ymatr)
     #
     # Range of averages per label
     #
@@ -915,12 +910,12 @@ def write_figures(
     if log_transform:
         dose_data = numpy.log(dose_data)
     for i, (object_name, feature_name) in enumerate(feature_set):
-        fdata = data[:, i]
+        data[:, i]
         fcoeffs = ec50_coeffs[i, :]
         filename = "%s%s_%s.pdf" % (prefix, object_name, feature_name)
         pathname = os.path.join(directory, filename)
         f = Figure()
-        canvas = FigureCanvasPdf(f)
+        FigureCanvasPdf(f)
         ax = f.add_subplot(1, 1, 1)
         x = numpy.linspace(0, numpy.max(dose_data), num=100)
         y = sigmoid(fcoeffs, x)

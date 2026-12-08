@@ -18,6 +18,8 @@ from ...constants.measurement import (
 )
 from ...object import Objects
 from ._image_segmentation import ImageSegmentation
+import functools
+import operator
 
 
 class ObjectProcessing(ImageSegmentation):
@@ -123,7 +125,7 @@ class ObjectProcessing(ImageSegmentation):
             for (input_object_name, output_object_name) in object_names
         ]
 
-        return sum(columns, [])
+        return functools.reduce(operator.iadd, columns, [])
 
     def get_measurements(self, pipeline, object_name, category):
         if object_name == self.x_name.value and category == C_CHILDREN:

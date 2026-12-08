@@ -62,12 +62,10 @@ class Joiner(Setting):
             return []
         else:
             return [
-                dict(
-                    [
-                        (k, best_name if best_name in self.entities[k] else None)
-                        for k in list(self.entities.keys())
-                    ]
-                )
+                {
+                    k: best_name if best_name in self.entities[k] else None
+                    for k in list(self.entities.keys())
+                }
             ]
 
     def build(self, dictionary_list):

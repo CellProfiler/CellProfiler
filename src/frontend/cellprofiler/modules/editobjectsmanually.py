@@ -126,8 +126,7 @@ another. Objects such as worms or the neurites of neurons may cross each
 other and might need to be edited with overlapping allowed, whereas a
 monolayer of cells might be best edited with overlapping off.
 Select "*Yes*" to allow overlaps or select "*No*" to prevent them.
-"""
-            % globals(),
+""",
         )
 
         self.renumber_choice = Choice(
@@ -160,8 +159,7 @@ controls how edited objects are associated with their predecessors:
 Select "*Yes*" to display an image and outlines of the objects.
 
 Select "*No*" if you do not want a guide image while editing.
-"""
-            % globals(),
+""",
         )
 
         self.image_name = ImageSubscriber(

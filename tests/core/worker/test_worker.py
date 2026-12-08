@@ -177,7 +177,7 @@ class TestAnalysisWorker(unittest.TestCase):
             poller.register(work_socket, zmq.POLLIN)
             for socket, state in poller.poll(timeout):
                 if socket == self.up_queue_recv_socket and state == zmq.POLLIN:
-                    result, e = self.up_queue.get()
+                    _result, e = self.up_queue.get()
                     if e is not None:
                         raise e
                     else:
@@ -225,7 +225,7 @@ class TestAnalysisWorker(unittest.TestCase):
 
         def ecute(self):
             """Retrieve the results of self.ex()"""
-            msg = self.up_queue_recv_socket.recv()
+            self.up_queue_recv_socket.recv()
             result, e = self.up_queue.get()
             if e is not None:
                 raise e

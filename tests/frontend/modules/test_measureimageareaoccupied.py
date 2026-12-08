@@ -123,7 +123,7 @@ def test_get_measurement_columns():
     )
     assert len(columns) == len(expected)
     for column in columns:
-        assert any([all([cf == ef for cf, ef in zip(column, ex)]) for ex in expected])
+        assert any(all(cf == ef for cf, ef in zip(column, ex)) for ex in expected)
 
 
 def test_objects_volume():

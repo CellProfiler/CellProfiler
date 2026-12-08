@@ -13,7 +13,7 @@ def readers():
     fill_readers()
     # do not test GCS Reader
     filter_active_readers(
-        [x for x in ALL_READERS.keys() if "Google Cloud Storage" not in x],
+        [x for x in ALL_READERS if "Google Cloud Storage" not in x],
         by_module_name=False,
     )
     # post-filtered readers

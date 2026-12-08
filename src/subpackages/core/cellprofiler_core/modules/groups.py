@@ -635,7 +635,7 @@ desired behavior.
         result = self.get_groupings(workspace)
         if result is None:
             return False
-        key_list, groupings = result
+        _key_list, groupings = result
         #
         # Create arrays of group number, group_index and image_number
         #

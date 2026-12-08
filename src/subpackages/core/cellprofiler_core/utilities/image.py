@@ -162,7 +162,7 @@ def loadmat(path):
 def load_data_file(pathname_or_url, load_fn):
     ext = os.path.splitext(pathname_or_url)[-1].lower()
 
-    if any([pathname_or_url.startswith(scheme) for scheme in PASSTHROUGH_SCHEMES]):
+    if any(pathname_or_url.startswith(scheme) for scheme in PASSTHROUGH_SCHEMES):
         url = generate_presigned_url(pathname_or_url)
 
         try:

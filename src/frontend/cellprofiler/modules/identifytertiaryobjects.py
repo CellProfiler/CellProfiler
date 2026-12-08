@@ -163,8 +163,7 @@ hence measurements for all three sets of objects will not use the same
 pixels multiple times. However, this may result in the creation of
 objects with no area. Measurements can still be made on such objects,
 but the results will be zero or not-a-number (NaN).
-"""
-            % globals(),
+""",
         )
 
     def settings(self):
@@ -215,12 +214,8 @@ but the results will be zero or not-a-number (NaN).
         #
         try:
             if any(
-                [
-                    p_size < s_size
-                    for p_size, s_size in zip(
-                        primary_labels.shape, secondary_labels.shape
-                    )
-                ]
+                p_size < s_size
+                for p_size, s_size in zip(primary_labels.shape, secondary_labels.shape)
             ):
                 #
                 # Look for a cropping mask associated with the primary_labels
@@ -231,12 +226,8 @@ but the results will be zero or not-a-number (NaN).
                 )
                 tertiary_image = primary_objects.parent_image
             elif any(
-                [
-                    p_size > s_size
-                    for p_size, s_size in zip(
-                        primary_labels.shape, secondary_labels.shape
-                    )
-                ]
+                p_size > s_size
+                for p_size, s_size in zip(primary_labels.shape, secondary_labels.shape)
             ):
                 primary_labels = secondary_objects.crop_image_similarly(primary_labels)
                 tertiary_image = secondary_objects.parent_image
@@ -473,9 +464,8 @@ but the results will be zero or not-a-number (NaN).
         """
         result = []
 
-        if object_name == IMAGE:
-            if category == "Count":
-                result += [self.subregion_objects_name.value]
+        if object_name == IMAGE and category == "Count":
+            result += [self.subregion_objects_name.value]
         if (
             object_name
             in (self.primary_objects_name.value, self.secondary_objects_name.value)

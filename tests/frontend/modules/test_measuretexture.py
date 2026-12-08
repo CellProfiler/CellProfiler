@@ -249,10 +249,8 @@ def test_many_objects():
     )
     all_columns = module.get_measurement_columns(workspace.pipeline)
     assert all(
-        [
-            oname in (INPUT_OBJECTS_NAME, "Image")
-            for oname, feature, coltype in all_columns
-        ]
+        oname in (INPUT_OBJECTS_NAME, "Image")
+        for oname, feature, coltype in all_columns
     )
     all_column_features = [
         feature
@@ -260,15 +258,11 @@ def test_many_objects():
         if oname == INPUT_OBJECTS_NAME
     ]
     assert all(
-        [
-            any(
-                [
-                    oname == "Image" and feature == afeature
-                    for oname, feature, coltype in all_columns
-                ]
-            )
-            for afeature in all_column_features
-        ]
+        any(
+            oname == "Image" and feature == afeature
+            for oname, feature, coltype in all_columns
+        )
+        for afeature in all_column_features
     )
     for measurement in cellprofiler.modules.measuretexture.F_HARALICK:
         assert measurement.value in all_measurements
@@ -352,16 +346,11 @@ def test_measurements():
             workspace.pipeline, object_name, cellprofiler.modules.measuretexture.TEXTURE
         )
         assert all(
-            [
-                HaralickFeatures(f) in cellprofiler.modules.measuretexture.F_HARALICK
-                for f in features
-            ]
+            HaralickFeatures(f) in cellprofiler.modules.measuretexture.F_HARALICK
+            for f in features
         )
         assert all(
-            [
-                f.value in features
-                for f in cellprofiler.modules.measuretexture.F_HARALICK
-            ]
+            f.value in features for f in cellprofiler.modules.measuretexture.F_HARALICK
         )
 
 

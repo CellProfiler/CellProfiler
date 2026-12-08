@@ -26,7 +26,7 @@ def get_my_image():
 
 
 def test_init():
-    x = cellprofiler.modules.colortogray.ColorToGray()
+    cellprofiler.modules.colortogray.ColorToGray()
 
 
 def test_combine():

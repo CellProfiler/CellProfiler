@@ -5,10 +5,9 @@ from importlib.util import find_spec
 
 
 def find_python():
-    if hasattr(sys, "frozen"):
-        if sys.platform == "darwin":
-            app_python = os.path.join(os.path.dirname(os.environ["ARGVZERO"]), "python")
-            return app_python
+    if hasattr(sys, "frozen") and sys.platform == "darwin":
+        app_python = os.path.join(os.path.dirname(os.environ["ARGVZERO"]), "python")
+        return app_python
     return sys.executable
 
 
@@ -28,15 +27,14 @@ def find_worker_env(idx):
     added_paths = []
     if "PYTHONPATH" in newenv:
         old_path = newenv["PYTHONPATH"]
-        if not any([root_dir == path for path in old_path.split(os.pathsep)]):
+        if not any(root_dir == path for path in old_path.split(os.pathsep)):
             added_paths.append(root_dir)
     else:
         added_paths.append(root_dir)
 
-    if hasattr(sys, "frozen"):
-        if sys.platform == "darwin":
-            # http://mail.python.org/pipermail/pythonmac-sig/2005-April/013852.html
-            added_paths += [p for p in sys.path if isinstance(p, str)]
+    if hasattr(sys, "frozen") and sys.platform == "darwin":
+        # http://mail.python.org/pipermail/pythonmac-sig/2005-April/013852.html
+        added_paths += [p for p in sys.path if isinstance(p, str)]
     if "PYTHONPATH" in newenv:
         added_paths.insert(0, newenv["PYTHONPATH"])
     newenv["PYTHONPATH"] = os.pathsep.join([x for x in added_paths])

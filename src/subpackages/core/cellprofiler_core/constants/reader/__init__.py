@@ -8,10 +8,10 @@ builtin_readers = {
     "gcs_reader": "GcsReader",
 }
 # All successfully loaded reader classes. Maps name:class
-ALL_READERS = dict()
+ALL_READERS = {}
 # Reader classes that failed to load. Maps name:exception str
-BAD_READERS = dict()
+BAD_READERS = {}
 # Active reader classes (ALL_READERS that aren't disabled by user). Maps name:class
-AVAILABLE_READERS = dict()
+AVAILABLE_READERS = {}
 
 ZARR_FILETYPE = re.compile(r"(?<=\.zarr)", flags=re.IGNORECASE)

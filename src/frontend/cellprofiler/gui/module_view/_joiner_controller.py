@@ -77,7 +77,7 @@ class JoinerController:
         column_names = self.column_names
         joins = self.joins
         if len(joins) == 0:
-            joins = [dict([(cn, "") for cn in column_names])]
+            joins = [{cn: "" for cn in column_names}]
 
         all_subcontrols = {}
         self.panel.Sizer.Clear()
@@ -212,7 +212,7 @@ class JoinerController:
             new_value = None
         joins = list(self.joins)
         while len(joins) <= row:
-            joins.append(dict([(cn, "") for cn in self.column_names]))
+            joins.append({cn: "" for cn in self.column_names})
         join = joins[row].copy()
         join[self.column_names[column]] = new_value
         if wx.GetKeyState(wx.WXK_SHIFT):
@@ -227,7 +227,7 @@ class JoinerController:
 
     def on_insert_row(self, event, position):
         joins = list(self.joins)
-        new_join = dict([(column_name, None) for column_name in self.column_names])
+        new_join = {column_name: None for column_name in self.column_names}
         joins.insert(position, new_join)
         self.module_view.on_value_change(
             self.v, self.panel, self.v.build_string(joins), event

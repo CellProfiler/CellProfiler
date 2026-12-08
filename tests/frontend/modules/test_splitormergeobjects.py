@@ -225,10 +225,8 @@ def test_split_zero():
         ),
     ):
         assert any(
-            [
-                object_name == c[0] and feature_name == c[1] and coltype == c[2]
-                for c in columns
-            ]
+            object_name == c[0] and feature_name == c[1] and coltype == c[2]
+            for c in columns
         )
     categories = module.get_categories(workspace.pipeline, "Image")
     assert len(categories) == 1
@@ -246,7 +244,7 @@ def test_split_zero():
     assert f[0] == OUTPUT_OBJECTS_NAME
     f = module.get_measurements(workspace.pipeline, OUTPUT_OBJECTS_NAME, "Location")
     assert len(f) == 2
-    assert all([any([x == y for y in f]) for x in ("Center_X", "Center_Y")])
+    assert all(any(x == y for y in f) for x in ("Center_X", "Center_Y"))
     f = module.get_measurements(workspace.pipeline, OUTPUT_OBJECTS_NAME, "Parent")
     assert len(f) == 1
     assert f[0] == INPUT_OBJECTS_NAME
@@ -316,7 +314,7 @@ def test_split_one_into_two():
     labels_out, workspace = rruunn(labels, RelabelOption.SPLIT.value)
     index = numpy.array([labels_out[3, 5], labels_out[3, 15]])
     assert index[0] != index[1]
-    assert all([x in index for x in (1, 2)])
+    assert all(x in index for x in (1, 2))
     expected = numpy.zeros((10, 20), int)
     expected[2:5, 3:8] = index[0]
     expected[2:5, 13:18] = index[1]
@@ -337,7 +335,7 @@ def test_split_one_into_two():
 
 
 def test_unify_zero():
-    labels, workspace = rruunn(
+    labels, _workspace = rruunn(
         numpy.zeros((10, 20), int),
         RelabelOption.MERGE.value,
     )
@@ -349,7 +347,7 @@ def test_unify_zero():
 def test_unify_one():
     labels = numpy.zeros((10, 20), int)
     labels[2:5, 3:8] = 1
-    labels_out, workspace = rruunn(labels, RelabelOption.MERGE.value)
+    labels_out, _workspace = rruunn(labels, RelabelOption.MERGE.value)
     assert numpy.all(labels == labels_out)
 
 
@@ -357,7 +355,7 @@ def test_unify_two_to_one():
     labels = numpy.zeros((10, 20), int)
     labels[2:5, 3:8] = 1
     labels[2:5, 13:18] = 2
-    labels_out, workspace = rruunn(
+    labels_out, _workspace = rruunn(
         labels,
         RelabelOption.MERGE.value,
         distance_threshold=6,
@@ -370,7 +368,7 @@ def test_unify_two_stays_two():
     labels = numpy.zeros((10, 20), int)
     labels[2:5, 3:8] = 1
     labels[2:5, 13:18] = 2
-    labels_out, workspace = rruunn(
+    labels_out, _workspace = rruunn(
         labels,
         RelabelOption.MERGE.value,
         distance_threshold=4,
@@ -385,7 +383,7 @@ def test_unify_image_centroids():
     image = numpy.ones((10, 20)) * (labels > 0) * 0.5
     image[3, 8:13] = 0.41
     image[3, 5] = 0.6
-    labels_out, workspace = rruunn(
+    labels_out, _workspace = rruunn(
         labels,
         RelabelOption.MERGE.value,
         distance_threshold=6,
@@ -405,7 +403,7 @@ def test_dont_unify_image_centroids():
     image[3, 8:12] = 0.41
     image[3, 5] = 0.6
     image[3, 15] = 0.6
-    labels_out, workspace = rruunn(
+    labels_out, _workspace = rruunn(
         labels,
         RelabelOption.MERGE.value,
         distance_threshold=6,
@@ -424,7 +422,7 @@ def test_unify_image_closest_point():
     image[2, 8:13] = 0.41
     image[2, 7] = 0.5
     image[2, 13] = 0.5
-    labels_out, workspace = rruunn(
+    labels_out, _workspace = rruunn(
         labels,
         RelabelOption.MERGE.value,
         distance_threshold=6,
@@ -443,7 +441,7 @@ def test_dont_unify_image_closest_point():
     image = numpy.ones((10, 20)) * labels * 0.6
     image[3, 8:12] = 0.41
     image[2, 7] = 0.5
-    labels_out, workspace = rruunn(
+    labels_out, _workspace = rruunn(
         labels,
         RelabelOption.MERGE.value,
         distance_threshold=6,
@@ -459,7 +457,7 @@ def test_unify_per_parent():
     labels[2:5, 3:8] = 1
     labels[2:5, 13:18] = 2
 
-    labels_out, workspace = rruunn(
+    labels_out, _workspace = rruunn(
         labels,
         RelabelOption.MERGE.value,
         merge_option=MergeOption.UNIFY_PARENT.value,
@@ -476,7 +474,7 @@ def test_unify_convex_hull():
     expected = numpy.zeros(labels.shape, int)
     expected[2:5, 3:18] = 1
 
-    labels_out, workspace = rruunn(
+    labels_out, _workspace = rruunn(
         labels,
         RelabelOption.MERGE.value,
         merge_option=MergeOption.UNIFY_PARENT.value,
@@ -493,7 +491,7 @@ def test_unify_nothing():
         MergingMethod.DISCONNECTED.value,
         MergingMethod.CONVEX_HULL.value,
     ):
-        labels_out, workspace = rruunn(
+        labels_out, _workspace = rruunn(
             labels,
             RelabelOption.MERGE.value,
             merge_option=MergeOption.UNIFY_PARENT.value,
@@ -510,7 +508,7 @@ def test_unify_per_parent_non_consecutive():
     labels[2:5, 13:18] = 2
     labels[7:9, 13:18] = 3
 
-    labels_out, workspace = rruunn(
+    labels_out, _workspace = rruunn(
         labels,
         RelabelOption.MERGE.value,
         merge_option=MergeOption.UNIFY_PARENT.value,

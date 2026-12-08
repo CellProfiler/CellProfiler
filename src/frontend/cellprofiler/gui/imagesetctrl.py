@@ -150,19 +150,15 @@ class ImageSetGridTable(wx.grid.GridTableBase):
                     name = feature.split("_", 1)[1]
                     if feature in metadata_tags:
                         is_key = True
-                elif feature.startswith(C_FILE_NAME) or feature.startswith(
-                    C_OBJECTS_FILE_NAME
-                ):
+                elif feature.startswith((C_FILE_NAME, C_OBJECTS_FILE_NAME)):
                     column_type = COL_FILENAME
                     channel = feature.split("_", 1)[1]
                     name = "%s File Name" % channel
-                elif feature.startswith(C_PATH_NAME) or feature.startswith(
-                    C_OBJECTS_PATH_NAME
-                ):
+                elif feature.startswith((C_PATH_NAME, C_OBJECTS_PATH_NAME)):
                     column_type = COL_PATHNAME
                     channel = feature.split("_", 1)[1]
                     name = "%s Path Name" % channel
-                elif feature.startswith(C_URL) or feature.startswith(C_OBJECTS_URL):
+                elif feature.startswith((C_URL, C_OBJECTS_URL)):
                     column_type = COL_URL
                     channel = feature.split("_", 1)[1]
                     name = "%s URL" % channel
@@ -441,7 +437,7 @@ class ImageSetCache:
     def decimate(self):
         """Reduce the cache size by 1/2"""
         # Get the cache, sorted from low values to high
-        cache_kv = sorted(list(self.cache.items()), key=lambda x: x[1][1])
+        cache_kv = sorted(self.cache.items(), key=lambda x: x[1][1])
         # Take 1/2 of the max size
         self.cache = dict(cache_kv[-int(self.max_size / 2) :])
 
@@ -588,9 +584,9 @@ class ImageSetCtrl(wx.grid.Grid, GridWithLabelRenderersMixin):
         bkgnd_brush.Destroy()
         if self.table.GetNumberCols() == 0:
             return
-        selected_col, hit_code, pressed = self.pressed_button
+        _selected_col, _hit_code, _pressed = self.pressed_button
         cols = self.CalcColLabelsExposed(self.GetGridColLabelWindow().GetUpdateRegion())
-        x, y = self.CalcUnscrolledPosition((0, 0))
+        x, _y = self.CalcUnscrolledPosition((0, 0))
         pt = dc.GetDeviceOrigin()
         dc.SetDeviceOrigin(pt.x - x, pt.y)
         for col in cols:
@@ -667,7 +663,7 @@ class ImageSetCtrl(wx.grid.Grid, GridWithLabelRenderersMixin):
             event.Skip(True)
 
     def on_gclw_left_mouse_up(self, event):
-        pb_col, pb_hit_code, pb_show = self.pressed_button
+        pb_col, pb_hit_code, _pb_show = self.pressed_button
 
         if pb_hit_code is None:
             event.Skip(True)
@@ -730,7 +726,7 @@ class ImageSetCtrl(wx.grid.Grid, GridWithLabelRenderersMixin):
             )
 
     def on_gclw_mouse_capture_lost(self, event):
-        pb_col, pb_hit_code, pb_show = self.pressed_button
+        pb_col, pb_hit_code, _pb_show = self.pressed_button
         self.pressed_button = (-1, None, False)
         if pb_hit_code in (
             self.HIT_CHANNEL_TYPE_BUTTON,
@@ -855,20 +851,20 @@ class ImageSetCtrl(wx.grid.Grid, GridWithLabelRenderersMixin):
 
     def on_filter_pressed(self, col):
         channel_name = self.table.columns[col].channel
-        channel_name_dict = dict(
-            [(x.channel, (i, x)) for i, x in enumerate(self.table.columns)]
-        )
+        channel_name_dict = {
+            x.channel: (i, x) for i, x in enumerate(self.table.columns)
+        }
 
         def on_select_all(channel_name, fn_filter):
-            idx, column = channel_name_dict[channel_name]
+            idx, _column = channel_name_dict[channel_name]
             self.SelectCol(idx, True)
 
         def on_select_none(channel_name, fn_filter):
-            idx, column = channel_name_dict[channel_name]
+            idx, _column = channel_name_dict[channel_name]
             self.DeselectCol(idx)
 
         def on_select(channel_name, fn_filter):
-            col_idx, column = channel_name_dict[channel_name]
+            col_idx, _column = channel_name_dict[channel_name]
             for row_idx in range(self.GetNumberRows()):
                 url = self.table.get_url(row_idx, col_idx)
                 if url is not None:
@@ -877,7 +873,7 @@ class ImageSetCtrl(wx.grid.Grid, GridWithLabelRenderersMixin):
                         self.SelectBlock(row_idx, col_idx, row_idx, col_idx, True)
 
         def on_deselect(channel_name, fn_filter):
-            col_idx, column = channel_name_dict[channel_name]
+            col_idx, _column = channel_name_dict[channel_name]
             for row_idx in range(self.GetNumberRows()):
                 url = self.table.get_url(row_idx, col_idx)
                 if url is not None:
@@ -1010,7 +1006,7 @@ class ImageSetCtrl(wx.grid.Grid, GridWithLabelRenderersMixin):
 
         return (
             wx.DragNone
-            if any([x is None for x in self.drop_location])
+            if any(x is None for x in self.drop_location)
             else default_result
         )
 
@@ -1031,7 +1027,7 @@ class ImageSetCtrl(wx.grid.Grid, GridWithLabelRenderersMixin):
 
     def on_drop_files(self, x, y, filenames):
         self.refresh_drop_location()
-        row, col = self.drop_location
+        _row, _col = self.drop_location
         self.drop_location = None
 
     def refresh_drop_location(self):
@@ -1081,7 +1077,7 @@ class ImageSetCtrl(wx.grid.Grid, GridWithLabelRenderersMixin):
             to_remove[col].append(row)
         for rows in to_remove:
             if len(rows) > 0:
-                image_sets = self.table
+                pass
 
     def recompute(self):
         """Recompute the layout after a change to the image set"""
@@ -1297,7 +1293,7 @@ class ColLabelRenderer(cpglr.ColLabelRenderer):
                     draw_simple = True
                     channel_type = channel_descriptors[column.channel]
             if draw_simple:
-                x, y, width, height = self.label_rect(b_rect, label_size, last, only)
+                x, y, _width, _height = self.label_rect(b_rect, label_size, last, only)
                 if grid.editor_column is None:
                     for line_number, line in enumerate(label.split("\n")):
                         mdc.DrawText(line, x, y + label_size[1] * line_number)
@@ -1380,7 +1376,7 @@ class ColLabelRenderer(cpglr.ColLabelRenderer):
         last - True if the last column (needs +)
         only - True if this is the only column (no -)
         """
-        label_width, label_height = label_size
+        _label_width, label_height = label_size
         n_icons = 3 if last else 2
         if not only:
             n_icons += 1
@@ -1471,7 +1467,7 @@ class ColumnNameValidator(wx.Validator):
 
     def Validate(self, win):
         value = self.GetWindow().GetValue()
-        if any([value.lower() == column.channel for column in self.table.columns]):
+        if any(value.lower() == column.channel for column in self.table.columns):
             return False
         pattern = "^[A-Za-z_]\\w*$"
         return re.match(pattern, value) is not None

@@ -41,5 +41,5 @@ class BinaryMatrix(Setting):
 
         returns a tuple of height, width
         """
-        hs, ws, datas = self.value_text.split(",")
+        hs, ws, _datas = self.value_text.split(",")
         return int(hs), int(ws)

@@ -25,7 +25,7 @@ LOGGER = logging.getLogger(__name__)
 def init_telemetry():
     dsn = "https://c0b47db2a1b34f12b33ca8e78067617e:3cee11601374464dadd4b44da8a22dbd@sentry.io/152399"
 
-    sentry = sentry_sdk.init(dsn=dsn, release=cellprofiler_version)
+    sentry_sdk.init(dsn=dsn, release=cellprofiler_version)
 
     sentry_sdk.set_user(
         {
@@ -43,7 +43,7 @@ def init_telemetry():
 
 
 def stop_telemetry():
-    sentry = sentry_sdk.init()
+    sentry_sdk.init()
 
 
 if get_telemetry():
@@ -82,6 +82,7 @@ class App(wx.App):
                     "This shouldn't cause problems, but please let us know if you encounter errors."
                 )
         # This import is needed to populate the modules list
+        import cellprofiler_core.modules  # noqa: F401
 
         from .cpframe import CPFrame
 

@@ -459,7 +459,6 @@ class WorkspaceView:
         #
         # Remove all the old text labels
         #
-        to_remove = []
         for artist in list(self.axes.texts):
             artist.remove()
 
@@ -493,13 +492,11 @@ class WorkspaceView:
             else:
                 if object_name not in object_values:
                     if any(
-                        [
-                            not m.has_feature(object_name, lf)
-                            for lf in (
-                                M_LOCATION_CENTER_X,
-                                M_LOCATION_CENTER_Y,
-                            )
-                        ]
+                        not m.has_feature(object_name, lf)
+                        for lf in (
+                            M_LOCATION_CENTER_X,
+                            M_LOCATION_CENTER_Y,
+                        )
                     ):
                         continue
                     object_values[object_name] = []
@@ -534,7 +531,6 @@ class WorkspaceView:
                         fontstyle = "italic"
                     else:
                         fontstyle = "normal"
-                    color = measurement_row.foreground_color
                     fontcolor, backgroundcolor = [
                         tuple([float(c) / 255 for c in color][:3])
                         for color in (
@@ -545,7 +541,7 @@ class WorkspaceView:
                     if not isinstance(value, str):
                         fmt = "%%.%df" % measurement_row.precision
                         value = fmt % value
-                    a = self.axes.annotate(
+                    self.axes.annotate(
                         value,
                         (xi, yi),
                         xytext=(0, -height),

@@ -332,7 +332,7 @@ def test_otsu3_low():
     ).astype(numpy.float32)
     image = image.reshape(30, 30)
     image = centriole.filter.stretch(image)
-    t1, threshold = skimage.filters.threshold_multiotsu(image, nbins=128)
+    _t1, threshold = skimage.filters.threshold_multiotsu(image, nbins=128)
     workspace, module = make_workspace(image)
     module.threshold_scope.value = ThresholdOpts.Scope.GLOBAL
     module.global_operation.value = ThresholdOpts.Method.OTSU
@@ -359,7 +359,7 @@ def test_otsu3_high():
     )
     image = image.reshape(30, 30)
     image = centriole.filter.stretch(image)
-    threshold, t2 = skimage.filters.threshold_multiotsu(image, nbins=128)
+    threshold, _t2 = skimage.filters.threshold_multiotsu(image, nbins=128)
     workspace, module = make_workspace(image)
     module.threshold_scope.value = ThresholdOpts.Scope.GLOBAL
     module.global_operation.value = ThresholdOpts.Method.OTSU
@@ -394,7 +394,7 @@ def test_adaptive_otsu_small():
     workspace, x = make_workspace(image)
     x.threshold_scope.value = centriole.threshold.TM_ADAPTIVE
     x.global_operation.value = ThresholdOpts.Method.OTSU
-    threshold, global_threshold, _, _, _ = x.get_threshold(
+    threshold, _global_threshold, _, _, _ = x.get_threshold(
         cellprofiler_core.image.Image(image, mask=numpy.ones_like(image, bool)),
         workspace,
     )
@@ -447,7 +447,7 @@ def test_test_manual_background():
     x.threshold_scope.value = ThresholdOpts.Scope.GLOBAL
     x.global_operation.value = ThresholdOpts.Method.MANUAL
     x.manual_threshold.value = 0.5
-    local_threshold, threshold, _, _, _ = x.get_threshold(
+    _local_threshold, threshold, _, _, _ = x.get_threshold(
         cellprofiler_core.image.Image(
             numpy.zeros((10, 10)), mask=numpy.ones((10, 10), bool)
         ),
@@ -550,7 +550,7 @@ def test_threshold_li_adaptive_image():
 
     workspace, module = make_workspace(data)
 
-    image = workspace.image_set.get_image(INPUT_IMAGE_NAME)
+    workspace.image_set.get_image(INPUT_IMAGE_NAME)
 
     module.threshold_scope.value = ThresholdOpts.Scope.ADAPTIVE
 
@@ -590,7 +590,7 @@ def test_threshold_li_adaptive_image_masked():
 
     workspace, module = make_workspace(data, mask)
 
-    image = workspace.image_set.get_image(INPUT_IMAGE_NAME)
+    workspace.image_set.get_image(INPUT_IMAGE_NAME)
 
     module.threshold_scope.value = ThresholdOpts.Scope.ADAPTIVE
 
@@ -627,7 +627,7 @@ def test_threshold_li_image_automatic():
 
     workspace, module = make_workspace(data)
 
-    image = workspace.image_set.get_image(INPUT_IMAGE_NAME)
+    workspace.image_set.get_image(INPUT_IMAGE_NAME)
 
     module.threshold_scope.value = ThresholdOpts.Scope.GLOBAL
 
@@ -665,7 +665,7 @@ def test_threshold_li_image_log():
 
     workspace, module = make_workspace(data, mask=mask)
 
-    image = workspace.image_set.get_image(INPUT_IMAGE_NAME)
+    workspace.image_set.get_image(INPUT_IMAGE_NAME)
 
     module.threshold_scope.value = ThresholdOpts.Scope.GLOBAL
 
@@ -725,7 +725,7 @@ def test_threshold_robust_background_mean_sd_volume():
 
     module.variance_method.value = ThresholdOpts.VarianceMethod.STANDARD_DEVIATION
 
-    t_local, t_uncorrected, _, _, _ = module.get_threshold(image, workspace)
+    t_local, _t_uncorrected, _, _, _ = module.get_threshold(image, workspace)
 
     t_local_expected, _, _, _, _ = cellprofiler_library.modules.threshold(
         data,
@@ -755,7 +755,7 @@ def test_threshold_robust_background_median_sd_volume():
 
     module.variance_method.value = ThresholdOpts.VarianceMethod.STANDARD_DEVIATION
 
-    t_local, t_global, _, _, _ = module.get_threshold(image, workspace)
+    t_local, _t_global, _, _, _ = module.get_threshold(image, workspace)
 
     t_local_expected, _, _, _, _ = cellprofiler_library.modules.threshold(
         data,
@@ -857,7 +857,7 @@ def test_threshold_robust_background_adaptive():
 
     module.variance_method.value = ThresholdOpts.VarianceMethod.STANDARD_DEVIATION
 
-    t_local, t_uncorrected, t_guide, _, _ = module.get_threshold(image, workspace)
+    t_local, _t_uncorrected, t_guide, _, _ = module.get_threshold(image, workspace)
 
     t_guide_expected = (
         cellprofiler_library.functions.image_processing.get_global_threshold(
@@ -892,7 +892,7 @@ def test_threshold_otsu_full_mask():
 
     workspace, module = make_workspace(data, mask=mask)
 
-    image = workspace.image_set.get_image(INPUT_IMAGE_NAME)
+    workspace.image_set.get_image(INPUT_IMAGE_NAME)
 
     module.threshold_scope.value = ThresholdOpts.Scope.ADAPTIVE
 
@@ -932,7 +932,7 @@ def test_threshold_otsu_partial_mask_uniform_data():
 
     workspace, module = make_workspace(data, mask=mask)
 
-    image = workspace.image_set.get_image(INPUT_IMAGE_NAME)
+    workspace.image_set.get_image(INPUT_IMAGE_NAME)
 
     module.threshold_scope.value = ThresholdOpts.Scope.ADAPTIVE
 
@@ -972,7 +972,7 @@ def test_threshold_otsu_uniform_data():
 
     workspace, module = make_workspace(data)
 
-    image = workspace.image_set.get_image(INPUT_IMAGE_NAME)
+    workspace.image_set.get_image(INPUT_IMAGE_NAME)
 
     module.threshold_scope.value = ThresholdOpts.Scope.ADAPTIVE
 
@@ -1012,7 +1012,7 @@ def test_threshold_otsu_image():
 
     workspace, module = make_workspace(data, mask=mask)
 
-    image = workspace.image_set.get_image(INPUT_IMAGE_NAME)
+    workspace.image_set.get_image(INPUT_IMAGE_NAME)
 
     module.threshold_scope.value = ThresholdOpts.Scope.ADAPTIVE
 
@@ -1052,7 +1052,7 @@ def test_threshold_otsu_volume():
 
     workspace, module = make_workspace(data, mask=mask, dimensions=3)
 
-    image = workspace.image_set.get_image(INPUT_IMAGE_NAME)
+    workspace.image_set.get_image(INPUT_IMAGE_NAME)
 
     module.threshold_scope.value = ThresholdOpts.Scope.ADAPTIVE
 
@@ -1095,7 +1095,7 @@ def test_threshold_otsu3_full_mask():
 
     workspace, module = make_workspace(data, mask=mask)
 
-    image = workspace.image_set.get_image(INPUT_IMAGE_NAME)
+    workspace.image_set.get_image(INPUT_IMAGE_NAME)
 
     module.threshold_scope.value = ThresholdOpts.Scope.ADAPTIVE
 
@@ -1133,7 +1133,7 @@ def test_threshold_otsu3_image():
 
     workspace, module = make_workspace(data, mask=mask)
 
-    image = workspace.image_set.get_image(INPUT_IMAGE_NAME)
+    workspace.image_set.get_image(INPUT_IMAGE_NAME)
 
     module.threshold_scope.value = ThresholdOpts.Scope.ADAPTIVE
 
@@ -1179,7 +1179,7 @@ def test_threshold_otsu3_volume():
 
     workspace, module = make_workspace(data, mask=mask, dimensions=3)
 
-    image = workspace.image_set.get_image(INPUT_IMAGE_NAME)
+    workspace.image_set.get_image(INPUT_IMAGE_NAME)
 
     module.threshold_scope.value = ThresholdOpts.Scope.ADAPTIVE
 
@@ -1240,7 +1240,7 @@ def test_threshold_otsu3_oblong_volume():
 
     module.adaptive_window_size.value = 3
 
-    t_local, t_global, t_guide, _, _ = module.get_threshold(image, workspace)
+    t_local, _t_global, t_guide, _, _ = module.get_threshold(image, workspace)
 
     t_guide_expected = skimage.filters.threshold_multiotsu(data[mask], nbins=128)[0]
 
@@ -1273,7 +1273,7 @@ def test_threshold_otsu3_image_log():
 
     workspace, module = make_workspace(data, mask=mask)
 
-    image = workspace.image_set.get_image(INPUT_IMAGE_NAME)
+    workspace.image_set.get_image(INPUT_IMAGE_NAME)
 
     module.threshold_scope.value = ThresholdOpts.Scope.GLOBAL
 
@@ -1310,7 +1310,7 @@ def test_threshold_otsu3_volume_log():
 
     workspace, module = make_workspace(data, mask=mask, dimensions=3)
 
-    image = workspace.image_set.get_image(INPUT_IMAGE_NAME)
+    workspace.image_set.get_image(INPUT_IMAGE_NAME)
 
     module.threshold_scope.value = ThresholdOpts.Scope.ADAPTIVE
 
@@ -1363,7 +1363,7 @@ def test_threshold_sauvola_image():
 
     workspace, module = make_workspace(data)
 
-    image = workspace.image_set.get_image(INPUT_IMAGE_NAME)
+    workspace.image_set.get_image(INPUT_IMAGE_NAME)
 
     module.threshold_scope.value = ThresholdOpts.Scope.ADAPTIVE
 
@@ -1403,7 +1403,7 @@ def test_threshold_sauvola_image_masked():
 
     workspace, module = make_workspace(data, mask)
 
-    image = workspace.image_set.get_image(INPUT_IMAGE_NAME)
+    workspace.image_set.get_image(INPUT_IMAGE_NAME)
 
     module.threshold_scope.value = ThresholdOpts.Scope.ADAPTIVE
 
@@ -1440,7 +1440,7 @@ def test_threshold_sauvola_volume():
 
     workspace, module = make_workspace(data, dimensions=3)
 
-    image = workspace.image_set.get_image(INPUT_IMAGE_NAME)
+    workspace.image_set.get_image(INPUT_IMAGE_NAME)
 
     module.threshold_scope.value = ThresholdOpts.Scope.ADAPTIVE
 

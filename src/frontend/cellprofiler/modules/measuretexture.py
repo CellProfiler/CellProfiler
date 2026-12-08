@@ -177,6 +177,8 @@ from cellprofiler_library.opts.measuretexture import (
     TEXTURE,
     MeasurementTarget,
 )
+import functools
+import operator
 
 
 class MeasureTexture(Module):
@@ -442,7 +444,8 @@ measured and will result in a undefined value in the output file.
             )
             > 0
         ):
-            return sum(
+            return functools.reduce(
+                operator.iadd,
                 [format_measurement(scale_group) for scale_group in self.scale_groups],
                 [],
             )
@@ -674,10 +677,8 @@ measured and will result in a undefined value in the output file.
             objects_set = set(setting_values[div_img:div_obj])
             scales_list = setting_values[div_obj:-1]
 
-            if "None" in images_set:
-                images_set.remove("None")
-            if "None" in objects_set:
-                objects_set.remove("None")
+            images_set.discard("None")
+            objects_set.discard("None")
             images_string = ", ".join(map(str, images_set))
             objects_string = ", ".join(map(str, objects_set))
 

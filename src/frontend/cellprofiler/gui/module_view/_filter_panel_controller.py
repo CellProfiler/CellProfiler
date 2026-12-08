@@ -249,7 +249,7 @@ class FilterPanelController:
         if choice_ctrl is not None:
             items = choice_ctrl.GetItems()
             if len(items) != len(choices) or any(
-                [choice not in items for choice in choices]
+                choice not in items for choice in choices
             ):
                 choice_ctrl.SetItems(choices)
             return choice_ctrl
@@ -394,7 +394,6 @@ class FilterPanelController:
         return self.find_address(subsequence, address[1:])
 
     def populate_subpanel(self, structure, address):
-        parent_sizer = self.panel.Sizer
         any_all_name = self.anyall_choice_name(address)
         anyall = self.find_and_mark(any_all_name)
         self.hide_show_dict[self.static_text_name(0, address)] = True
@@ -460,7 +459,7 @@ class FilterPanelController:
                 predicates = self.v.predicates
                 for i, token in enumerate(substructure):
                     if isinstance(token, str):
-                        literal_ctrl = self.make_literal(token, i, subaddress, sizer)
+                        self.make_literal(token, i, subaddress, sizer)
                         predicates = []
                     else:
                         choice_ctrl = self.make_predicate_choice(

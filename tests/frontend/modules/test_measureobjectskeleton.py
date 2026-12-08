@@ -142,8 +142,8 @@ def test_empty():
             if expected == SkeletonMeasurements.TOTAL_OBJSKELETON_LENGTH
             else COLTYPE_INTEGER
         )
-    assert all([c[0] == OBJECT_NAME for c in columns])
-    assert all([c[2] == coltypes[c[1]] for c in columns])
+    assert all(c[0] == OBJECT_NAME for c in columns)
+    assert all(c[2] == coltypes[c[1]] for c in columns)
 
     categories = module.get_categories(None, OBJECT_NAME)
     assert len(categories) == 1
@@ -153,7 +153,7 @@ def test_empty():
     measurements = module.get_measurements(None, OBJECT_NAME, C_OBJSKELETON)
     assert len(measurements) == len(F_ALL)
     assert measurements[0] != measurements[1]
-    assert all([m in F_ALL for m in measurements])
+    assert all(m in F_ALL for m in measurements)
 
     assert len(module.get_measurements(None, "Foo", C_OBJSKELETON)) == 0
     assert len(module.get_measurements(None, OBJECT_NAME, "Foo")) == 0
@@ -406,23 +406,23 @@ def test_skeleton_length():
 
 
 def read_graph_file(file_name):
-    type_dict = dict(
-        image_number="i4",
-        v1="i4",
-        v2="i4",
-        length="i4",
-        total_intensity="f8",
-        i="i4",
-        j="i4",
-        vertex_number="i4",
-        labels="i4",
-        kind="S1",
-    )
+    type_dict = {
+        "image_number": "i4",
+        "v1": "i4",
+        "v2": "i4",
+        "length": "i4",
+        "total_intensity": "f8",
+        "i": "i4",
+        "j": "i4",
+        "vertex_number": "i4",
+        "labels": "i4",
+        "kind": "S1",
+    }
 
     path = os.path.join(temp_dir, file_name)
     with open(path, "r") as fd:
         fields = fd.readline().strip().split(",")
-        dt = numpy.dtype(dict(names=fields, formats=[type_dict[x] for x in fields]))
+        dt = numpy.dtype({"names": fields, "formats": [type_dict[x] for x in fields]})
         pos = fd.tell()
         if len(fd.readline()) == 0:
             return numpy.recarray(0, dt)

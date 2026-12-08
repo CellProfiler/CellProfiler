@@ -148,6 +148,8 @@ from packaging.version import Version
 from cellprofiler import __version__ as cellprofiler_version
 from cellprofiler.modules import _help
 from cellprofiler.modules._help import IO_FOLDER_CHOICE_HELP_TEXT
+import operator
+import itertools
 
 LOGGER = logging.getLogger(__name__)
 
@@ -617,8 +619,7 @@ Note that if there are no objects defined in the pipeline (e.g., if only
 using MeasureImageQuality and/or Illumination Correction modules), a
 warning will display until you choose *‘None’* for the subsequent
 setting: ‘Export measurements for all objects to the database?’.
-"""
-            % globals(),
+""",
         )
 
         self.wants_properties_image_url_prepend = Binary(
@@ -1504,7 +1505,7 @@ You can plot two types of measurements:
 -  *Object:* For a per-object measurement, each identified object is
    measured, so there may be none or many numerical values recorded for
    each image analyzed. These are usually produced by modules with
-   **MeasureObject** in the name.""" % globals()
+   **MeasureObject** in the name."""
 
         def object_name_help():
             return """\
@@ -1643,7 +1644,7 @@ available:
         columns = pipeline.get_measurement_columns()
         choices = ["None"]
         for column in columns:
-            object_name, feature, coltype = column[:3]
+            object_name, feature, _coltype = column[:3]
             choice = feature[(len(C_METADATA) + 1) :]
             if object_name == "Image" and feature.startswith(C_METADATA):
                 choices.append(choice)
@@ -1653,7 +1654,7 @@ available:
         columns = pipeline.get_measurement_columns()
         image_names = []
         for column in columns:
-            object_name, feature, coltype = column[:3]
+            object_name, feature, _coltype = column[:3]
             choice = feature[(len(C_FILE_NAME) + 1) :]
             if object_name == "Image" and (feature.startswith(C_FILE_NAME)):
                 image_names.append(choice)
@@ -2189,12 +2190,12 @@ available:
                 # Only those objects which have parents in common should be written together
                 if len(set(d.values())) > 1:
                     # Pick out the parent with the lowest representation in the selected object list
-                    mismatched_parent = sorted(
+                    mismatched_parent = min(
                         zip(
                             [list(d.values()).count(item) for item in set(d.values())],
                             set(d.values()),
                         )
-                    )[0][1]
+                    )[1]
                     # Find the objects that this parent goes with
                     mismatched_objs = [
                         key
@@ -2219,7 +2220,7 @@ available:
 
         failed = False
         try:
-            connection = connect_mysql(
+            connect_mysql(
                 self.db_host.value,
                 self.db_user.value,
                 self.db_password.value,
@@ -2319,7 +2320,7 @@ available:
                 tables_that_exist = []
                 for table in tables:
                     try:
-                        r = execute(self.cursor, "SELECT * FROM %s LIMIT 1" % table)
+                        execute(self.cursor, "SELECT * FROM %s LIMIT 1" % table)
                         tables_that_exist.append(table)
                     except:
                         pass
@@ -2366,7 +2367,7 @@ available:
                             elif result != wx.ID_YES:
                                 return True
 
-                mappings = self.get_column_name_mappings(pipeline, image_set_list)
+                self.get_column_name_mappings(pipeline, image_set_list)
                 column_defs = self.get_pipeline_measurement_columns(
                     pipeline, image_set_list
                 )
@@ -2585,8 +2586,8 @@ available:
         (module_number, relationship name, object_name1, object_name2) and
         whose value is the relationship type ID for that relationship.
         """
-        db_file = self.make_full_filename(self.sqlite_file.value)
-        with DBContext(self) as (connection, cursor):
+        self.make_full_filename(self.sqlite_file.value)
+        with DBContext(self) as (_connection, cursor):
             return list(self.get_relationship_types(cursor).items())
 
     def grt_interaction_to_dict(self, json_struct):
@@ -2596,7 +2597,7 @@ available:
                       which has been dumbed-down for json and which json
                       has likely turned tuples to lists
         """
-        return dict([(tuple(k), v) for k, v in json_struct])
+        return {tuple(k): v for k, v in json_struct}
 
     def get_relationship_types(self, cursor):
         """Get the relationship types from the database
@@ -2615,12 +2616,10 @@ available:
             relationship_type_table,
         )
 
-        return dict(
-            [
-                ((int(mn), r, o1, o2), int(rt_id))
-                for rt_id, r, mn, o1, o2 in execute(cursor, statement)
-            ]
-        )
+        return {
+            (int(mn), r, o1, o2): int(rt_id)
+            for rt_id, r, mn, o1, o2 in execute(cursor, statement)
+        }
 
     def handle_interaction_add_relationship_type(
         self, module_num, relationship, object_name1, object_name2
@@ -2632,7 +2631,7 @@ available:
 
         returns the relationship type ID
         """
-        with DBContext(self) as (connection, cursor):
+        with DBContext(self) as (_connection, cursor):
             return self.add_relationship_type(
                 module_num, relationship, object_name1, object_name2, cursor
             )
@@ -2838,19 +2837,14 @@ available:
         wanttime=False,
     ):
         """Return true if we should ignore a feature"""
-        if (
+        return bool(
             self.ignore_object(object_name, strict)
-            or feature_name.startswith("Description_")
-            or feature_name.startswith("ModuleError_")
-            or feature_name.startswith("TimeElapsed_")
-            or (feature_name.startswith("ExecutionTime_") and not wanttime)
-            or (
-                self.db_type not in (DB_MYSQL, DB_SQLITE)
-                and feature_name.startswith("Thumbnail_")
-            )
-        ):
-            return True
-        return False
+            or feature_name.startswith(("Description_", "ModuleError_", "TimeElapsed_"))
+            or feature_name.startswith("ExecutionTime_")
+            and not wanttime
+            or self.db_type not in (DB_MYSQL, DB_SQLITE)
+            and feature_name.startswith("Thumbnail_")
+        )
 
     def get_column_name_mappings(self, pipeline, image_set_list):
         """Scan all the feature names in the measurements, creating column names"""
@@ -2859,7 +2853,7 @@ available:
         mappings.add(C_IMAGE_NUMBER)
         mappings.add(C_OBJECT_NUMBER)
         for column in columns:
-            object_name, feature_name, coltype = column[:3]
+            object_name, feature_name, _coltype = column[:3]
             if self.ignore_feature(object_name, feature_name, wanttime=True):
                 continue
             mappings.add("%s_%s" % (object_name, feature_name))
@@ -2884,7 +2878,7 @@ available:
         result[3] - column name in Image database
         """
         columns = self.get_pipeline_measurement_columns(pipeline, image_set_list)
-        mappings = self.get_column_name_mappings(pipeline, image_set_list)
+        self.get_column_name_mappings(pipeline, image_set_list)
         ob_tables = self.get_object_names(pipeline, image_set_list)
         result = []
         for ob_table in ob_tables:
@@ -2893,7 +2887,7 @@ available:
                     column, post_group
                 ):
                     continue
-                obname, feature, ftype = column[:3]
+                obname, feature, _ftype = column[:3]
                 if (
                     obname == ob_table
                     and (not self.ignore_feature(obname, feature))
@@ -2910,7 +2904,7 @@ available:
     def get_object_names(self, pipeline, image_set_list):
         """Get the names of the objects whose measurements are being taken"""
         column_defs = self.get_pipeline_measurement_columns(pipeline, image_set_list)
-        obnames = set([c[0] for c in column_defs])
+        obnames = {c[0] for c in column_defs}
         #
         # In alphabetical order
         #
@@ -2980,12 +2974,12 @@ available:
             )
             execute(cursor, "USE %s" % self.db_name.value, return_result=False)
 
-        columns = self.get_pipeline_measurement_columns(pipeline, image_set_list)
+        self.get_pipeline_measurement_columns(pipeline, image_set_list)
 
         #
         # Drop either the unified objects table or the view of it
         #
-        object_table_name = self.get_table_name(OBJECT)
+        self.get_table_name(OBJECT)
         try:
             execute(
                 cursor,
@@ -3242,13 +3236,13 @@ CREATE TABLE %s (
         for current_object, current_table in list(all_objects.items()):
             list_of_columns.append([])
             for column_def in column_defs:
-                obname, feature, ftype = column_def[:3]
+                obname, feature, _ftype = column_def[:3]
                 if obname == current_object and not self.ignore_feature(
                     obname, feature
                 ):
                     feature_name = "%s_%s" % (obname, feature)
                     list_of_columns[-1] += [mappings[feature_name]]
-        all_columns = sum(list_of_columns, [])
+        all_columns = functools.reduce(operator.iadd, list_of_columns, [])
 
         selected_object = object_names[0]
         all_columns = [
@@ -4351,12 +4345,10 @@ CREATE TABLE %s (
                     ]
                     num_images = num_images + (
                         len(
-                            set(
-                                [
-                                    name
-                                    for name in self.thumbnail_image_names.get_selections()
-                                ]
-                            ).difference(default_image_names)
+                            {
+                                name
+                                for name in self.thumbnail_image_names.get_selections()
+                            }.difference(default_image_names)
                         )
                         if self.want_image_thumbnails
                         else 0
@@ -5006,8 +4998,7 @@ CP version : {ver.major}{ver.minor}{ver.micro}\n"""
         # Remove all but the last duplicate
         #
         duplicate = [
-            c0[0] == c1[0] and c0[1] == c1[1]
-            for c0, c1 in zip(columns[:-1], columns[1:])
+            c0[0] == c1[0] and c0[1] == c1[1] for c0, c1 in itertools.pairwise(columns)
         ] + [False]
         columns = [x for x, y in zip(columns, duplicate) if not y]
         return columns
@@ -5329,7 +5320,6 @@ class ColumnNameMapping:
         """Scan the dictionary for feature names > max_len and shorten"""
         reverse_dictionary = {}
         problem_names = []
-        seeded_random = False
         valid_name_regexp = "^[0-9a-zA-Z_$]+$"
         for key in sorted(self.__dictionary.keys()):
             value = self.__dictionary[key]

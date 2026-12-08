@@ -389,10 +389,9 @@ class PreferencesView:
         # https://groups.google.com/forum/#!topic/wxpython-users/s8AQ64ptyCg
         #
         for win in wx.GetTopLevelWindows():
-            if isinstance(win, wx.Dialog):
-                if win.IsModal():
-                    self.__progress_bar.Show(False)
-                    return
+            if isinstance(win, wx.Dialog) and win.IsModal():
+                self.__progress_bar.Show(False)
+                return
         self.__progress_bar.Show(True)
         self.__progress_msg_ctrl.SetLabel(message)
         if remaining_time is not None:
@@ -492,7 +491,7 @@ class PreferencesView:
             self.set_error_text(error_text)
 
     def __on_preferences_output_directory_event(self, event):
-        old_selection = self.__output_edit_box.GetSelection()
+        self.__output_edit_box.GetSelection()
         if self.__output_edit_box.GetValue() != get_default_output_directory():
             self.__output_edit_box.SetValue(get_default_output_directory())
 

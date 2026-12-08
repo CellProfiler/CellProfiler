@@ -287,7 +287,7 @@ above):
         columns = pipeline.get_measurement_columns()
         choices = ["None"]
         for column in columns:
-            object_name, feature, coltype = column[:3]
+            object_name, feature, _coltype = column[:3]
             if object_name == self.objects_name.value and feature.startswith(C_PARENT):
                 choices.append(feature[(len(C_PARENT) + 1) :])
         return choices
@@ -435,32 +435,32 @@ above):
             ):
                 image = workspace.display_data.image
                 cplabels = [
-                    dict(
-                        name=self.output_objects_name.value,
-                        labels=[workspace.display_data.output_labels],
-                    ),
-                    dict(
-                        name=self.objects_name.value,
-                        labels=[workspace.display_data.orig_labels],
-                    ),
+                    {
+                        "name": self.output_objects_name.value,
+                        "labels": [workspace.display_data.output_labels],
+                    },
+                    {
+                        "name": self.objects_name.value,
+                        "labels": [workspace.display_data.orig_labels],
+                    },
                 ]
 
             elif self.merge_option == MergeOption.UNIFY_PARENT.value:
                 image = numpy.zeros(workspace.display_data.output_labels.shape)
                 cplabels = [
-                    dict(
-                        name=self.output_objects_name.value,
-                        labels=[workspace.display_data.output_labels],
-                    ),
-                    dict(
-                        name=self.parent_object.value,
-                        labels=[workspace.display_data.parent_labels],
-                    ),
-                    dict(
-                        name=self.objects_name.value,
-                        labels=[workspace.display_data.orig_labels],
-                        mode="none",
-                    ),
+                    {
+                        "name": self.output_objects_name.value,
+                        "labels": [workspace.display_data.output_labels],
+                    },
+                    {
+                        "name": self.parent_object.value,
+                        "labels": [workspace.display_data.parent_labels],
+                    },
+                    {
+                        "name": self.objects_name.value,
+                        "labels": [workspace.display_data.orig_labels],
+                        "mode": "none",
+                    },
                 ]
             if image.ndim == 2:
                 figure.subplot_imshow_grayscale(

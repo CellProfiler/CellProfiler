@@ -416,22 +416,17 @@ class NeighbourMovementTracking:
 
     def improve_traces(self, detections_1, detections_2, traces):
         # calculate cell motion and neighbours
-        cells_motion = dict([(t.previous_cell, t.cell_motion_vector) for t in traces])
+        cells_motion = {t.previous_cell: t.cell_motion_vector for t in traces}
 
-        neighbours = dict(
-            [
-                (
-                    d,
-                    NeighbourMovementTracking.find_closest_neighbours(
-                        d,
-                        detections_1,
-                        self.parameters_nbrs["nbrs_number"],
-                        self.parameters_nbrs["nbrs_maxdist"] * self.scale,
-                    ),
-                )
-                for d in detections_1
-            ]
-        )
+        neighbours = {
+            d: NeighbourMovementTracking.find_closest_neighbours(
+                d,
+                detections_1,
+                self.parameters_nbrs["nbrs_number"],
+                self.parameters_nbrs["nbrs_maxdist"] * self.scale,
+            )
+            for d in detections_1
+        }
 
         # calculate localised costs
         cost_function = lambda d1, d2: self.calculate_localised_cost(
@@ -464,7 +459,7 @@ class NeighbourMovementTracking:
         @rtype: int->int
         """
         if costs is None or len(costs) == 0:
-            return dict()
+            return {}
 
         n = costs.shape[0]
 
@@ -474,8 +469,9 @@ class NeighbourMovementTracking:
 
         costs_list = [costs[i, j] for (i, j) in pairs]
 
-        assignment = lapjv.lapjv(list(zip(*pairs))[0], list(zip(*pairs))[1], costs_list)
+        rows, cols = list(zip(*pairs))[:2]
+        assignment = lapjv.lapjv(rows, cols, costs_list)
 
         indexes = enumerate(list(assignment[0]))
 
-        return dict([(row, col) for row, col in indexes])
+        return {row: col for row, col in indexes}

@@ -350,7 +350,7 @@ class Figure(wx.Frame):
         we do it manually here. Reinventing the wheel is so much quicker
         and works much better.
         """
-        if any([not hasattr(self, bar) for bar in ("navtoolbar", "status_bar")]):
+        if any(not hasattr(self, bar) for bar in ("navtoolbar", "status_bar")):
             return
         available_width, available_height = self.GetClientSize()
         nbheight = self.navtoolbar.GetSize()[1]
@@ -450,7 +450,7 @@ class Figure(wx.Frame):
         fields = []
         is_float = True
 
-        x, y = [int(round(xy)) for xy in (xi, yi)]
+        x, y = [round(xy) for xy in (xi, yi)]
 
         if not self.in_bounds(image, x, y):
             return fields
@@ -627,9 +627,8 @@ class Figure(wx.Frame):
 
             if self.mouse_mode == MODE_MEASURE_LENGTH:
                 self.on_measure_length_done(event, x0, y0, x1, y1)
-        elif self.mouse_down:
-            if self.mouse_mode == MODE_MEASURE_LENGTH:
-                self.on_measure_length_canceled(event)
+        elif self.mouse_down and self.mouse_mode == MODE_MEASURE_LENGTH:
+            self.on_measure_length_canceled(event)
 
         self.mouse_down = None
 
@@ -746,8 +745,8 @@ class Figure(wx.Frame):
                 self.set_grids(subplots)
 
     def set_grid_subplots(self, n_plots, dimensions=2):
-        columns = max(1, int(math.ceil(math.sqrt(n_plots))))
-        rows = max(1, int(math.ceil(n_plots / columns)))
+        columns = max(1, math.ceil(math.sqrt(n_plots)))
+        rows = max(1, math.ceil(n_plots / columns))
         self.set_subplots((columns, rows), dimensions=dimensions)
         return columns, rows
 
@@ -1244,7 +1243,7 @@ class Figure(wx.Frame):
 
         def on_adjust_labels_alpha(labels):
             with wx.Dialog(self, title="Adjust labels transparency") as dlg:
-                name = labels.get(CPLD_NAME, "Objects")
+                labels.get(CPLD_NAME, "Objects")
                 orig_alpha = int(labels[CPLD_ALPHA_VALUE] * 100 + 0.5)
                 dlg.Sizer = wx.BoxSizer(wx.VERTICAL)
                 sizer = wx.BoxSizer(wx.VERTICAL)
@@ -1378,7 +1377,7 @@ class Figure(wx.Frame):
     def gridshow(
         self, x, y, image, title=None, colormap="gray", colorbar=False, normalize=True
     ):
-        gx, gy = self.__gridspec.get_geometry()
+        _gx, gy = self.__gridspec.get_geometry()
 
         gridspec = matplotlib.gridspec.GridSpecFromSubplotSpec(
             3, 3, subplot_spec=self.__gridspec[gy * y + x], wspace=0.1, hspace=0.1
@@ -1613,16 +1612,16 @@ class Figure(wx.Frame):
 
         # Update colorbar
         if orig_vmin is not None:
-            tick_vmin = orig_vmin
+            pass
         elif normalize == "log":
-            tick_vmin = image[image > 0].min()
+            image[image > 0].min()
         else:
-            tick_vmin = image.min()
+            image.min()
 
         if orig_vmax is not None:
-            tick_vmax = orig_vmax
+            pass
         else:
-            tick_vmax = image.max()
+            image.max()
 
         if isinstance(colormap, str):
             colormap = matplotlib.cm.ScalarMappable(cmap=colormap)
@@ -1638,11 +1637,10 @@ class Figure(wx.Frame):
             [self.figure.canvas.mpl_disconnect(b) for b in self.event_bindings[(x, y)]]
 
         def on_release(evt):
-            if evt.inaxes == subplot:
-                if evt.button != 1:
-                    self.show_imshow_popup_menu(
-                        (evt.x, self.figure.canvas.GetSize()[1] - evt.y), (x, y)
-                    )
+            if evt.inaxes == subplot and evt.button != 1:
+                self.show_imshow_popup_menu(
+                    (evt.x, self.figure.canvas.GetSize()[1] - evt.y), (x, y)
+                )
 
         self.event_bindings[(x, y)] = [
             self.figure.canvas.mpl_connect("button_release_event", on_release)
@@ -2360,7 +2358,7 @@ class Figure(wx.Frame):
 
             axes = self.subplot(x, y)
         else:
-            gx, gy = self.__gridspec.get_geometry()
+            _gx, gy = self.__gridspec.get_geometry()
 
             gridspec = matplotlib.gridspec.GridSpecFromSubplotSpec(
                 ncols=1, nrows=1, subplot_spec=self.__gridspec[gy * y + x]
@@ -2545,7 +2543,7 @@ class Figure(wx.Frame):
         plate_names = sorted(plates_dict.keys())
 
         if "plate_choice" not in self.__dict__:
-            platemap_plate = plate_names[0]
+            plate_names[0]
             # Add plate selection choice
             #
             # Make the text transparent so the gradient shows.

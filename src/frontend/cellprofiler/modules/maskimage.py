@@ -112,8 +112,7 @@ This option reverses the foreground/background relationship of the mask.
 -  Select "*Yes*" to instead produce the mask from the *background*
    (black portions) of the masking image or the area *outside* the
    masking objects.
-       """
-            % globals(),
+       """,
         )
 
     def settings(self):

@@ -1082,12 +1082,12 @@ def test_intermediate_images():
         inj_module.run(workspace)
         module.run(workspace)
         if average_flag:
-            img = image_set.get_image("AverageImage")
+            image_set.get_image("AverageImage")
         else:
             with pytest.raises(AssertionError):
                 image_set.get_image("AverageImage")
         if dilated_flag:
-            img = image_set.get_image("DilatedImage")
+            image_set.get_image("DilatedImage")
         else:
             with pytest.raises(AssertionError):
                 image_set.get_image("DilatedImage")

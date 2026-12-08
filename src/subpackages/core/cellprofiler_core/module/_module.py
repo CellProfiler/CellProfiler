@@ -381,8 +381,8 @@ class Module:
             for setting in self.visible_settings():
                 setting.test_valid(pipeline)
             self.validate_module(pipeline)
-        except ValidationError as ve:
-            raise ve
+        except ValidationError:
+            raise
         except Exception as e:
             raise ValidationError(
                 "Exception in cpmodule.test_valid %s" % e, self.visible_settings()[0]
@@ -399,8 +399,8 @@ class Module:
             for setting in self.visible_settings():
                 setting.test_setting_warnings(pipeline)
             self.validate_module_warnings(pipeline)
-        except ValidationError as instance:
-            raise instance
+        except ValidationError:
+            raise
         except Exception as e:
             raise ValidationError(
                 "Exception in cpmodule.test_valid %s" % e, self.visible_settings()[0]

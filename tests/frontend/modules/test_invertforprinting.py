@@ -120,7 +120,7 @@ def test_color_to_bw():
     d = run_module(color_image=color_image, fn=fn)
     assert len(d) == 4
     assert all(
-        [color in list(d.keys()) for color in (I_RED_OUT, I_GREEN_OUT, I_BLUE_OUT)]
+        color in list(d.keys()) for color in (I_RED_OUT, I_GREEN_OUT, I_BLUE_OUT)
     )
     result = [d[I_RED_OUT], d[I_GREEN_OUT], d[I_BLUE_OUT]]
     for o, i1, i2 in ((0, 1, 2), (1, 2, 0), (2, 0, 1)):
@@ -181,7 +181,7 @@ def test_bw_to_bw():
     )
     assert len(d) == 6
     assert all(
-        [color in list(d.keys()) for color in (I_RED_OUT, I_GREEN_OUT, I_BLUE_OUT)]
+        color in list(d.keys()) for color in (I_RED_OUT, I_GREEN_OUT, I_BLUE_OUT)
     )
     result = [d[I_RED_OUT], d[I_GREEN_OUT], d[I_BLUE_OUT]]
     for o, i1, i2 in ((0, 1, 2), (1, 2, 0), (2, 0, 1)):
@@ -221,7 +221,7 @@ def test_missing_image():
         )
         assert len(d) == 3 + numpy.sum(present)
         assert all(
-            [color in list(d.keys()) for color in (I_RED_OUT, I_GREEN_OUT, I_BLUE_OUT)]
+            color in list(d.keys()) for color in (I_RED_OUT, I_GREEN_OUT, I_BLUE_OUT)
         )
         result = [d[I_RED_OUT], d[I_GREEN_OUT], d[I_BLUE_OUT]]
         for o, i1, i2 in ((0, 1, 2), (1, 2, 0), (2, 0, 1)):

@@ -77,10 +77,10 @@ class TestCellProfiler(unittest.TestCase):
 
         except OSError as e:
             if e.args[0] != "http error":
-                raise e
+                raise
 
             def bad_url(e=e):
-                raise e
+                raise
 
             unittest.expectedFailure(bad_url)()
         finally:

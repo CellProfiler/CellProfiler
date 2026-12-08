@@ -367,8 +367,7 @@ and 1, respectively.
 Select "*Yes*" to retain an image of the grid for use later in the
 pipeline. This module can create an annotated image of the grid that can
 be saved using the **SaveImages** module.
-"""
-            % globals(),
+""",
         )
 
         self.display_image_name = ImageSubscriber(
@@ -547,7 +546,7 @@ first image.
             from cellprofiler.gui.tools import figure_to_image
 
             figure = matplotlib.figure.Figure()
-            canvas = matplotlib.backends.backend_agg.FigureCanvasAgg(figure)
+            matplotlib.backends.backend_agg.FigureCanvasAgg(figure)
             ax = figure.add_subplot(1, 1, 1)
             self.display_grid(
                 background_image, gridding, workspace.measurements.image_set_number, ax
@@ -1118,7 +1117,7 @@ first image.
                     verticalalignment="center",
                     size="smaller",
                     color="black",
-                    bbox=dict(facecolor="white", alpha=0.5, edgecolor="black"),
+                    bbox={"facecolor": "white", "alpha": 0.5, "edgecolor": "black"},
                 )
                 axes.add_artist(text)
         axes.axis("image")

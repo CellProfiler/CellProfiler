@@ -174,19 +174,16 @@ def test_measurements():
 
     for column in columns:
         assert any(
-            [
-                all([column[i] == expected[i] for i in range(3)])
-                for expected in expected_columns
-            ]
+            all(column[i] == expected[i] for i in range(3))
+            for expected in expected_columns
         ), "Unexpected column: %s, %s, %s" % column
         # Make sure no duplicates
         assert (
-            len(["x" for c in columns if all([column[i] == c[i] for i in range(3)])])
-            == 1
+            len(["x" for c in columns if all(column[i] == c[i] for i in range(3))]) == 1
         )
     for expected in expected_columns:
         assert any(
-            [all([column[i] == expected[i] for i in range(3)]) for column in columns]
+            all(column[i] == expected[i] for i in range(3)) for column in columns
         ), "Missing column: %s, %s, %s" % expected
 
     #

@@ -94,7 +94,7 @@ def make_workspace(image, mask=None, labels=None):
 
 
 def test_init():
-    x = cellprofiler.modules.identifyprimaryobjects.IdentifyPrimaryObjects()
+    cellprofiler.modules.identifyprimaryobjects.IdentifyPrimaryObjects()
 
 
 def test_test_zero_objects():
@@ -323,7 +323,7 @@ def test_test_one_object():
         ocolumns = [x for x in columns if x[0] == object_name]
         features = measurements.get_feature_names(object_name)
         assert len(ocolumns) == len(features)
-        assert all([column[1] in features for column in ocolumns])
+        assert all(column[1] in features for column in ocolumns)
 
 
 def test_test_two_objects():
@@ -351,7 +351,7 @@ def test_test_two_objects():
     )
     assert len(object_set.object_names) == 1
     assert "my_object" in object_set.object_names
-    objects = object_set.get_objects("my_object")
+    object_set.get_objects("my_object")
     assert "Image" in measurements.get_object_names()
     assert "my_object" in measurements.get_object_names()
     assert "Threshold_FinalThreshold_my_object" in measurements.get_feature_names(
@@ -413,7 +413,7 @@ def test_test_threshold_range():
     )
     assert len(object_set.object_names) == 1
     assert "my_object" in object_set.object_names
-    objects = object_set.get_objects("my_object")
+    object_set.get_objects("my_object")
     assert "Image" in measurements.get_object_names()
     assert "my_object" in measurements.get_object_names()
     assert "Threshold_FinalThreshold_my_object" in measurements.get_feature_names(
@@ -1564,7 +1564,7 @@ def test_get_measurement_columns():
     assert len(columns) == len(expected_columns)
     for column in columns:
         assert any(
-            all([colval == exval for colval, exval in zip(column, expected)])
+            all(colval == exval for colval, exval in zip(column, expected))
             for expected in expected_columns
         )
 
@@ -1667,7 +1667,6 @@ def test_regression_holes_nested_objects():
     x.threshold.threshold_smoothing_scale.value = 0
     x.threshold.manual_threshold.value = 0.05
     x.threshold.threshold_correction_factor.value = 1
-    measurements = workspace.measurements
     x.run(workspace)
     my_objects = workspace.object_set.get_objects(OBJECTS_NAME)
     assert my_objects.segmented[3, 3] != 0

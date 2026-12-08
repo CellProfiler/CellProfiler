@@ -49,7 +49,7 @@ def test_load_v1():
 def make_workspace(image_set_count):
     image_set_list = cellprofiler_core.image.ImageSetList()
     for i in range(image_set_count):
-        image_set = image_set_list.get_image_set(i)
+        image_set_list.get_image_set(i)
     module = cellprofiler.modules.labelimages.LabelImages()
     pipeline = cellprofiler_core.pipeline.Pipeline()
 
@@ -214,15 +214,9 @@ def test_multichar_row_names():
     rows = measurements.get_measurement(
         "Image", M_ROW, measurements.get_image_numbers()
     )
-    columns = measurements.get_measurement(
-        "Image", M_COLUMN, measurements.get_image_numbers()
-    )
-    plates = measurements.get_measurement(
-        "Image", M_PLATE, measurements.get_image_numbers()
-    )
-    wells = measurements.get_measurement(
-        "Image", M_WELL, measurements.get_image_numbers()
-    )
+    measurements.get_measurement("Image", M_COLUMN, measurements.get_image_numbers())
+    measurements.get_measurement("Image", M_PLATE, measurements.get_image_numbers())
+    measurements.get_measurement("Image", M_WELL, measurements.get_image_numbers())
     abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
     for i in range(nimagesets):
         assert sites[i] == 1

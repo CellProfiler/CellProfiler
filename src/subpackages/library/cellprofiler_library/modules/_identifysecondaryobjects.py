@@ -216,7 +216,7 @@ def identifysecondaryobjects(
             small_removed_segmented_out, objects, mask=mask, discard_edge=discard_edge
         )
     elif secondary_object_method == SecondaryObjectMethod.PROPAGATION:
-        labels_out, distance = centriole.propagate.propagate(
+        labels_out, _distance = centriole.propagate.propagate(
             image, labels_in, binary_image, regularization_factor
         )
         if fill_holes:

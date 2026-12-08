@@ -22,19 +22,16 @@ def split_package(package):
 def conv_deps_nightly(toml_data: dict) -> dict:
     split_deps = list(map(split_package, toml_data["project"]["dependencies"]))
     # converted deps, with -nightly attached to relevant ones
-    conv_deps = list(
-        map(
-            lambda sd: (
-                sd[0] + "-nightly" + sd[1]
-                if (
-                    sd[0].lower().startswith("cellprofiler")
-                    or sd[0].lower() == "centriole"
-                )
-                else sd[0] + sd[1]
-            ),
-            split_deps,
+    conv_deps = [
+        (
+            sd[0] + "-nightly" + sd[1]
+            if (
+                sd[0].lower().startswith("cellprofiler") or sd[0].lower() == "centriole"
+            )
+            else sd[0] + sd[1]
         )
-    )
+        for sd in split_deps
+    ]
     toml_data["project"]["dependencies"] = conv_deps
     return toml_data
 

@@ -158,7 +158,7 @@ def test_supplied_measurements(module):
 
     assert len(measurements) == len(ALL_LOCATION_MEASUREMENTS)
 
-    assert all([m in ALL_LOCATION_MEASUREMENTS for m in measurements])
+    assert all(m in ALL_LOCATION_MEASUREMENTS for m in measurements)
 
     assert module.get_measurement_images(
         None,
@@ -789,7 +789,7 @@ def test_median_intensity_masked(image, measurements, module, objects, workspace
 
     expected = numpy.sort(pixel_data[mask])[numpy.sum(mask) // 2]
 
-    assert not expected == numpy.median(pixel_data)
+    assert expected != numpy.median(pixel_data)
 
     module.run(workspace)
 

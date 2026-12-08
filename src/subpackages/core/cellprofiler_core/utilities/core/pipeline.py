@@ -58,7 +58,6 @@ def map_feature_names(feature_names, max_size=63):
     the value is the feature name.
     """
     mapping = {}
-    seeded = False
 
     # def shortest_first(a, b):
     #     return (
@@ -199,7 +198,7 @@ def read_file_list(file_or_fd):
                 "Unable to read image plane details version # %d" % version
             )
         plane_count = int(properties[H_PLANE_COUNT])
-        header = read_fields(next(fd))
+        read_fields(next(fd))
         result = []
         pattern = r'(?:"((?:[^\\]|\\.)+?)")?(?:,|\s+)'
         for i in range(plane_count):

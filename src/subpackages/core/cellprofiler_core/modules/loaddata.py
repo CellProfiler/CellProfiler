@@ -579,7 +579,7 @@ safe to press it.""",
     def get_cache_info(self):
         """Get the cached information for the data file"""
         global header_cache
-        entry = header_cache.get(self.csv_path, dict(ctime=0))
+        entry = header_cache.get(self.csv_path, {"ctime": 0})
         if is_url_path(self.csv_path):
             if self.csv_path not in header_cache:
                 header_cache[self.csv_path] = entry
@@ -610,7 +610,7 @@ safe to press it.""",
                     url_fd = urllib.request.urlopen(url)
                 except Exception as e:
                     entry["URLEXCEPTION"] = e
-                    raise e
+                    raise
                 with url_fd:
                     fd = io.StringIO()
                     while True:
@@ -672,25 +672,20 @@ safe to press it.""",
 
     def get_image_names(self, do_not_cache=False):
         header = self.get_header(do_not_cache=do_not_cache)
-        image_names = set(
-            [
-                get_image_name(field)
-                for field in header
-                if is_file_name_feature(field) or is_url_name_feature(field)
-            ]
-        )
+        image_names = {
+            get_image_name(field)
+            for field in header
+            if is_file_name_feature(field) or is_url_name_feature(field)
+        }
         return list(image_names)
 
     def get_object_names(self, do_not_cache=False):
         header = self.get_header(do_not_cache=do_not_cache)
-        object_names = set(
-            [
-                get_objects_name(field)
-                for field in header
-                if is_objects_file_name_feature(field)
-                or is_objects_url_name_feature(field)
-            ]
-        )
+        object_names = {
+            get_objects_name(field)
+            for field in header
+            if is_objects_file_name_feature(field) or is_objects_url_name_feature(field)
+        }
         return list(object_names)
 
     def other_providers(self, group):
@@ -903,13 +898,11 @@ safe to press it.""",
         for column in self.get_measurement_columns(pipeline):
             column_type[column[1]] = column[2]
 
-        previous_column_types = dict(
-            [
-                (c[1], c[2])
-                for c in pipeline.get_measurement_columns(self)
-                if c[0] == "Image"
-            ]
-        )
+        previous_column_types = {
+            c[1]: c[2]
+            for c in pipeline.get_measurement_columns(self)
+            if c[0] == "Image"
+        }
         #
         # Arrange the metadata into columns
         #
@@ -952,7 +945,7 @@ safe to press it.""",
         if self.wants_image_groupings and len(self.metadata_fields.selections) > 0:
             keys = ["_".join((C_METADATA, k)) for k in self.metadata_fields.selections]
             m.set_grouping_tags(keys)
-            groupkeys, groupvals = self.get_groupings(workspace)
+            _groupkeys, groupvals = self.get_groupings(workspace)
             group_lengths = []
             for eachval in groupvals:
                 group_lengths += [len(eachval[1])] * len(eachval[1])
@@ -1218,7 +1211,7 @@ safe to press it.""",
                     entry["measurement_columns"] = []
                 return []
             previous_columns = pipeline.get_measurement_columns(self)
-            previous_fields = set([x[1] for x in previous_columns if x[0] == "Image"])
+            previous_fields = {x[1] for x in previous_columns if x[0] == "Image"}
             already_output = [x in previous_fields for x in header]
             coltypes = [COLTYPE_INTEGER] * len(header)
             #
@@ -1230,36 +1223,37 @@ safe to press it.""",
                 ):
                     coltypes[i] = COLTYPE_VARCHAR
                 if any(
-                    [
-                        header[i].startswith(x)
-                        for x in (
-                            C_PATH_NAME,
-                            C_FILE_NAME,
-                            C_OBJECTS_FILE_NAME,
-                            C_OBJECTS_PATH_NAME,
-                            C_URL,
-                            C_OBJECTS_URL,
-                        )
-                    ]
+                    header[i].startswith(x)
+                    for x in (
+                        C_PATH_NAME,
+                        C_FILE_NAME,
+                        C_OBJECTS_FILE_NAME,
+                        C_OBJECTS_PATH_NAME,
+                        C_URL,
+                        C_OBJECTS_URL,
+                    )
                 ):
                     coltypes[i] = COLTYPE_VARCHAR
 
             collen = [0] * len(header)
             key_is_path_or_file_name = [
                 (
-                    key.startswith(C_PATH_NAME)
-                    or key.startswith(C_FILE_NAME)
-                    or key.startswith(C_OBJECTS_FILE_NAME)
-                    or key.startswith(C_OBJECTS_PATH_NAME)
+                    key.startswith(
+                        (
+                            C_PATH_NAME,
+                            C_FILE_NAME,
+                            C_OBJECTS_FILE_NAME,
+                            C_OBJECTS_PATH_NAME,
+                        )
+                    )
                 )
                 for key in header
             ]
             key_is_path_or_url = [
                 (
-                    key.startswith(C_PATH_NAME)
-                    or key.startswith(C_OBJECTS_PATH_NAME)
-                    or key.startswith(C_URL)
-                    or key.startswith(C_OBJECTS_URL)
+                    key.startswith(
+                        (C_PATH_NAME, C_OBJECTS_PATH_NAME, C_URL, C_OBJECTS_URL)
+                    )
                 )
                 for key in header
             ]
@@ -1337,7 +1331,7 @@ safe to press it.""",
                 ):
                     for image_name in image_names:
                         measurement = feature + "_" + image_name
-                        if not any([measurement == c[1] for c in result]):
+                        if not any(measurement == c[1] for c in result):
                             result.append(
                                 (
                                     "Image",
@@ -1375,7 +1369,7 @@ safe to press it.""",
             for column in result:
                 if not column[1].startswith(C_METADATA + "_"):
                     continue
-                category, feature = column[1].split("_", 1)
+                _category, feature = column[1].split("_", 1)
                 if is_well_column_token(feature):
                     well_col_column = column
                 elif is_well_row_token(feature):
@@ -1412,7 +1406,7 @@ safe to press it.""",
         for field in fields:
             if not field.startswith(C_METADATA + "_"):
                 continue
-            category, feature = field.split("_", 1)
+            _category, feature = field.split("_", 1)
             if is_well_column_token(feature):
                 has_well_col = True
             elif is_well_row_token(feature):
@@ -1424,13 +1418,11 @@ safe to press it.""",
     def get_categories(self, pipeline, object_name):
         try:
             columns = self.get_measurement_columns(pipeline)
-            result = set(
-                [
-                    column[1].split("_")[0]
-                    for column in columns
-                    if column[0] == object_name
-                ]
-            )
+            result = {
+                column[1].split("_")[0]
+                for column in columns
+                if column[0] == object_name
+            }
             return list(result)
         except:
             return []
@@ -1455,9 +1447,7 @@ safe to press it.""",
         Override this and return True if changing the given setting means
         that you'll have to do "prepare_run".
         """
-        if self.wants_images or setting == self.wants_images:
-            return True
-        return False
+        return bool(self.wants_images or setting == self.wants_images)
 
     def upgrade_settings(self, setting_values, variable_revision_number, module_name):
 
@@ -1483,7 +1473,7 @@ safe to press it.""",
                 )
             variable_revision_number = 3
         if variable_revision_number == 3:
-            module_name = self.module_name
+            pass
 
         if variable_revision_number == 3:
             # directory choice, custom directory merged

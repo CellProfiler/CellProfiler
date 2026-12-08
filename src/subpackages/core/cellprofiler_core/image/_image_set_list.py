@@ -46,7 +46,6 @@ class ImageSetList:
         # Sort order for dictionary keys
         #
         sort_order = []
-        dictionaries = []
         #
         # Dictionary of key_values to list of image numbers
         #
@@ -84,7 +83,7 @@ class ImageSetList:
             self.__image_sets[number] = image_set
             self.__image_sets_by_key[k] = image_set
             if self.__associating_by_key:
-                k = make_dictionary_key(dict(number=number))
+                k = make_dictionary_key({"number": number})
                 self.__image_sets_by_key[k] = image_set
         else:
             image_set = self.__image_sets[number]

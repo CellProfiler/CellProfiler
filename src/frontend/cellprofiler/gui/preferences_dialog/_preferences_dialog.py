@@ -151,7 +151,7 @@ class PreferencesDialog(wx.Dialog):
         top_sizer.Add(sizer, 1, wx.EXPAND | wx.ALL, 5)
         index = 0
         controls = []
-        help_bitmap = wx.ArtProvider.GetBitmap(wx.ART_HELP, wx.ART_CMN_DIALOG, (16, 16))
+        wx.ArtProvider.GetBitmap(wx.ART_HELP, wx.ART_CMN_DIALOG, (16, 16))
         for text, getter, setter, ui_info, help_text in p:
             text_ctl = wx.StaticText(scrollpanel, label=text)
             sizer.Add(text_ctl, (index, 0))
@@ -239,7 +239,7 @@ class PreferencesDialog(wx.Dialog):
 
                 def on_press(event, ctl=ctl, parent=self):
                     color = wx.GetColourFromUser(self, ctl.BackgroundColour)
-                    if any([x != -1 for x in color.Get()]):
+                    if any(x != -1 for x in color.Get()):
                         ctl.BackgroundColour = color
                         ctl.Refresh()
 

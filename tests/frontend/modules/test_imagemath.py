@@ -962,7 +962,7 @@ def test_equals_binary():
         for i in range(1, n):
             image = numpy.random.uniform(size=(20, 20)) > 0.5
             expected = expected & (image == image0)
-            images.append(dict(pixel_data=image))
+            images.append({"pixel_data": image})
         output = run_imagemath(images, fn)
         check_expected(output, expected)
 
@@ -995,7 +995,7 @@ def test_minimum():
         for i in range(1, n):
             image = numpy.random.uniform(size=(20, 20))
             expected = numpy.minimum(expected, image)
-            images.append(dict(pixel_data=image))
+            images.append({"pixel_data": image})
         output = run_imagemath(images, fn)
         check_expected(output, expected)
 
@@ -1013,6 +1013,6 @@ def test_maximum():
         for i in range(1, n):
             image = numpy.random.uniform(size=(20, 20))
             expected = numpy.maximum(expected, image)
-            images.append(dict(pixel_data=image))
+            images.append({"pixel_data": image})
         output = run_imagemath(images, fn)
         check_expected(output, expected)

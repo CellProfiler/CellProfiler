@@ -173,7 +173,7 @@ def get_loaddata_type(x):
         return COLTYPE_INTEGER
     except:
         try:
-            fv = float(x)
+            float(x)
             return COLTYPE_FLOAT
         except:
             return COLTYPE_VARCHAR

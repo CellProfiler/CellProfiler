@@ -188,8 +188,7 @@ This option reverses the foreground/background relationship of the mask.
 -  Select "*Yes*" for the mask to instead be composed of the
    *background* (black portions) of the masking image or the area
    *outside* the masking objects.
-   """
-            % globals(),
+   """,
         )
 
         self.overlap_choice = Choice(

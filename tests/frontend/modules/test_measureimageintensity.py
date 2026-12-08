@@ -456,7 +456,7 @@ def test_get_measurement_columns_whole_image_mode(module):
     expected_suffixes = []
 
     for image_name in image_names:
-        im = module.images_list.value[-1]
+        module.images_list.value[-1]
 
         module.images_list.value.append(image_name)
 
@@ -464,7 +464,7 @@ def test_get_measurement_columns_whole_image_mode(module):
 
     columns = module.get_measurement_columns(None)
 
-    assert all([column[0] == "Image" for column in columns])
+    assert all(column[0] == "Image" for column in columns)
 
     for expected_suffix in expected_suffixes:
         for feature, coltype in (
@@ -509,10 +509,8 @@ def test_get_measurement_columns_whole_image_mode(module):
             feature_name = feature % expected_suffix
 
             assert any(
-                [
-                    (column[1] == feature_name and column[2] == coltype)
-                    for column in columns
-                ]
+                (column[1] == feature_name and column[2] == coltype)
+                for column in columns
             )
 
 
@@ -535,7 +533,7 @@ def test_get_measurement_columns_object_mode(module):
 
     columns = module.get_measurement_columns(None)
 
-    assert all([column[0] == "Image" for column in columns])
+    assert all(column[0] == "Image" for column in columns)
 
     for expected_suffix in expected_suffixes:
         for feature, coltype in (
@@ -579,10 +577,8 @@ def test_get_measurement_columns_object_mode(module):
             # feature names are now formatting strings
             feature_name = feature % expected_suffix
             assert any(
-                [
-                    (column[1] == feature_name and column[2] == coltype)
-                    for column in columns
-                ]
+                (column[1] == feature_name and column[2] == coltype)
+                for column in columns
             )
 
 
@@ -596,7 +592,7 @@ def test_get_measurement_columns_percentile_mode(module):
     expected_suffixes = []
 
     for image_name in image_names:
-        im = module.images_list.value[-1]
+        module.images_list.value[-1]
 
         module.images_list.value.append(image_name)
 
@@ -604,7 +600,7 @@ def test_get_measurement_columns_percentile_mode(module):
 
     columns = module.get_measurement_columns(None)
 
-    assert all([column[0] == "Image" for column in columns])
+    assert all(column[0] == "Image" for column in columns)
 
     for expected_suffix in expected_suffixes:
         for feature, coltype in (
@@ -661,8 +657,6 @@ def test_get_measurement_columns_percentile_mode(module):
             feature_name = feature % expected_suffix
 
             assert any(
-                [
-                    (column[1] == feature_name and column[2] == coltype)
-                    for column in columns
-                ]
+                (column[1] == feature_name and column[2] == coltype)
+                for column in columns
             )

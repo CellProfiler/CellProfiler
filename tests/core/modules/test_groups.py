@@ -105,15 +105,13 @@ def make_image_sets(key_metadata, channel_metadata):
         image_sets.append(image_set)
         for _, channel_metadata_key, channel_metadata_value, _ in channel_metadata:
             file_name = "_".join(list(k) + [channel_metadata_value]) + ".tif"
-            metadata = dict(
-                [
-                    (kn, kv)
-                    for kn, kv in zip(
-                        image_set_key_names + [channel_metadata_key],
-                        list(k) + [channel_metadata_value],
-                    )
-                ]
-            )
+            metadata = {
+                kn: kv
+                for kn, kv in zip(
+                    image_set_key_names + [channel_metadata_key],
+                    list(k) + [channel_metadata_value],
+                )
+            }
             image_set.append((file_name, metadata))
     #
     # Scramble the image sets
@@ -272,7 +270,7 @@ def test_group_on_one():
     for group_number, plate, (grouping, image_set_list) in zip(
         (1, 2), ("P-12345", "P-23456"), groupings
     ):
-        assert grouping == dict(Metadata_Plate=plate)
+        assert grouping == {"Metadata_Plate": plate}
         assert len(image_set_list) == 3 * 4
         assert list(image_set_list) == list(
             range((group_number - 1) * 12 + 1, group_number * 12 + 1)
@@ -316,7 +314,7 @@ def test_group_on_two():
     assert groups.prepare_run(workspace)
     m = workspace.measurements
     assert isinstance(m, cellprofiler_core.measurement.Measurements)
-    image_numbers = m.get_image_numbers()
+    m.get_image_numbers()
 
     pipeline = workspace.pipeline
     assert isinstance(pipeline, cellprofiler_core.pipeline.Pipeline)
@@ -339,7 +337,7 @@ def test_group_on_two():
                 file_name = m[
                     cellprofiler_core.constants.measurement.IMAGE, ftr, image_number
                 ]
-                p, w, s, rest = file_name.split("_")
+                p, _w, s, _rest = file_name.split("_")
                 assert p == plate
                 assert s == site
 

@@ -1194,15 +1194,15 @@ If "*{NO}*" is selected, the following settings are used:
             )
 
             cplabels = [
-                dict(name=self.y_name.value, labels=[labeled_image]),
-                dict(
-                    name="Objects filtered out by size",
-                    labels=[size_excluded_labeled_image],
-                ),
-                dict(
-                    name="Objects touching border",
-                    labels=[border_excluded_labeled_image],
-                ),
+                {"name": self.y_name.value, "labels": [labeled_image]},
+                {
+                    "name": "Objects filtered out by size",
+                    "labels": [size_excluded_labeled_image],
+                },
+                {
+                    "name": "Objects touching border",
+                    "labels": [border_excluded_labeled_image],
+                },
             ]
             if (
                 self.unclump_method != UnclumpMethod.NONE.value
@@ -1221,13 +1221,13 @@ If "*{NO}*" is selected, the following settings are used:
                 else:
                     labels = labeled_maxima
                 cplabels.append(
-                    dict(
-                        name="Detected maxima",
-                        labels=[labels],
-                        mode="alpha",
-                        alpha_value=1,
-                        alpha_colormap=cmap,
-                    )
+                    {
+                        "name": "Detected maxima",
+                        "labels": [labels],
+                        "mode": "alpha",
+                        "alpha_value": 1,
+                        "alpha_colormap": cmap,
+                    }
                 )
             title = "%s outlines" % self.y_name.value
             figure.subplot_imshow_grayscale(

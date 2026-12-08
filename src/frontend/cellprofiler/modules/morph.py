@@ -450,10 +450,8 @@ input for a measurement module.
         # Handle color images
         if pixel_data.ndim == 3:
             if any(
-                [
-                    numpy.any(pixel_data[:, :, 0] != pixel_data[:, :, plane])
-                    for plane in range(1, pixel_data.shape[2])
-                ]
+                numpy.any(pixel_data[:, :, 0] != pixel_data[:, :, plane])
+                for plane in range(1, pixel_data.shape[2])
             ):
                 LOGGER.warning("Image is color, converting to grayscale")
             pixel_data = numpy.sum(pixel_data, 2) / pixel_data.shape[2]

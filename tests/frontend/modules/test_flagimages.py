@@ -543,12 +543,10 @@ def test_get_measurement_columns():
     columns = module.get_measurement_columns(None)
     assert len(columns) == 2
     assert all(
-        [
-            column[0] == "Image"
-            and column[1] in ("Foo_Bar", "Hello_World")
-            and column[2] == COLTYPE_INTEGER
-            for column in columns
-        ]
+        column[0] == "Image"
+        and column[1] in ("Foo_Bar", "Hello_World")
+        and column[2] == COLTYPE_INTEGER
+        for column in columns
     )
     assert columns[0][1] != columns[1][1]
     categories = module.get_categories(None, "foo")

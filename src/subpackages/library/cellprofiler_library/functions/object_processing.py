@@ -172,7 +172,7 @@ def merge_objects(labels_x, labels_y, dimensions):
         )
         output[to_segment] = labels_x[i[to_segment], j[to_segment]]
     if dimensions == 3:
-        distances, (i, j, v) = scipy.ndimage.distance_transform_edt(
+        _distances, (i, j, v) = scipy.ndimage.distance_transform_edt(
             labels_x == 0, return_indices=True
         )
         output[to_segment] = labels_x[i[to_segment], j[to_segment], v[to_segment]]
@@ -261,7 +261,7 @@ def segment_objects(labels_x, labels_y, dimensions):
         )
         output[to_segment] = seeds[i[to_segment], j[to_segment]]
     elif dimensions == 3:
-        distances, (i, j, v) = scipy.ndimage.distance_transform_edt(
+        _distances, (i, j, v) = scipy.ndimage.distance_transform_edt(
             seeds == 0, return_indices=True
         )
         output[to_segment] = seeds[i[to_segment], j[to_segment], v[to_segment]]
@@ -391,7 +391,7 @@ def watershed(
             f"watershed method {watershed_method} is not supported"
         )
 
-    if not watershed_method.casefold() == "markers":
+    if watershed_method.casefold() != "markers":
         # Generate seeds
         if seed_method.casefold() == "local":
             seed_coords = skimage.feature.peak_local_max(
@@ -809,7 +809,7 @@ def separate_neighboring_objects(
         maxima_image, numpy.ones((3, 3), bool)
     )
     if watershed_method == WatershedMethod.PROPAGATE:
-        watershed_boundaries, distance = centriole.propagate.propagate(
+        watershed_boundaries, _distance = centriole.propagate.propagate(
             numpy.zeros(labeled_maxima.shape),
             labeled_maxima,
             labeled_image != 0,
@@ -1797,7 +1797,7 @@ def merge_unify_distance(
         #
         d = scipy.ndimage.distance_transform_edt(~mask)
         mask = d < distance_threshold / 2 + 1
-    output_labels, count = scipy.ndimage.label(mask, numpy.ones((3, 3), bool))
+    output_labels, _count = scipy.ndimage.label(mask, numpy.ones((3, 3), bool))
     output_labels[labels == 0] = 0
     if image is not None:
         assert merge_condition is not None, (

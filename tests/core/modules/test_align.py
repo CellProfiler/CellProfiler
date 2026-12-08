@@ -485,8 +485,8 @@ Name the second output image:AlignedImage2
             image1[np.sqrt((i - shape[0] / 2) ** 2 + (j - shape[1] / 2) ** 2) < 20] = (
                 0.5
             )
-            si1, si2 = self.slice_helper(offset[0], image1.shape[0])
-            sj1, sj2 = self.slice_helper(offset[1], image1.shape[1])
+            _si1, _si2 = self.slice_helper(offset[0], image1.shape[0])
+            _sj1, _sj2 = self.slice_helper(offset[1], image1.shape[1])
             image2 = np.zeros(image1.shape)
             image2 = image1[
                 (i + shape[0] - offset[0]) % shape[0],
@@ -800,8 +800,8 @@ Name the second output image:AlignedImage2
             for axis in ("X", "Y"):
                 feature = MEASUREMENT_FORMAT % (axis, "Aligned%d" % i)
                 assert feature in [c[1] for c in columns]
-        assert all([c[0] == "Image" for c in columns])
-        assert all([c[2] == COLTYPE_INTEGER for c in columns])
+        assert all(c[0] == "Image" for c in columns)
+        assert all(c[2] == COLTYPE_INTEGER for c in columns)
 
     def test_04_02_categories(self):
         workspace, module = self.make_workspace(

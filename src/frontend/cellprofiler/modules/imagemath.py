@@ -180,8 +180,7 @@ Enter a number to add to the result *after* the chosen operation.""",
             doc="""\
 Values outside the range 0 to 1 might not be handled well by other
 modules. Select *Yes* to set negative values to 0.
-"""
-            % globals(),
+""",
         )
 
         self.truncate_high = Binary(
@@ -191,8 +190,7 @@ modules. Select *Yes* to set negative values to 0.
 Values outside the range 0 to 1 might not be handled well by other
 modules. Select *Yes* to set values greater than 1 to a maximum
 value of 1.
-"""
-            % globals(),
+""",
         )
 
         self.replace_nan = Binary(
@@ -205,8 +203,7 @@ value of 1.
         Disabling this setting will represent these pixels as "nan" 
         ("Not A Number"). "nan" pixels cannot be displayed properly and 
         may cause errors in other modules.
-        """
-            % globals(),
+        """,
         )
 
         self.ignore_mask = Binary(
@@ -216,8 +213,7 @@ value of 1.
 Select *Yes* to set equal to zero all previously masked pixels and
 operate on the masked images as if no mask had been applied. Otherwise,
 the smallest image mask is applied after image math has been completed.
-"""
-            % globals(),
+""",
         )
 
         self.output_image_name = ImageName(
@@ -420,7 +416,7 @@ is applied before other operations.""",
             self.add_image()
 
     def use_logical_operation(self, pixel_data):
-        return all([pd.dtype == bool for pd in pixel_data if not numpy.isscalar(pd)])
+        return all(pd.dtype == bool for pd in pixel_data if not numpy.isscalar(pd))
 
     def run(self, workspace):
         image_names = [
@@ -501,9 +497,8 @@ is applied before other operations.""",
             else None
         )
 
-        if not self.ignore_mask:
-            if type(output_mask) == numpy.ndarray:
-                output_pixel_data = output_pixel_data * output_mask
+        if not self.ignore_mask and type(output_mask) == numpy.ndarray:
+            output_pixel_data = output_pixel_data * output_mask
 
         output_image = Image(
             output_pixel_data,

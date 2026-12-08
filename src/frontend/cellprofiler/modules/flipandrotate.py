@@ -116,8 +116,7 @@ columns of the image, or select *No* to leave it as-is.
 
 This cropping will produce an image that is not exactly the same size as
 the original, which may affect downstream modules.
-"""
-            % globals(),
+""",
         )
 
         self.how_often = Choice(

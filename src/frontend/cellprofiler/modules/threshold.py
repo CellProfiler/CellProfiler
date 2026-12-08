@@ -1062,14 +1062,16 @@ staining.
             elif setting_values[3] == "Minimum cross entropy":
                 setting_values[3] = ThresholdOpts.Method.MINIMUM_CROSS_ENTROPY
             if (
-                setting_values[2] == ThresholdOpts.Scope.GLOBAL
-                and setting_values[3] == ThresholdOpts.Method.OTSU
-            ) or (
-                setting_values[2] == ThresholdOpts.Scope.ADAPTIVE
-                and setting_values[-1] == ThresholdOpts.Method.OTSU
-            ):
-                if setting_values[9] == ThresholdOpts.OtsuMethod.THREE_CLASS:
-                    used_log_otsu = True
+                (
+                    setting_values[2] == ThresholdOpts.Scope.GLOBAL
+                    and setting_values[3] == ThresholdOpts.Method.OTSU
+                )
+                or (
+                    setting_values[2] == ThresholdOpts.Scope.ADAPTIVE
+                    and setting_values[-1] == ThresholdOpts.Method.OTSU
+                )
+            ) and setting_values[9] == ThresholdOpts.OtsuMethod.THREE_CLASS:
+                used_log_otsu = True
             variable_revision_number = 11
         if variable_revision_number == 11:
             setting_values.insert(10, used_log_otsu)

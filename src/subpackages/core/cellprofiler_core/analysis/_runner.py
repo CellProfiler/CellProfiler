@@ -139,7 +139,7 @@ class Runner:
         self.interface_thread = start_daemon_thread(
             target=self.boundary.run_in_thread,
             args=(self.interface, start_signal),
-            kwargs=dict(overwrite=overwrite),
+            kwargs={"overwrite": overwrite},
             name="AnalysisRunner.interface thread",
         )
         #

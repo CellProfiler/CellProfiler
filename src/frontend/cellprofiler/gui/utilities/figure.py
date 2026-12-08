@@ -23,8 +23,7 @@ CROSSHAIR_CURSOR = None
 
 def wraparound(sequence):
     while True:
-        for l in sequence:
-            yield l
+        yield from sequence
 
 
 def match_rgbmask_to_image(rgb_mask, image):
@@ -144,7 +143,7 @@ def show_image(url, parent=None, needs_raise_after=True, dimensions=2, series=No
             filename=filename,
             name=os.path.splitext(filename)[0],
             pathname=os.path.dirname(url),
-            volume=True if dimensions == 3 else False,
+            volume=dimensions == 3,
             series=series,
         )
         image = provider.provide_image(None).pixel_data

@@ -246,8 +246,7 @@ useful if you use the same directory for the results of more than one
 pipeline; you can specify a different prefix in each pipeline. Select
 *"Yes"* to add a prefix to each file name (e.g., “MyExpt\\_Images.csv”).
 Select *"No"* to use filenames without prefixes (e.g., “Images.csv”).
-            """
-            % globals(),
+            """,
         )
 
         self.prefix = Text(
@@ -258,8 +257,7 @@ Select *"No"* to use filenames without prefixes (e.g., “Images.csv”).
 
 The text you enter here is prepended to the names of each file produced by
 **ExportToSpreadsheet**.
-            """
-            % globals(),
+            """,
         )
 
         self.wants_overwrite_without_warning = Binary(
@@ -270,8 +268,7 @@ This setting either prevents or allows overwriting of old .CSV files by
 **ExportToSpreadsheet** without confirmation. Select *"Yes"* to
 overwrite without warning any .CSV file that already exists. Select
 *"No"* to prompt before overwriting when running CellProfiler in the
-GUI and to fail when running headless."""
-            % globals(),
+GUI and to fail when running headless.""",
         )
 
         self.add_metadata = Binary(
@@ -280,8 +277,7 @@ GUI and to fail when running headless."""
             doc="""\
 “Image\\_Metadata\\_” columns are normally exported in the Image data
 file, but if you select *"Yes"*, they will also be exported with the
-Object data file(s)."""
-            % globals(),
+Object data file(s).""",
         )
 
         self.add_filepath = Binary(
@@ -290,8 +286,7 @@ Object data file(s)."""
             doc="""\
 “Image\\_PathName\\_” and “Image\\_FileName\\_” columns are normally
 exported in the Image data file, but if you select *"Yes"*, they will also
-be exported with the Object data file(s)."""
-            % globals(),
+be exported with the Object data file(s).""",
         )
 
         self.nan_representation = Choice(
@@ -347,8 +342,7 @@ generate a very large number of columns of data.
 
 However, if you chose to select the specific measurements to
 export, the aggregate statistics will only be computed for the selected
-per-object measurements."""
-            % globals(),
+per-object measurements.""",
         )
 
         self.wants_aggregate_medians = Binary(
@@ -365,8 +359,7 @@ generate a very large number of columns of data.
 
 However, if you chose to select the specific measurements to
 export, the aggregate statistics will only be computed for the selected
-per-object measurements."""
-            % globals(),
+per-object measurements.""",
         )
 
         self.wants_aggregate_std = Binary(
@@ -383,8 +376,7 @@ generate a very large number of columns of data.
 
 However, if you chose to select the specific measurements to
 export, the aggregate statistics will only be computed for the selected
-per-object measurements."""
-            % globals(),
+per-object measurements.""",
         )
 
         self.wants_genepattern_file = Binary(
@@ -405,8 +397,7 @@ selection above. If per-image aggregate measurements are requested
 above, those measurements are included in the GCT file as well.
 
 .. _GenePattern: http://www.broadinstitute.org/cancer/software/genepattern/
-.. _here: http://software.broadinstitute.org/cancer/software/genepattern/file-formats-guide"""
-            % globals(),
+.. _here: http://software.broadinstitute.org/cancer/software/genepattern/file-formats-guide""",
         )
 
         self.how_to_specify_gene_name = Choice(
@@ -1000,7 +991,7 @@ desired.
         file_name = self.make_objects_file_name(
             IMAGE, workspace, image_set_number, settings_group
         )
-        if any([file_name.lower().endswith(x) for x in (".csv", "txt")]):
+        if any(file_name.lower().endswith(x) for x in (".csv", "txt")):
             file_name = file_name[:-3] + "gct"
         return file_name
 
@@ -1217,24 +1208,26 @@ desired.
 
         def ignore_feature(feature_name):
             """Return true if we should ignore a feature"""
-            if (
+            return bool(
                 is_file_name_feature(feature_name)
                 or is_path_name_feature(feature_name)
-                or feature_name.startswith("ImageNumber")
-                or feature_name.startswith("Group_Number")
-                or feature_name.startswith("Group_Index")
-                or feature_name.startswith("Description_")
-                or feature_name.startswith("ModuleError_")
-                or feature_name.startswith("TimeElapsed_")
-                or feature_name.startswith("ExecutionTime_")
-                or feature_name.startswith(C_URL)
-                or feature_name.startswith(C_MD5_DIGEST)
-                or feature_name.startswith(C_SCALING)
-                or feature_name.startswith(C_HEIGHT)
-                or feature_name.startswith(C_WIDTH)
-            ):
-                return True
-            return False
+                or feature_name.startswith(
+                    (
+                        "ImageNumber",
+                        "Group_Number",
+                        "Group_Index",
+                        "Description_",
+                        "ModuleError_",
+                        "TimeElapsed_",
+                        "ExecutionTime_",
+                        C_URL,
+                        C_MD5_DIGEST,
+                        C_SCALING,
+                        C_HEIGHT,
+                        C_WIDTH,
+                    )
+                )
+            )
 
         m = workspace.measurements
         image_features = m.get_feature_names(IMAGE)
@@ -1367,9 +1360,7 @@ desired.
             object_names[0], workspace, image_set_numbers[0], settings_group
         )
         features = [(IMAGE, IMAGE_NUMBER), (object_names[0], OBJECT_NUMBER)]
-        columns = list(
-            map((lambda c: c[:2]), workspace.pipeline.get_measurement_columns())
-        )
+        columns = [c[:2] for c in workspace.pipeline.get_measurement_columns()]
         if self.add_metadata.value:
             mdfeatures = [
                 (IMAGE, name)

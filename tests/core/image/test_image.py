@@ -9,10 +9,10 @@ class TestImage:
         cellprofiler_core.image.Image()
 
     def test_init_image(self):
-        x = cellprofiler_core.image.Image(numpy.zeros((10, 10)))
+        cellprofiler_core.image.Image(numpy.zeros((10, 10)))
 
     def test_init_image_mask(self):
-        x = cellprofiler_core.image.Image(
+        cellprofiler_core.image.Image(
             image=numpy.zeros((10, 10)), mask=numpy.ones((10, 10), dtype=bool)
         )
 
@@ -44,7 +44,6 @@ class TestImage:
                 repr(dtype)
             )
             x.set_image((one_target * oval).astype(dtype))
-            y = x.image == one_target
             assert (x.image == one_target).all(), "Failed setting %s to max" % (
                 repr(dtype)
             )

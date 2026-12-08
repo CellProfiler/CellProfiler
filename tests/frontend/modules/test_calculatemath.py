@@ -373,7 +373,7 @@ def test_img_919():
 
 def test_img_1566():
     """Regression test: different numbers of objects"""
-    r = numpy.random.RandomState(1566)
+    numpy.random.RandomState(1566)
     o0 = [
         numpy.array([1, 2, 3, 4, 5]),
         numpy.array([1, 1, 2, 2, 3]),

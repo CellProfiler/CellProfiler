@@ -515,7 +515,7 @@ require volumetric structuring elements.
             workspace.display_data.y_data_name = self.y_name.value
 
             # If declumping is None then maxima are not calculated
-            if self.display_maxima and not self.declump_method == O_NONE:
+            if self.display_maxima and self.declump_method != O_NONE:
                 # Find object boundaries and combine with seeds
                 object_outlines = skimage.segmentation.find_boundaries(
                     y_data, mode="inner"
@@ -530,7 +530,7 @@ require volumetric structuring elements.
 
     def display(self, workspace, figure):
         if self.show_window:
-            if self.display_maxima and not self.declump_method == O_NONE:
+            if self.display_maxima and self.declump_method != O_NONE:
                 subplots = (2, 2)
             else:
                 subplots = (2, 1)
@@ -553,7 +553,7 @@ require volumetric structuring elements.
                 sharexy=ax,
                 colormap=cmap,
             )
-            if self.display_maxima and not self.declump_method == O_NONE:
+            if self.display_maxima and self.declump_method != O_NONE:
                 figure.subplot_imshow_labels(
                     0,
                     1,

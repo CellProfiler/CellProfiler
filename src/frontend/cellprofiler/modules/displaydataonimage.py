@@ -58,9 +58,7 @@ CMS_USE_MEASUREMENT_RANGE = "Use this image's measurement range"
 CMS_MANUAL = "Manual"
 
 # Load fonts available to matplotlob in alphabetical order
-font_list = sorted(
-    set([font.name for font in matplotlib.font_manager.fontManager.ttflist])
-)
+font_list = sorted({font.name for font in matplotlib.font_manager.fontManager.ttflist})
 
 
 class DisplayDataOnImage(Module):
@@ -436,7 +434,7 @@ color map.
 
         self.display_on_figure(workspace, axes, imshow_fn)
 
-        canvas = matplotlib.backends.backend_agg.FigureCanvasAgg(fig)
+        matplotlib.backends.backend_agg.FigureCanvasAgg(fig)
         if self.saved_image_contents == E_AXES:
             fig.set_frameon(False)
             if not self.use_color_map():
@@ -472,7 +470,7 @@ color map.
         pathname_feature = "_".join((C_PATH_NAME, image_name))
         filename_feature = "_".join((C_FILE_NAME, image_name))
         if not all(
-            [m.has_feature("Image", f) for f in (pathname_feature, filename_feature)]
+            m.has_feature("Image", f) for f in (pathname_feature, filename_feature)
         ):
             with wx.FileDialog(
                 None,
@@ -575,7 +573,7 @@ color map.
                 image_name,
                 text_color,
                 display_image,
-                dpi,
+                _dpi,
                 saved_image_contents,
             ) = setting_values
             setting_values = [

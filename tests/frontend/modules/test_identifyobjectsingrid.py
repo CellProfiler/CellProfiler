@@ -108,23 +108,18 @@ def test_forced_location():
     assert len(columns) == 4
     count_feature = "Count_%s" % OUTPUT_OBJECTS_NAME
     assert all(
-        [
-            column[0]
-            == ("Image" if column[1] == count_feature else OUTPUT_OBJECTS_NAME)
-            for column in columns
-        ]
+        column[0] == ("Image" if column[1] == count_feature else OUTPUT_OBJECTS_NAME)
+        for column in columns
     )
     assert all(
-        [
-            column[1]
-            in (
-                "Location_Center_X",
-                "Location_Center_Y",
-                count_feature,
-                "Number_Object_Number",
-            )
-            for column in columns
-        ]
+        column[1]
+        in (
+            "Location_Center_X",
+            "Location_Center_Y",
+            count_feature,
+            "Number_Object_Number",
+        )
+        for column in columns
     )
     #
     # Check the measurements

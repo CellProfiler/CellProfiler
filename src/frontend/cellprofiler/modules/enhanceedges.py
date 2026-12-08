@@ -155,8 +155,7 @@ Select the direction of the edges you aim to identify in the image
 Select *Yes* to automatically calculate the Gaussian's sigma.
 
 Select *No* to manually enter the value.
-"""
-            % globals(),
+""",
         )
 
         self.sigma = Float(

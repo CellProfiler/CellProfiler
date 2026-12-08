@@ -225,8 +225,7 @@ def _display_error_dialog(
                 pdb.post_mortem(tb)
                 # This level of interest seems to indicate the user might
                 # want to debug this error if it occurs again.
-                if (filename, line_number) in previously_seen_error_locations:
-                    previously_seen_error_locations.remove((filename, line_number))
+                previously_seen_error_locations.discard((filename, line_number))
 
         else:
             pdb_button = wx.Button(dialog, -1, "Debug remotely...")
@@ -239,8 +238,7 @@ def _display_error_dialog(
                     pdb_button.Enable(False)
                 # This level of interest seems to indicate the user might
                 # want to debug this error if it occurs again.
-                if (filename, line_number) in previously_seen_error_locations:
-                    previously_seen_error_locations.remove((filename, line_number))
+                previously_seen_error_locations.discard((filename, line_number))
 
         dialog.Bind(wx.EVT_BUTTON, handle_pdb, pdb_button)
     dont_show_exception_checkbox = wx.CheckBox(
@@ -342,7 +340,7 @@ def on_report(event, dialog, traceback_text, pipeline):
 
     try:
         conn = urlopen(req)
-        response = conn.read()
+        conn.read()
         wx.MessageBox(
             "Report successfully sent to CellProfiler.org. Thank you.", parent=dialog
         )

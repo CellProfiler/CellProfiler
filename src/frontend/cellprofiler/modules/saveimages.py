@@ -519,9 +519,11 @@ to unexpected behavior like saving in the original input file directory. For saf
     def visible_settings(self):
         """Return only the settings that should be shown"""
         result = [self.save_image_or_figure, self.image_name, self.file_name_method]
+        if self.file_name_method == FN_FROM_IMAGE or self.pathname.dir_choice == PC_WITH_IMAGE:
+            result.append(self.file_image_name)
 
         if self.file_name_method == FN_FROM_IMAGE:
-            result += [self.file_image_name, self.wants_file_name_suffix]
+            result.append(self.wants_file_name_suffix)
             if self.wants_file_name_suffix:
                 result.append(self.file_name_suffix)
         elif self.file_name_method == FN_SEQUENTIAL:
@@ -1036,6 +1038,17 @@ to unexpected behavior like saving in the original input file directory. For saf
                         % self.image_name.value,
                         self.when_to_save,
                     )
+
+        if self.pathname.dir_choice == PC_WITH_IMAGE:
+            image = self.file_image_name.value
+            path_feature = f"{C_PATH_NAME}_{image}"
+            columns = pipeline.get_measurement_columns(self)
+            if not any(column[:2] == ("Image", path_feature) for column in columns):
+                raise ValidationError(
+                    f"Image {image} does not provide a source folder. "
+                    "Select an imported image as the file prefix source or choose a different output folder.",
+                    self.pathname,
+                )
 
         # XXX - should check that if file_name_method is
         # FN_FROM_IMAGE, that the named image actually has the

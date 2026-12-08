@@ -133,7 +133,7 @@ class TestAnalysis(unittest.TestCase):
                         except Exception as e:
                             traceback.print_exc()
                             self.response_queue.put((e, None))
-            except:
+            except Exception:
                 LOGGER.warning(
                     "FakeWorker::run - thread caught exception", exc_info=True
                 )
@@ -185,7 +185,7 @@ class TestAnalysis(unittest.TestCase):
                     if socks.get(self.recv_notify_socket, None) == zmq.POLLIN:
                         self.recv_notify_socket.recv()
                         if not self.keep_going:
-                            raise Exception("Cancelled")
+                            raise RuntimeError("Cancelled")
                     if socks.get(self.work_socket, None) == zmq.POLLIN:
                         LOGGER.debug("    Received response for %s" % str(type(req)))
                         return cellprofiler_core.utilities.zmq.communicable.Communicable.recv(
@@ -224,11 +224,11 @@ class TestAnalysis(unittest.TestCase):
                     if socks.get(self.recv_notify_socket, None) == zmq.POLLIN:
                         self.recv_notify_socket.recv()
                         if not self.keep_going:
-                            raise Exception("Cancelled")
+                            raise RuntimeError("Cancelled")
                     if socks.get(self.keepalive_socket, None) == zmq.POLLIN:
                         beat = self.keepalive_socket.recv()
                         return beat
-            except:
+            except Exception:
                 LOGGER.info("Failed to listen")
             finally:
                 self.poller.unregister(self.keepalive_socket)

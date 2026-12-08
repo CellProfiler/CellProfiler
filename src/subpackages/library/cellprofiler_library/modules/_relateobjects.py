@@ -58,7 +58,7 @@ def relate_objects(
         Field(
             description="List of parents and step-parent names for which to calculate distances"
         ),
-    ] = [],
+    ] = [],  # noqa: B006
     find_centroid: Annotated[
         bool,
         Field(

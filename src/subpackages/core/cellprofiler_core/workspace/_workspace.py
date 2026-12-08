@@ -539,7 +539,7 @@ class Workspace:
             try:
                 result = self.pipeline.prepare_run(self, stop_module)
                 return result
-            except:
+            except Exception:
                 LOGGER.error("Failed during prepare_run", exc_info=1)
                 return False
             finally:
@@ -564,7 +564,7 @@ class Workspace:
         for callback in self.__notification_callbacks:
             try:
                 callback(event)
-            except:
+            except Exception:
                 LOGGER.error("Notification callback threw an exception", exc_info=1)
 
     def __on_file_list_changed(self):

@@ -910,7 +910,6 @@ def write_figures(
     if log_transform:
         dose_data = numpy.log(dose_data)
     for i, (object_name, feature_name) in enumerate(feature_set):
-        data[:, i]
         fcoeffs = ec50_coeffs[i, :]
         filename = "%s%s_%s.pdf" % (prefix, object_name, feature_name)
         pathname = os.path.join(directory, filename)

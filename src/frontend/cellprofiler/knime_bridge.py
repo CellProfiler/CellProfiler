@@ -304,9 +304,7 @@ class KnimeBridgeServer(threading.Thread):
                         sf.append((feature, 0))
                     else:
                         s = data[0]
-                        if isinstance(s, str):
-                            s = s
-                        else:
+                        if not isinstance(s, str):
                             s = str(s)
                         string_data.append(numpy.frombuffer(s, numpy.uint8))
         data = numpy.hstack(
@@ -397,7 +395,7 @@ class KnimeBridgeServer(threading.Thread):
         for module in other_modules:
             module.prepare_group(
                 workspace,
-                {"image_number": i for i in image_numbers},
+                {"image_number": i for i in image_numbers},  # noqa: B035
                 image_numbers,
             )
 
@@ -437,7 +435,7 @@ class KnimeBridgeServer(threading.Thread):
             if workspace.disposition == DISPOSITION_CANCEL:
                 break
         for module in other_modules:
-            module.post_group(workspace, {"image_number": i for i in image_numbers})
+            module.post_group(workspace, {"image_number": i for i in image_numbers})  # noqa: B035
         LOGGER.info("Finished group")
 
         type_names, feature_dict = self.find_measurements(other_modules, pipeline)
@@ -567,9 +565,7 @@ class KnimeBridgeServer(threading.Thread):
         return pipeline, m, object_set
 
     def raise_pipeline_exception(self, session_id, message):
-        if isinstance(message, str):
-            message = message
-        else:
+        if not isinstance(message, str):
             message = str(message)
         self.socket.send_multipart(
             [
@@ -581,9 +577,7 @@ class KnimeBridgeServer(threading.Thread):
         )
 
     def raise_cellprofiler_exception(self, session_id, message):
-        if isinstance(message, str):
-            message = message
-        else:
+        if not isinstance(message, str):
             message = str(message)
         self.socket.send_multipart(
             [
@@ -662,8 +656,8 @@ class KnimeBridgeServer(threading.Thread):
                     ofeatures = features[objects]
                 if name not in ofeatures:
                     ofeatures[name] = type_idx
-        for key in features:
-            features[key][IMAGE_NUMBER] = 0
+        for ofeatures in features.values():
+            ofeatures[IMAGE_NUMBER] = 0
         features_out = {k: list(v.items()) for k, v in list(features.items())}
         return jtypes, features_out
 

@@ -102,7 +102,7 @@ class PathListCtrl(wx.TreeCtrl):
             self.drop_files_and_folders_text_extent = self.GetFullTextExtent(
                 DROP_FILES_AND_FOLDERS_HERE
             )[:2]
-        except:
+        except Exception:
             LOGGER.warning(
                 'Failed to get text extend for "%s" message'
                 % DROP_FILES_AND_FOLDERS_HERE,
@@ -116,7 +116,7 @@ class PathListCtrl(wx.TreeCtrl):
             _, self.details_height = self.GetFullTextExtent(
                 DROP_FILES_AND_FOLDERS_HERE
             )[:2]
-        except:
+        except Exception:
             LOGGER.warning(
                 "Failed to get text extend for plane details font",
                 exc_info=True,
@@ -461,9 +461,11 @@ class PathListCtrl(wx.TreeCtrl):
         for item, idx in fn_iter():
             if idx is None:
                 continue
-            if flags & PathListCtrl.FLAG_ENABLED_ONLY:
-                if item.url in self.disabled_urls:
-                    continue
+            if (
+                flags & PathListCtrl.FLAG_ENABLED_ONLY
+                and item.url in self.disabled_urls
+            ):
+                continue
             paths.append(item.url)
         return paths
 

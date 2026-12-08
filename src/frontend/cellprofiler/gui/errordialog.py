@@ -61,7 +61,7 @@ def display_error_dialog(*args, **kwargs):
     except Exception:
         # raising exceptions in our exception handler is bad.
         try:
-            LOGGER.error("Exception in display_error_dialog()!", exc_info=True)
+            LOGGER.exception("Exception in display_error_dialog()!")
         except Exception:
             sys.stderr.write(
                 "Exception logging exception in display_error_dialog().  Everything probably broken.\n"
@@ -331,7 +331,7 @@ def on_report(event, dialog, traceback_text, pipeline):
         fd.seek(0)
         pipeline_text = fd.read()
         params["pipeline"] = pipeline_text
-    except:
+    except Exception:
         pass
     headers = {"Accept": "text/plain"}
     data = urllib.parse.urlencode(params)

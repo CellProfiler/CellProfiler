@@ -202,7 +202,7 @@ class BioformatsReader(Reader):
             if max_sample_value is not None:
                 try:
                     scale = scyjava.to_python(max_sample_value)
-                except:
+                except Exception:
                     LOGGER.warning(
                         "WARNING: failed to get MaxSampleValue for image. Intensities may be improperly scaled."
                     )

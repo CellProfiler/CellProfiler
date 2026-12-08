@@ -1,1 +1,1 @@
-from ._preferences_view import PreferencesView
+from ._preferences_view import PreferencesView as PreferencesView

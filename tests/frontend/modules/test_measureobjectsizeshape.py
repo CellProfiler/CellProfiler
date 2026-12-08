@@ -391,7 +391,8 @@ def test_overlapping():
 
         def callback(caller, event):
             assert not isinstance(event, cellprofiler_core.pipeline.event.RunException)
-            pipeline.add_listener(callback)
+
+        pipeline.add_listener(callback)
 
         workspace = cellprofiler_core.workspace.Workspace(
             pipeline,

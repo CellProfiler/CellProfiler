@@ -173,7 +173,7 @@ class AddModuleFrame(wx.Frame):
                         self.__module_dict[category] = {}
                     self.__module_dict[category][display_name] = loader
             except Exception:
-                LOGGER.error("Unable to instantiate module %s.\n\n", mn, exc_info=True)
+                LOGGER.exception("Unable to instantiate module %s.\n\n", mn)
 
     def __set_categories(self):
         self.__module_categories_list_box.AppendItems(self.__module_files)

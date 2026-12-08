@@ -1,2 +1,2 @@
-from ._integer import Integer
-from ._odd_integer import OddInteger
+from ._integer import Integer as Integer
+from ._odd_integer import OddInteger as OddInteger

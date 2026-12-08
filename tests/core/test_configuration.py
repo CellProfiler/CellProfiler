@@ -84,5 +84,6 @@ def run_pytest(tmp_path, test_path, script):
         capture_output=True,
         text=True,
         timeout=60,
+        check=False,
     )
     assert result.returncode == 0, result.stdout + result.stderr

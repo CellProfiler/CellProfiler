@@ -332,7 +332,6 @@ def _handle_gcs_url(netloc, ext, urlpath):
 
 
 def download_to_temp_file(url):
-    global CP_TEMP_DIR
     parsed = urlparse(url)
     scheme = parsed.scheme
     netloc = parsed.netloc

@@ -1,5 +1,5 @@
-from ._do_something import DoSomething
-from ._image_set_display import ImageSetDisplay
-from ._path_list_extract_button import PathListExtractButton
-from ._path_list_refresh_button import PathListRefreshButton
-from ._remove_setting_button import RemoveSettingButton
+from ._do_something import DoSomething as DoSomething
+from ._image_set_display import ImageSetDisplay as ImageSetDisplay
+from ._path_list_extract_button import PathListExtractButton as PathListExtractButton
+from ._path_list_refresh_button import PathListRefreshButton as PathListRefreshButton
+from ._remove_setting_button import RemoveSettingButton as RemoveSettingButton

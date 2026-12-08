@@ -86,7 +86,7 @@ isscalar = cast(Callable[[ImageAny | None], bool], _isscalar)
 
 T = TypeVar("T", bound=ImageAny)
 MorphImageT = TypeVar(
-    "Union[ImageGrayscale, ImageGrayscaleMask]",
+    "MorphImageT",
     bound=ImageGrayscale | ImageGrayscaleMask,
 )
 
@@ -205,7 +205,9 @@ def stretched_rgb_from_components(
     return color_image
 
 
-def morphology_closing(image, structuring_element=skimage.morphology.disk(1)):
+def morphology_closing(image, structuring_element=None):
+    if structuring_element is None:
+        structuring_element = skimage.morphology.disk(1)
     if structuring_element.ndim == 3 and image.ndim == 2:
         raise ValueError("Cannot apply a 3D structuring element to a 2D image")
     # Check if a 2D structuring element will be applied to a 3D image planewise
@@ -219,7 +221,9 @@ def morphology_closing(image, structuring_element=skimage.morphology.disk(1)):
         return skimage.morphology.closing(image, structuring_element)
 
 
-def morphology_opening(image, structuring_element=skimage.morphology.disk(1)):
+def morphology_opening(image, structuring_element=None):
+    if structuring_element is None:
+        structuring_element = skimage.morphology.disk(1)
     if structuring_element.ndim == 3 and image.ndim == 2:
         raise ValueError("Cannot apply a 3D structuring element to a 2D image")
     # Check if a 2D structuring element will be applied to a 3D image planewise
@@ -2074,13 +2078,15 @@ def imagemath_apply_unary_operation(
 def gray_to_rgb(
     pixel_data_arr: list[Image2DGrayscale | None],
     adjustment_factor_array: list[float],
-    intensities: list[tuple[float, ...]] = [
-        (1.0, 0.0, 0.0),
-        (0.0, 1.0, 0.0),
-        (0.0, 0.0, 1.0),
-    ],
+    intensities: list[tuple[float, ...]] | None = None,
     wants_rescale: bool = True,
 ) -> Image2DColor:
+    if intensities is None:
+        intensities = [
+            (1.0, 0.0, 0.0),
+            (0.0, 1.0, 0.0),
+            (0.0, 0.0, 1.0),
+        ]
     assert len(pixel_data_arr) == len(adjustment_factor_array), (
         f"pixel_data_arr and adjustment_factor_array must be the same length. pixel_data_arr has {len(pixel_data_arr)} elements, adjustment_factor_array has {len(adjustment_factor_array)} elements."
     )
@@ -3288,7 +3294,6 @@ def smooth_with_splines(
             "spline_rescale must be provided for spline smoothing"
         )
         mode = spline_bg_mode
-        spline_points = spline_points
         threshold = spline_threshold
         convergence = spline_convergence
         iterations = spline_maximum_iterations

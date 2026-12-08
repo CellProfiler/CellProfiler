@@ -234,12 +234,12 @@ subsequent modules.""",
                         to_segment[x_mask] = False
             seeds[disputed] = 0
             if is_2d:
-                distances, (i, j) = scipy.ndimage.distance_transform_edt(
+                _distances, (i, j) = scipy.ndimage.distance_transform_edt(
                     seeds == 0, return_indices=True
                 )
                 output[to_segment] = seeds[i[to_segment], j[to_segment]]
             else:
-                distances, (i, j, v) = scipy.ndimage.distance_transform_edt(
+                _distances, (i, j, v) = scipy.ndimage.distance_transform_edt(
                     seeds == 0, return_indices=True
                 )
                 output[to_segment] = seeds[i[to_segment], j[to_segment], v[to_segment]]
@@ -247,7 +247,7 @@ subsequent modules.""",
         elif method == "Merge":
             to_segment = numpy.logical_or(labels_x > 0, labels_y > 0)
             if is_2d:
-                distances, (i, j) = scipy.ndimage.distance_transform_edt(
+                _distances, (i, j) = scipy.ndimage.distance_transform_edt(
                     labels_x == 0, return_indices=True
                 )
                 output[to_segment] = labels_x[i[to_segment], j[to_segment]]

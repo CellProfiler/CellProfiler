@@ -167,7 +167,7 @@ def merge_objects(labels_x, labels_y, dimensions):
     labels_y[mask] = 0
     to_segment = numpy.logical_or(labels_x > 0, labels_y > 0)
     if dimensions == 2:
-        distances, (i, j) = scipy.ndimage.distance_transform_edt(
+        _distances, (i, j) = scipy.ndimage.distance_transform_edt(
             labels_x == 0, return_indices=True
         )
         output[to_segment] = labels_x[i[to_segment], j[to_segment]]
@@ -256,7 +256,7 @@ def segment_objects(labels_x, labels_y, dimensions):
                 to_segment[x_mask] = False
     seeds[disputed] = 0
     if dimensions == 2:
-        distances, (i, j) = scipy.ndimage.distance_transform_edt(
+        _distances, (i, j) = scipy.ndimage.distance_transform_edt(
             seeds == 0, return_indices=True
         )
         output[to_segment] = seeds[i[to_segment], j[to_segment]]

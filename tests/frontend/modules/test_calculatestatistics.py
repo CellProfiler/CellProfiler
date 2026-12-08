@@ -383,7 +383,7 @@ def test_load_v2():
 #         os.rmdir(temp_dir)
 
 
-def make_workspace(mdict, controls_measurement, dose_measurements=[]):
+def make_workspace(mdict, controls_measurement, dose_measurements=None):
     """Make a workspace and module for running CalculateStatistics
 
     mdict - a two-level dictionary that mimics the measurements structure
@@ -392,6 +392,8 @@ def make_workspace(mdict, controls_measurement, dose_measurements=[]):
             for the measurement M1 with values for 3 image sets
     controls_measurement - the name of the controls measurement
     """
+    if dose_measurements is None:
+        dose_measurements = []
     module = cellprofiler.modules.calculatestatistics.CalculateStatistics()
     module.set_module_num(1)
     module.grouping_values.value = controls_measurement

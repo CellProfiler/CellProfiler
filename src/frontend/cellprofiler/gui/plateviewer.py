@@ -172,7 +172,7 @@ class PlateViewer:
         self.splitter = wx.SplitterWindow(self.frame)
         try:
             self.splitter.Bind(wx.EVT_SPLITTER_DOUBLECLICKED, self.on_splitter_dclick)
-        except:
+        except Exception:
             pass
         self.frame.Sizer.Add(self.splitter, 1, wx.EXPAND)
         self.sr_panel = wx.Panel(self.splitter)
@@ -336,7 +336,7 @@ class PlateViewer:
                 self.plate_data = self.data.get_plate(None)
             else:
                 self.plate_data = None
-        except:
+        except Exception:
             # Metadata was invalid.
             wx.MessageBox(
                 "Failed to open plate viewer.\n"
@@ -547,7 +547,7 @@ class PlateViewer:
                             if self.image_dict_generation > generation:
                                 return
                             sd[channel] = img
-                    except:
+                    except Exception:
                         traceback.print_exc()
             wx.CallAfter(self.update_figure)
             # not sure if necessary - NG

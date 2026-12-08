@@ -171,11 +171,11 @@ def get_loaddata_type(x):
         if iv < numpy.iinfo(numpy.int32).min:
             return COLTYPE_VARCHAR
         return COLTYPE_INTEGER
-    except:
+    except Exception:
         try:
             float(x)
             return COLTYPE_FLOAT
-        except:
+        except Exception:
             return COLTYPE_VARCHAR
 
 

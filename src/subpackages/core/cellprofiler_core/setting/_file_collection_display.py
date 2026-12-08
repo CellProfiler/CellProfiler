@@ -131,7 +131,7 @@ class FileCollectionDisplay(Setting):
             properties = json.loads(value)
             if isinstance(properties, dict):
                 self.properties.update(properties)
-        except:
+        except Exception:
             pass
 
     SHOW_FILTERED = "ShowFiltered"

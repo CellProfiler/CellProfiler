@@ -413,7 +413,7 @@ class ParameterSampleFrame(wx.Frame):
         size = 1
         try:
             size = len(setting.get_value())
-        except:
+        except Exception:
             pass
         return size
 
@@ -497,7 +497,7 @@ class ParameterSampleFrame(wx.Frame):
                 style=wx.ICON_ERROR | wx.OK,
             )
             dialog.ShowModal()
-            raise Exception(message)
+            raise ValueError(message)
 
     def generate_parameter_samples(self):
         """Compute samples values for the selected parameters.

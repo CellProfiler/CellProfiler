@@ -46,8 +46,6 @@ from cellprofiler_library.opts.measurecolocalization import CostesMethod
 from cellprofiler_library.opts.measurement import FF_PARENT
 from cellprofiler_library.opts.measureobjectneighbors import (
     DistanceMethod as NeighborsDistanceMethod,
-)
-from cellprofiler_library.opts.measureobjectneighbors import (
     MeasurementScale as NeighborsMeasurementScale,
 )
 from cellprofiler_library.opts.measureobjectoverlap import (
@@ -1332,7 +1330,7 @@ def get_scale_for_costes_threshold(
 def bisection_costes(
     im1_costes_pixels: NDArray[Pixel],
     im2_costes_pixels: NDArray[Pixel],
-    scale_max: numpy.float64 = numpy.float64(255),
+    scale_max: numpy.float64 = numpy.float64(255),  # noqa: B008
 ) -> tuple[numpy.float64, numpy.float64]:
     """
     Finds the Costes Automatic Threshold for colocalization using a bisection algorithm.
@@ -1407,7 +1405,7 @@ def bisection_costes(
 def linear_costes(
     im1_costes_pixels: NDArray[Pixel],
     im2_costes_pixels: NDArray[Pixel],
-    scale_max: numpy.float64 = numpy.float64(255),
+    scale_max: numpy.float64 = numpy.float64(255),  # noqa: B008
     costes_method: CostesMethod = CostesMethod.FAST,
 ) -> tuple[numpy.float64, numpy.float64]:
     """
@@ -1700,8 +1698,10 @@ def measure_label_surface_area(
 
 
 def measure_image_intensities(
-    pixels: NDArray[numpy.float32], percentiles: list[int] = []
+    pixels: NDArray[numpy.float32], percentiles: list[int] | None = None
 ) -> tuple[list[float], dict[int, float]]:
+    if percentiles is None:
+        percentiles = []
     pixel_count = numpy.prod(pixels.shape)
     percentile_measures = {}
     if pixel_count == 0:
@@ -2647,7 +2647,7 @@ def get_power_spectrum_measurement_values(
 
 
 def calculate_threshold_for_threshold_group(
-    image_pixel_data: ImageGrayscale = numpy.ones((100, 100)),
+    image_pixel_data: ImageGrayscale | None = None,
     mask: ImageGrayscaleMask | None = None,
     algorithm: str = centriole.threshold.TM_OTSU,
     object_fraction: float = 0.1,
@@ -2655,6 +2655,8 @@ def calculate_threshold_for_threshold_group(
     use_weighted_variance: bool = True,
     assign_middle_to_foreground: bool = True,
 ) -> float:
+    if image_pixel_data is None:
+        image_pixel_data = numpy.ones((100, 100))
     if mask is not None:
         _, global_threshold = centriole.threshold.get_threshold(
             algorithm,
@@ -3016,7 +3018,6 @@ def make_objskeleton_graph(
     # First, break the skeleton by removing the branchpoints, endpoints
     # and trunks
     #
-    skeleton & (~points_of_interest)
     #
     # Label the broken skeleton: this labels each edge differently
     #
@@ -3200,7 +3201,6 @@ def get_distance_and_labels(
         if neighbors_are_objects:
             neighbor_labels = labels.copy()
     elif distance_method == NeighborsDistanceMethod.WITHIN:
-        distance = distance
         scale = str(distance)
     elif distance_method == NeighborsDistanceMethod.ADJACENT:
         distance = 1
@@ -4384,7 +4384,6 @@ def compute_minimum_distances(
     # It's possible a parent has no perimeter pixels? (single pixel object?)
     # find_boundaries should handle it.
 
-    parents_of_masked < len(counts)
     # Further filter if needed, but assuming parents_of aligns with parent_labels
 
     # For the children, get the index and count of the parent's perimeter points

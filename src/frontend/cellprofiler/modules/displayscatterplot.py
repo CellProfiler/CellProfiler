@@ -221,7 +221,6 @@ executed.
                         if (x is not None) and (y is not None)
                     ]
                 ).transpose()
-                "%s" % self.title.value
             else:
                 xvals = m.get_current_measurement(
                     self.get_x_object(), self.x_axis.value

@@ -873,7 +873,7 @@ class TestObjects:
         y.segmented = numpy.load(stream)
         labels_children_per_parent, labels_parents_of_children = x.relate_children(y)
         # force generation of ijv
-        x.ijv, y.ijv
+        _ = x.ijv, y.ijv
         ijv_children_per_parent, ijv_parents_of_children = x.relate_children(y)
         numpy.testing.assert_array_equal(
             labels_children_per_parent, ijv_children_per_parent

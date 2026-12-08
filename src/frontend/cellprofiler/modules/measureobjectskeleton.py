@@ -341,7 +341,7 @@ The file has the following columns:
             skeleton = skeleton & skeleton_image.mask
         try:
             labels = skeleton_image.crop_image_similarly(labels)
-        except:
+        except Exception:
             labels, m1 = size_similarly(skeleton, labels)
             labels[~m1] = 0
         max_hole_size = self.maximum_hole_size.value
@@ -453,7 +453,6 @@ The file has the following columns:
             vertex_graph = workspace.display_data.vertex_graph
             i = vertex_graph["i"]
             j = vertex_graph["j"]
-            vertex_graph["kind"]
             brightness = edge_graph["total_intensity"] / edge_graph["length"]
             brightness = (brightness - numpy.min(brightness)) / (
                 numpy.max(brightness) - numpy.min(brightness) + 0.000001

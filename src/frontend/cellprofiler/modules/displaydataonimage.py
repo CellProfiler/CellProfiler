@@ -549,7 +549,7 @@ color map.
                 else:
                     try:
                         svalue = "%.*f" % (self.decimals.value, value)
-                    except:
+                    except Exception:
                         svalue = str(value)
                 text = matplotlib.text.Text(
                     x=x,

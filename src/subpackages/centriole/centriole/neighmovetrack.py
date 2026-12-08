@@ -357,8 +357,6 @@ class NeighbourMovementTracking:
 
         @return: cost matrix (n+m)x(n+m) extended by cost of matching cells with emptiness
         """
-        global invalid_match
-
         size_sum = len(detections_1) + len(detections_2)
 
         # Cost matrix extended by matching cells with nothing

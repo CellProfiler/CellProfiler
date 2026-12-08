@@ -18,7 +18,7 @@ class Coordinates(Setting):
             if len(value) == 2:
                 super().set_value("%d,%d" % (value[0], value[1]))
                 return
-        except:
+        except Exception:
             pass
         super().set_value(value)
 

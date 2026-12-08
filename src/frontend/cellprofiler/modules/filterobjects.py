@@ -92,15 +92,15 @@ Measurements made by this module
    coordinates of the center of mass of the filtered (remaining) objects.
 """
 
+import functools
 import logging
+import operator
 import os
 
 import cellprofiler_core.object
 import numpy
 
 from cellprofiler.utilities.rules import Rule, Rules, scores_from_measurements
-import functools
-import operator
 
 LOGGER = logging.getLogger(__name__)
 
@@ -382,7 +382,7 @@ could have unexpected parent-child relations.""",
             rules = self.get_rules()
             nclasses = len(rules.rules[0].weights[0])
             return [str(i) for i in range(1, nclasses + 1)]
-        except:
+        except Exception:
             return [str(i) for i in range(1, 3)]
 
     def add_measurement(self, can_delete=True):
@@ -561,7 +561,7 @@ value will be retained.""".format(FI_LIMITS=FilterMethod.LIMITS.value, YES="Yes"
             )
             try:
                 self.rules_class.test_valid(None)
-            except:
+            except Exception:
                 pass
 
         elif self.mode == FilterMode.MEASUREMENTS.value:
@@ -655,7 +655,7 @@ value will be retained.""".format(FI_LIMITS=FilterMethod.LIMITS.value, YES="Yes"
                     "Failed to load classifier file %s" % self.rules_file_name.value,
                     self.rules_file_name,
                 )
-            except:
+            except Exception:
                 raise ValidationError(
                     "Unable to load %s as a classifier file"
                     % self.rules_file_name.value,

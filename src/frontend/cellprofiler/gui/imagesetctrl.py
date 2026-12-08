@@ -867,19 +867,15 @@ class ImageSetCtrl(wx.grid.Grid, GridWithLabelRenderersMixin):
             col_idx, _column = channel_name_dict[channel_name]
             for row_idx in range(self.GetNumberRows()):
                 url = self.table.get_url(row_idx, col_idx)
-                if url is not None:
-                    url = url
-                    if fn_filter(url):
-                        self.SelectBlock(row_idx, col_idx, row_idx, col_idx, True)
+                if url is not None and fn_filter(url):
+                    self.SelectBlock(row_idx, col_idx, row_idx, col_idx, True)
 
         def on_deselect(channel_name, fn_filter):
             col_idx, _column = channel_name_dict[channel_name]
             for row_idx in range(self.GetNumberRows()):
                 url = self.table.get_url(row_idx, col_idx)
-                if url is not None:
-                    url = url
-                    if fn_filter(url):
-                        self.DeselectCell(row_idx, col_idx)
+                if url is not None and fn_filter(url):
+                    self.DeselectCell(row_idx, col_idx)
 
         function_list = (
             (

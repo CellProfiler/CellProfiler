@@ -296,7 +296,7 @@ def make_classifier(
     yield
     try:
         os.remove(filename)
-    except:
+    except Exception:
         pass
 
 

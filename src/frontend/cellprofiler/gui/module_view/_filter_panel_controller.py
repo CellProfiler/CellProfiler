@@ -135,7 +135,7 @@ class FilterPanelController:
             for key, value in list(self.hide_show_dict.items()):
                 self.panel.FindWindowByName(key).Show(value)
             self.panel.Layout()
-        except:
+        except Exception:
             LOGGER.exception("Threw exception while updating filter")
         finally:
             self.inside_update = False
@@ -358,7 +358,7 @@ class FilterPanelController:
                     else sequence[-1].subpredicates[0]
                 )
             sequence[index] = event.GetString()
-        except:
+        except Exception:
             structure = self.v.default()
 
         new_text = self.v.build_string(structure)

@@ -38,7 +38,7 @@ def filter_objects(
         Field(
             description="Additional objects to relabel to match the filtered object, as (labels, parent_objects, keep_unassociated_objects) tuples"
         ),
-    ] = [],
+    ] = [],  # noqa: B006
     # mode == Measurements
     filter_choice: Annotated[
         FilterMethod | None,

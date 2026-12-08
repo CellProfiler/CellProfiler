@@ -377,8 +377,7 @@ class MeasureGranularity(Module):
             except ValueError:
                 return []
             if self.granular_spectrum_length.value >= length:
-                for image_name in self.images_list.value:
-                    result.append(image_name)
+                result.extend(self.images_list.value)
         return result
 
     def granularity_feature(self, length, image_name):

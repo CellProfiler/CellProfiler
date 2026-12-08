@@ -802,12 +802,15 @@ segmentation.""",
         if self.method != SecondaryObjectMethod.DISTANCE_N.value:
             categories += self.threshold.get_categories(pipeline, object_name)
 
-        if self.wants_discard_edge and self.wants_discard_primary:
-            if object_name == self.new_primary_objects_name.value:
-                # new_primary_objects_name objects has the same categories as y_name objects
-                categories += super().get_categories(pipeline, self.y_name.value)
+        if (
+            self.wants_discard_edge
+            and self.wants_discard_primary
+            and object_name == self.new_primary_objects_name.value
+        ):
+            # new_primary_objects_name objects has the same categories as y_name objects
+            categories += super().get_categories(pipeline, self.y_name.value)
 
-                categories += [C_CHILDREN]
+            categories += [C_CHILDREN]
 
         return categories
 

@@ -6,7 +6,9 @@ interface for measurements, backed by an HDF5 file.
 
 import collections
 import functools
+import itertools
 import logging
+import operator
 import os
 import re
 import sys
@@ -21,8 +23,6 @@ from future.standard_library import install_aliases
 from h5py.h5t import string_dtype, vlen_dtype
 
 import cellprofiler_core.utilities.legacy
-import operator
-import itertools
 
 LOGGER = logging.getLogger(__name__)
 
@@ -1100,9 +1100,7 @@ class HDF5FileList:
 
         returns a two tuple of schema + path part sequence
         """
-        if isinstance(url, str):
-            url = url
-        else:
+        if not isinstance(url, str):
             url = str(url)
         import urllib.parse
 
@@ -1265,7 +1263,6 @@ class HDF5FileList:
 
     def remove_files_from_filelist(self, urls):
         self.__generation = uuid.uuid4()
-        string_dtype(encoding="utf-8")
         parent = self.get_filelist_group()
         storage_map = collections.defaultdict(list)
         for url in urls:
@@ -2143,9 +2140,7 @@ class VStringArray:
         """Return the insertion point for s, assuming the array is sorted"""
         if s is None:
             return 0
-        elif isinstance(s, str):
-            s = s
-        else:
+        elif not isinstance(s, str):
             s = str(s)
         #
         # bisection code taken from Python bisect package
@@ -2157,7 +2152,6 @@ class VStringArray:
         while lo < hi:
             mid = int((lo + hi) / 2)
             i0, i1 = self.index[mid]
-            min(slen, i1 - i0)
             for s0, s1 in zip(s, self.data[i0:i1]):
                 s0 = s0.encode("utf-8")
                 if s0 != s1:
@@ -2353,9 +2347,7 @@ class StringReferencer:
     @staticmethod
     def string_to_uint8(s):
         """Convert a utf-8 encoded string to a np.uint8 array"""
-        if isinstance(s, str):
-            s = s
-        elif not isinstance(s, str):
+        if not isinstance(s, str):
             s = str(s)
         s = s.encode("utf-8")
         result = numpy.zeros(len(s), numpy.uint8)

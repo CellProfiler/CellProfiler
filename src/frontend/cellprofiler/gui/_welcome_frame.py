@@ -171,7 +171,7 @@ class WelcomeFrame(wx.Frame):
                 )
 
             wx.CallAfter(load)
-        except:
+        except Exception:
             wx.MessageBox(
                 f"CellProfiler was unable to load {pipeline_pathname}",
                 "Error loading pipeline",

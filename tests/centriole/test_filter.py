@@ -4,7 +4,7 @@ import unittest
 import centriole.filter as F
 import numpy as np
 import pytest
-from scipy.ndimage import binary_dilation, binary_erosion, convolve
+from scipy.ndimage import binary_dilation, binary_erosion
 
 """Perform line-integration per-column of the image"""
 VERTICAL = "vertical"
@@ -1113,7 +1113,6 @@ class TestCircularHough(unittest.TestCase):
     def test_01_02_circle(self):
         i, j = np.mgrid[-15:16, -15:16]
         circle = np.abs(np.sqrt(i * i + j * j) - 6) <= 1.5
-        convolve(circle.astype(float), circle.astype(float)) / np.sum(circle)
         img = F.circular_hough(circle, 6)
         self.assertEqual(img[15, 15], 1)
         self.assertTrue(np.all(img[np.abs(np.sqrt(i * i + j * j) - 6) < 1.5] < 0.25))

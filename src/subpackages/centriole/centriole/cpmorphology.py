@@ -21,7 +21,7 @@ from .rankorder import rank_order
 
 try:
     pass
-except:
+except Exception:
     pass
 from centriole._np_compat import np_NaN, np_product, reshape_in_place
 
@@ -566,7 +566,7 @@ def strel_square(s):
     return strel_rectangle(s, s)
 
 
-def cpmaximum(image, structure=np.ones((3, 3), dtype=bool), offset=None):
+def cpmaximum(image, structure=None, offset=None):
     """Find the local maximum at each point in the image, using the given structuring element
 
     image - a 2-d array of doubles
@@ -574,6 +574,8 @@ def cpmaximum(image, structure=np.ones((3, 3), dtype=bool), offset=None):
                 local elements should be sampled
     offset - the offset to the center of the structuring element
     """
+    if structure is None:
+        structure = np.ones((3, 3), dtype=bool)
     center = np.array(structure.shape) // 2
     if offset is None:
         offset = center
@@ -1273,7 +1275,7 @@ def polygon_lines_to_mask(pt0i, pt0j, pt1i, pt1j, shape):
     ]
     result = np.zeros(shape, bool)
     discard_me = pt0i == pt1i
-    index, count, i, j = get_line_pts(
+    _index, count, i, j = get_line_pts(
         pt0i[discard_me], pt0j[discard_me], pt1i[discard_me], pt1j[discard_me]
     )
     result[i, j] = True
@@ -1562,7 +1564,6 @@ def minimum_enclosing_circle(labels, indexes=None, hull_and_point_count=None):
         # any similarly shaped array of per-label values
         # (for instance s0_idx) for each vertex being considered
         #
-        anti_indexes_per_point[keep_me_vertices]
         #
         # anti_indexes_to_consider_per_vertex gives the index into any
         # vector shaped similarly to labels_to_consider for each
@@ -1610,7 +1611,6 @@ def minimum_enclosing_circle(labels, indexes=None, hull_and_point_count=None):
         #
         min_angle = scind.minimum(angle_s0vs1, v_labels, labels_to_consider)
         min_angle = fixup_scipy_ndimage_result(min_angle)
-        min_angle[anti_indexes_to_consider_per_vertex]
         #
         # Calculate the index into V of the minimum angle per label.
         # Use "indexes" instead of labels_to_consider so we get something
@@ -1706,7 +1706,6 @@ def minimum_enclosing_circle(labels, indexes=None, hull_and_point_count=None):
             #
             v_obtuse_indexes = v_indexes[min_position[keep_me]]
             angle_vs0s1_to_consider = angle_vs0s1[min_position[keep_me]]
-            angle_vs1s0[min_position[keep_me]]
             #
             # Do the cases where S0 is larger
             #
@@ -1852,7 +1851,6 @@ def associate_by_distance(labels_a, labels_b, distance):
         # For each i,j, we have to compare the centers_a against point_counts_b[j]
         # crosses.
         #
-        point_counts_b[ij_consider[:, 1]]
         b_index = np.cumsum(point_counts_b)
         b_elems = b_index[-1]
         b_index[1:] = b_index[:-1]
@@ -2274,7 +2272,6 @@ def ellipse_from_second_moments_ijv(
     #
     # Normalize to center of object for stability
     #
-    np.max(indexes) + 1
     m = np.array([[None, 0, None], [0, None, None], [None, None, None]], object)
     if np.all(image == 1):
         image = 1
@@ -3035,7 +3032,6 @@ def grey_dilation(image, radius=None, mask=None, footprint=None):
             radius = 1
         else:
             footprint = strel_disk(radius) == 1
-            (radius * 2 + 1, radius * 2 + 1)
     else:
         radius = max(np.max(np.array(footprint.shape) // 2), 1)
     iradius = int(np.ceil(radius))
@@ -3334,7 +3330,7 @@ def index_of(pattern):
     )
 
 
-def make_table(value, pattern, care=np.ones((3, 3), bool)):
+def make_table(value, pattern, care=None):
     """Return a table suitable for table_lookup
 
     value - set all table entries matching "pattern" to "value", all others
@@ -3344,6 +3340,8 @@ def make_table(value, pattern, care=np.ones((3, 3), bool)):
               must match at that position and false if we don't care if
               the pattern matches at that position.
     """
+    if care is None:
+        care = np.ones((3, 3), bool)
 
     def fn(index, p, i, j):
         """Return true if bit position "p" in index matches pattern"""
@@ -3396,7 +3394,6 @@ def branchpoints(image, mask=None):
     0 1 0 -> 0 1 0
     0 1 0    0 ? 0
     """
-    global branchpoints_table
     if mask is None:
         masked_image = image
     else:
@@ -3443,7 +3440,6 @@ def branchings(image, mask=None):
     0 1 0 -> 4
     1 0 1
     """
-    global branchings_table
     if mask is None:
         masked_image = image
     else:
@@ -3482,7 +3478,6 @@ def bridge(image, mask=None, iterations=1):
     0 0 0 -> 0 1 0
     0 0 1    0 0 1
     """
-    global bridge_table
     if mask is None:
         masked_image = image
     else:
@@ -3512,7 +3507,6 @@ def clean(image, mask=None, iterations=1):
     Border pixels and pixels adjoining masks are removed unless one valid
     neighbor is true.
     """
-    global clean_table
     if mask is None:
         masked_image = image
     else:
@@ -3563,7 +3557,6 @@ def diag(image, mask=None, iterations=1):
     0 1 0     ? 1 ?
 
     """
-    global diag_table
     if mask is None:
         masked_image = image
     else:
@@ -3593,7 +3586,6 @@ def endpoints(image, mask=None):
     0 1 0 -> 0 1 0
     0 0 0    0 0 0
     """
-    global endpoints_table
     if mask is None:
         masked_image = image
     else:
@@ -3620,7 +3612,6 @@ def fill(image, mask=None, iterations=1):
     1 0 1 ->  1 1 1
     1 1 1     1 1 1
     """
-    global fill_table
     if mask is None:
         masked_image = image
     else:
@@ -3651,7 +3642,6 @@ def fill4(image, mask=None, iterations=1):
     1 0 1 ->  1 1 1
     x 1 x     x 1 x
     """
-    global fill4_table
     if mask is None:
         masked_image = image
     else:
@@ -3680,7 +3670,6 @@ def hbreak(image, mask=None, iterations=1):
     0 1 0 ->  0 0 0 (this case only)
     1 1 1     1 1 1
     """
-    global hbreak_table
     if mask is None:
         masked_image = image
     else:
@@ -3709,7 +3698,6 @@ def vbreak(image, mask=None, iterations=1):
     0 1 0 ->  0 0 0 (this case only)
     1 1 1     1 1 1
     """
-    global vbreak_table
     if mask is None:
         masked_image = image
     else:
@@ -3731,7 +3719,6 @@ life_table = np.array(
 
 
 def life(image, mask=None, iterations=1):
-    global life_table
     return table_lookup(image, life_table, False)
 
 
@@ -3741,7 +3728,6 @@ majority_table = np.array([np.sum(pattern_of(i)) > 4 for i in range(512)])
 
 def majority(image, mask=None, iterations=1):
     """A pixel takes the value of the majority of its neighbors"""
-    global majority_table
     if mask is None:
         masked_image = image
     else:
@@ -3773,7 +3759,6 @@ def remove(image, mask=None, iterations=1):
     1 1 1  -> 1 0 1
     ? 1 ?     ? 1 ?
     """
-    global remove_table
     if mask is None:
         masked_image = image
     else:
@@ -3821,7 +3806,6 @@ def spur(image, mask=None, iterations=1):
     0 1 0 -> 0 0 0
     0 0 1    0 0 ?
     """
-    global spur_table_1, spur_table_2
     if mask is None:
         masked_image = image
     else:
@@ -3864,7 +3848,6 @@ def thicken(image, mask=None, iterations=1):
     0 0 0 -> ? 0 ?
     0 0 1    ? ? ?
     """
-    global thicken_table
     if mask is None:
         masked_image = image
     else:
@@ -3906,7 +3889,7 @@ def thin(image, mask=None, iterations=1):
     Guo, "Parallel Thinning with Two Subiteration Algorithms",
     Communications of the ACM, Vol 32 #3 page 359.
     """
-    global thin_table, eight_connect
+    global thin_table
     if thin_table is None:
         thin_table = np.zeros((2, 512), bool)
         for i in range(512):
@@ -4154,7 +4137,6 @@ def skeletonize(image, mask=None, ordering=None):
                provides the ordering of the erosion with the lowest values
                being eroded first. The default is to use the distance transform.
     """
-    global eight_connect
     if mask is None:
         masked_image = image
     else:
@@ -4419,7 +4401,6 @@ def regional_maximum(image, mask=None, structure=None, ties_are_ok=False):
     A location cannot be a local maximum if it is touching the edge or a
     masked pixel.
     """
-    global eight_connect
     if not ties_are_ok:
         #
         # Get an an initial pass with the ties.

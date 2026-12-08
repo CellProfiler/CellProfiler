@@ -143,7 +143,6 @@ def crop_image_pair_and_object_similarly(
     #
     # im1_mask = im1_mask
     im1_pixel_count = np.prod(im1_pixel_data.shape)
-    im2_pixel_data = im2_pixel_data
     # im2_mask = im2_mask
     im2_pixel_count = np.prod(im2_pixel_data.shape)
     #
@@ -221,7 +220,7 @@ def run_image_pair_images(
     measurement_types: Annotated[
         list[MeasurementType],
         Field(description="List of measurement types to be calculated"),
-    ] = [
+    ] = [  # noqa: B006
         MeasurementType.CORRELATION,
         MeasurementType.MANDERS,
         MeasurementType.RWC,
@@ -473,7 +472,7 @@ def run_image_pair_objects(
     measurement_types: Annotated[
         list[MeasurementType],
         Field(description="List of measurement types to be calculated"),
-    ] = [
+    ] = [  # noqa: B006
         MeasurementType.CORRELATION,
         MeasurementType.MANDERS,
         MeasurementType.RWC,

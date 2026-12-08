@@ -271,7 +271,7 @@ class Boundary:
             request_socket.close()
             selfnotify_socket.close()
             LOGGER.debug("Shutting down the boundary thread")
-        except:
+        except BaseException:
             #
             # Pretty bad - a logic error or something extremely unexpected
             #              We're close to hosed here, better die an ugly death.

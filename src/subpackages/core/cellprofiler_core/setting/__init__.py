@@ -1,23 +1,23 @@
-from ._binary import Binary
-from ._binary_matrix import BinaryMatrix
-from ._color import Color
-from ._coordinates import Coordinates
-from ._data_types import DataTypes
-from ._delete_setting_event import DeleteSettingEvent
-from ._divider import Divider
-from ._do_things import DoThings
-from ._figure_subscriber import FigureSubscriber
-from ._file_collection_display import FileCollectionDisplay
-from ._hidden_count import HiddenCount
-from ._html_text import HTMLText
-from ._image_plane import ImagePlane
-from ._joiner import Joiner
-from ._measurement import Measurement
-from ._path_list_display import PathListDisplay
-from ._regexp_text import RegexpText
-from ._setting import Setting
-from ._settings_group import SettingsGroup
-from ._structuring_element import StructuringElement
-from ._table import Table
-from ._tree_choice import TreeChoice
-from ._validation_error import ValidationError
+from ._binary import Binary as Binary
+from ._binary_matrix import BinaryMatrix as BinaryMatrix
+from ._color import Color as Color
+from ._coordinates import Coordinates as Coordinates
+from ._data_types import DataTypes as DataTypes
+from ._delete_setting_event import DeleteSettingEvent as DeleteSettingEvent
+from ._divider import Divider as Divider
+from ._do_things import DoThings as DoThings
+from ._figure_subscriber import FigureSubscriber as FigureSubscriber
+from ._file_collection_display import FileCollectionDisplay as FileCollectionDisplay
+from ._hidden_count import HiddenCount as HiddenCount
+from ._html_text import HTMLText as HTMLText
+from ._image_plane import ImagePlane as ImagePlane
+from ._joiner import Joiner as Joiner
+from ._measurement import Measurement as Measurement
+from ._path_list_display import PathListDisplay as PathListDisplay
+from ._regexp_text import RegexpText as RegexpText
+from ._setting import Setting as Setting
+from ._settings_group import SettingsGroup as SettingsGroup
+from ._structuring_element import StructuringElement as StructuringElement
+from ._table import Table as Table
+from ._tree_choice import TreeChoice as TreeChoice
+from ._validation_error import ValidationError as ValidationError

@@ -11,7 +11,7 @@ def render_appose(template: str, manifest_path: Path) -> str:
         manifest = tomllib.load(stream)
     dependency = manifest.get("pypi-dependencies", {}).get("appose")
     if not isinstance(dependency, dict):
-        raise ValueError(
+        raise TypeError(
             "Appose must be declared as a pinned Git dependency in pixi.toml"
         )
     url = dependency.get("git")
@@ -33,7 +33,7 @@ def main():
     args = parser.parse_args()
     try:
         rendered = render_appose(sys.stdin.read(), args.manifest)
-    except (OSError, ValueError) as error:
+    except (OSError, TypeError, ValueError) as error:
         parser.error(str(error))
     sys.stdout.write(rendered)
 

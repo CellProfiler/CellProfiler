@@ -384,7 +384,11 @@ temporary directory and assign its path as a value to this variable.""",
             cmd += [self.stringify_metadata(tempdir)]
 
             result = subprocess.run(
-                cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True
+                cmd,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                check=False,
             )
             for image_group in self.image_groups_out:
                 if not os.path.exists(
@@ -476,7 +480,7 @@ temporary directory and assign its path as a value to this variable.""",
                         for file in files:
                             os.remove(os.path.join(tempdir, file))
                     os.removedirs(tempdir)
-                except:
+                except Exception:
                     LOGGER.error(
                         "Unable to delete temporary directory, files may be in use by another program."
                     )

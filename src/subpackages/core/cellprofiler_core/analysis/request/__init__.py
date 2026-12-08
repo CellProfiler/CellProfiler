@@ -1,14 +1,14 @@
-from ._analysis_cancel import AnalysisCancel
-from ._debug_complete import DebugComplete
-from ._debug_waiting import DebugWaiting
-from ._display import Display
-from ._display_post_group import DisplayPostGroup
-from ._display_post_run import DisplayPostRun
-from ._exception_report import ExceptionReport
-from ._initial_measurements import InitialMeasurements
-from ._interaction import Interaction
-from ._measurements_report import MeasurementsReport
-from ._omero_login import OmeroLogin
-from ._pipeline_preferences import PipelinePreferences
-from ._shared_dictionary import SharedDictionary
-from ._work import Work
+from ._analysis_cancel import AnalysisCancel as AnalysisCancel
+from ._debug_complete import DebugComplete as DebugComplete
+from ._debug_waiting import DebugWaiting as DebugWaiting
+from ._display import Display as Display
+from ._display_post_group import DisplayPostGroup as DisplayPostGroup
+from ._display_post_run import DisplayPostRun as DisplayPostRun
+from ._exception_report import ExceptionReport as ExceptionReport
+from ._initial_measurements import InitialMeasurements as InitialMeasurements
+from ._interaction import Interaction as Interaction
+from ._measurements_report import MeasurementsReport as MeasurementsReport
+from ._omero_login import OmeroLogin as OmeroLogin
+from ._pipeline_preferences import PipelinePreferences as PipelinePreferences
+from ._shared_dictionary import SharedDictionary as SharedDictionary
+from ._work import Work as Work

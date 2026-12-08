@@ -31,7 +31,7 @@ def measure_image_intensity(
     ] = None,
     percentiles: Annotated[
         list[int] | None, Field(description="Percentiles to measure")
-    ] = [],
+    ] = None,
     return_visualization_data: Annotated[
         bool, Field(description="Return data for display")
     ] = False,

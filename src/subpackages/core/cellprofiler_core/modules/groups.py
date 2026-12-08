@@ -411,7 +411,7 @@ desired behavior.
             for group in self.grouping_metadata:
                 try:
                     group.metadata_choice.test_valid(self.pipeline)
-                except:
+                except Exception:
                     is_valid = False
             if is_valid:
                 self.update_tables()
@@ -441,7 +441,7 @@ desired behavior.
         for group in self.grouping_metadata:
             try:
                 group.metadata_choice.test_valid(pipeline)
-            except:
+            except Exception:
                 is_valid = False
         if is_valid:
             if needs_prepare_run:
@@ -455,7 +455,7 @@ desired behavior.
             try:
                 if not self.workspace.refresh_image_set():
                     return
-            except:
+            except Exception:
                 return
             m = self.workspace.measurements
             assert isinstance(m, Measurements)

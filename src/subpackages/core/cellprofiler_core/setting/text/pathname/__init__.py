@@ -1,2 +1,2 @@
-from ._pathname import Pathname
-from ._url import URL
+from ._pathname import Pathname as Pathname
+from ._url import URL as URL

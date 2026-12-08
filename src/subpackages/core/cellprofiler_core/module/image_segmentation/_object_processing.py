@@ -1,3 +1,6 @@
+import functools
+import operator
+
 from cellprofiler_library.measurements.wrappers import (
     wrap_object_processing_measurements,
 )
@@ -18,8 +21,6 @@ from ...constants.measurement import (
 )
 from ...object import Objects
 from ._image_segmentation import ImageSegmentation
-import functools
-import operator
 
 
 class ObjectProcessing(ImageSegmentation):

@@ -251,7 +251,7 @@ class RegexpDialog(wx.Dialog):
         self.regexp_display.SetStyling(len(regexp_text), STYLE_ERROR)
         try:
             parse(regexp_text, state)
-        except:
+        except Exception:
             pass
         for i in range(state.position):
             self.regexp_display.StartStyling(i)
@@ -291,7 +291,7 @@ class RegexpDialog(wx.Dialog):
                 self.test_display.Text = "Regular expression does not match"
                 self.test_display.StartStyling(0)
                 self.test_display.SetStyling(len(self.test_display.Text), STYLE_ERROR)
-        except:
+        except Exception:
             self.test_display.Text = "Regular expression is not valid"
             self.test_display.StartStyling(0)
             self.test_display.SetStyling(len(self.test_display.GetText()), STYLE_ERROR)
@@ -539,12 +539,11 @@ def looking_at_repeat(s, state):
         match = re.match("{([0-9]+)(,([0-9]+))?\\}", s)
         if not match:
             raise ValueError("Incomplete or badly formatted repeat expression")
-        if match.group(3) is not None:
-            if int(match.group(1)) > int(match.group(3)):
-                raise ValueError(
-                    "Minimum # of matches in %s is greater than maximum number"
-                    % match.group()
-                )
+        if match.group(3) is not None and int(match.group(1)) > int(match.group(3)):
+            raise ValueError(
+                "Minimum # of matches in %s is greater than maximum number"
+                % match.group()
+            )
         return len(match.group())
     if len(s) > 1 and s[1] == "?":
         return 2

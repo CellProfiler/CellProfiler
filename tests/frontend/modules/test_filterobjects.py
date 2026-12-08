@@ -40,8 +40,12 @@ TEST_FTR = "my_measurement"
 MISSPELLED_FTR = "m_measurement"
 
 
-def make_workspace(object_dict={}, image_dict={}, custom_pipeline=None):
+def make_workspace(object_dict=None, image_dict=None, custom_pipeline=None):
     """Make a workspace for testing FilterByObjectMeasurement"""
+    if object_dict is None:
+        object_dict = {}
+    if image_dict is None:
+        image_dict = {}
     module = cellprofiler.modules.filterobjects.FilterByObjectMeasurement()
     if custom_pipeline:
         pipeline = custom_pipeline
@@ -81,9 +85,11 @@ def make_classifier(
     class_names=None,
     rules_class=None,
     name="Classifier",
-    feature_names=[f"{INPUT_OBJECTS}_{TEST_FTR}"],
+    feature_names=None,
 ):
     """Returns the filename of the classifier pickle"""
+    if feature_names is None:
+        feature_names = [f"{INPUT_OBJECTS}_{TEST_FTR}"]
     assert isinstance(module, cellprofiler.modules.filterobjects.FilterObjects)
     if classes is None:
         classes = numpy.arange(1, numpy.max(answers) + 1)
@@ -103,7 +109,7 @@ def make_classifier(
     yield
     try:
         os.remove(filename)
-    except:
+    except Exception:
         pass
 
 

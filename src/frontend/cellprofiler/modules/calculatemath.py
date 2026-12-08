@@ -371,7 +371,7 @@ one decimal place (e.g. 0.1, 0.2), -1 to one value before the decimal place (e.g
                         self, operand.object, pieces[0], pieces[1], pieces[2], pieces[3]
                     )
                     operand.operand_measurement.value = measurement
-                except:
+                except Exception:
                     pass
 
     def visible_settings(self):

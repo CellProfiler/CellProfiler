@@ -10,14 +10,8 @@ from cellprofiler_library.functions.measurement import (
 from cellprofiler_library.measurements.measurement_model import LibraryMeasurements
 from cellprofiler_library.opts.measureobjectneighbors import (
     C_NEIGHBORS,
-)
-from cellprofiler_library.opts.measureobjectneighbors import (
     DistanceMethod as NeighborsDistanceMethod,
-)
-from cellprofiler_library.opts.measureobjectneighbors import (
     Measurement as NeighborsMeasurement,
-)
-from cellprofiler_library.opts.measureobjectneighbors import (
     MeasurementScale as NeighborsMeasurementScale,
 )
 from cellprofiler_library.types import ObjectLabelMask, ObjectSegmentation

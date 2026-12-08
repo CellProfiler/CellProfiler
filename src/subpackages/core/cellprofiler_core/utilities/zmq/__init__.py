@@ -18,7 +18,7 @@ from cellprofiler_core.utilities.zmq.communicable.request import (
     Request,
 )
 
-from ._event import PollTimeoutException
+from ._event import PollTimeoutException as PollTimeoutException
 
 LOGGER = logging.getLogger(__name__)
 
@@ -237,7 +237,6 @@ def register_analysis(analysis_id, upward_queue):
 
     returns the boundary singleton.
     """
-    global the_boundary
     start_boundary()
     the_boundary.register_analysis(analysis_id, upward_queue)
     return the_boundary

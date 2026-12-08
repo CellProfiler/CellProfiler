@@ -194,7 +194,11 @@ class NameSubscriberListBox(wx.Panel):
     multiple items.
     """
 
-    def __init__(self, annotation, choices=None, checked=[], name="", nametype="Image"):
+    def __init__(
+        self, annotation, choices=None, checked=None, name="", nametype="Image"
+    ):
+        if checked is None:
+            checked = []
         wx.Panel.__init__(self, annotation, name=name)
         self.choices = choices
         if self.choices is None:

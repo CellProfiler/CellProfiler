@@ -55,7 +55,7 @@ class Number(Text):
         try:
             self.test_valid(None)
             self.__default = self.str_to_value(value_text)
-        except:
+        except Exception:
             LOGGER.debug("Number set to illegal value: %s" % value_text)
 
     def set_min_value(self, minval):

@@ -576,7 +576,7 @@ def test_add_factors():
             numpy.add, [x["pixel_data"] * factor for x, factor in zip(images, factors)]
         )
 
-        def fn(module):
+        def fn(module, n=n, factors=factors):
             module.operation.value = Operator.ADD
             module.truncate_high.value = False
             for i in range(n):
@@ -746,7 +746,7 @@ def test_average_factors():
         )
         expected /= numpy.sum(factors)
 
-        def fn(module):
+        def fn(module, n=n, factors=factors):
             module.operation.value = Operator.AVERAGE
             module.truncate_high.value = False
             for i in range(n):

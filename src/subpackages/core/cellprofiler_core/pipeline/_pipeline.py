@@ -362,7 +362,6 @@ class Pipeline:
             else:
                 m = load_measurements(filename)
                 pipeline_text = m.get_experiment_measurement(M_PIPELINE)
-                pipeline_text = pipeline_text
                 self.load(io.StringIO(pipeline_text))
                 return
 
@@ -454,7 +453,6 @@ class Pipeline:
             elif kwd == H_HAS_IMAGE_PLANE_DETAILS:
                 has_image_plane_details = value == "True"
             elif kwd == H_MESSAGE_FOR_USER:
-                value = value
                 self.caption_for_user, self.message_for_user = value.split("|", 1)
             elif kwd == H_GIT_HASH:
                 git_hash = value
@@ -585,7 +583,7 @@ class Pipeline:
             except Exception as instance:
                 if raise_on_error:
                     raise
-                LOGGER.error("Failed to load pipeline", exc_info=True)
+                LOGGER.exception("Failed to load pipeline")
                 event = LoadException(instance, module, module_name, settings)
                 self.notify_listeners(event)
                 if event.cancel_run:
@@ -956,15 +954,17 @@ class Pipeline:
         if len(self.__modules) > 1:
             from cellprofiler_core.modules.metadata import Metadata
 
-            if type(self.__modules[1]) == Metadata:
-                if self.__modules[1].wants_metadata.value:
-                    for extraction_group in self.__modules[1].extraction_methods:
-                        if (
-                            extraction_group.extraction_method.value
-                            == X_AUTOMATIC_EXTRACTION
-                        ):
-                            self.set_needs_headless_extraction(True)
-                            break
+            if (
+                type(self.__modules[1]) == Metadata
+                and self.__modules[1].wants_metadata.value
+            ):
+                for extraction_group in self.__modules[1].extraction_methods:
+                    if (
+                        extraction_group.extraction_method.value
+                        == X_AUTOMATIC_EXTRACTION
+                    ):
+                        self.set_needs_headless_extraction(True)
+                        break
 
         try:
             if not self.prepare_run(workspace):
@@ -1114,10 +1114,9 @@ class Pipeline:
                         self.run_module(module, workspace)
                     except Exception as instance:
                         print("pipeline_exception")
-                        LOGGER.error(
+                        LOGGER.exception(
                             "Error detected during run of module %s",
                             module.module_name,
-                            exc_info=True,
                         )
 
                         exception = instance
@@ -1153,10 +1152,9 @@ class Pipeline:
 
                             fig.Refresh()
                         except Exception as instance:
-                            LOGGER.error(
+                            LOGGER.exception(
                                 "Failed to display results for module %s",
                                 module.module_name,
-                                exc_info=True,
                             )
 
                             exception = instance
@@ -1333,11 +1331,10 @@ class Pipeline:
                     "run_image_set_exception, get_always_continue",
                     get_always_continue(),
                 )
-                LOGGER.error(
+                LOGGER.exception(
                     "Error detected during run of module %s#%d",
                     module.module_name,
                     module.module_num,
-                    exc_info=True,
                 )
                 if should_write_measurements:
                     measurements[
@@ -1593,10 +1590,9 @@ class Pipeline:
                         self.clear_measurements(workspace.measurements)
                         break
                 except Exception as instance:
-                    LOGGER.error(
+                    LOGGER.exception(
                         "Failed to prepare run for module %s",
                         module.module_name,
-                        exc_info=True,
                     )
                     event = PrepareRunException(instance, module, sys.exc_info()[2])
                     self.notify_listeners(event)
@@ -1705,10 +1701,9 @@ class Pipeline:
             try:
                 module.post_run(workspace)
             except Exception as instance:
-                LOGGER.error(
+                LOGGER.exception(
                     "Failed to complete post_run processing for module %s."
                     % module.module_name,
-                    exc_info=True,
                 )
                 event = PostRunException(instance, module, sys.exc_info()[2])
                 self.notify_listeners(event)
@@ -1755,10 +1750,9 @@ class Pipeline:
                 workspace.set_module(module)
                 module.prepare_to_create_batch(workspace, fn_alter_path)
             except Exception as instance:
-                LOGGER.error(
+                LOGGER.exception(
                     "Failed to collect batch information for module %s",
                     module.module_name,
-                    exc_info=True,
                 )
                 event = RunException(instance, module, sys.exc_info()[2])
                 self.notify_listeners(event)
@@ -1857,10 +1851,9 @@ class Pipeline:
             try:
                 module.prepare_group(workspace, grouping, image_numbers)
             except Exception as instance:
-                LOGGER.error(
+                LOGGER.exception(
                     "Failed to prepare group in module %s",
                     module.module_name,
-                    exc_info=True,
                 )
                 event = RunException(instance, module, sys.exc_info()[2])
                 self.notify_listeners(event)
@@ -1879,10 +1872,9 @@ class Pipeline:
             try:
                 module.post_group(workspace, grouping)
             except Exception as instance:
-                LOGGER.error(
+                LOGGER.exception(
                     "Failed during post-group processing for module %s"
                     % module.module_name,
-                    exc_info=True,
                 )
                 event = RunException(instance, module, sys.exc_info()[2])
                 self.notify_listeners(event)
@@ -1894,7 +1886,7 @@ class Pipeline:
             ):
                 try:
                     workspace.post_group_display(module)
-                except:
+                except Exception:
                     LOGGER.warning(
                         "Failed during post group display for module %s"
                         % module.module_name,
@@ -2156,7 +2148,7 @@ class Pipeline:
         try:
             urls, metadata, series_names = file_list.get_filelist(want_metadata=True)
         except Exception:
-            LOGGER.error("Failed to get file list from workspace", exc_info=True)
+            LOGGER.exception("Failed to get file list from workspace")
             x = IPDLoadException("Failed to get file list from workspace")
             self.notify_listeners(x)
             if x.cancel_run:
@@ -2708,29 +2700,29 @@ class Pipeline:
         #
         # Walk through the modules to find subscriber and provider settings
         #
-        for module in self.modules():
+        for other_module in self.modules():
             if (
                 target_module is not None
-                and target_module.module_num <= module.module_num
+                and target_module.module_num <= other_module.module_num
             ):
                 break
             #
             # Find "other_providers" - providers that aren't specified
             # by single settings.
             #
-            p = module.other_providers(groupname)
+            p = other_module.other_providers(groupname)
             for name in p:
                 if (name not in result) or target_module is not None:
                     result[name] = []
-                result[name].append((module, None))
+                result[name].append((other_module, None))
             if groupname == "measurementsgroup":
-                for c in module.get_measurement_columns(self):
+                for c in other_module.get_measurement_columns(self):
                     object_name, feature_name = c[:2]
                     k = (object_name, feature_name)
                     if (k not in result) or target_module is not None:
                         result[k] = []
-                    result[k].append((module, None))
-            for setting in module.visible_settings():
+                    result[k].append((other_module, None))
+            for setting in other_module.visible_settings():
                 if (
                     isinstance(
                         setting,
@@ -2743,7 +2735,7 @@ class Pipeline:
                         continue
                     if name not in result or target_module is not None:
                         result[name] = []
-                    result[name].append((module, setting))
+                    result[name].append((other_module, setting))
         return result
 
     def get_dependency_graph(self):

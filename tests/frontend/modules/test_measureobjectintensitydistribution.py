@@ -970,7 +970,6 @@ def test_edges_of_objects():
     d_from_center = d_from_center[good_mask]
     bins = (d_from_center / 2).astype(int)
     bins[bins > 4] = 4
-    numpy.bincount(bins)
     image_sums = numpy.bincount(bins, image[good_mask])
     frac_at_d = image_sums / numpy.sum(image_sums)
     for i in range(1, 6):

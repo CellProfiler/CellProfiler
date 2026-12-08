@@ -78,8 +78,7 @@ class ImagePlane(Setting):
         url = self.url
         if url is None:
             url = ""
-        from ..pipeline import ImageFile
-        from ..pipeline import ImagePlane as IPlane
+        from ..pipeline import ImageFile, ImagePlane as IPlane
 
         im_file = ImageFile(url)
         return IPlane(
@@ -110,8 +109,6 @@ class ImagePlane(Setting):
     def url(self):
         """The URL portion of the image plane descriptor"""
         uurl = self.__get_field(0)
-        if uurl is not None:
-            uurl = uurl
         return uurl
 
     @property

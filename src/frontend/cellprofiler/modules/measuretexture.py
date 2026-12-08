@@ -150,6 +150,9 @@ References
     ),
 )
 
+import functools
+import operator
+
 import numpy
 from cellprofiler_core.constants.measurement import COLTYPE_FLOAT
 from cellprofiler_core.module import Module
@@ -177,8 +180,6 @@ from cellprofiler_library.opts.measuretexture import (
     TEXTURE,
     MeasurementTarget,
 )
-import functools
-import operator
 
 
 class MeasureTexture(Module):

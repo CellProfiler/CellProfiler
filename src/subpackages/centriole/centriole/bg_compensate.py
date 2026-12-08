@@ -193,8 +193,6 @@ def spline_matrix2d(x, y, px, py, mask=None):
     to be part of the same cubic curve."""
     V = np.kron(spline_matrix(x, px), spline_matrix(y, py))
 
-    len(V)
-
     if mask is not None:
         indices = np.nonzero(mask.T.flatten())
         if len(indices) > 1:

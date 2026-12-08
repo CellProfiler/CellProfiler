@@ -1,5 +1,5 @@
 from collections.abc import Sequence
-from typing import Annotated, Any, Union
+from typing import Annotated, Any
 
 import numpy
 from numpy.typing import NDArray
@@ -21,20 +21,20 @@ from cellprofiler_library.opts.measureimagequality import (
 )
 from cellprofiler_library.types import ImageGrayscale, ImageGrayscaleMask
 
-ImageQualityMesVal = Union[
+ImageQualityMesVal = (
     # image scaling, blur powerslope, saturation percent_minimal|percent_maximal, threshold global_threshold
-    float,
+    float
     # blur focus_score
-    NDArray[numpy.float64],
+    | NDArray[numpy.float64]
     # intensity pixel_count
-    numpy.int_,
+    | numpy.int_
     # blur local_focus_score
     # intensity
     #  pixel_sum|pixel_mean|pixel_std|pixel_mad|pixel_median|pixel_min|pixel_max
-    numpy.float64,
+    | numpy.float64
     # converted stat vals
-    str,
-]
+    | str
+)
 ImageQualityStatistics = list[tuple[str, ImageQualityMesVal]]
 
 

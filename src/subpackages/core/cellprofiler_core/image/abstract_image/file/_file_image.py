@@ -131,17 +131,15 @@ class FileImage(AbstractImage):
     @staticmethod
     def __validate_rescale_range(rescale_range):
         if not isinstance(rescale_range, tuple):
-            raise ValueError(
-                f"rescale_range must be a tuple, got {type(rescale_range)}"
-            )
+            raise TypeError(f"rescale_range must be a tuple, got {type(rescale_range)}")
         if len(rescale_range) != 2:
             raise ValueError("rescale_range must be a tuple of length 2")
         if rescale_range == NO_RESCALE:
             return
         if not isinstance(rescale_range[0], (float, int)):
-            raise ValueError("rescale_range must be a tuple of floats")
+            raise TypeError("rescale_range must be a tuple of floats")
         if not isinstance(rescale_range[1], (float, int)):
-            raise ValueError("rescale_range must be a tuple of floats")
+            raise TypeError("rescale_range must be a tuple of floats")
         if rescale_range[0] > rescale_range[1]:
             raise ValueError("rescale_range must be min-max")
 
@@ -341,7 +339,7 @@ class FileImage(AbstractImage):
     @metadata_rescale.setter
     def metadata_rescale(self, metadata_rescale):
         if not isinstance(metadata_rescale, bool):
-            raise ValueError("metadata_rescale must be a boolean")
+            raise TypeError("metadata_rescale must be a boolean")
         self.__metadata_rescale = metadata_rescale
 
     def get_reader(self, create=True, volume=False):
@@ -479,7 +477,7 @@ class FileImage(AbstractImage):
             if is_matlab_file(self.__filename) or is_numpy_file(self.__filename):
                 try:
                     os.remove(self.__cached_file)
-                except:
+                except Exception:
                     LOGGER.warning(
                         "Could not delete file %s", self.__cached_file, exc_info=True
                     )

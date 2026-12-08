@@ -235,8 +235,6 @@ def write_file_list(file_or_fd, file_list):
         )
         fd.write('"' + '","'.join([H_URL, H_SERIES, H_INDEX, H_CHANNEL]) + '"\n')
         for url in file_list:
-            if isinstance(url, str):
-                url = url
             # url = url.encode("string_escape").replace('"', r"\"")
             line = '"%s",,,\n' % url
             fd.write(line)
@@ -273,7 +271,6 @@ def read_fields(line):
                 kv = True
                 state = RF_STATE_PREQUOTE
             elif c in ",\n":
-                field = field
                 if kv:
                     result.append((key, field))
                 else:

@@ -70,8 +70,14 @@ def make_workspace(labels, contrast_choice, measurement1=None, measurement2=None
     return workspace, module
 
 
-def make_workspace_classifier(object_dict={}, image_dict={}, grouplist=[]):
+def make_workspace_classifier(object_dict=None, image_dict=None, grouplist=None):
     """Make a workspace for testing FilterByObjectMeasurement"""
+    if object_dict is None:
+        object_dict = {}
+    if image_dict is None:
+        image_dict = {}
+    if grouplist is None:
+        grouplist = []
     module = cellprofiler.modules.classifyobjects.ClassifyObjects()
     module.contrast_choice.value = cellprofiler.modules.classifyobjects.BY_MODEL
     module.object_name.value = OBJECTS_NAME
@@ -119,9 +125,11 @@ def make_classifier(
     class_names=None,
     rules_class=None,
     name="Classifier",
-    feature_names=[f"{OBJECTS_NAME}_{TEST_FTR}"],
+    feature_names=None,
 ):
     """Returns the filename of the classifier pickle"""
+    if feature_names is None:
+        feature_names = [f"{OBJECTS_NAME}_{TEST_FTR}"]
     assert isinstance(module, cellprofiler.modules.classifyobjects.ClassifyObjects)
     if classes is None:
         if class_names != None:
@@ -143,7 +151,7 @@ def make_classifier(
     yield
     try:
         os.remove(filename)
-    except:
+    except Exception:
         pass
 
 

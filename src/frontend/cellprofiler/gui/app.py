@@ -76,7 +76,7 @@ class App(wx.App):
             # Ensure Python uses the same locale as wx
             try:
                 locale.setlocale(locale.LC_ALL, self.locale.GetName())
-            except:
+            except Exception:
                 print(
                     f"Python rejected the system locale detected by WX ('{self.locale.GetName()}').\n"
                     "This shouldn't cause problems, but please let us know if you encounter errors."

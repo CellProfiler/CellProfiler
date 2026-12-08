@@ -874,7 +874,7 @@ first image.
                     image_shape,
                 )
             except Exception as e:
-                LOGGER.error(e, exc_info=True)
+                LOGGER.exception(e)  # noqa: TRY401
                 status_bar.SetStatusText(str(e))
                 return False
             return True

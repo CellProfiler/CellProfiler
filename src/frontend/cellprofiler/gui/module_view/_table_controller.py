@@ -114,7 +114,7 @@ class TableController(wx.grid.GridTableBase):
         grid = self.grid
         col = event.GetRowOrCol()
         width = grid.GetColSize(col)
-        table = grid.GetTable()
+        grid.GetTable()
         self.column_size[col] = int(width * 1.1) / grid.CharWidth
         tm = wx.grid.GridTableMessage(self, wx.grid.GRIDTABLE_REQUEST_VIEW_GET_VALUES)
         grid.ProcessTableMessage(tm)

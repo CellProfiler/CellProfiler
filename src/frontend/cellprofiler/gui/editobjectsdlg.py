@@ -614,7 +614,7 @@ class EditObjectsDialog(wx.Dialog):
                 if len(ledge) > 0:
                     l[l == ledge[0]] = 0
 
-                coords, offsets, counts = centriole.cpmorphology.get_outline_pts(
+                coords, _offsets, _counts = centriole.cpmorphology.get_outline_pts(
                     l, numpy.arange(1, ct + 1)
                 )
                 if coords.shape[0] > 0:
@@ -648,7 +648,7 @@ class EditObjectsDialog(wx.Dialog):
         """Fix up the labels as we close"""
         if return_code == wx.OK:
             self.EndModal(return_code)
-            open_labels = set([d[self.K_LABEL] for d in list(self.artists.values())])
+            open_labels = {d[self.K_LABEL] for d in list(self.artists.values())}
             for l in open_labels:
                 self.close_label(l, False)
             for idx in numpy.argwhere(~self.to_keep).flatten():
@@ -747,7 +747,6 @@ class EditObjectsDialog(wx.Dialog):
     # The following is a function that we can call to refresh
     # the figure's appearance based on the mask and the original labels
     def display(self):
-        orig_objects_name = self.title
         if len(self.orig_axes.images) > 0:
             # Save zoom and scale if coming through here a second time
             x0, x1 = self.orig_axes.get_xlim()
@@ -1446,7 +1445,7 @@ class EditObjectsDialog(wx.Dialog):
         artist.remove()
         del self.artists[artist]
         if not any(
-            [d[self.K_LABEL] == object_number for d in list(self.artists.values())]
+            d[self.K_LABEL] == object_number for d in list(self.artists.values())
         ):
             self.remove_label(object_number)
             self.init_labels()
@@ -2042,7 +2041,7 @@ class EditObjectsDialog(wx.Dialog):
 
     def on_help_sash_drag(self, event):
         height = event.GetDragRect().height
-        w, h = self.GetClientSize()
+        w, _h = self.GetClientSize()
         self.help_sash.SetDefaultSize((w, height))
         self.layout_sash()
 
@@ -2100,7 +2099,6 @@ class EditObjectsDialog(wx.Dialog):
                 # chain and keep adding points until the maximum
                 # error caused by leaving a point out is 4
                 #
-                minarea = 10
                 if len(chain) > 10:
                     accepted = numpy.zeros(len(chain), bool)
                     accepted[0] = True
@@ -2150,7 +2148,7 @@ class EditObjectsDialog(wx.Dialog):
             for artist, data in list(self.artists.items())
             if data[self.K_LABEL] == label
         ]
-        if any([self.artists[artist][self.K_EDITED] for artist in my_artists]):
+        if any(self.artists[artist][self.K_EDITED] for artist in my_artists):
             #
             # Convert polygons to labels. The assumption is that
             # a polygon within a polygon is a hole.

@@ -51,11 +51,9 @@ class Subscriber(Setting):
     def matches(self, setting):
         """Return true if this subscriber matches the category of the provider"""
         return all(
-            [
-                setting.provided_attributes.get(key, None)
-                == self.__required_attributes[key]
-                for key in list(self.__required_attributes.keys())
-            ]
+            setting.provided_attributes.get(key, None)
+            == self.__required_attributes[key]
+            for key in list(self.__required_attributes.keys())
         )
 
     def test_valid(self, pipeline):

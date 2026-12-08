@@ -221,17 +221,13 @@ executed.
                         if (x is not None) and (y is not None)
                     ]
                 ).transpose()
-                title = "%s" % self.title.value
+                "%s" % self.title.value
             else:
                 xvals = m.get_current_measurement(
                     self.get_x_object(), self.x_axis.value
                 )
                 yvals = m.get_current_measurement(
                     self.get_y_object(), self.y_axis.value
-                )
-                title = "%s (cycle %d)" % (
-                    self.title.value,
-                    workspace.measurements.image_set_number,
                 )
         else:
             if self.x_source.value == IMAGE:

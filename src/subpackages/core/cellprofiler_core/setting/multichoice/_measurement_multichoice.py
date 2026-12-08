@@ -65,7 +65,7 @@ class MeasurementMultiChoice(MultiChoice):
 
         def valid_mc(c):
             """Disallow any measurement column with "," or "|" in its names"""
-            return not any([any([bad in f for f in c[:2]]) for bad in (",", "|")])
+            return not any(any(bad in f for f in c[:2]) for bad in (",", "|"))
 
         self.set_choices(
             [self.make_measurement_choice(c[0], c[1]) for c in columns if valid_mc(c)]

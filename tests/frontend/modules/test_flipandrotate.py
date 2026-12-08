@@ -296,8 +296,6 @@ def test_crop():
             module.wants_crop.value = True
 
         crop_output_image, angle = run_module(image, fn=fn)
-        crop_mask = crop_output_image.crop_mask
-        crop_image = crop_output_image.pixel_data
         assert numpy.all(crop_output_image.mask[1:-1, 1:-1])
 
         #
@@ -313,8 +311,7 @@ def test_crop():
         output_image, angle = run_module(image, fn=fn)
         assert isinstance(crop_output_image, cellprofiler_core.image.Image)
         pixel_data = output_image.pixel_data
-        slop = (numpy.array(pixel_data.shape) - numpy.array(image.shape)) / 2
-        mask = output_image.mask
+        (numpy.array(pixel_data.shape) - numpy.array(image.shape)) / 2
         # pixel_data = pixel_data[
         #     slop[0] : image.shape[0] + slop[0], slop[1] : image.shape[1] + slop[1]
         # ]

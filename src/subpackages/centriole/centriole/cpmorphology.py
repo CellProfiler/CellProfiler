@@ -1285,7 +1285,7 @@ def polygon_lines_to_mask(pt0i, pt0j, pt1i, pt1j, shape):
         pt0i[reverse_me],
         pt0j[reverse_me],
     )
-    index, count, i, j = get_line_pts(pt0i, pt0j, pt1i, pt1j)
+    _index, count, i, j = get_line_pts(pt0i, pt0j, pt1i, pt1j)
     #
     # Mark all i,j as foreground
     #
@@ -1562,7 +1562,7 @@ def minimum_enclosing_circle(labels, indexes=None, hull_and_point_count=None):
         # any similarly shaped array of per-label values
         # (for instance s0_idx) for each vertex being considered
         #
-        anti_indexes_per_vertex = anti_indexes_per_point[keep_me_vertices]
+        anti_indexes_per_point[keep_me_vertices]
         #
         # anti_indexes_to_consider_per_vertex gives the index into any
         # vector shaped similarly to labels_to_consider for each
@@ -1610,7 +1610,7 @@ def minimum_enclosing_circle(labels, indexes=None, hull_and_point_count=None):
         #
         min_angle = scind.minimum(angle_s0vs1, v_labels, labels_to_consider)
         min_angle = fixup_scipy_ndimage_result(min_angle)
-        min_angle_per_vertex = min_angle[anti_indexes_to_consider_per_vertex]
+        min_angle[anti_indexes_to_consider_per_vertex]
         #
         # Calculate the index into V of the minimum angle per label.
         # Use "indexes" instead of labels_to_consider so we get something
@@ -1706,7 +1706,7 @@ def minimum_enclosing_circle(labels, indexes=None, hull_and_point_count=None):
             #
             v_obtuse_indexes = v_indexes[min_position[keep_me]]
             angle_vs0s1_to_consider = angle_vs0s1[min_position[keep_me]]
-            angle_vs1s0_to_consider = angle_vs1s0[min_position[keep_me]]
+            angle_vs1s0[min_position[keep_me]]
             #
             # Do the cases where S0 is larger
             #
@@ -1852,7 +1852,7 @@ def associate_by_distance(labels_a, labels_b, distance):
         # For each i,j, we have to compare the centers_a against point_counts_b[j]
         # crosses.
         #
-        b_len = point_counts_b[ij_consider[:, 1]]
+        point_counts_b[ij_consider[:, 1]]
         b_index = np.cumsum(point_counts_b)
         b_elems = b_index[-1]
         b_index[1:] = b_index[:-1]
@@ -2274,7 +2274,7 @@ def ellipse_from_second_moments_ijv(
     #
     # Normalize to center of object for stability
     #
-    nlabels = np.max(indexes) + 1
+    np.max(indexes) + 1
     m = np.array([[None, 0, None], [0, None, None], [None, None, None]], object)
     if np.all(image == 1):
         image = 1
@@ -2854,10 +2854,10 @@ def euler_number(labels, indexes=None):
     I01 = np.zeros(I_shape, int)
     I10 = np.zeros(I_shape, int)
     I11 = np.zeros(I_shape, int)
-    slice_00 = tuple([slice(1, labels.shape[0] + 1), slice(1, labels.shape[1] + 1)])
-    slice_01 = tuple([slice(1, labels.shape[0] + 1), slice(0, labels.shape[1])])
-    slice_10 = tuple([slice(labels.shape[0]), slice(1, labels.shape[1] + 1)])
-    slice_11 = tuple([slice(0, labels.shape[0]), slice(0, labels.shape[1])])
+    slice_00 = (slice(1, labels.shape[0] + 1), slice(1, labels.shape[1] + 1))
+    slice_01 = (slice(1, labels.shape[0] + 1), slice(0, labels.shape[1]))
+    slice_10 = (slice(labels.shape[0]), slice(1, labels.shape[1] + 1))
+    slice_11 = (slice(0, labels.shape[0]), slice(0, labels.shape[1]))
     I00[slice_00] = labels
     I01[slice_01] = labels
     I10[slice_10] = labels
@@ -2866,13 +2866,9 @@ def euler_number(labels, indexes=None):
     # There are 6 binary comparisons among the four bits
     #
     EQ00_01 = I00 == I01
-    EQ01_00 = EQ00_01
     EQ00_10 = I00 == I10
-    EQ10_00 = EQ00_10
     EQ00_11 = I00 == I11
-    EQ11_00 = EQ00_11
     EQ01_10 = I01 == I10
-    EQ10_01 = EQ01_10
     EQ01_11 = I01 == I11
     EQ11_01 = EQ01_11
     EQ10_11 = I10 == I11
@@ -3036,13 +3032,11 @@ def grey_dilation(image, radius=None, mask=None, footprint=None):
     if footprint is None:
         if radius is None:
             footprint = np.ones((3, 3), bool)
-            footprint_size = (3, 3)
             radius = 1
         else:
             footprint = strel_disk(radius) == 1
-            footprint_size = (radius * 2 + 1, radius * 2 + 1)
+            (radius * 2 + 1, radius * 2 + 1)
     else:
-        footprint_size = footprint.shape
         radius = max(np.max(np.array(footprint.shape) // 2), 1)
     iradius = int(np.ceil(radius))
     #
@@ -3082,7 +3076,7 @@ def grey_reconstruction(image, mask, footprint=None, offset=None):
         footprint = footprint.copy()
 
     if offset is None:
-        assert all([d % 2 == 1 for d in footprint.shape]), (
+        assert all(d % 2 == 1 for d in footprint.shape), (
             "Footprint dimensions must all be odd"
         )
         offset = np.array([d // 2 for d in footprint.shape])
@@ -4368,7 +4362,7 @@ def skeleton_length(labels, indices=None):
                         (ii + 1, jj),
                         (ii, jj + 1),
                     ):
-                        if any([_ < -1 or _ > 1 for _ in (adjacent_i, adjacent_j)]):
+                        if any(_ < -1 or _ > 1 for _ in (adjacent_i, adjacent_j)):
                             continue
                         aidx = 2 ** (adjacent_i + 1 + (adjacent_j + 1) * 3)
                         mask = mask & ((np.arange(512) & aidx) != aidx)
@@ -5157,7 +5151,7 @@ def get_outline_pts(labels, idxs):
     #
     border = np.hstack((labels[0, :], labels[:, 0], labels[-1, :], labels[:, -1]))
     border = np.unique(border)
-    if any([idx in border for idx in idxs]):
+    if any(idx in border for idx in idxs):
         big_labels = np.zeros((labels.shape[0] + 2, labels.shape[1] + 2), np.uint32)
         big_labels[1:-1, 1:-1] = labels
         offset = np.ones(2, int)

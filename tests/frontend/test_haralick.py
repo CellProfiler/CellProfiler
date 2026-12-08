@@ -112,7 +112,7 @@ class TestHaralick(unittest.TestCase):
         labels[90:99, 90:99] = 1
         np.random.seed(0)
         image = (np.random.uniform(size=(100, 100)) * 8).astype(int)
-        c, nlevels = haralick.cooccurrence(image, labels, 0, 30)
+        c, _nlevels = haralick.cooccurrence(image, labels, 0, 30)
         self.assertTrue(np.all(c == 0))
 
     def test_01_02_mask(self):

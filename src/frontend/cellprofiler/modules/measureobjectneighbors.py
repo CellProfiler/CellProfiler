@@ -211,8 +211,7 @@ Select *Yes* to keep an image of the input objects colored by the
 percentage of the boundary touching their neighbors. A colormap of your
 choice is used to show the touching percentage of each object. Use the
 **SaveImages** module to save this image to a file.
-"""
-            % globals(),
+""",
         )
 
         self.touching_image_name = ImageName(
@@ -518,22 +517,17 @@ previously discarded objects.""".format(YES="Yes"),
 
     def get_measurement_columns(self, pipeline):
         """Return column definitions for measurements made by this module"""
-        coltypes = dict(
-            [
-                (
-                    feature,
-                    COLTYPE_INTEGER
-                    if feature
-                    in (
-                        Measurement.NUMBER_OF_NEIGHBORS,
-                        Measurement.FIRST_CLOSEST_OBJECT_NUMBER,
-                        Measurement.SECOND_CLOSEST_OBJECT_NUMBER,
-                    )
-                    else COLTYPE_FLOAT,
-                )
-                for feature in self.all_features
-            ]
-        )
+        coltypes = {
+            feature: COLTYPE_INTEGER
+            if feature
+            in (
+                Measurement.NUMBER_OF_NEIGHBORS,
+                Measurement.FIRST_CLOSEST_OBJECT_NUMBER,
+                Measurement.SECOND_CLOSEST_OBJECT_NUMBER,
+            )
+            else COLTYPE_FLOAT
+            for feature in self.all_features
+        }
         return [
             (
                 self.object_name.value,

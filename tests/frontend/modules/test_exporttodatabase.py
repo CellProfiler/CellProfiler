@@ -142,9 +142,8 @@ class TestExportToDatabase(unittest.TestCase):
             if MYSQL_HOST.endswith("broadinstitute.org"):
                 fqdn = socket.getfqdn().lower()
                 if (
-                    ("broadinstitute" in fqdn)
-                    or fqdn.endswith("broad.mit.edu")
-                    or fqdn.endswith("broad")
+                    "broadinstitute" in fqdn
+                    or fqdn.endswith(("broad.mit.edu", "broad"))
                 ) or socket.gethostbyaddr(socket.gethostname())[-1][0].startswith(
                     "69.173"
                 ):
@@ -4244,7 +4243,7 @@ class TestExportToDatabase(unittest.TestCase):
             #
             # Read the object data too
             #
-            object_table = module.table_prefix.value + "Per_Object"
+            module.table_prefix.value + "Per_Object"
             statement = (
                 "select ImageNumber, ObjectNumber, %s_%s "
                 "from %sPer_Object order by ImageNumber, ObjectNumber"
@@ -4281,7 +4280,7 @@ class TestExportToDatabase(unittest.TestCase):
             #
             # Read the object data
             #
-            object_table = module.table_prefix.value + "Per_Object"
+            module.table_prefix.value + "Per_Object"
             statement = (
                 "select ImageNumber, ObjectNumber, %s_%s "
                 "from %sPer_Object order by ImageNumber, ObjectNumber"
@@ -4345,7 +4344,7 @@ class TestExportToDatabase(unittest.TestCase):
             #
             # Read the object data too
             #
-            object_table = module.table_prefix.value + "Per_Object"
+            module.table_prefix.value + "Per_Object"
             statement = (
                 "select ImageNumber, ObjectNumber, %s_%s "
                 "from %sPer_Object order by ImageNumber, ObjectNumber"
@@ -4382,7 +4381,7 @@ class TestExportToDatabase(unittest.TestCase):
             #
             # Read the object data
             #
-            object_table = module.table_prefix.value + "Per_Object"
+            module.table_prefix.value + "Per_Object"
             statement = (
                 "select ImageNumber, ObjectNumber, %s_%s "
                 "from %sPer_Object order by ImageNumber, ObjectNumber"
@@ -4652,7 +4651,7 @@ class TestExportToDatabase(unittest.TestCase):
                 #
                 # Read the object data too
                 #
-                object_table = module.table_prefix.value + "Per_Object"
+                module.table_prefix.value + "Per_Object"
                 statement = (
                     "select ImageNumber, ObjectNumber, %s_%s "
                     "from %sPer_Object order by ImageNumber, ObjectNumber"
@@ -4689,7 +4688,7 @@ class TestExportToDatabase(unittest.TestCase):
                 #
                 # Read the object data
                 #
-                object_table = module.table_prefix.value + "Per_Object"
+                module.table_prefix.value + "Per_Object"
                 statement = (
                     "select ImageNumber, ObjectNumber, %s_%s "
                     "from %sPer_Object order by ImageNumber, ObjectNumber"
@@ -5427,7 +5426,7 @@ class TestExportToDatabase(unittest.TestCase):
                 ] = {}
                 module.run(workspace)
                 with cellprofiler.modules.exporttodatabase.DBContext(module) as (
-                    connection,
+                    _connection,
                     cursor,
                 ):
                     self.tteesstt_relate(workspace.measurements, module, cursor)
@@ -5755,7 +5754,7 @@ class TestExportToDatabase(unittest.TestCase):
         module.db_password.value = MYSQL_PASSWORD
         module.db_name.value = MYSQL_DATABASE
         with cellprofiler.modules.exporttodatabase.DBContext(module) as (
-            connection,
+            _connection,
             cursor,
         ):
             cursor.execute("select 1")
@@ -5773,7 +5772,7 @@ class TestExportToDatabase(unittest.TestCase):
             )
             module.directory.custom_path = output_dir
             with cellprofiler.modules.exporttodatabase.DBContext(module) as (
-                connection,
+                _connection,
                 cursor,
             ):
                 cursor.execute("select 1")

@@ -101,9 +101,8 @@ class NavigationToolbar(matplotlib.backends.backend_wxagg.NavigationToolbar2WxAg
 
             if "Pan" in self.wx_ids:
                 self.ToggleTool(self.wx_ids["Pan"], False)
-        elif self.mode == NAV_MODE_MEASURE:
-            if "Measure" in self.wx_ids:
-                self.ToggleTool(self.wx_ids["Measure"], False)
+        elif self.mode == NAV_MODE_MEASURE and "Measure" in self.wx_ids:
+            self.ToggleTool(self.wx_ids["Measure"], False)
 
     def zoom(self, *args):
         matplotlib.backends.backend_wxagg.NavigationToolbar2WxAgg.zoom(self, *args)

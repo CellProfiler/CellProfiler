@@ -215,7 +215,7 @@ def test_03_01_mean():
 def test_03_02_empty_mean():
     # Regression test - if there are no children, the per-parent means
     #                   should still be populated
-    i, j = numpy.mgrid[0:20, 0:20]
+    i, _j = numpy.mgrid[0:20, 0:20]
     parent_labels = (i / 10 + 1).astype(int)
     child_labels = numpy.zeros(parent_labels.shape, int)
     workspace, module = make_workspace(
@@ -369,7 +369,7 @@ def test_means_of_distances():
         TemplateMeasurementFormat.FF_CENTROID % PARENT_OBJECTS,
     )
     mcolumns = module.get_measurement_columns(workspace.pipeline)
-    assert any([c[0] == PARENT_OBJECTS and c[1] == feat_mean for c in mcolumns])
+    assert any(c[0] == PARENT_OBJECTS and c[1] == feat_mean for c in mcolumns)
     m = workspace.measurements
     m[CHILD_OBJECTS, M_LOCATION_CENTER_X, 1] = child_centers[1]
     m[CHILD_OBJECTS, M_LOCATION_CENTER_Y, 1] = child_centers[0]

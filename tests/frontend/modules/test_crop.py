@@ -90,8 +90,8 @@ def test_zeros():
     assert "Image" in m.get_object_names()
     columns = module.get_measurement_columns(workspace.pipeline)
     assert len(columns) == 2
-    assert all([x[0] == "Image" for x in columns])
-    assert all([x[2] == COLTYPE_INTEGER for x in columns])
+    assert all(x[0] == "Image" for x in columns)
+    assert all(x[2] == COLTYPE_INTEGER for x in columns)
     feature = "Crop_OriginalImageArea_%s" % OUTPUT_IMAGE
     assert feature in [x[1] for x in columns]
     assert feature in m.get_feature_names("Image")

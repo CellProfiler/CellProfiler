@@ -64,6 +64,8 @@ from cellprofiler_library.opts.measureimageareaoccupied import (
     MeasurementType,
     Target,
 )
+import functools
+import operator
 
 # The number of settings per image or object group
 IMAGE_SETTING_COUNT = 1
@@ -333,7 +335,8 @@ Select the previously identified objects you would like to measure.""",
             operand_objects = setting_values[2::5][:n_objects]
             binary_name = setting_values[5::5][:n_objects]
 
-            object_settings = sum(
+            object_settings = functools.reduce(
+                operator.iadd,
                 [
                     list(settings)
                     for settings in zip(operand_choices, operand_objects, binary_name)
@@ -345,7 +348,7 @@ Select the previously identified objects you would like to measure.""",
 
             variable_revision_number = 4
         if variable_revision_number == 4:
-            num_sets = setting_values[0]
+            setting_values[0]
             setting_values = setting_values[1:]
             images_set = set()
             objects_set = set()
@@ -355,10 +358,8 @@ Select the previously identified objects you would like to measure.""",
                     images_set.add(name2)
                 elif condition == Target.OBJECTS.value:
                     objects_set.add(name1)
-            if "None" in images_set:
-                images_set.remove("None")
-            if "None" in objects_set:
-                objects_set.remove("None")
+            images_set.discard("None")
+            objects_set.discard("None")
             if len(images_set) > 0 and len(objects_set) > 0:
                 mode = Target.BOTH.value
             elif len(images_set) == 0:

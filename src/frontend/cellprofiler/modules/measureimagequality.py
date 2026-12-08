@@ -714,32 +714,30 @@ to the foreground pixels or the background pixels.
     def any_scaling(self):
         """True if some image has its rescaling value calculated"""
         return any(
-            [
-                image_group.include_image_scalings.value
-                for image_group in self.image_groups
-            ]
+            image_group.include_image_scalings.value
+            for image_group in self.image_groups
         )
 
     def any_threshold(self):
         """True if some image has its threshold calculated"""
         return any(
-            [image_group.calculate_threshold.value for image_group in self.image_groups]
+            image_group.calculate_threshold.value for image_group in self.image_groups
         )
 
     def any_saturation(self):
         """True if some image has its saturation calculated"""
         return any(
-            [image_group.check_saturation.value for image_group in self.image_groups]
+            image_group.check_saturation.value for image_group in self.image_groups
         )
 
     def any_blur(self):
         """True if some image has its blur calculated"""
-        return any([image_group.check_blur.value for image_group in self.image_groups])
+        return any(image_group.check_blur.value for image_group in self.image_groups)
 
     def any_intensity(self):
         """True if some image has its intensity calculated"""
         return any(
-            [image_group.check_intensity.value for image_group in self.image_groups]
+            image_group.check_intensity.value for image_group in self.image_groups
         )
 
     def get_measurement_columns(self, pipeline, return_sources=False):
@@ -913,7 +911,7 @@ to the foreground pixels or the background pixels.
                         for threshold_group in all_threshold_groups
                         if image_group.calculate_threshold.value
                     ]
-                result += sorted(list(set(thresholds)))
+                result += sorted(set(thresholds))
 
             return result
         elif object_name == EXPERIMENT and category == C_IMAGE_QUALITY:

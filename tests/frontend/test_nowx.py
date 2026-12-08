@@ -107,4 +107,4 @@ class TestNoWX(unittest.TestCase):
                 break
         for module in pipeline.modules():
             module.show_window = False
-        m = pipeline.run(image_set_end=1)
+        pipeline.run(image_set_end=1)

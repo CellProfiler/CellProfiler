@@ -48,7 +48,7 @@ class MetadataControl(wx.Control):
             C_FRAME,
         ]
         for column in columns:
-            object_name, feature, coltype = column[:3]
+            object_name, feature, _coltype = column[:3]
             choice = feature[(len(C_METADATA) + 1) :]
             if object_name == IMAGE and feature.startswith(C_METADATA):
                 choices.append(choice)
@@ -466,7 +466,7 @@ class MetadataControl(wx.Control):
         event.Skip()
 
     def hit_test(self, pos):
-        text = self.get_text(0, len(self.__tokens))
+        self.get_text(0, len(self.__tokens))
         dc = wx.ClientDC(self)
         dc.SetFont(self.Font)
         positions = self.get_positions(dc)

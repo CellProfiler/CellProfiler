@@ -107,14 +107,11 @@ class Image:
 
     @property
     def multichannel(self):
-        return True if self.pixel_data.ndim == self.dimensions + 1 else False
+        return self.pixel_data.ndim == self.dimensions + 1
 
     @property
     def volumetric(self):
-        if self.dimensions == 3:
-            return True
-
-        return False
+        return self.dimensions == 3
 
     @property
     def spacing(self):

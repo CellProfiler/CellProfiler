@@ -318,7 +318,7 @@ class FileCollectionDisplay(Setting):
 
         returns a tuple of display name, node type and tool tip
         """
-        display_name, node_type, tool_tip, menu = self.fn_get_path_info(path)
+        display_name, node_type, tool_tip, _menu = self.fn_get_path_info(path)
         return display_name, node_type, tool_tip
 
     def get_context_menu(self, path):
@@ -328,7 +328,7 @@ class FileCollectionDisplay(Setting):
 
         returns a list of context menu items.
         """
-        display_name, node_type, tool_tip, menu = self.fn_get_path_info(path)
+        _display_name, _node_type, _tool_tip, menu = self.fn_get_path_info(path)
         return menu
 
     def get_show_filtered(self):

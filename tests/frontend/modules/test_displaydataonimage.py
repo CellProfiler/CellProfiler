@@ -239,7 +239,7 @@ def test_display_image():
         workspace, module = make_workspace(0)
         module.saved_image_contents.value = display
         module.run(workspace)
-        image = workspace.image_set.get_image(OUTPUT_IMAGE_NAME)
+        workspace.image_set.get_image(OUTPUT_IMAGE_NAME)
 
 
 def test_display_objects():
@@ -255,13 +255,13 @@ def test_display_objects():
         workspace, module = make_workspace([0, 1, 2], labels)
         module.saved_image_contents.value = display
         module.run(workspace)
-        image = workspace.image_set.get_image(OUTPUT_IMAGE_NAME)
+        workspace.image_set.get_image(OUTPUT_IMAGE_NAME)
 
 
 def test_display_no_objects():
     workspace, module = make_workspace([], numpy.zeros((50, 120)))
     module.run(workspace)
-    image = workspace.image_set.get_image(OUTPUT_IMAGE_NAME)
+    workspace.image_set.get_image(OUTPUT_IMAGE_NAME)
 
 
 def test_display_nan_objects():
@@ -275,7 +275,7 @@ def test_display_nan_objects():
     ):
         workspace, module = make_workspace(measurements, labels)
         module.run(workspace)
-        image = workspace.image_set.get_image(OUTPUT_IMAGE_NAME)
+        workspace.image_set.get_image(OUTPUT_IMAGE_NAME)
 
 
 def test_display_objects_wrong_size():
@@ -292,7 +292,7 @@ def test_display_objects_wrong_size():
         workspace, module = make_workspace([0, 1, 2], labels, input_image)
         module.saved_image_contents.value = display
         module.run(workspace)
-        image = workspace.image_set.get_image(OUTPUT_IMAGE_NAME)
+        workspace.image_set.get_image(OUTPUT_IMAGE_NAME)
 
 
 def test_display_text():
@@ -308,7 +308,7 @@ def test_display_text():
         workspace, module = make_workspace(["First", "Second", "Third"], labels)
         module.saved_image_contents.value = display
         module.run(workspace)
-        image = workspace.image_set.get_image(OUTPUT_IMAGE_NAME)
+        workspace.image_set.get_image(OUTPUT_IMAGE_NAME)
 
 
 def test_display_colors():
@@ -322,7 +322,7 @@ def test_display_colors():
     )
     module.color_or_text.value = cellprofiler.modules.displaydataonimage.CT_COLOR
     module.run(workspace)
-    image = workspace.image_set.get_image(OUTPUT_IMAGE_NAME)
+    workspace.image_set.get_image(OUTPUT_IMAGE_NAME)
 
 
 def test_display_colors_missing_measurement():
@@ -339,7 +339,7 @@ def test_display_colors_missing_measurement():
     )
     module.color_or_text.value = cellprofiler.modules.displaydataonimage.CT_COLOR
     module.run(workspace)
-    image = workspace.image_set.get_image(OUTPUT_IMAGE_NAME)
+    workspace.image_set.get_image(OUTPUT_IMAGE_NAME)
 
 
 def test_display_colors_nan_measurement():
@@ -356,7 +356,7 @@ def test_display_colors_nan_measurement():
     )
     module.color_or_text.value = cellprofiler.modules.displaydataonimage.CT_COLOR
     module.run(workspace)
-    image = workspace.image_set.get_image(OUTPUT_IMAGE_NAME)
+    workspace.image_set.get_image(OUTPUT_IMAGE_NAME)
 
 
 def test_display_colors_manual():
@@ -378,4 +378,4 @@ def test_display_colors_manual():
     module.color_map_scale.min = 2.0
     module.color_map_scale.max = 3.0
     module.run(workspace)
-    image = workspace.image_set.get_image(OUTPUT_IMAGE_NAME)
+    workspace.image_set.get_image(OUTPUT_IMAGE_NAME)

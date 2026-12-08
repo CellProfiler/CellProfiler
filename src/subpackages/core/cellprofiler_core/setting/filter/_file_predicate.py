@@ -48,7 +48,7 @@ class FilePredicate(FilterPredicate):
         modpath into a file path and applies it to the rest of
         the args
         """
-        (node_type, modpath, module) = node_type__modpath__module
+        (node_type, modpath, _module) = node_type__modpath__module
         if node_type == cellprofiler_core.setting.FileCollectionDisplay.NODE_DIRECTORY:
             return None
         elif isinstance(modpath[-1], tuple) and len(modpath[-1]) == 3:

@@ -219,7 +219,7 @@ class TestSegmentation:
             mask = ((i - y_loc) ** 2 + (j - x_loc) ** 2) <= radius**2
             dense[idx, 0, 0, 0, mask] = idx + 1
 
-        indices = np.array([[1], [2], [3], [4], [5], [6], [7], [8], [9], [10]])
+        np.array([[1], [2], [3], [4], [5], [6], [7], [8], [9], [10]])
         sparse = lib_seg.convert_dense_to_sparse(dense)
 
         assert np.sum(dense > 0) == len(sparse)
@@ -703,7 +703,7 @@ class TestSegmentation:
         )
 
         dense_shape = (1, 1, 1, 50, 50)
-        dense, indices = lib_seg.convert_sparse_to_dense(
+        dense, _indices = lib_seg.convert_sparse_to_dense(
             sparse, dense_shape=dense_shape
         )
         assert tuple(dense.shape[1:]) == dense_shape

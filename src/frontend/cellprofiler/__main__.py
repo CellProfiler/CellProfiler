@@ -81,6 +81,8 @@ from cellprofiler_core.worker import main as worker_main
 from cellprofiler_core.workspace import Workspace
 
 from cellprofiler import __version__ as cellprofiler_version
+import functools
+import operator
 
 LOGGER = logging.getLogger(__name__)
 
@@ -132,7 +134,7 @@ def main(main_args=None):
 
     switches = ("--analysis-id", "--work-server", "--knime-bridge-address")
 
-    if any([any([arg.startswith(switch) for switch in switches]) for arg in main_args]):
+    if any(any(arg.startswith(switch) for switch in switches) for arg in main_args):
         set_headless()
         aw_parse_args()
         fill_readers(check_config=True)
@@ -1000,7 +1002,7 @@ def run_pipeline_headless(args):
                 ]
             )
 
-        pathnames = sum(pathnames, [])
+        pathnames = functools.reduce(operator.iadd, pathnames, [])
 
         pipeline.add_pathnames_to_file_list(pathnames)
 

@@ -205,7 +205,7 @@ class ModuleView:
         self.plugin_warning_panel = plugin_warning_panel
         self.__frame = frame
         self.top_panel = top_panel
-        background_color = get_background_color()
+        get_background_color()
         #############################################
         #
         # Build the top-level GUI windows
@@ -311,7 +311,7 @@ class ModuleView:
             )
             settings = []
         try:
-            assert all([isinstance(s, Setting) for s in settings])
+            assert all(isinstance(s, Setting) for s in settings)
         except:
             wx.MessageBox(
                 "Module %s.visible_settings() returned something other than a list of Settings!\n  value: %s"
@@ -349,7 +349,6 @@ class ModuleView:
             self.__module = new_module
             self.__controls = []
             self.__static_texts = []
-            data = []
             if reselecting:
                 self.hide_settings()
             else:
@@ -480,7 +479,7 @@ class ModuleView:
                     control = self.make_callback_controls(v, control_name, control)
                 elif isinstance(v, IntegerOrUnboundedRange):
                     control = self.make_unbounded_range_control(v, control)
-                elif isinstance(v, IntegerRange) or isinstance(v, FloatRange):
+                elif isinstance(v, (IntegerRange, FloatRange)):
                     control = self.make_range_control(v, control)
                 elif isinstance(v, Coordinates):
                     control = self.make_coordinates_control(v, control)
@@ -971,7 +970,7 @@ class ModuleView:
         else:
             old_choices = control.Items
             if len(choices) != len(old_choices) or not all(
-                [x == y for x, y in zip(choices, old_choices)]
+                x == y for x, y in zip(choices, old_choices)
             ):
                 if v.value in old_choices:
                     # For Mac, if you change the choices and the current
@@ -1127,7 +1126,7 @@ class ModuleView:
                         s0 = selection[0]
                         if s0 not in d:
                             d[s0] = fn_populate(os.path.join(root, s0))
-                        elif hasattr(d[s0], "__call__"):
+                        elif callable(d[s0]):
                             d[s0] = d[s0]()
                         if len(selection) == 1:
                             d[s0][None] = False
@@ -1163,7 +1162,7 @@ class ModuleView:
                     def collect_state(prefix, d):
                         if d is None:
                             return []
-                        if hasattr(d, "__call__") or d[None]:
+                        if callable(d) or d[None]:
                             return []
                         elif d[None] is False:
                             return [prefix]
@@ -1219,7 +1218,7 @@ class ModuleView:
         else:
             old_choices = control.Items
             if len(choices) != len(old_choices) or not all(
-                [x == y for x, y in zip(choices, old_choices)]
+                x == y for x, y in zip(choices, old_choices)
             ):
                 control.Items = choices
             for i in range(len(choices)):
@@ -1246,7 +1245,7 @@ class ModuleView:
                 cmap_name = v.value
             cm = matplotlib.pyplot.get_cmap(cmap_name)
             sm = matplotlib.cm.ScalarMappable(cmap=cm)
-            i, j = numpy.mgrid[0:12, 0:128]
+            _i, j = numpy.mgrid[0:12, 0:128]
             if cm.N < 128:
                 j *= int((cm.N + 128) / 128)
             image = (sm.to_rgba(j) * 255).astype(numpy.uint8)
@@ -1286,7 +1285,7 @@ class ModuleView:
             colorbar = control.FindWindowByName(colorbar_ctrl_name(v))
             old_choices = combo.Items
             if len(v.choices) != len(old_choices) or not all(
-                [x == y for x, y in zip(v.choices, old_choices)]
+                x == y for x, y in zip(v.choices, old_choices)
             ):
                 combo.Items = v.choices
             if combo.Value != v.value:
@@ -1364,7 +1363,6 @@ class ModuleView:
             control.label_text = None
 
             def on_press(event, v=v, control=control):
-                id_dict = {}
 
                 def on_event(event, v=v, control=control, id_dict=None):
                     if id_dict is None:
@@ -1835,7 +1833,7 @@ class ModuleView:
                 self.__on_cell_change(event, setting, control)
 
             self.__module_panel.Bind(wx.EVT_TEXT, on_cell_change, control)
-        elif not (v.get_value_text() == control.Value):
+        elif v.get_value_text() != control.Value:
             text = v.get_value_text()
             if not isinstance(text, str):
                 text = str(text)
@@ -1998,7 +1996,7 @@ class ModuleView:
             def on_x_change(event, setting=v, control=x_ctrl):
                 if not self.__handle_change:
                     return
-                old_value = str(setting)
+                str(setting)
                 proposed_value = "%s,%s" % (str(control.GetValue()), str(setting.y))
                 setting_edited_event = SettingEditedEvent(
                     setting, self.__module, proposed_value, event
@@ -2010,7 +2008,7 @@ class ModuleView:
             def on_y_change(event, setting=v, control=y_ctrl):
                 if not self.__handle_change:
                     return
-                old_value = str(setting)
+                str(setting)
                 proposed_value = "%s,%s" % (str(setting.x), str(control.GetValue()))
                 setting_edited_event = SettingEditedEvent(
                     setting, self.__module, proposed_value, event
@@ -2184,7 +2182,7 @@ class ModuleView:
                     choices = ["[None]"] + choices
                 if not (
                     len(ctrl.Strings) == len(choices)
-                    and all([x == y for x, y in zip(ctrl.Strings, choices)])
+                    and all(x == y for x, y in zip(ctrl.Strings, choices))
                 ):
                     ctrl.Clear()
                     ctrl.AppendItems(choices)
@@ -2441,14 +2439,14 @@ class ModuleView:
     @staticmethod
     def fit_ctrl(ctrl):
         """Fit the control to its text size"""
-        width, height = ctrl.GetTextExtent(ctrl.Value + "MM")
+        width, _height = ctrl.GetTextExtent(ctrl.Value + "MM")
         ctrl.SetSizeHints(wx.Size(width, -1))
         ctrl.Parent.Fit()
 
     def __on_min_change(self, event, setting, control):
         if not self.__handle_change:
             return
-        old_value = str(setting)
+        str(setting)
         proposed_value = setting.compose_min_text(control.Value)
         setting_edited_event = SettingEditedEvent(
             setting, self.__module, proposed_value, event
@@ -2459,7 +2457,7 @@ class ModuleView:
     def __on_max_change(self, event, setting, control):
         if not self.__handle_change:
             return
-        old_value = str(setting)
+        str(setting)
         proposed_value = setting.compose_max_text(control.Value)
         setting_edited_event = SettingEditedEvent(
             setting, self.__module, proposed_value, event
@@ -2479,7 +2477,7 @@ class ModuleView:
         request_module_validation(self.__validation_request)
 
     def __on_pipeline_event(self, pipeline, event):
-        if isinstance(event, PipelineCleared) or isinstance(event, PipelineLoaded):
+        if isinstance(event, (PipelineCleared, PipelineLoaded)):
             if self.__module not in self.__pipeline.modules(False):
                 self.clear_selection()
         elif isinstance(event, ModuleEdited):
@@ -2494,12 +2492,10 @@ class ModuleView:
                 and self.__module.module_num == event.module_num
             ):
                 self.request_validation()
-        elif isinstance(event, ModuleRemoved):
-            if (
-                self.__module is not None
-                and event.module_num == self.__module.module_num
-            ):
-                self.clear_selection()
+        elif isinstance(event, ModuleRemoved) and (
+            self.__module is not None and event.module_num == self.__module.module_num
+        ):
+            self.clear_selection()
 
     def __on_workspace_event(self, event):
         import cellprofiler.gui._workspace_model as cpw
@@ -2561,12 +2557,12 @@ class ModuleView:
                 static_text_name = text_control_name(setting)
                 static_text = self.__module_panel.FindWindowByName(static_text_name)
                 if static_text is not None:
-                    desired_fg, desired_bg = default_fg_color, default_bg_color
+                    _desired_fg, _desired_bg = default_fg_color, default_bg_color
                     if setting is bad_setting:
                         if level == logging.ERROR:
-                            desired_fg = get_error_color()
+                            get_error_color()
                         elif level == logging.WARNING:
-                            desired_bg = WARNING_COLOR
+                            pass
         except Exception:
             LOGGER.debug(
                 "Caught bare exception in ModuleView.on_validate()", exc_info=True

@@ -246,7 +246,7 @@ class Measurement(Setting):
             category = self.get_category(pipeline, object_name)
         if feature_name is None:
             feature_name = self.get_feature_name(pipeline, object_name, category)
-        if any([x is None for x in (object_name, category, feature_name)]):
+        if any(x is None for x in (object_name, category, feature_name)):
             return []
         objects = set()
         for module in pipeline.modules():
@@ -325,10 +325,8 @@ class Measurement(Setting):
             if self.key() in [s.key() for s in module.visible_settings()]:
                 break
         if not any(
-            [
-                column[0] == obname and column[1] == self.value
-                for column in pipeline.get_measurement_columns(module)
-            ]
+            column[0] == obname and column[1] == self.value
+            for column in pipeline.get_measurement_columns(module)
         ):
             raise ValidationError(
                 "%s is not measured for %s" % (self.value, obname), self

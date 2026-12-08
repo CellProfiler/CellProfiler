@@ -255,9 +255,7 @@ def test_measurement_columns():
             COLTYPE_INTEGER,
         ),
     ):
-        assert any(
-            [all([c in e for c, e in zip(column, expected)]) for column in columns]
-        )
+        assert any(all(c in e for c, e in zip(column, expected)) for column in columns)
 
 
 def test_measurement_categories():

@@ -480,17 +480,14 @@ pixel values are multiplied by this weight before assigning the color.
 
         We need at least one image name to be filled in
         """
-        if self.scheme_choice not in (Scheme.STACK, Scheme.COMPOSITE):
-            if all(
-                [
-                    color_scheme_setting.image_name.is_blank
-                    for color_scheme_setting in self.color_scheme_settings
-                ]
-            ):
-                raise ValidationError(
-                    "At least one of the images must not be blank",
-                    self.color_scheme_settings[0].image_name,
-                )
+        if self.scheme_choice not in (Scheme.STACK, Scheme.COMPOSITE) and all(
+            color_scheme_setting.image_name.is_blank
+            for color_scheme_setting in self.color_scheme_settings
+        ):
+            raise ValidationError(
+                "At least one of the images must not be blank",
+                self.color_scheme_settings[0].image_name,
+            )
 
     def run(self, workspace):
         parent_image = None

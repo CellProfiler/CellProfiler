@@ -199,7 +199,7 @@ def get_global_threshold(threshold_method, image, mask=None, **kwargs):
         fn = get_maximum_correlation_threshold
     else:
         raise NotImplementedError("%s algorithm not implemented" % (threshold_method))
-    kwargs = dict([(k, v) for k, v in kwargs.items() if k in fn.args])
+    kwargs = {k: v for k, v in kwargs.items() if k in fn.args}
     return fn(image, mask, **kwargs)
 
 
@@ -384,7 +384,6 @@ def get_mog_threshold(image, mask=None, object_fraction=0.2):
         return 1
     if np.max(cropped_image) == np.min(cropped_image):
         return cropped_image[0]
-    number_of_classes = 3
     if pixel_count > max_count:
         np.random.seed(0)
         pixel_indices = np.random.permutation(pixel_count)[:max_count]
@@ -404,8 +403,8 @@ def get_mog_threshold(image, mask=None, object_fraction=0.2):
     pixel_count = np_product(cropped_image.shape)
     # Guess at the class means for the 3 classes: background,
     # in-between and object
-    bg_pixel = cropped_image[int(round(pixel_count * background_fraction / 2.0))]
-    fg_pixel = cropped_image[int(round(pixel_count * (1 - object_fraction / 2)))]
+    bg_pixel = cropped_image[round(pixel_count * background_fraction / 2.0)]
+    fg_pixel = cropped_image[round(pixel_count * (1 - object_fraction / 2))]
     class_mean = np.array([bg_pixel, (bg_pixel + fg_pixel) / 2, fg_pixel])
     class_std = np.ones((3,)) * 0.15
     # Initialize prior probabilities of a pixel belonging to each class.
@@ -571,8 +570,8 @@ def get_robust_background_threshold(
     cropped_image.sort()
     if cropped_image[0] == cropped_image[-1]:
         return cropped_image[0]
-    low_chop = int(round(n_pixels * lower_outlier_fraction))
-    hi_chop = n_pixels - int(round(n_pixels * upper_outlier_fraction))
+    low_chop = round(n_pixels * lower_outlier_fraction)
+    hi_chop = n_pixels - round(n_pixels * upper_outlier_fraction)
     im = cropped_image if low_chop == 0 else cropped_image[low_chop:hi_chop]
     mean = average_fn(im)
     sd = variance_fn(im)
@@ -821,7 +820,7 @@ def sum_of_entropies(image, mask, binary_image):
     lower = np.log2(im_min)
     if upper == lower:
         # All values are the same, answer is log2 of # of pixels
-        return math.log(np.sum(mask), 2)
+        return math.log2(np.sum(mask))
     # Create log-transformed lists of points in the foreground and background
     #
     fg = image[binary_image & mask]

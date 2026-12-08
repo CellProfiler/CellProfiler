@@ -970,7 +970,7 @@ def test_edges_of_objects():
     d_from_center = d_from_center[good_mask]
     bins = (d_from_center / 2).astype(int)
     bins[bins > 4] = 4
-    bin_counts = numpy.bincount(bins)
+    numpy.bincount(bins)
     image_sums = numpy.bincount(bins, image[good_mask])
     frac_at_d = image_sums / numpy.sum(image_sums)
     for i in range(1, 6):
@@ -1109,13 +1109,13 @@ def test_wrong_size():
     numpy.random.seed(43)
     labels = numpy.ones((30, 40), int)
     image = numpy.random.uniform(size=(20, 50))
-    m = run_module(image, labels)
+    run_module(image, labels)
     centers = numpy.zeros(labels.shape)
     centers[15, 20] = 1
-    m = run_module(image, labels, centers)
+    run_module(image, labels, centers)
     centers = numpy.zeros((35, 35), int)
     centers[15, 20] = 1
-    m = run_module(image, labels, centers)
+    run_module(image, labels, centers)
 
 
 def test_more_labels_than_centers():
@@ -1145,7 +1145,7 @@ def test_more_labels_than_centers():
     #
     # Crash here prior to fix
     #
-    m = run_module(image, labels, center_labels)
+    run_module(image, labels, center_labels)
 
 
 def test_more_centers_than_labels():
@@ -1175,4 +1175,4 @@ def test_more_centers_than_labels():
     #
     # Crash here prior to fix
     #
-    m = run_module(image, labels, center_labels)
+    run_module(image, labels, center_labels)

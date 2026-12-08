@@ -94,7 +94,4 @@ def check_date():
         return True
     today = datetime.date.today()
     last_checked = datetime.datetime.strptime(last_checked, "%Y%m%d").date()
-    if (last_checked - today).days >= 7:
-        return True
-    else:
-        return False
+    return (last_checked - today).days >= 7

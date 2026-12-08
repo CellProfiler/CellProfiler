@@ -30,7 +30,7 @@ class TreeCheckboxDialog(wx.Dialog):
             (0, wx.CONTROL_CHECKED, wx.CONTROL_UNDETERMINED)
         ):
             for j, selection_flag in enumerate((0, wx.CONTROL_CURRENT)):
-                idx = image_list.Add(
+                image_list.Add(
                     self.get_checkbox_bitmap(state_flag | selection_flag, 16, 16)
                 )
         self.tree_ctrl.SetImageList(image_list)
@@ -113,7 +113,7 @@ class TreeCheckboxDialog(wx.Dialog):
             if self.tree_ctrl.GetChildrenCount(item_id, False) == 0:
                 for key in sorted([x for x in list(d.keys()) if x is not None]):
                     d1 = d[key]
-                    if hasattr(d1, "__call__"):
+                    if callable(d1):
                         # call function to get real value
                         self.SetCursor(wx.Cursor(wx.CURSOR_WAIT))
                         d1 = d1()

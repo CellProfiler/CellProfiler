@@ -48,7 +48,7 @@ class DirectoryPredicate(FilePredicate):
         modpath into a file path and applies it to the rest of
         the args.
         """
-        (node_type, modpath, module) = node_type__modpath__module
+        (_node_type, modpath, _module) = node_type__modpath__module
         if isinstance(modpath[-1], tuple) and len(modpath[-1]) == 3:
             path = os.path.join(*modpath[:-2])
         else:

@@ -993,7 +993,7 @@ be selected in a later **SaveImages** or other module.
                 ]
 
                 if any(
-                    [not bin_count.wants_scaled.value for bin_count in self.bin_counts]
+                    not bin_count.wants_scaled.value for bin_count in self.bin_counts
                 ):
                     result += [FF_OVERFLOW]
 
@@ -1003,7 +1003,7 @@ be selected in a later **SaveImages** or other module.
 
     def upgrade_settings(self, setting_values, variable_revision_number, module_name):
         if variable_revision_number == 1:
-            n_images, n_objects, n_bins = [
+            n_images, n_objects, _n_bins = [
                 int(setting) for setting in setting_values[:3]
             ]
 
@@ -1065,8 +1065,7 @@ be selected in a later **SaveImages** or other module.
             end = setting_values[6 + n_images :]
 
             images_set = set(setting_values[6 : 6 + n_images])
-            if "None" in images_set:
-                images_set.remove("None")
+            images_set.discard("None")
             images_string = ", ".join(map(str, images_set))
 
             setting_values = [images_string] + mid + end

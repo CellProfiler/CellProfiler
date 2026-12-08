@@ -5,7 +5,7 @@ import click
 
 import cellprofiler_core.commands
 
-CONTEXT_SETTINGS = dict(auto_envvar_prefix="COMPLEX")
+CONTEXT_SETTINGS = {"auto_envvar_prefix": "COMPLEX"}
 
 
 class Command(click.MultiCommand):

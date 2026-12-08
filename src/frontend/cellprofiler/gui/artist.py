@@ -576,16 +576,15 @@ class CPImageArtist(matplotlib.artist.Artist):
                 continue
             for i in range(2):
                 shape[i] = max(shape[i], image.pixel_data.shape[i])
-        if any([x == 0 for x in shape]):
+        if any(x == 0 for x in shape):
             return
-        border = self.get_border_count()
+        self.get_border_count()
 
         vl = self.axes.viewLim
         view_xmin = int(max(0, min(vl.x0, vl.x1) - self.filterrad))
         view_ymin = int(max(0, min(vl.y0, vl.y1) - self.filterrad))
         view_xmax = int(min(shape[1], max(vl.x0, vl.x1) + self.filterrad))
         view_ymax = int(min(shape[0], max(vl.y0, vl.y1) + self.filterrad))
-        flip_ud = vl.y0 > vl.y1
         flip_lr = vl.x0 > vl.x1
         if shape[1] <= view_xmin or shape[1] <= -view_xmin or view_xmax <= 0:
             return
@@ -734,14 +733,14 @@ class CPImageArtist(matplotlib.artist.Artist):
         # im.is_grayscale = False
         # im.set_interpolation(self.mp_interpolation)
         fc = matplotlib.rcParams["axes.facecolor"]
-        bg = matplotlib.colors.colorConverter.to_rgba(fc, 0)
+        matplotlib.colors.colorConverter.to_rgba(fc, 0)
         # im.set_bg(*bg)
 
         # image input dimensions
         # im.reset_matrix()
 
         # the viewport translation in the X direction
-        tx = view_xmin - min(vl.x0, vl.x1) - 0.5
+        view_xmin - min(vl.x0, vl.x1) - 0.5
 
         #
         # the viewport translation in the Y direction
@@ -1184,7 +1183,6 @@ class CPImageArtist(matplotlib.artist.Artist):
 
         assert isinstance(data, ColorMixin)
         color_data = wx.ColourData()
-        orig_color = data.color
         r, g, b = [int(x * 255) for x in data.color]
         color_data.SetColour(wx.Colour(r, g, b))
         window = self.__get_window_from_event(event)

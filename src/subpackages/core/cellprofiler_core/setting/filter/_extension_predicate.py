@@ -82,7 +82,7 @@ class ExtensionPredicate(FilterPredicate):
         If the element is a file, try the different predicates on
         all possible extension parsings.
         """
-        (node_type, modpath, module) = node_type__modpath__module
+        (node_type, modpath, _module) = node_type__modpath__module
         if node_type == FileCollectionDisplay.NODE_DIRECTORY:
             return None
         elif isinstance(modpath[-1], tuple) and len(modpath[-1]) == 3:

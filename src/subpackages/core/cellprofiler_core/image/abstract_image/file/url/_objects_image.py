@@ -44,9 +44,8 @@ class ObjectsImage(URLImage):
             return self.get_image_volume()
 
         self.cache_file()
-        filename = self.get_filename()
-        channel_names = []
-        url = self.get_url()
+        self.get_filename()
+        self.get_url()
         properties = {}
         if self.index is None:
             reader = self.get_reader()

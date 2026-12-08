@@ -192,8 +192,7 @@ For instance, you may want to exclude out of focus images when running
 **CorrectIllumination_Calculate**. You can do this with a pipeline that
 measures image quality and flags inappropriate images before it runs
 **CorrectIllumination_Calculate**.
-"""
-                % globals(),
+""",
             ),
         )
 
@@ -207,7 +206,7 @@ measures image quality and flags inappropriate images before it runs
                 doc="""Add another measurement as a criteria.""",
             ),
         )
-        self.add_measurement(group, False if not can_delete else True)
+        self.add_measurement(group, not not can_delete)
         if can_delete:
             group.append(
                 "remover",
@@ -372,8 +371,7 @@ Please note the following:
 Select *Yes* to flag images with measurements below the specified
 cutoff. If the measurement evaluates to Not-A-Number (NaN), then the
 image is not flagged.
-"""
-                % globals(),
+""",
             ),
         )
 
@@ -391,8 +389,7 @@ image is not flagged.
 Select *Yes* to flag images with measurements above the specified
 cutoff. If the measurement evaluates to Not-A-Number (NaN), then the
 image is not flagged.
-"""
-                % globals(),
+""",
             ),
         )
 

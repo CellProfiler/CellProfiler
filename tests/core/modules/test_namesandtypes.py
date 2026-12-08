@@ -85,9 +85,7 @@ def md(keys_and_counts):
     divisors = numpy.hstack([[1], numpy.cumprod(counts[:-1])])
 
     return [
-        dict(
-            [(k, "k" + str(int(i / d) % c)) for k, d, c in zip(keys, divisors, counts)]
-        )
+        {k: "k" + str(int(i / d) % c) for k, d, c in zip(keys, divisors, counts)}
         for i in range(numpy.prod(counts))
     ]
 
@@ -1066,7 +1064,7 @@ def test_by_order_bad():
         C0: [("%s%d" % (C0, i + 1), m) for i, m in enumerate(md([(M0, 2)]))],
         C1: [("%s%d" % (C1, i + 1), m) for i, m in enumerate(md([(M1, 2)]))],
     }
-    additional = [("%sBad" % C0, {})]
+    [("%sBad" % C0, {})]
     do_teest(
         n,
         data,
@@ -1111,13 +1109,13 @@ def test_single_image_by_order():
         cellprofiler_core.constants.measurement.C_FILE_NAME + "_" + C2,
         image_numbers,
     ]
-    assert all([f == "illum.tif" for f in filenames])
+    assert all(f == "illum.tif" for f in filenames)
     urls = m[
         cellprofiler_core.constants.measurement.IMAGE,
         cellprofiler_core.constants.measurement.C_URL + "_" + C2,
         image_numbers,
     ]
-    assert all([url == si.image_plane.url for url in urls])
+    assert all(url == si.image_plane.url for url in urls)
 
 
 def test_single_image_by_metadata():
@@ -1635,15 +1633,12 @@ def run_workspace(
         1,
     )
     if load_as_type == cellprofiler_core.modules.namesandtypes.LOAD_AS_COLOR_IMAGE:
-        stack = "Color"
         if channel is None:
             channel = "INTERLEAVED"
     elif load_as_type == cellprofiler_core.modules.namesandtypes.LOAD_AS_OBJECTS:
-        stack = "Objects"
         if channel is None:
             channel = "OBJECT_PLANES"
     else:
-        stack = "Monochrome"
         if channel is None:
             channel = "ALWAYS_MONOCHROME"
     planes = [make_ipd(url, {}, series or 0, index, None)]
@@ -1924,7 +1919,7 @@ def test_load_objects_3D():
     target = skimage.io.imread(path)
 
     with open(path, "rb") as fd:
-        md5 = hashlib.md5(fd.read()).hexdigest()
+        hashlib.md5(fd.read()).hexdigest()
     workspace = run_workspace(
         path,
         cellprofiler_core.modules.namesandtypes.LOAD_AS_OBJECTS,
@@ -2109,10 +2104,8 @@ def test_get_measurement_columns():
     ):
         mname = "_".join((ftr, IMAGE_NAME))
         assert any(
-            [
-                c[0] == cellprofiler_core.constants.measurement.IMAGE and c[1] == mname
-                for c in columns
-            ]
+            c[0] == cellprofiler_core.constants.measurement.IMAGE and c[1] == mname
+            for c in columns
         )
 
     for ftr in (
@@ -2128,17 +2121,15 @@ def test_get_measurement_columns():
     ):
         mname = "_".join((ftr, OBJECTS_NAME))
         assert any(
-            [
-                c[0] == cellprofiler_core.constants.measurement.IMAGE and c[1] == mname
-                for c in columns
-            ]
+            c[0] == cellprofiler_core.constants.measurement.IMAGE and c[1] == mname
+            for c in columns
         )
 
     for mname in (
         cellprofiler_core.constants.measurement.M_LOCATION_CENTER_X,
         cellprofiler_core.constants.measurement.M_LOCATION_CENTER_Y,
     ):
-        assert any([c[0] == OBJECTS_NAME and c[1] == mname for c in columns])
+        assert any(c[0] == OBJECTS_NAME and c[1] == mname for c in columns)
 
 
 def test_get_categories():
@@ -2235,19 +2226,17 @@ def test_get_measurements():
             p, cellprofiler_core.constants.measurement.IMAGE, cname
         )
         assert len(mnames) == 2
-        assert all([x in mnames for x in (IMAGE_NAME, OBJECTS_NAME)])
+        assert all(x in mnames for x in (IMAGE_NAME, OBJECTS_NAME))
 
     mnames = m.get_measurements(
         p, OBJECTS_NAME, cellprofiler_core.constants.measurement.C_LOCATION
     )
     assert all(
-        [
-            x in mnames
-            for x in (
-                cellprofiler_core.constants.measurement.FTR_CENTER_X,
-                cellprofiler_core.constants.measurement.FTR_CENTER_Y,
-            )
-        ]
+        x in mnames
+        for x in (
+            cellprofiler_core.constants.measurement.FTR_CENTER_X,
+            cellprofiler_core.constants.measurement.FTR_CENTER_Y,
+        )
     )
 
 

@@ -111,7 +111,7 @@ class TestAnalysis(unittest.TestCase):
                         # Discard whatever comes down the notify socket.
                         # It's only used to wake us up.
                         LOGGER.debug("FakeWorker::run - Blocking on recv_notify_socket")
-                        msg = self.recv_notify_socket.recv()
+                        self.recv_notify_socket.recv()
                         LOGGER.debug(
                             "FakeWorker::run - Received message on recv_notify_socket"
                         )
@@ -183,7 +183,7 @@ class TestAnalysis(unittest.TestCase):
                         raise RuntimeError("Cancelled")
                     socks = dict(self.poller.poll(1000))
                     if socks.get(self.recv_notify_socket, None) == zmq.POLLIN:
-                        msg = self.recv_notify_socket.recv()
+                        self.recv_notify_socket.recv()
                         if not self.keep_going:
                             raise Exception("Cancelled")
                     if socks.get(self.work_socket, None) == zmq.POLLIN:
@@ -222,7 +222,7 @@ class TestAnalysis(unittest.TestCase):
                         raise RuntimeError("Cancelled")
                     socks = dict(self.poller.poll(5000))
                     if socks.get(self.recv_notify_socket, None) == zmq.POLLIN:
-                        msg = self.recv_notify_socket.recv()
+                        self.recv_notify_socket.recv()
                         if not self.keep_going:
                             raise Exception("Cancelled")
                     if socks.get(self.keepalive_socket, None) == zmq.POLLIN:
@@ -394,7 +394,7 @@ class TestAnalysis(unittest.TestCase):
         LOGGER.debug(
             "Entering %s" % inspect.getframeinfo(inspect.currentframe()).function
         )
-        pipeline, m = self.make_pipeline_and_measurements_and_start()
+        _pipeline, _m = self.make_pipeline_and_measurements_and_start()
 
         with self.FakeWorker() as worker:
             heartbeat_address = self.analysis.runner.boundary.keepalive_address
@@ -449,7 +449,7 @@ class TestAnalysis(unittest.TestCase):
         LOGGER.debug(
             "Entering %s" % inspect.getframeinfo(inspect.currentframe()).function
         )
-        pipeline, m = self.make_pipeline_and_measurements_and_start()
+        _pipeline, _m = self.make_pipeline_and_measurements_and_start()
         with self.FakeWorker() as worker:
             LOGGER.debug(
                 "test_03_01: connecting worker to boundary request addr, with analysis_id"
@@ -483,7 +483,7 @@ class TestAnalysis(unittest.TestCase):
         LOGGER.debug(
             "Entering %s" % inspect.getframeinfo(inspect.currentframe()).function
         )
-        pipeline, m = self.make_pipeline_and_measurements_and_start()
+        _pipeline, _m = self.make_pipeline_and_measurements_and_start()
 
         with self.FakeWorker() as worker:
             LOGGER.debug(
@@ -518,7 +518,7 @@ class TestAnalysis(unittest.TestCase):
         LOGGER.debug(
             "Entering %s" % inspect.getframeinfo(inspect.currentframe()).function
         )
-        pipeline, m = self.make_pipeline_and_measurements_and_start()
+        _pipeline, _m = self.make_pipeline_and_measurements_and_start()
 
         with self.FakeWorker() as worker:
             LOGGER.debug(
@@ -600,7 +600,7 @@ class TestAnalysis(unittest.TestCase):
         LOGGER.debug(
             "Entering %s" % inspect.getframeinfo(inspect.currentframe()).function
         )
-        pipeline, m = self.make_pipeline_and_measurements_and_start()
+        _pipeline, m = self.make_pipeline_and_measurements_and_start()
         with self.FakeWorker() as worker:
             LOGGER.debug(
                 "test_04_02: connecting worker to boundary request addr with analysis id"
@@ -682,7 +682,7 @@ class TestAnalysis(unittest.TestCase):
         LOGGER.debug(
             "Entering %s" % inspect.getframeinfo(inspect.currentframe()).function
         )
-        pipeline, m = self.make_pipeline_and_measurements_and_start()
+        _pipeline, _m = self.make_pipeline_and_measurements_and_start()
         with self.FakeWorker() as worker:
             LOGGER.debug(
                 "test_04_03: connecting worker to boundary request addr with analysis id"
@@ -729,7 +729,7 @@ class TestAnalysis(unittest.TestCase):
         LOGGER.debug(
             "Entering %s" % inspect.getframeinfo(inspect.currentframe()).function
         )
-        pipeline, m = self.make_pipeline_and_measurements_and_start()
+        _pipeline, _m = self.make_pipeline_and_measurements_and_start()
         with self.FakeWorker() as worker:
             LOGGER.debug(
                 "test_04_04_01: connecting worker to boundary request addr with analysis id"
@@ -776,7 +776,7 @@ class TestAnalysis(unittest.TestCase):
         LOGGER.debug(
             "Entering %s" % inspect.getframeinfo(inspect.currentframe()).function
         )
-        pipeline, m = self.make_pipeline_and_measurements_and_start()
+        _pipeline, _m = self.make_pipeline_and_measurements_and_start()
         with self.FakeWorker() as worker:
             LOGGER.debug(
                 "test_04_04_02: connecting worker to boundary request addr with analysis id"
@@ -795,7 +795,7 @@ class TestAnalysis(unittest.TestCase):
                 "test_04_04_02: sending worker DisplayPostGroup request, with 1 dict(foo=bar) and 3, expecting fn reply back"
             )
             fn_interaction_reply = worker.send(
-                anarequest.DisplayPostGroup(worker.analysis_id, 1, dict(foo="bar"), 3)
+                anarequest.DisplayPostGroup(worker.analysis_id, 1, {"foo": "bar"}, 3)
             )
             LOGGER.debug(
                 "test_04_04_02: got fn reply back, getting request from event queue"
@@ -829,7 +829,7 @@ class TestAnalysis(unittest.TestCase):
         LOGGER.debug(
             "Entering %s" % inspect.getframeinfo(inspect.currentframe()).function
         )
-        pipeline, m = self.make_pipeline_and_measurements_and_start()
+        _pipeline, _m = self.make_pipeline_and_measurements_and_start()
         with self.FakeWorker() as worker:
             LOGGER.debug(
                 "test_04_5: connecting worker to boundary request addr with analysis id"
@@ -927,7 +927,7 @@ class TestAnalysis(unittest.TestCase):
         LOGGER.debug(
             "Entering %s" % inspect.getframeinfo(inspect.currentframe()).function
         )
-        pipeline, m = self.make_pipeline_and_measurements_and_start(nimage_sets=2)
+        pipeline, _m = self.make_pipeline_and_measurements_and_start(nimage_sets=2)
         r = numpy.random.RandomState()
         r.seed(51)
         with self.FakeWorker() as worker:
@@ -947,7 +947,7 @@ class TestAnalysis(unittest.TestCase):
             LOGGER.debug("test_05_01: requesting work from worker, getting response")
             response = worker.request_work()
             dictionaries = [
-                dict([(uuid.uuid4().hex, r.uniform(size=(10, 15))) for _ in range(10)])
+                {uuid.uuid4().hex: r.uniform(size=(10, 15)) for _ in range(10)}
                 for module in pipeline.modules()
             ]
             LOGGER.debug(
@@ -983,7 +983,7 @@ class TestAnalysis(unittest.TestCase):
         LOGGER.debug(
             "Entering %s" % inspect.getframeinfo(inspect.currentframe()).function
         )
-        pipeline, m = self.make_pipeline_and_measurements_and_start(
+        _pipeline, _m = self.make_pipeline_and_measurements_and_start(
             nimage_sets=4, group_numbers=[1, 1, 2, 2], group_indexes=[1, 2, 1, 2]
         )
         r = numpy.random.RandomState()
@@ -1038,7 +1038,7 @@ class TestAnalysis(unittest.TestCase):
             "Entering %s" % inspect.getframeinfo(inspect.currentframe()).function
         )
         self.wants_analysis_finished = True
-        pipeline, m = self.make_pipeline_and_measurements_and_start()
+        pipeline, _m = self.make_pipeline_and_measurements_and_start()
         r = numpy.random.RandomState()
         r.seed(61)
         with self.FakeWorker() as worker:
@@ -1080,7 +1080,7 @@ class TestAnalysis(unittest.TestCase):
             #
             #####################################################
             dictionaries = [
-                dict([(uuid.uuid4().hex, r.uniform(size=(10, 15))) for _ in range(10)])
+                {uuid.uuid4().hex: r.uniform(size=(10, 15)) for _ in range(10)}
                 for module in pipeline.modules()
             ]
             LOGGER.debug(
@@ -1104,7 +1104,7 @@ class TestAnalysis(unittest.TestCase):
             LOGGER.debug("test_06_01: closing ClientMeasurements")
             client_measurements.close()
             LOGGER.debug("test_06_01: sending MeasurementsReport")
-            response_fn = worker.send(req)
+            worker.send(req)
 
             self.check_display_post_run_requests(pipeline)
             #####################################################
@@ -1188,7 +1188,7 @@ class TestAnalysis(unittest.TestCase):
             #####################################################
             LOGGER.debug("test_06_02: constructing dictionary")
             dictionaries = [
-                dict([(uuid.uuid4().hex, r.uniform(size=(10, 15))) for _ in range(10)])
+                {uuid.uuid4().hex: r.uniform(size=(10, 15)) for _ in range(10)}
                 for module in pipeline.modules()
             ]
             LOGGER.debug(
@@ -1478,7 +1478,7 @@ class TestAnalysis(unittest.TestCase):
             #####################################################
             LOGGER.debug("test_06_04: constructing dictionaries")
             dictionaries = [
-                dict([(uuid.uuid4().hex, r.uniform(size=(10, 15))) for _ in range(10)])
+                {uuid.uuid4().hex: r.uniform(size=(10, 15)) for _ in range(10)}
                 for module in pipeline.modules()
             ]
             LOGGER.debug(
@@ -1706,7 +1706,7 @@ class TestAnalysis(unittest.TestCase):
             "Entering %s" % inspect.getframeinfo(inspect.currentframe()).function
         )
         self.wants_analysis_finished = True
-        pipeline, m = self.make_pipeline_and_measurements_and_start()
+        pipeline, _m = self.make_pipeline_and_measurements_and_start()
         r = numpy.random.RandomState()
         r.seed(61)
         with self.FakeWorker() as worker:
@@ -1749,7 +1749,7 @@ class TestAnalysis(unittest.TestCase):
             #####################################################
             LOGGER.debug("test_06_06: create dictionaries")
             dictionaries = [
-                dict([(uuid.uuid4().hex, r.uniform(size=(10, 15))) for _ in range(10)])
+                {uuid.uuid4().hex: r.uniform(size=(10, 15)) for _ in range(10)}
                 for module in pipeline.modules()
             ]
             LOGGER.debug("test_06_06: send ImageSetSuccessWithDictionary; IFF reply fn")
@@ -1787,7 +1787,7 @@ class TestAnalysis(unittest.TestCase):
             LOGGER.debug("test_06_06: close client measurements")
             client_measurements.close()
             LOGGER.debug("test_06_06: send MeasurementsReport")
-            response_fn = worker.send(req)
+            worker.send(req)
 
             LOGGER.debug("test_06_06: check_display_post_run")
             self.check_display_post_run_requests(pipeline)
@@ -1857,7 +1857,7 @@ class TestAnalysis(unittest.TestCase):
             "Entering %s" % inspect.getframeinfo(inspect.currentframe()).function
         )
         self.wants_analysis_finished = True
-        pipeline, m = self.make_pipeline_and_measurements_and_start()
+        _pipeline, _m = self.make_pipeline_and_measurements_and_start()
         r = numpy.random.RandomState()
         r.seed(61)
         with self.FakeWorker() as worker:
@@ -1881,9 +1881,9 @@ class TestAnalysis(unittest.TestCase):
                 self.analysis.runner.analysis_id,
             )
             LOGGER.debug("test_06_07: requesting work from worker")
-            response = worker.request_work()
+            worker.request_work()
             LOGGER.debug("test_06_07: sending InitialMeasurements; IFF reply fn")
-            response = worker.send(anarequest.InitialMeasurements(worker.analysis_id))()
+            worker.send(anarequest.InitialMeasurements(worker.analysis_id))()
             #####################################################
             #
             # The worker sends an AnalysisCancelRequest. The
@@ -1892,7 +1892,7 @@ class TestAnalysis(unittest.TestCase):
             #####################################################
 
             LOGGER.debug("test_06_07: sending AnalysisCancel; IFF reply fn")
-            response = worker.send(anarequest.AnalysisCancel(worker.analysis_id))()
+            worker.send(anarequest.AnalysisCancel(worker.analysis_id))()
             LOGGER.debug("test_06_07: getting from event queue")
             result = self.event_queue.get()
             self.assertIsInstance(result, cellprofiler_core.analysis.event.Finished)

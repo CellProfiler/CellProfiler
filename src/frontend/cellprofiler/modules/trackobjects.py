@@ -237,6 +237,8 @@ from centriole.lapjv import lapjv
 from scipy.ndimage import distance_transform_edt
 
 from cellprofiler.modules._help import PROTIP_RECOMMEND_ICON
+import functools
+import operator
 
 # if neighmovetrack is not available remove it from options
 TM_ALL = ["Overlap", "Distance", "Measurements", "LAP", "Follow Neighbors"]
@@ -784,8 +786,7 @@ Area(daughters) / Area(parent) and Area(parent) / Area(daughters)).
 *(Used only if the "LAP" tracking method is applied and the second phase is run)*
 
 This setting is the maximum allowed distance in pixels of either of the
-daughter candidate centroids after mitosis from the parent candidate."""
-            % globals(),
+daughter candidate centroids after mitosis from the parent candidate.""",
         )
 
         self.max_gap_score = Integer(
@@ -1007,8 +1008,7 @@ which last this number of frames or lower are filtered out.""",
 *(Used only if objects are filtered by lifetime)*
 
 Select "*Yes*" to filter the object on the basis of a maximum number
-of frames."""
-            % globals(),
+of frames.""",
         )
 
         self.max_lifetime = Integer(
@@ -1044,8 +1044,7 @@ Please note that if you are using the second phase of the LAP method
 OR filtering by track lifetime, the final labels are not assigned until 
 *after* the pipeline has completed processing of a particular timepoint. 
 That means that saving the color-coded image will only show the an 
-intermediate result and not the final product."""
-            % globals(),
+intermediate result and not the final product.""",
         )
 
         self.image_name = ImageName(
@@ -1303,7 +1302,7 @@ Enter a name to give the color-coded image of tracked labels.""",
             from cellprofiler.gui.tools import figure_to_image, only_display_image
 
             figure = matplotlib.figure.Figure()
-            canvas = matplotlib.backends.backend_agg.FigureCanvasAgg(figure)
+            matplotlib.backends.backend_agg.FigureCanvasAgg(figure)
             ax = figure.add_subplot(1, 1, 1)
             self.draw(objects.segmented, ax, self.get_saved_object_numbers(workspace))
             #
@@ -1352,7 +1351,7 @@ Enter a name to give the color-coded image of tracked labels.""",
         cm = matplotlib.pyplot.get_cmap(get_default_colormap())
         cm = cm.with_extremes(bad=(0, 0, 0))
         norm = matplotlib.colors.BoundaryNorm(list(range(256)), 256)
-        img = ax.imshow(
+        ax.imshow(
             numpy.ma.array(recolored_labels, mask=(labels == 0)), cmap=cm, norm=norm
         )
         if self.display_type == DT_COLOR_AND_NUMBER:
@@ -1362,7 +1361,7 @@ Enter a name to give the color-coded image of tracked labels.""",
                     # This happens if there are missing labels
                     continue
                 ax.annotate(
-                    str(n), xy=(x, y), color="white", arrowprops=dict(visible=False)
+                    str(n), xy=(x, y), color="white", arrowprops={"visible": False}
                 )
 
     def run_followneighbors(self, workspace, objects):
@@ -1399,7 +1398,7 @@ Enter a name to give the color-coded image of tracked labels.""",
             count = len(i)
             self.map_objects(workspace, np.zeros((0,), int), np.zeros(count, int), i, j)
         else:
-            old_i, old_j = (centers_of_labels(old_labels) + 0.5).astype(int)
+            old_i, _old_j = (centers_of_labels(old_labels) + 0.5).astype(int)
             old_count = len(old_i)
 
             i, j = (centers_of_labels(objects.segmented) + 0.5).astype(int)
@@ -1504,7 +1503,7 @@ Enter a name to give the color-coded image of tracked labels.""",
             #
             minDist = np.ones((n_old, n_new)) * self.radius_limit.max
             d = np.ones((n_old, n_new)) * np.inf
-            sd = np.zeros((n_old, n_new))
+            np.zeros((n_old, n_new))
             # The index of the Kalman filter used: -1 means not used
             kalman_used = -np.ones((n_old, n_new), int)
             for nkalman, kalman_state in enumerate(kalman_states):
@@ -1903,7 +1902,7 @@ Enter a name to give the color-coded image of tracked labels.""",
         group_index_image_number = np.zeros(np.max(group_indices) + 1, int)
         group_index_image_number[group_indices] = image_numbers
 
-        if all([len(lll) == 0 for lll in label]):
+        if all(len(lll) == 0 for lll in label):
             return  # Nothing to do
 
         # sets up the arrays F, L, P, and Q
@@ -1918,8 +1917,6 @@ Enter a name to give the color-coded image of tracked labels.""",
         # L is the ends
         # P includes all cells
 
-        X = 0
-        Y = 1
         IIDX = 2
         OIIDX = 3
         ONIDX = 4
@@ -2032,7 +2029,6 @@ Enter a name to give the color-coded image of tracked labels.""",
         #
         # The offsets and lengths of the start/end node ranges
         #
-        start_end_off = 0
         start_end_len = len(L)
         gap_off = start_end_end = start_end_len
         gap_end = gap_off + start_end_len
@@ -2225,8 +2221,8 @@ Enter a name to give the color-coded image of tracked labels.""",
         MDRIDX = 1  # index of right daughter
         MPIDX = 2  # index of parent
         mitoses_parent_lidx = mitoses[:, MPIDX]
-        mitoses_left_child_findx = mitoses[:, MDLIDX]
-        mitoses_right_child_findx = mitoses[:, MDRIDX]
+        mitoses[:, MDLIDX]
+        mitoses[:, MDRIDX]
         #
         # Create the ranges for mitoses
         #
@@ -2334,7 +2330,7 @@ Enter a name to give the color-coded image of tracked labels.""",
             # have been assigned to a mitosis, skip
             #
             if x[pidx] == midx + mitosis_off and not any(
-                [mitosis_off <= y[idx] < mitosis_end for idx in (lidx, ridx)]
+                mitosis_off <= y[idx] < mitosis_end for idx in (lidx, ridx)
             ):
                 alt_score = sum([score_matrix[y[idx], idx] for idx in (lidx, ridx)])
                 #
@@ -2916,7 +2912,7 @@ Enter a name to give the color-coded image of tracked labels.""",
             return np.zeros((0, 3), np.int32), np.zeros(0, np.int32)
         center_x = (F[i, X] + F[j, X]) / 2
         center_y = (F[i, Y] + F[j, Y]) / 2
-        frame = F[i, IIDX]
+        F[i, IIDX]
 
         # Find all parent-daughter pairs where the parent
         # is in the frame previous to the daughters
@@ -2949,7 +2945,7 @@ Enter a name to give the color-coded image of tracked labels.""",
         image_index = np.zeros(np.max(image_numbers) + 1, int)
         image_index[image_numbers] = np.arange(len(image_numbers))
         image_index[0] = -1
-        index_to_imgnum = np.array(image_numbers)
+        np.array(image_numbers)
 
         parent_image_numbers, parent_object_numbers = [
             [
@@ -3194,10 +3190,9 @@ Enter a name to give the color-coded image of tracked labels.""",
             mapping[old_of_new != 0] = old_object_numbers[
                 old_of_new[old_of_new != 0] - 1
             ]
-            miss_count = np.sum(old_of_new == 0)
+            np.sum(old_of_new == 0)
             lost_object_count = np.sum(new_of_old == 0)
         else:
-            miss_count = new_count
             lost_object_count = old_count
         nunmapped = np.sum(mapping == 0)
         new_max_object_number = max_object_number + nunmapped
@@ -3331,7 +3326,7 @@ Enter a name to give the color-coded image of tracked labels.""",
         """Rerun the kalman filters to improve the motion models"""
         m = workspace.measurements
         object_name = self.object_name.value
-        object_number = m[object_name, OBJECT_NUMBER, image_numbers]
+        m[object_name, OBJECT_NUMBER, image_numbers]
 
         # ########################
         #
@@ -3350,7 +3345,7 @@ Enter a name to give the color-coded image of tracked labels.""",
         x = np.hstack(x)
         y = np.hstack(m[object_name, M_LOCATION_CENTER_Y, image_numbers])
         area = np.hstack(m[object_name, self.measurement_name(F_AREA), image_numbers])
-        parent_image_number = np.hstack(
+        np.hstack(
             m[object_name, self.measurement_name(F_PARENT_IMAGE_NUMBER), image_numbers]
         ).astype(int)
         parent_object_number = np.hstack(
@@ -3484,9 +3479,11 @@ Enter a name to give the color-coded image of tracked labels.""",
     def get_kalman_feature_names(self):
         if self.tracking_method != "LAP":
             return []
-        return sum(
+        return functools.reduce(
+            operator.iadd,
             [
-                sum(
+                functools.reduce(
+                    operator.iadd,
                     [
                         [
                             kalman_feature(model, F_STATE, element),

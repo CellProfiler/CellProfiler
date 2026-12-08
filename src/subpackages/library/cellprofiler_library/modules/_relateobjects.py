@@ -295,7 +295,4 @@ def should_aggregate_feature(feature_name: str) -> bool:
     if feature_name.startswith(C_PARENT):
         return False
 
-    if feature_name in set(M_NUMBER_OBJECT_NUMBER):
-        return False
-
-    return True
+    return feature_name not in set(M_NUMBER_OBJECT_NUMBER)

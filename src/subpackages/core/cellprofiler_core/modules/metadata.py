@@ -79,6 +79,8 @@ from ..setting.filter import (
     FilePredicate,
     Filter,
 )
+import functools
+import operator
 
 LOGGER = logging.getLogger(__name__)
 
@@ -296,11 +298,11 @@ See **NamesAndTypes** for more details.
         self.table = Table(
             "",
             use_sash=True,
-            corner_button=dict(
-                fn_clicked=self.update_table,
-                label="Update",
-                tooltip="Update the metadata table",
-            ),
+            corner_button={
+                "fn_clicked": self.update_table,
+                "label": "Update",
+                "tooltip": "Update the metadata table",
+            },
         )
 
     def add_extraction_method(self, can_remove=True):
@@ -896,9 +898,8 @@ not being applied, your choice on this setting may be the culprit.
                     row = file_object.metadata[row_key]
                     if row.isdigit():
                         row = int(row)
-                    if isinstance(row, int):
-                        if 0 < row <= 24:
-                            row = string.ascii_uppercase[row - 1]
+                    if isinstance(row, int) and 0 < row <= 24:
+                        row = string.ascii_uppercase[row - 1]
                     well = row + col
                     file_object.set_metadata(FTR_WELL, well)
         for group in self.extraction_methods:
@@ -994,7 +995,7 @@ not being applied, your choice on this setting may be the culprit.
         columns = set(self.get_metadata_keys())
         columns.discard(COL_SERIES)
         columns.discard(COL_INDEX)
-        columns = [COL_PATH, COL_SERIES, COL_INDEX] + sorted(list(columns))
+        columns = [COL_PATH, COL_SERIES, COL_INDEX] + sorted(columns)
         self.table.clear_columns()
         self.table.clear_rows()
         data = []
@@ -1059,7 +1060,7 @@ not being applied, your choice on this setting may be the culprit.
 
     def get_metadata_keys(self):
         """Return a collection of metadata keys to be associated with files"""
-        keys = set([COL_URL])
+        keys = {COL_URL}
         if not self.wants_metadata:
             return keys
         keys = set(DEFAULT_METADATA_TAGS)
@@ -1278,10 +1279,8 @@ not being applied, your choice on this setting may be the culprit.
                 csv_location = group[6]
                 directory, filename = os.path.split(csv_location)
                 if any(
-                    [
-                        csv_location.lower().startswith(scheme)
-                        for scheme in ["http:", "https:", "ftp:"]
-                    ]
+                    csv_location.lower().startswith(scheme)
+                    for scheme in ["http:", "https:", "ftp:"]
                 ):
                     directory_choice = URL_FOLDER_NAME
                 else:
@@ -1291,7 +1290,7 @@ not being applied, your choice on this setting may be the culprit.
                 group += [filename]
                 groups += [group]
 
-            setting_values[4:] = sum(groups, [])
+            setting_values[4:] = functools.reduce(operator.iadd, groups, [])
             variable_revision_number = 5
         if variable_revision_number == 5:
             # Add record of group metadata storage.
@@ -1306,7 +1305,7 @@ not being applied, your choice on this setting may be the culprit.
                 ]
                 group += ["No"]
                 groups += [group]
-            new_setting_values[4:] = sum(groups, [])
+            new_setting_values[4:] = functools.reduce(operator.iadd, groups, [])
             setting_values = new_setting_values
             variable_revision_number = 6
         if variable_revision_number == 6:

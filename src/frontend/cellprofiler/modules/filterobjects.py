@@ -99,6 +99,8 @@ import cellprofiler_core.object
 import numpy
 
 from cellprofiler.utilities.rules import Rule, Rules, scores_from_measurements
+import functools
+import operator
 
 LOGGER = logging.getLogger(__name__)
 
@@ -1258,7 +1260,8 @@ measurement is not available at this stage of the pipeline. Consider adding modu
 
             additional_target_names = additional_object_settings[1::4]
 
-            new_additional_object_settings = sum(
+            new_additional_object_settings = functools.reduce(
+                operator.iadd,
                 [
                     [object_name, target_name]
                     for object_name, target_name in zip(
@@ -1327,7 +1330,8 @@ measurement is not available at this stage of the pipeline. Consider adding modu
             ]
 
             # Add 'No' for keep_unassociated_objects setting
-            new_additional_object_settings = sum(
+            new_additional_object_settings = functools.reduce(
+                operator.iadd,
                 [
                     [object_name, target_name, "No"]
                     for object_name, target_name in zip(

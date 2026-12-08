@@ -270,9 +270,7 @@ def test_track_nothing():
         for feature in measurements.get_feature_names(OBJECT_NAME)
         if feature.startswith(cellprofiler.modules.trackobjects.F_PREFIX)
     ]
-    assert all(
-        [column[1] in features for column in columns if column[0] == OBJECT_NAME]
-    )
+    assert all(column[1] in features for column in columns if column[0] == OBJECT_NAME)
     for feature in cellprofiler.modules.trackobjects.F_ALL:
         name = "_".join((cellprofiler.modules.trackobjects.F_PREFIX, feature, "50"))
         assert name in features
@@ -284,7 +282,7 @@ def test_track_nothing():
         for feature in measurements.get_feature_names("Image")
         if feature.startswith(cellprofiler.modules.trackobjects.F_PREFIX)
     ]
-    assert all([column[1] in features for column in columns if column[0] == "Image"])
+    assert all(column[1] in features for column in columns if column[0] == "Image")
     for feature in cellprofiler.modules.trackobjects.F_IMAGE_ALL:
         name = "_".join(
             (cellprofiler.modules.trackobjects.F_PREFIX, feature, OBJECT_NAME, "50")
@@ -363,10 +361,9 @@ def test_track_one_moving():
     """Track an object that moves"""
 
     labels_list = []
-    distance = 0
     last_i, last_j = (0, 0)
     for i_off, j_off in ((0, 0), (2, 0), (2, 1), (0, 1)):
-        distance = i_off - last_i + j_off - last_j
+        i_off - last_i + j_off - last_j
         last_i, last_j = (i_off, j_off)
         labels = numpy.zeros((10, 10), int)
         labels[4 + i_off : 7 + i_off, 4 + j_off : 7 + j_off] = 1
@@ -1035,7 +1032,7 @@ def test_measurements():
     )
     assert len(features) == len(cellprofiler.modules.trackobjects.F_ALL)
     assert all(
-        [feature in cellprofiler.modules.trackobjects.F_ALL for feature in features]
+        feature in cellprofiler.modules.trackobjects.F_ALL for feature in features
     )
     scales = module.get_measurement_scales(
         None, OBJECT_NAME, cellprofiler.modules.trackobjects.F_PREFIX, "Foo", "image"
@@ -1267,7 +1264,7 @@ def check_measurements(workspace, d):
                 "Expected # image sets (%d) != actual (%d) for %s"
                 % (len(expected), len(values), feature)
             )
-            assert all([v == e for v, e in zip(values, expected)]), (
+            assert all(v == e for v, e in zip(values, expected)), (
                 "Values don't match for " + feature
             )
         else:
@@ -2549,7 +2546,6 @@ def test_save_image():
         Workspace(pipeline, module, None, None, measurements, image_set_list)
     )
 
-    first = True
     object_set = ObjectSet()
     objects = Objects()
     objects.segmented = numpy.zeros((640, 480), int)
@@ -2630,9 +2626,7 @@ def test_neighbour_track_nothing():
         for feature in measurements.get_feature_names(OBJECT_NAME)
         if feature.startswith(cellprofiler.modules.trackobjects.F_PREFIX)
     ]
-    assert all(
-        [column[1] in features for column in columns if column[0] == OBJECT_NAME]
-    )
+    assert all(column[1] in features for column in columns if column[0] == OBJECT_NAME)
     for feature in cellprofiler.modules.trackobjects.F_ALL:
         name = "_".join((cellprofiler.modules.trackobjects.F_PREFIX, feature, "50"))
         assert name in features
@@ -2644,7 +2638,7 @@ def test_neighbour_track_nothing():
         for feature in measurements.get_feature_names("Image")
         if feature.startswith(cellprofiler.modules.trackobjects.F_PREFIX)
     ]
-    assert all([column[1] in features for column in columns if column[0] == "Image"])
+    assert all(column[1] in features for column in columns if column[0] == "Image")
     for feature in cellprofiler.modules.trackobjects.F_IMAGE_ALL:
         name = "_".join(
             (cellprofiler.modules.trackobjects.F_PREFIX, feature, OBJECT_NAME, "50")
@@ -2728,10 +2722,9 @@ def test_neighbour_track_one_moving():
     """Track an object that moves"""
 
     labels_list = []
-    distance = 0
     last_i, last_j = (0, 0)
     for i_off, j_off in ((0, 0), (2, 0), (2, 1), (0, 1)):
-        distance = i_off - last_i + j_off - last_j
+        i_off - last_i + j_off - last_j
         last_i, last_j = (i_off, j_off)
         labels = numpy.zeros((10, 10), int)
         labels[4 + i_off : 7 + i_off, 4 + j_off : 7 + j_off] = 1

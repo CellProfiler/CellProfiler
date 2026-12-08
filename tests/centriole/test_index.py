@@ -106,7 +106,7 @@ class TestIndexes(unittest.TestCase):
             start += n
 
     def test_02_03_one_at_end(self):
-        ind = I.Indexes(np.array([[0, 0, 1]]))
+        I.Indexes(np.array([[0, 0, 1]]))
 
     def test_02_04_none_at_start(self):
         ind = I.Indexes(np.array([[0, 1, 1]]))

@@ -604,7 +604,7 @@ class TestObjects:
         # 4096 * 16 = 0 in uint16 arithmetic
         child_ijv = numpy.array([[4095, 0, 1]], numpy.uint16)
         parent_ijv = numpy.array([[4095, 16, 1]], numpy.uint16)
-        child_counts, parents_of = relate_ijv(parent_ijv, child_ijv)
+        child_counts, _parents_of = relate_ijv(parent_ijv, child_ijv)
         assert numpy.all(child_counts == 0)
 
     def test_06_01_segmented_to_ijv(self):
@@ -697,7 +697,7 @@ class TestObjects:
         assert numpy.all(indices)
         assert len(labels) == 3
         lstacked = numpy.dstack(labels)
-        i, j, k = numpy.mgrid[
+        i, j, _k = numpy.mgrid[
             0 : lstacked.shape[0], 0 : lstacked.shape[1], 0 : lstacked.shape[2]
         ]
         assert numpy.all(lstacked[(i != 4) | (j != 5)] == 0)

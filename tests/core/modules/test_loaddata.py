@@ -217,7 +217,7 @@ def test_string_image_measurement():
     csv_text = """"Test_Measurement"
 "Hello, world"
 """
-    pipeline, module, filename = make_pipeline(csv_text)
+    pipeline, _module, filename = make_pipeline(csv_text)
     m = pipeline.run()
     data = m.get_current_image_measurement("Test_Measurement")
     assert not numpy.isreal(data)
@@ -229,7 +229,7 @@ def test_float_image_measurement():
     csv_text = """"Test_Measurement"
 1.5
 """
-    pipeline, module, filename = make_pipeline(csv_text)
+    pipeline, _module, filename = make_pipeline(csv_text)
     m = pipeline.run()
     data = m.get_current_image_measurement("Test_Measurement")
     assert numpy.isreal(data)
@@ -241,7 +241,7 @@ def test_int_image_measurement():
     csv_text = """"Test_Measurement"
 1
 """
-    pipeline, module, filename = make_pipeline(csv_text)
+    pipeline, _module, filename = make_pipeline(csv_text)
     m = pipeline.run()
     data = m.get_current_image_measurement("Test_Measurement")
     assert isinstance(data, numpy.integer), "data is type %s, not int" % (type(data))
@@ -253,7 +253,7 @@ def test_long_int_image_measurement():
     csv_text = """"Test_Measurement"
 1234567890123
 """
-    pipeline, module, filename = make_pipeline(csv_text)
+    pipeline, _module, filename = make_pipeline(csv_text)
     m = pipeline.run()
     data = m.get_current_image_measurement("Test_Measurement")
     assert isinstance(data, str), "Expected <type 'six.text_type'> got %s" % type(data)
@@ -265,7 +265,7 @@ def test_metadata():
     csv_text = """"Metadata_Plate"
 "P-12345"
 """
-    pipeline, module, filename = make_pipeline(csv_text)
+    pipeline, _module, filename = make_pipeline(csv_text)
     m = pipeline.run()
     data = m.get_current_image_measurement("Metadata_Plate")
     assert data == "P-12345"
@@ -276,25 +276,19 @@ def test_metadata_row_and_column():
     csv_text = """"Metadata_Row","Metadata_Column"
 "C","03"
 """
-    pipeline, module, filename = make_pipeline(csv_text)
+    pipeline, module, _filename = make_pipeline(csv_text)
     columns = module.get_measurement_columns(pipeline)
     assert any(
-        [
-            c[0] == "Image" and c[1] == "Metadata_Row" and c[2] == "varchar(1)"
-            for c in columns
-        ]
+        c[0] == "Image" and c[1] == "Metadata_Row" and c[2] == "varchar(1)"
+        for c in columns
     )
     assert any(
-        [
-            c[0] == "Image" and c[1] == "Metadata_Column" and c[2] == "varchar(2)"
-            for c in columns
-        ]
+        c[0] == "Image" and c[1] == "Metadata_Column" and c[2] == "varchar(2)"
+        for c in columns
     )
     assert any(
-        [
-            c[0] == "Image" and c[1] == "Metadata_Well" and c[2] == "varchar(3)"
-            for c in columns
-        ]
+        c[0] == "Image" and c[1] == "Metadata_Well" and c[2] == "varchar(3)"
+        for c in columns
     )
     m = pipeline.run()
     features = module.get_measurements(
@@ -312,25 +306,19 @@ def test_metadata_row_and_column_and_well():
     csv_text = """"Metadata_Row","Metadata_Column","Metadata_Well"
 "C","03","B14"
 """
-    pipeline, module, filename = make_pipeline(csv_text)
+    pipeline, module, _filename = make_pipeline(csv_text)
     columns = module.get_measurement_columns(pipeline)
     assert any(
-        [
-            c[0] == "Image" and c[1] == "Metadata_Row" and c[2] == "varchar(1)"
-            for c in columns
-        ]
+        c[0] == "Image" and c[1] == "Metadata_Row" and c[2] == "varchar(1)"
+        for c in columns
     )
     assert any(
-        [
-            c[0] == "Image" and c[1] == "Metadata_Column" and c[2] == "varchar(2)"
-            for c in columns
-        ]
+        c[0] == "Image" and c[1] == "Metadata_Column" and c[2] == "varchar(2)"
+        for c in columns
     )
     assert any(
-        [
-            c[0] == "Image" and c[1] == "Metadata_Well" and c[2] == "varchar(3)"
-            for c in columns
-        ]
+        c[0] == "Image" and c[1] == "Metadata_Well" and c[2] == "varchar(3)"
+        for c in columns
     )
     m = pipeline.run()
     features = module.get_measurements(
@@ -351,7 +339,7 @@ def test_load_file():
         test_filename,
         test_path,
     )
-    pipeline, module, filename = make_pipeline(csv_text)
+    pipeline, _module, filename = make_pipeline(csv_text)
     c0_ran = [False]
 
     def callback(workspace):
@@ -518,10 +506,10 @@ def test_alternate_image_start():
 9
 10
 """
-    pipeline, module, filename = make_pipeline(csv_text)
+    pipeline, _module, filename = make_pipeline(csv_text)
     m = pipeline.run(image_set_start=2)
     data = m.get_measurement("Image", "Metadata_Measurement", m.get_image_numbers())
-    assert all([data[i - 2] == i for i in range(2, 11)])
+    assert all(data[i - 2] == i for i in range(2, 11))
     os.remove(filename)
 
 
@@ -550,10 +538,8 @@ def test_get_measurement_columns():
     columns = module.get_measurement_columns(pipeline)
     for colname, coltype in zip(colnames, coltypes):
         assert any(
-            [
-                (column[0] == "Image" and column[1] == colname and column[2] == coltype)
-                for column in columns
-            ]
+            (column[0] == "Image" and column[1] == colname and column[2] == coltype)
+            for column in columns
         ), "Failed to find %s" % colname
     os.remove(filename)
 
@@ -610,10 +596,8 @@ def test_long_integer_column():
         print(fmt % (object_name, feature, coltype))
     for colname, coltype in zip(colnames, coltypes):
         assert any(
-            [
-                (column[0] == "Image" and column[1] == colname and column[2] == coltype)
-                for column in columns
-            ]
+            (column[0] == "Image" and column[1] == colname and column[2] == coltype)
+            for column in columns
         ), "Failed to find %s" % colname
     os.remove(filename)
 
@@ -627,7 +611,7 @@ Channel1-01-A-01.tif,/imaging/analysis/trunk/ExampleImages/ExampleSBSImages
         C_OBJECTS_PATH_NAME,
         OBJECTS_NAME,
     )
-    pipeline, module, filename = make_pipeline(csv_text)
+    pipeline, module, _filename = make_pipeline(csv_text)
     columns = module.get_measurement_columns(pipeline)
     expected_columns = (
         (
@@ -652,19 +636,15 @@ Channel1-01-A-01.tif,/imaging/analysis/trunk/ExampleImages/ExampleSBSImages
     )
     for column in columns:
         assert any(
-            [
-                True
-                for object_name, feature in expected_columns
-                if object_name == column[0] and feature == column[1]
-            ]
+            True
+            for object_name, feature in expected_columns
+            if object_name == column[0] and feature == column[1]
         )
     for object_name, feature in expected_columns:
         assert any(
-            [
-                True
-                for column in columns
-                if object_name == column[0] and feature == column[1]
-            ]
+            True
+            for column in columns
+            if object_name == column[0] and feature == column[1]
         )
 
 
@@ -794,7 +774,7 @@ def test_load_objects():
             pipeline, module, None, None, measurements, image_set_list
         )
         pipeline.prepare_run(workspace)
-        key_names, g = pipeline.get_groupings(workspace)
+        _key_names, g = pipeline.get_groupings(workspace)
         assert len(g) == 1
         module.prepare_group(workspace, g[0][0], g[0][1])
         image_set = image_set_list.get_image_set(g[0][1][0] - 1)
@@ -892,7 +872,7 @@ def test_load_filename():
                 """
         % test_filename
     ).replace(" ", "")
-    pipeline, module, filename = make_pipeline(csv_text)
+    pipeline, module, _filename = make_pipeline(csv_text)
     assert isinstance(module, cellprofiler_core.modules.loaddata.LoadData)
     module.image_directory.dir_choice = (
         cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME
@@ -931,7 +911,7 @@ def test_load_url():
 "http:{tests.core.modules.cp_logo_url_filename}"
 "bogusurl.png"
 """
-    pipeline, module, filename = make_pipeline(csv_text)
+    pipeline, module, _filename = make_pipeline(csv_text)
     assert isinstance(module, cellprofiler_core.modules.loaddata.LoadData)
     m = cellprofiler_core.measurement.Measurements()
     workspace = cellprofiler_core.workspace.Workspace(
@@ -969,7 +949,7 @@ def test_extra_fields():
 "http:{tests.core.modules.cp_logo_url_filename}"
 "bogusurl.png"
 """
-    pipeline, module, filename = make_pipeline(csv_text)
+    pipeline, module, _filename = make_pipeline(csv_text)
     assert isinstance(module, cellprofiler_core.modules.loaddata.LoadData)
     m = cellprofiler_core.measurement.Measurements()
     workspace = cellprofiler_core.workspace.Workspace(
@@ -1126,7 +1106,7 @@ class C0(cellprofiler_core.module.Module):
     variable_revision_number = 1
 
     def create_settings(self):
-        callback = None
+        pass
 
     def settings(self):
         return []
@@ -1138,7 +1118,7 @@ class C0(cellprofiler_core.module.Module):
 @pytest.mark.parametrize("csv_text", ["Image_Value\n1\n2\n", ""])
 def test_column_inference_closes_csv(csv_text, tmp_path, monkeypatch):
     path = tmp_path / "measurements.csv"
-    pipeline, module, name = make_pipeline(csv_text, str(path))
+    pipeline, module, _name = make_pipeline(csv_text, str(path))
     handles = []
     original_open = module.open_csv
 

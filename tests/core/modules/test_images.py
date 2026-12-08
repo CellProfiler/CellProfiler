@@ -182,7 +182,7 @@ class TestImages:
             file_object = file_list[0]
             assert not file_object.extracted
             old_meta, series_names = hdf5_list.get_metadata(url)
-            assert all([x == -1 for x in old_meta])
+            assert all(x == -1 for x in old_meta)
             assert series_names == [""]
             module.prepare_run(workspace)
             assert file_object.extracted

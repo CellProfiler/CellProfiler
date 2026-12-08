@@ -42,7 +42,7 @@ class TestPropagate(unittest.TestCase):
         image = numpy.zeros((10, 10))
         labels = numpy.zeros((10, 10), int)
         mask = numpy.ones((10, 10), bool)
-        result, distances = centriole.propagate.propagate(image, labels, mask, 1.0)
+        result, _distances = centriole.propagate.propagate(image, labels, mask, 1.0)
         self.assertTrue(numpy.all(result == 0))
 
     def test_01_02_one_label(self):
@@ -50,7 +50,7 @@ class TestPropagate(unittest.TestCase):
         mask = numpy.ones((10, 10), bool)
         labels = numpy.zeros((10, 10), int)
         labels[5, 5] = 1
-        result, distances = centriole.propagate.propagate(image, labels, mask, 1.0)
+        result, _distances = centriole.propagate.propagate(image, labels, mask, 1.0)
         self.assertTrue(numpy.all(result == 1))
 
     def test_01_03_two_labels(self):
@@ -59,7 +59,7 @@ class TestPropagate(unittest.TestCase):
         mask = numpy.ones((10, 10), bool)
         labels[0, 5] = 1
         labels[9, 5] = 2
-        result, distances = centriole.propagate.propagate(image, labels, mask, 1.0)
+        result, _distances = centriole.propagate.propagate(image, labels, mask, 1.0)
         self.assertTrue(numpy.all(result[:5, :] == 1))
         self.assertTrue(numpy.all(result[5:, :] == 2))
 
@@ -71,7 +71,7 @@ class TestPropagate(unittest.TestCase):
         labels[0, 0] = 1
         labels[9, 0] = 2
         mask = numpy.ones((10, 10), bool)
-        result, distances = centriole.propagate.propagate(image, labels, mask, 0.1)
+        result, _distances = centriole.propagate.propagate(image, labels, mask, 0.1)
         x, y = numpy.mgrid[0:10, 0:10]
         self.assertTrue(numpy.all(result[numpy.logical_and(x < 5, y < 5)] == 1))
         self.assertTrue(numpy.all(result[numpy.logical_or(x > 5, y > 5)] == 2))
@@ -84,7 +84,7 @@ class TestPropagate(unittest.TestCase):
         labels[0, 0] = 1
         labels[9, 0] = 2
         mask = numpy.ones((10, 10), bool)
-        result, distances = centriole.propagate.propagate(image, labels, mask, 0.1)
+        result, _distances = centriole.propagate.propagate(image, labels, mask, 0.1)
         x, y = numpy.mgrid[0:10, 0:10]
         self.assertTrue(numpy.all(result[numpy.logical_and(x < 4, y < 4)] == 1))
         self.assertTrue(result[4, 0] == 1)
@@ -97,10 +97,10 @@ class TestPropagate(unittest.TestCase):
         mask[7, 2] = False
         labels[0, 5] = 1
         labels[9, 5] = 2
-        result, distances = centriole.propagate.propagate(image, labels, mask, 1.0)
+        result, _distances = centriole.propagate.propagate(image, labels, mask, 1.0)
         self.assertEqual(result[2, 2], 0)
         self.assertEqual(result[7, 2], 0)
-        x, y = numpy.mgrid[0:10, 0:10]
+        x, _y = numpy.mgrid[0:10, 0:10]
         mask_one = x < 5
         mask_one[2, 2] = False
         mask_two = x >= 5
@@ -116,6 +116,6 @@ class TestPropagate(unittest.TestCase):
         labels[x_coords, y_coords] = numpy.arange(1, 301)
         mask = numpy.ones((1000, 1000), bool)
         t1 = time.process_time()
-        result, distances = centriole.propagate.propagate(image, labels, mask, 1.0)
+        _result, _distances = centriole.propagate.propagate(image, labels, mask, 1.0)
         t2 = time.process_time()
         print("Running time: %f sec" % (t2 - t1))

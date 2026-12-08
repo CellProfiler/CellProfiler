@@ -649,7 +649,7 @@ class PathListCtrl(wx.TreeCtrl):
     def on_mouse_moved(self, event):
         """Handle mouse movement during capture"""
         if event.Dragging():
-            idx, flag = self.HitTest(event.GetPosition())
+            idx, _flag = self.HitTest(event.GetPosition())
             if idx.IsOk() and self.is_file(idx) and not self.IsSelected(idx):
                 self.SelectItem(idx)
             self.scroll_into_view(event)
@@ -657,7 +657,7 @@ class PathListCtrl(wx.TreeCtrl):
     def scroll_into_view(self, event):
         """Scroll the focus item into view"""
         _, height = self.GetSize()
-        x, y = event.GetPosition()
+        _x, y = event.GetPosition()
         if y > height - 20:
             show_idx = self.find_invisible_below()
             if isinstance(show_idx, tuple):
@@ -700,7 +700,7 @@ class PathListCtrl(wx.TreeCtrl):
                 fn_context_menu = self.fn_context_menu
                 fn_do_menu_command = self.fn_do_menu_command
                 arg = list(
-                    set(self.GetItemData(ident).url for ident in self.GetSelections())
+                    {self.GetItemData(ident).url for ident in self.GetSelections()}
                 )
 
         if fn_context_menu is None or fn_do_menu_command is None:

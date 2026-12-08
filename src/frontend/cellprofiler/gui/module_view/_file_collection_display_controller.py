@@ -279,7 +279,7 @@ class FileCollectionDisplayController:
         if n_children == 0 or not sort:
             item = self.tree_ctrl.AppendItem(parent_item, text)
         else:
-            child, cookie = self.tree_ctrl.GetFirstChild(parent_item)
+            child, _cookie = self.tree_ctrl.GetFirstChild(parent_item)
             for i in range(n_children):
                 ctext = self.tree_ctrl.GetItemText(child)
                 if ctext > text:
@@ -301,7 +301,7 @@ class FileCollectionDisplayController:
             item = self.modpath_to_item[modpath]
             n_children = self.tree_ctrl.GetChildrenCount(item, False)
             if n_children > 0:
-                child, cookie = self.tree_ctrl.GetFirstChild(item)
+                child, _cookie = self.tree_ctrl.GetFirstChild(item)
                 child_tokens = []
                 for i in range(n_children):
                     child_tokens.append(self.tree_ctrl.GetItemPyData(child))
@@ -484,7 +484,7 @@ class FileCollectionDisplayController:
                         return
                 elif hint == FileCollectionDisplay.ADD:
                     if self.get_item_from_modpath(path) is None:
-                        text, node_type, tooltip = self.v.get_node_info(path)
+                        text, node_type, _tooltip = self.v.get_node_info(path)
                         item_id = self.add_item(path, text)
                         image_id = self.get_image_id_from_nodetype(node_type)
                         self.tree_ctrl.SetItemImage(item_id, image_id)
@@ -532,7 +532,7 @@ class FileCollectionDisplayController:
                 # Can't expand the invisible root for Mac
                 if sys.platform != "darwin" or item != self.root_item:
                     self.tree_ctrl.Expand(item)
-                item, cookie = self.tree_ctrl.GetFirstChild(item)
+                item, _cookie = self.tree_ctrl.GetFirstChild(item)
             if self.tree_ctrl.GetChildrenCount(item, False) > 0:
                 self.tree_ctrl.Expand(item)
         #
@@ -557,7 +557,7 @@ class FileCollectionDisplayController:
         needs_sort = False
         child_count = self.tree_ctrl.GetChildrenCount(parent_item, False)
         if child_count > 0:
-            child_item_id, cookie = self.tree_ctrl.GetFirstChild(parent_item)
+            child_item_id, _cookie = self.tree_ctrl.GetFirstChild(parent_item)
             for i in range(child_count):
                 existing_items[self.tree_ctrl.GetItemPyData(child_item_id)] = [
                     child_item_id,
@@ -570,7 +570,7 @@ class FileCollectionDisplayController:
             sub_modpath = modpath + [x]
             if x is None:
                 continue
-            text, node_type, tooltip = self.v.get_node_info(sub_modpath)
+            text, node_type, _tooltip = self.v.get_node_info(sub_modpath)
             report_progress(
                 operation_id, float(count) / float(total), "Processing %s" % text
             )
@@ -702,7 +702,7 @@ class FileCollectionDisplayController:
                     unfiltered_subfolders += 1
                 else:
                     filtered_subfolders += 1
-                ufolders, ffolders, ufiles, ffiles = cls.get_file_and_folder_counts(
+                _ufolders, _ffolders, ufiles, ffiles = cls.get_file_and_folder_counts(
                     tree[key]
                 )
                 filtered_files += ffiles

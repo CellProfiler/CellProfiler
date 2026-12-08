@@ -420,14 +420,14 @@ C10,BRD041618,1.5,2
             cellprofiler_core.constants.modules.metadata.DTC_CHOOSE
         )
         module.data_types.value = json.dumps(
-            dict(
-                Plate=cellprofiler_core.setting.DataTypes.DT_TEXT,
-                Well=cellprofiler_core.setting.DataTypes.DT_TEXT,
-                WellName=cellprofiler_core.setting.DataTypes.DT_NONE,
-                Treatment=cellprofiler_core.setting.DataTypes.DT_TEXT,
-                Dose=cellprofiler_core.setting.DataTypes.DT_FLOAT,
-                Counter=cellprofiler_core.setting.DataTypes.DT_NONE,
-            )
+            {
+                "Plate": cellprofiler_core.setting.DataTypes.DT_TEXT,
+                "Well": cellprofiler_core.setting.DataTypes.DT_TEXT,
+                "WellName": cellprofiler_core.setting.DataTypes.DT_NONE,
+                "Treatment": cellprofiler_core.setting.DataTypes.DT_TEXT,
+                "Dose": cellprofiler_core.setting.DataTypes.DT_FLOAT,
+                "Counter": cellprofiler_core.setting.DataTypes.DT_NONE,
+            }
         )
         module.add_extraction_method()
         em = module.extraction_methods[0]
@@ -507,7 +507,7 @@ C10,BRD041618,1.5,2
         module.set_module_num(2)
         pipeline.add_module(module)
         columns = module.get_measurement_columns(pipeline)
-        assert not any([c[1] == "Counter" for c in columns])
+        assert not any(c[1] == "Counter" for c in columns)
         for feature_name, data_type in (
             (
                 "Metadata_Treatment",
@@ -516,12 +516,10 @@ C10,BRD041618,1.5,2
             ("Metadata_Dose", cellprofiler_core.constants.measurement.COLTYPE_FLOAT),
         ):
             assert any(
-                [
-                    c[0] == cellprofiler_core.constants.measurement.IMAGE
-                    and c[1] == feature_name
-                    and c[2] == data_type
-                    for c in columns
-                ]
+                c[0] == cellprofiler_core.constants.measurement.IMAGE
+                and c[1] == feature_name
+                and c[2] == data_type
+                for c in columns
             )
     finally:
         try:

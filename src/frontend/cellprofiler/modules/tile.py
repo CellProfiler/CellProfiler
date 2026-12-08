@@ -209,8 +209,7 @@ images in this fashion. The default mode is “comb”, or “typewriter”
 mode; in this mode, when one row is completely tiled in one direction,
 the next row starts near where the first row started and tiles again in
 the same direction.
-"""
-            % globals(),
+""",
         )
 
         self.wants_automatic_rows = Binary(
@@ -225,8 +224,7 @@ to specify the number of rows.
 
 If you check both automatic rows and automatic columns, **Tile** will
 create a grid that has roughly the same number of rows and columns.
-"""
-            % globals(),
+""",
         )
 
         self.wants_automatic_columns = Binary(
@@ -241,8 +239,7 @@ number of rows.
 
 If you check both automatic rows and automatic columns, **Tile** will
 create a grid that has roughly the same number of rows and columns.
-"""
-            % globals(),
+""",
         )
 
     def add_image(self, can_remove=True):

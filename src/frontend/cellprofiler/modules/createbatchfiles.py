@@ -94,8 +94,7 @@ class CreateBatchFiles(Module):
             doc="""\
 Select "*Yes*" to store batch files in the Default Output folder.
 Select "*No*" to enter the path to the folder that will be used to
-store these files. The Default Output folder can be set by clicking the "View output settings" button in the main CP window, or in CellProfiler Preferences. """
-            % globals(),
+store these files. The Default Output folder can be set by clicking the "View output settings" button in the main CP window, or in CellProfiler Preferences. """,
         )
 
         self.custom_output_directory = Text(
@@ -114,8 +113,7 @@ Select "*Yes*" if the cluster computers are running one of the
 Microsoft Windows operating systems. In this case, **CreateBatchFiles**
 will modify all paths to use the Windows file separator (backslash \\\\ ).
 Select "*No*" for **CreateBatchFiles** to modify all paths to use the
-Unix or Macintosh file separator (slash / )."""
-            % globals(),
+Unix or Macintosh file separator (slash / ).""",
         )
 
         self.batch_mode = Binary("Hidden- in batch mode", False)
@@ -286,7 +284,6 @@ path and ``/server_name/your_name/`` here for the cluster root path.""",
         """Invoke the image_set_list pickling mechanism and save the pipeline"""
 
         pipeline = workspace.pipeline
-        image_set_list = workspace.image_set_list
 
         if pipeline.test_mode or self.from_old_matlab:
             return True

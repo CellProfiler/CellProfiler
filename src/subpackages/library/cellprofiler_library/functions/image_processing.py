@@ -366,8 +366,8 @@ def resized_shape(
     reference_image_shape: tuple[int, ...] | None = None,
 ) -> NDArray[numpy.int_]:
     """Calculate target dimensions based on resize method."""
-    im_volumetric = True if im_dimensions == 3 else False
-    im_multichannel = True if im_pixel_data.ndim > im_dimensions else False
+    im_volumetric = im_dimensions == 3
+    im_multichannel = im_pixel_data.ndim > im_dimensions
 
     shape = numpy.array(im_pixel_data.shape).astype(float)
 
@@ -471,8 +471,8 @@ def apply_resize(
     )
 
     order = spline_order(interpolation_method)
-    im_volumetric = True if im_dimensions == 3 else False
-    im_multichannel = True if im_pixel_data.ndim > im_dimensions else False
+    im_volumetric = im_dimensions == 3
+    im_multichannel = im_pixel_data.ndim > im_dimensions
     if im_volumetric and im_multichannel:
         output_pixels = numpy.zeros(new_shape.astype(int), dtype=im_pixel_data.dtype)
 
@@ -573,8 +573,8 @@ def get_threshold_robust_background(
     flat_image.sort()
     if flat_image[0] == flat_image[-1]:
         return flat_image[0]
-    low_chop = int(round(n_pixels * lower_outlier_fraction))
-    hi_chop = n_pixels - int(round(n_pixels * upper_outlier_fraction))
+    low_chop = round(n_pixels * lower_outlier_fraction)
+    hi_chop = n_pixels - round(n_pixels * upper_outlier_fraction)
     im = flat_image if low_chop == 0 else flat_image[low_chop:hi_chop]
     mean = average_fn(im)
     sd = variance_fn(im)
@@ -1960,7 +1960,7 @@ def imagemath_apply_binary_operation(
     # Helper function to determine if logical operations should be used
     #
     def use_logical_operation(pixel_data: list[ImageAny]) -> bool:
-        return all([pd.dtype == bool for pd in pixel_data if not isscalar(pd)])
+        return all(pd.dtype == bool for pd in pixel_data if not isscalar(pd))
 
     #
     # Helper function for logical subtraction
@@ -2026,12 +2026,11 @@ def imagemath_apply_binary_operation(
     #
     # Average operation needs additional handling
     #
-    if opval == Operator.AVERAGE:
-        if not use_logical:
-            assert image_factors is not None, (
-                "image_factors must be provided for average operation"
-            )
-            output_pixel_data /= reduce(add, image_factors, 0)
+    if opval == Operator.AVERAGE and not use_logical:
+        assert image_factors is not None, (
+            "image_factors must be provided for average operation"
+        )
+        output_pixel_data /= reduce(add, image_factors, 0)
     return output_pixel_data, output_mask
 
 
@@ -2338,10 +2337,8 @@ def crop_image_similarly(
         # Same size - no cropping needed
         return other_image
     if any(
-        [
-            my_size > other_size
-            for my_size, other_size in zip(this_image.shape, other_image.shape)
-        ]
+        my_size > other_size
+        for my_size, other_size in zip(this_image.shape, other_image.shape)
     ):
         raise ValueError(
             "Image to be cropped is smaller: %s vs %s"
@@ -2376,7 +2373,7 @@ def apply_threshold_to_objects(
     segmented = segmented.copy()
     segmented = segmented[mask]
     n_objects = len(numpy.unique(segmented))
-    if (not (n_objects == 0)) and (not (numpy.where(mask)[0].__len__() == 0)):
+    if (n_objects != 0) and (numpy.where(mask)[0].__len__() != 0):
         #
         # First get the maximum intensity of each object and create
         # a 1d array of floats representing the threshold for each object

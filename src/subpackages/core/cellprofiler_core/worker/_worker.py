@@ -375,7 +375,7 @@ class Worker:
             display_data_dict=display_data.__dict__,
             image_set_number=image_set_number,
         )
-        rep = self.send(req)
+        self.send(req)
 
     def post_group_display_handler(self, module, display_data, image_set_number):
         req = DisplayPostGroup(
@@ -384,7 +384,7 @@ class Worker:
             display_data.__dict__,
             image_set_number,
         )
-        rep = self.send(req)
+        self.send(req)
 
     # TODO: disabled until CellProfiler/CellProfiler#4684 is resolved
     # def omero_login_handler(self):

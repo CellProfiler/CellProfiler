@@ -333,9 +333,8 @@ Select the measurement value to use as the divisor for the final image.
         """
         result = []
 
-        if object_name == "Image":
-            if category == "Count":
-                result += [self.output_object_name.value]
+        if object_name == "Image" and category == "Count":
+            result += [self.output_object_name.value]
         if object_name == self.output_object_name:
             if category == "Location":
                 result += ["Center_X", "Center_Y"]

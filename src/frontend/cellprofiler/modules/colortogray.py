@@ -47,6 +47,8 @@ from cellprofiler_library.opts.colortogray import (
     ConversionMethod,
     ImageChannelType,
 )
+import functools
+import operator
 
 SLOT_CHANNEL_COUNT = 19
 SLOT_FIXED_COUNT = 20
@@ -156,8 +158,7 @@ other, increase or decrease the relative weights.""",
 
 Select *"Yes"* to extract the red channel to grayscale. Otherwise, the
 red channel will be ignored.
-"""
-            % globals(),
+""",
         )
 
         self.red_name = ImageName(
@@ -177,8 +178,7 @@ Enter a name for the resulting grayscale image coming from the red channel.""",
 
 Select *"Yes"* to extract the green channel to grayscale. Otherwise, the
 green channel will be ignored.
-"""
-            % globals(),
+""",
         )
 
         self.green_name = ImageName(
@@ -198,8 +198,7 @@ Enter a name for the resulting grayscale image coming from the green channel."""
 
 Select *"Yes"* to extract the blue channel to grayscale. Otherwise, the
 blue channel will be ignored.
-"""
-            % globals(),
+""",
         )
 
         self.blue_name = ImageName(
@@ -220,8 +219,7 @@ Enter a name for the resulting grayscale image coming from the blue channel.""",
 
 Select *"Yes"* to extract the hue to grayscale. Otherwise, the hue
 will be ignored.
-"""
-            % globals(),
+""",
         )
 
         self.hue_name = ImageName(
@@ -241,8 +239,7 @@ Enter a name for the resulting grayscale image coming from the hue.""",
 
 Select *"Yes"* to extract the saturation to grayscale. Otherwise, the
 saturation will be ignored.
-"""
-            % globals(),
+""",
         )
 
         self.saturation_name = ImageName(
@@ -262,8 +259,7 @@ Enter a name for the resulting grayscale image coming from the saturation.""",
 
 Select *"Yes"* to extract the value to grayscale. Otherwise, the
 value will be ignored.
-"""
-            % globals(),
+""",
         )
 
         self.value_name = ImageName(
@@ -413,7 +409,8 @@ Select the name of the output grayscale image.""",
             self.use_value,
             self.value_name,
             self.channel_count,
-        ] + sum(
+        ] + functools.reduce(
+            operator.iadd,
             [
                 [channel.channel_choice, channel.contribution, channel.image_name]
                 for channel in self.channels

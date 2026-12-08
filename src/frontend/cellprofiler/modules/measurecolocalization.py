@@ -1164,9 +1164,8 @@ You can set a different threshold for each image selected in the module.
                 "This module needs at least 2 images to be selected", self.images_list
             )
 
-        if self.wants_objects():
-            if len(self.objects_list.value) == 0:
-                raise ValidationError("No object sets selected", self.objects_list)
+        if self.wants_objects() and len(self.objects_list.value) == 0:
+            raise ValidationError("No object sets selected", self.objects_list)
 
         # Raise validation error if threshold is set twice
         thresholds_list_image_names = [i.image_name.value for i in self.thresholds_list]
@@ -1200,10 +1199,8 @@ You can set a different threshold for each image selected in the module.
             thr_mode = setting_values[div_img : div_img + 2]
             objects_set = set(setting_values[div_img + 2 : div_obj])
             other_settings = setting_values[div_obj:]
-            if "None" in images_set:
-                images_set.remove("None")
-            if "None" in objects_set:
-                objects_set.remove("None")
+            images_set.discard("None")
+            objects_set.discard("None")
             images_string = ", ".join(map(str, images_set))
             objects_string = ", ".join(map(str, objects_set))
             setting_values = (

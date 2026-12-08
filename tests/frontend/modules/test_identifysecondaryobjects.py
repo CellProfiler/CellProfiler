@@ -159,7 +159,7 @@ def test_zeros_propagation():
         ocolumns = [x for x in columns if x[0] == object_name]
         features = m.get_feature_names(object_name)
         assert len(ocolumns) == len(features)
-        assert all([column[1] in features for column in ocolumns])
+        assert all(column[1] in features for column in ocolumns)
     assert "my_outlines" not in workspace.get_outline_names()
 
 
@@ -477,7 +477,7 @@ def test_two_objects_watershed_image():
     img = numpy.zeros((10, 20))
     # There should be a saddle at 7 which should serve
     # as the watershed barrier
-    x, y = numpy.mgrid[0:10, 0:20]
+    _x, y = numpy.mgrid[0:10, 0:20]
     img[2:7, 2:7] = 0.05 * (7 - y[2:7, 2:7])
     img[2:7, 7:17] = 0.05 * (y[2:7, 7:17] - 6)
     image = cellprofiler_core.image.Image(img)
@@ -641,14 +641,11 @@ def test_measurements_no_new_primary():
 
         categories = module.get_categories(None, "Image")
         assert len(categories) == 2
-        assert all([any([x == y for x in categories]) for y in ("Count", "Threshold")])
+        assert all(any(x == y for x in categories) for y in ("Count", "Threshold"))
         categories = module.get_categories(None, OUTPUT_OBJECTS_NAME)
         assert len(categories) == 3
         assert all(
-            [
-                any([x == y for x in categories])
-                for y in ("Location", "Parent", "Number")
-            ]
+            any(x == y for x in categories) for y in ("Location", "Parent", "Number")
         )
         categories = module.get_categories(None, INPUT_OBJECTS_NAME)
         assert len(categories) == 1
@@ -669,7 +666,7 @@ def test_measurements_no_new_primary():
             "SumOfEntropies",
         )
         assert len(features) == 4
-        assert all([any([x == y for x in features]) for y in threshold_features])
+        assert all(any(x == y for x in features) for y in threshold_features)
         for threshold_feature in threshold_features:
             objects = module.get_measurement_objects(
                 None,
@@ -691,10 +688,7 @@ def test_measurements_no_new_primary():
         features = module.get_measurements(None, OUTPUT_OBJECTS_NAME, "Location")
         assert len(features) == 3
         assert all(
-            [
-                any([x == y for x in features])
-                for y in ("Center_X", "Center_Y", "Center_Z")
-            ]
+            any(x == y for x in features) for y in ("Center_X", "Center_Y", "Center_Z")
         )
         features = module.get_measurements(None, OUTPUT_OBJECTS_NAME, "Number")
         assert len(features) == 1
@@ -749,10 +743,8 @@ def test_measurements_no_new_primary():
         assert len(columns) == len(expected_columns)
         for column in expected_columns:
             assert any(
-                [
-                    all([fa == fb for fa, fb in zip(column, expected_column)])
-                    for expected_column in expected_columns
-                ]
+                all(fa == fb for fa, fb in zip(column, expected_column))
+                for expected_column in expected_columns
             )
 
 
@@ -766,11 +758,11 @@ def test_measurements_new_primary():
 
     categories = module.get_categories(None, "Image")
     assert len(categories) == 2
-    assert all([any([x == y for x in categories]) for y in ("Count", "Threshold")])
+    assert all(any(x == y for x in categories) for y in ("Count", "Threshold"))
     categories = module.get_categories(None, OUTPUT_OBJECTS_NAME)
     assert len(categories) == 3
     assert all(
-        [any([x == y for x in categories]) for y in ("Location", "Parent", "Number")]
+        any(x == y for x in categories) for y in ("Location", "Parent", "Number")
     )
     categories = module.get_categories(None, INPUT_OBJECTS_NAME)
     assert len(categories) == 1
@@ -779,10 +771,8 @@ def test_measurements_new_primary():
     categories = module.get_categories(None, NEW_OBJECTS_NAME)
     assert len(categories) == 4
     assert all(
-        [
-            any([x == y for x in categories])
-            for y in ("Location", "Parent", "Children", "Number")
-        ]
+        any(x == y for x in categories)
+        for y in ("Location", "Parent", "Children", "Number")
     )
 
     features = module.get_measurements(None, "Image", "Count")
@@ -798,7 +788,7 @@ def test_measurements_new_primary():
         "SumOfEntropies",
     )
     assert len(features) == 4
-    assert all([any([x == y for x in features]) for y in threshold_features])
+    assert all(any(x == y for x in features) for y in threshold_features)
     for threshold_feature in threshold_features:
         objects = module.get_measurement_objects(
             None, "Image", "Threshold", threshold_feature
@@ -809,32 +799,24 @@ def test_measurements_new_primary():
     features = module.get_measurements(None, INPUT_OBJECTS_NAME, "Children")
     assert len(features) == 2
     assert all(
-        [
-            any([x == y for x in features])
-            for y in (
-                "%s_Count" % OUTPUT_OBJECTS_NAME,
-                "%s_Count" % NEW_OBJECTS_NAME,
-            )
-        ]
+        any(x == y for x in features)
+        for y in (
+            "%s_Count" % OUTPUT_OBJECTS_NAME,
+            "%s_Count" % NEW_OBJECTS_NAME,
+        )
     )
 
     features = module.get_measurements(None, OUTPUT_OBJECTS_NAME, "Parent")
     assert len(features) == 2
     assert all(
-        [
-            any([x == y for x in features])
-            for y in (INPUT_OBJECTS_NAME, NEW_OBJECTS_NAME)
-        ]
+        any(x == y for x in features) for y in (INPUT_OBJECTS_NAME, NEW_OBJECTS_NAME)
     )
 
     for oname in (OUTPUT_OBJECTS_NAME, NEW_OBJECTS_NAME):
         features = module.get_measurements(None, oname, "Location")
         assert len(features) == 3
         assert all(
-            [
-                any([x == y for x in features])
-                for y in ("Center_X", "Center_Y", "Center_Z")
-            ]
+            any(x == y for x in features) for y in ("Center_X", "Center_Y", "Center_Z")
         )
 
     columns = module.get_measurement_columns(None)
@@ -883,10 +865,8 @@ def test_measurements_new_primary():
     assert len(columns) == len(expected_columns)
     for column in expected_columns:
         assert any(
-            [
-                all([fa == fb for fa, fb in zip(column, expected_column)])
-                for expected_column in expected_columns
-            ]
+            all(fa == fb for fa, fb in zip(column, expected_column))
+            for expected_column in expected_columns
         )
 
 

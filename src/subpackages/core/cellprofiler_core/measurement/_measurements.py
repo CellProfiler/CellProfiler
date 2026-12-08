@@ -245,11 +245,11 @@ class Measurements:
         for object_name, feature, coltype in measurement_columns:
             coltype = fix_type(coltype)
             if object_name == EXPERIMENT:
-                dims = 0
+                pass
             elif object_name == IMAGE:
-                dims = 1
+                pass
             else:
-                dims = 2
+                pass
             self.hdf5_dict.add_object(object_name)
             self.hdf5_dict.add_feature(object_name, feature)
         self.__initialized_explicitly = True
@@ -1218,12 +1218,9 @@ class Measurements:
 
         common_tags = [f[(len(C_METADATA) + 1) :] for f in common_features]
         groupings = self.group_by_metadata(common_tags)
-        groupings = dict(
-            [
-                (tuple([cast(d[f]) for f in common_tags]), d.image_numbers)
-                for d in groupings
-            ]
-        )
+        groupings = {
+            tuple([cast(d[f]) for f in common_tags]): d.image_numbers for d in groupings
+        }
         if image_set_count == len(values[0]):
             #
             # Test whether the common features uniquely identify
@@ -1232,7 +1229,7 @@ class Measurements:
             # match by order (assuming the user really did match
             # the metadata)
             #
-            if any([len(v) != 1 for v in list(groupings.values())]):
+            if any(len(v) != 1 for v in list(groupings.values())):
                 return by_order
         #
         # Create a list of values that matches the common_features
@@ -1290,7 +1287,6 @@ class Measurements:
             for feature in self.get_feature_names(object_name):
                 if self.agg_ignore_feature(object_name, feature):
                     continue
-                feature_name = "%s_%s" % (object_name, feature)
                 values = self.get_measurement(object_name, feature, image_set_number)
                 if not numpy.issubdtype(values.dtype, numpy.number):
                     # Can't generate aggregate values for non-numeric measurements
@@ -1493,7 +1489,7 @@ class Measurements:
             else:
                 new_url = url
             new_urls.append(new_url)
-        if any([url != new_url for url, new_url in zip(urls, new_urls)]):
+        if any(url != new_url for url, new_url in zip(urls, new_urls)):
             self.add_all_measurements(IMAGE, url_feature, new_urls)
 
         paths = self.get_measurement(
@@ -1502,7 +1498,7 @@ class Measurements:
             image_set_number=all_image_numbers,
         )
         new_paths = [fn_alter_path(path) for path in paths]
-        if any([path != new_path for path, new_path in zip(paths, new_paths)]):
+        if any(path != new_path for path, new_path in zip(paths, new_paths)):
             self.add_all_measurements(IMAGE, path_feature, new_paths)
 
         filenames = self.get_measurement(
@@ -1512,10 +1508,8 @@ class Measurements:
         )
         new_filenames = [fn_alter_path(filename) for filename in filenames]
         if any(
-            [
-                filename != new_filename
-                for filename, new_filename in zip(filenames, new_filenames)
-            ]
+            filename != new_filename
+            for filename, new_filename in zip(filenames, new_filenames)
         ):
             self.add_all_measurements(IMAGE, file_feature, new_filenames)
 

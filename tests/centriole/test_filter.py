@@ -80,7 +80,7 @@ class TestMedianFilter(unittest.TestCase):
     def test_00_02_all_but_one_masked(self):
         mask = np.zeros((10, 10), bool)
         mask[5, 5] = True
-        result = F.median_filter(np.zeros((10, 10)), mask, 3)
+        F.median_filter(np.zeros((10, 10)), mask, 3)
 
     def test_01_01_mask(self):
         """The median filter, masking a single value"""
@@ -343,7 +343,7 @@ class TestHSobel(unittest.TestCase):
 
     def test_01_02_vertical(self):
         """Horizontal Sobel on a vertical edge should be zero"""
-        i, j = np.mgrid[-5:6, -5:6]
+        _i, j = np.mgrid[-5:6, -5:6]
         image = (j >= 0).astype(float)
         result = F.hsobel(image)
         self.assertTrue(np.all(result == 0))
@@ -373,7 +373,7 @@ class TestVSobel(unittest.TestCase):
 
     def test_01_02_horizontal(self):
         """vertical Sobel on a horizontal edge should be zero"""
-        i, j = np.mgrid[-5:6, -5:6]
+        i, _j = np.mgrid[-5:6, -5:6]
         image = (i >= 0).astype(float)
         result = F.vsobel(image)
         eps = 0.000001
@@ -441,7 +441,7 @@ class TestHPrewitt(unittest.TestCase):
 
     def test_01_02_vertical(self):
         """Horizontal prewitt on a vertical edge should be zero"""
-        i, j = np.mgrid[-5:6, -5:6]
+        _i, j = np.mgrid[-5:6, -5:6]
         image = (j >= 0).astype(float)
         result = F.hprewitt(image)
         eps = 0.000001
@@ -473,7 +473,7 @@ class TestVPrewitt(unittest.TestCase):
 
     def test_01_02_horizontal(self):
         """vertical prewitt on a horizontal edge should be zero"""
-        i, j = np.mgrid[-5:6, -5:6]
+        i, _j = np.mgrid[-5:6, -5:6]
         image = (i >= 0).astype(float)
         result = F.vprewitt(image)
         eps = 0.000001
@@ -1113,7 +1113,7 @@ class TestCircularHough(unittest.TestCase):
     def test_01_02_circle(self):
         i, j = np.mgrid[-15:16, -15:16]
         circle = np.abs(np.sqrt(i * i + j * j) - 6) <= 1.5
-        expected = convolve(circle.astype(float), circle.astype(float)) / np.sum(circle)
+        convolve(circle.astype(float), circle.astype(float)) / np.sum(circle)
         img = F.circular_hough(circle, 6)
         self.assertEqual(img[15, 15], 1)
         self.assertTrue(np.all(img[np.abs(np.sqrt(i * i + j * j) - 6) < 1.5] < 0.25))

@@ -179,7 +179,7 @@ def download_official_plugins_repo():
                 shutil.rmtree(target_directory)
             os.makedirs(target_directory, exist_ok=True)
             for name in members:
-                prefix, _, relative_path = name.partition(OFFICIAL_PLUGINS_ZIP_SUBPATH)
+                _prefix, _, relative_path = name.partition(OFFICIAL_PLUGINS_ZIP_SUBPATH)
                 destination = os.path.join(target_directory, relative_path)
                 os.makedirs(os.path.dirname(destination), exist_ok=True)
                 with zf.open(name) as src, open(destination, "wb") as dst:

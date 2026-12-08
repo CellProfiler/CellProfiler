@@ -166,7 +166,7 @@ class NGFFReader(Reader):
             raise OSError(
                 "Zarr appears to contain no valid series. Unable to load data."
             )
-        series_path, series_name = self._series_map[series]
+        series_path, _series_name = self._series_map[series]
         series_reader = (
             reader if isinstance(reader, zarr.Array) else reader[series_path]
         )
@@ -231,7 +231,7 @@ class NGFFReader(Reader):
         The volume parameter specifies whether the reader will need to return a 3D array.
         ."""
         if FORMAT_TESTER.search(image_file.url) is not None:
-            head, tail = os.path.splitext(image_file.path)
+            _head, tail = os.path.splitext(image_file.path)
             if tail.lower() not in ("", ".zarr"):
                 # An especially mean user may be pointing at a non-zarr file within the zarr?
                 return 2
@@ -351,9 +351,11 @@ class NGFFReader(Reader):
                 for field in fields:
                     yield [
                         well[field["path"]],
-                        f"r{row_names[row_index]['name']}"
-                        f"c{column_names[column_index]['name']}"
-                        f"f{field['path']}",
+                        (
+                            f"r{row_names[row_index]['name']}"
+                            f"c{column_names[column_index]['name']}"
+                            f"f{field['path']}"
+                        ),
                     ]
         elif "multiscales" in metadata:
             # User has pointed directly to a zarr series, we can assume no child groups.

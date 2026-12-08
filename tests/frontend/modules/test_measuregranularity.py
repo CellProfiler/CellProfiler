@@ -46,7 +46,7 @@ def test_load_v3():
         assert module.element_size.value == 10
         assert module.granular_spectrum_length.value == 16
         assert len(module.objects_list.value) == 3
-        assert all([obj in module.objects_list.value for obj in objs])
+        assert all(obj in module.objects_list.value for obj in objs)
 
 
 def make_pipeline(
@@ -328,7 +328,7 @@ def test_multiple_objects():
     module.objects_list.value = "Cells, Nuclei"
     module.run(workspace)
     m = workspace.measurements
-    measurement_columns_names = set([i[0] for i in m.get_measurement_columns()])
+    measurement_columns_names = {i[0] for i in m.get_measurement_columns()}
     # check if measurements for both objects are present
     assert "Cells" in measurement_columns_names
     assert "Nuclei" in measurement_columns_names

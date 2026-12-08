@@ -177,7 +177,7 @@ class BinaryMatrixController:
 
     def on_width_changed(self, event):
         matrix = self.setting.get_matrix()
-        h, w = self.setting.get_size()
+        _h, w = self.setting.get_size()
         d = self.width_ctrl.GetValue() * 2 + 1 - w
         n = abs(int(d / 2))
         if d < 0:

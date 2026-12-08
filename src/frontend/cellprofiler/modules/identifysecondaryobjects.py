@@ -748,8 +748,8 @@ segmentation.""",
         )
 
         cplabels = [
-            dict(name=self.x_name.value, labels=[primary_labels]),
-            dict(name=self.y_name.value, labels=[segmented_out]),
+            {"name": self.x_name.value, "labels": [primary_labels]},
+            {"name": self.y_name.value, "labels": [segmented_out]},
         ]
         title = "%s and %s outlines" % (self.x_name.value, self.y_name.value)
         figure.subplot_imshow_grayscale(

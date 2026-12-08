@@ -136,7 +136,7 @@ class KnimeBridgeServer(threading.Thread):
                             session_id_frame = msg.pop(0)
                             session_id = str(session_id_frame.bytes)
                             # should be None
-                            wrapper = msg.pop(0)
+                            msg.pop(0)
                             message_type = msg.pop(0).bytes
                             if message_type not in self.dispatch:
                                 self.raise_cellprofiler_exception(
@@ -231,7 +231,7 @@ class KnimeBridgeServer(threading.Thread):
             "Image",
             GROUP_INDEX,
         ] = 1
-        input_modules, other_modules = self.split_pipeline(pipeline)
+        _input_modules, other_modules = self.split_pipeline(pipeline)
         for module in other_modules:
             workspace = cellprofiler_core.workspace.Workspace(
                 pipeline, module, m, None, m, None
@@ -389,7 +389,7 @@ class KnimeBridgeServer(threading.Thread):
                 GROUP_INDEX,
                 image_number,
             ] = image_number
-        input_modules, other_modules = self.split_pipeline(pipeline)
+        _input_modules, other_modules = self.split_pipeline(pipeline)
         workspace = cellprofiler_core.workspace.Workspace(
             pipeline, None, m, None, m, None
         )
@@ -397,7 +397,7 @@ class KnimeBridgeServer(threading.Thread):
         for module in other_modules:
             module.prepare_group(
                 workspace,
-                dict([("image_number", i) for i in image_numbers]),
+                {"image_number": i for i in image_numbers},
                 image_numbers,
             )
 
@@ -437,9 +437,7 @@ class KnimeBridgeServer(threading.Thread):
             if workspace.disposition == DISPOSITION_CANCEL:
                 break
         for module in other_modules:
-            module.post_group(
-                workspace, dict([("image_number", i) for i in image_numbers])
-            )
+            module.post_group(workspace, {"image_number": i for i in image_numbers})
         LOGGER.info("Finished group")
 
         type_names, feature_dict = self.find_measurements(other_modules, pipeline)
@@ -451,7 +449,6 @@ class KnimeBridgeServer(threading.Thread):
         int_features = []
         int_data = []
         string_features = []
-        string_data = []
         metadata = [double_features, float_features, int_features, string_features]
 
         for object_name, features in list(feature_dict.items()):
@@ -667,7 +664,7 @@ class KnimeBridgeServer(threading.Thread):
                     ofeatures[name] = type_idx
         for key in features:
             features[key][IMAGE_NUMBER] = 0
-        features_out = dict([(k, list(v.items())) for k, v in list(features.items())])
+        features_out = {k: list(v.items()) for k, v in list(features.items())}
         return jtypes, features_out
 
     def decode_image(self, channel_metadata, buf, grouping_allowed=False):
@@ -732,13 +729,13 @@ __all__ = ["KnimeBridgeServer"]
 # For testing only
 #
 __all__ += [
-    "CONNECT_REQ_1",
+    "CELLPROFILER_EXCEPTION_1",
     "CONNECT_REPLY_1",
-    "PIPELINE_INFO_REQ_1",
+    "CONNECT_REQ_1",
+    "PIPELINE_EXCEPTION_1",
     "PIPELINE_INFO_REPLY_1",
-    "RUN_REQ_1",
+    "PIPELINE_INFO_REQ_1",
     "RUN_GROUP_REQ_1",
     "RUN_REPLY_1",
-    "PIPELINE_EXCEPTION_1",
-    "CELLPROFILER_EXCEPTION_1",
+    "RUN_REQ_1",
 ]

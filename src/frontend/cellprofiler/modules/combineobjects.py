@@ -252,7 +252,7 @@ subsequent modules.""",
                 )
                 output[to_segment] = labels_x[i[to_segment], j[to_segment]]
             else:
-                distances, (i, j, v) = scipy.ndimage.distance_transform_edt(
+                _distances, (i, j, v) = scipy.ndimage.distance_transform_edt(
                     labels_x == 0, return_indices=True
                 )
                 output[to_segment] = labels_x[

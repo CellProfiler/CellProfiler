@@ -29,9 +29,7 @@ class ImagePredicate(FilterPredicate):
     def is_stack(x):
         if MD_SIZE_T in x.metadata and x.metadata[MD_SIZE_T] > 1:
             return True
-        if MD_SIZE_Z in x.metadata and x.metadata[MD_SIZE_Z] > 1:
-            return True
-        return False
+        return bool(MD_SIZE_Z in x.metadata and x.metadata[MD_SIZE_Z] > 1)
 
     IS_STACK_PREDICATE = FilterPredicate(
         "isstack",
@@ -75,7 +73,7 @@ class ImagePredicate(FilterPredicate):
 
     @staticmethod
     def fn_filter(node_type__modpath__plane, *args):
-        (node_type, modpath, plane) = node_type__modpath__plane
+        (node_type, _modpath, plane) = node_type__modpath__plane
         if node_type == FileCollectionDisplay.NODE_DIRECTORY:
             return None
         if plane is None:

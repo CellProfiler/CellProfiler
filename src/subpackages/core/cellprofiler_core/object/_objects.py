@@ -115,7 +115,7 @@ class Objects:
             "Operation failed because objects were not initialized"
         )
 
-        dense, indices = segmentation.get_dense()
+        dense, _indices = segmentation.get_dense()
 
         assert len(dense) == 1, (
             "Operation failed because objects overlapped. Please try with non-overlapping objects"
@@ -371,5 +371,5 @@ class Objects:
     def overlapping(self):
         if not isinstance(self.__segmented, Segmentation):
             return False
-        dense, indices = self.__segmented.get_dense()
+        dense, _indices = self.__segmented.get_dense()
         return len(dense) != 1

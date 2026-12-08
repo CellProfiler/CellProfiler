@@ -68,7 +68,7 @@ def load_measurements(filename, dest_file=None, run_name=None, image_numbers=Non
                     top_level = top_level[run_name]
                 else:
                     # Assume that the user wants the last one
-                    last_key = sorted(top_level.keys())[-1]
+                    last_key = max(top_level.keys())
                     top_level = top_level[last_key]
             m = Measurements(
                 filename=dest_file, copy=top_level, image_numbers=image_numbers
@@ -184,6 +184,4 @@ def agg_ignore_feature(feature_name):
         return True
     if feature_name.startswith("TimeElapsed_"):
         return True
-    if feature_name == "Number_Object_Number":
-        return True
-    return False
+    return feature_name == "Number_Object_Number"

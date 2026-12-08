@@ -308,7 +308,7 @@ def get_config():
 
 def preferences_as_dict():
     # Decode settings from older CP versions which are stored as bytes.
-    pref_dict = dict((k, config_read(k)) for k in ALL_KEYS)
+    pref_dict = {k: config_read(k) for k in ALL_KEYS}
     for key in ALL_KEYS:
         if isinstance(pref_dict[key], bytes):
             pref_dict[key] = pref_dict[key].decode("utf-8")
@@ -375,7 +375,7 @@ def config_read(key):
         #
         import wx
 
-        shutup = wx.LogNull()
+        _log_null = wx.LogNull()
     if key in __cached_values:
         return __cached_values[key]
     if get_config().Exists(key):
@@ -404,7 +404,7 @@ def config_write(key, value):
         #
         import wx
 
-        shutup = wx.LogNull()
+        _log_null = wx.LogNull()
     __cached_values[key] = value
     if key in BOOL_KEYS:
         get_config().WriteBool(key, bool(value))
@@ -492,7 +492,7 @@ def export_to_json(path):
     assert not __is_headless, "wx Config can't be read in headless mode"
     config_dict = preferences_as_dict()
     # Remove recent file keys, these aren't useful.
-    bad_keys = [key for key in config_dict.keys() if key.startswith("RecentFile")]
+    bad_keys = [key for key in config_dict if key.startswith("RecentFile")]
     for key in bad_keys:
         del config_dict[key]
     with open(path, mode="wt") as fd:
@@ -1507,10 +1507,7 @@ def get_check_update_bool():
     if not config_exists(CHECK_FOR_UPDATES):
         return True
     update_str = get_config().Read(CHECK_FOR_UPDATES)
-    if update_str == "Disabled":
-        return False
-    else:
-        return True
+    return update_str != "Disabled"
 
 
 def set_check_update(val):
@@ -1943,9 +1940,8 @@ def get_filename_re_guess_file():
     possible regular expression patterns to match against file names.
     """
     global __filename_re_guess_file
-    if __filename_re_guess_file is None:
-        if config_exists(FILENAME_RE_GUESSES_FILE):
-            __filename_re_guess_file = config_read(FILENAME_RE_GUESSES_FILE)
+    if __filename_re_guess_file is None and config_exists(FILENAME_RE_GUESSES_FILE):
+        __filename_re_guess_file = config_read(FILENAME_RE_GUESSES_FILE)
     return __filename_re_guess_file
 
 
@@ -1966,9 +1962,8 @@ def get_pathname_re_guess_file():
     possible regular expression patterns to match against path names.
     """
     global __pathname_re_guess_file
-    if __pathname_re_guess_file is None:
-        if config_exists(PATHNAME_RE_GUESSES_FILE):
-            __pathname_re_guess_file = config_read(PATHNAME_RE_GUESSES_FILE)
+    if __pathname_re_guess_file is None and config_exists(PATHNAME_RE_GUESSES_FILE):
+        __pathname_re_guess_file = config_read(PATHNAME_RE_GUESSES_FILE)
     return __pathname_re_guess_file
 
 
@@ -2193,7 +2188,7 @@ def map_report_progress(fn_map, fn_report, sequence, freq=None):
         else:
             freq = (n_items + 99) / 100
     output = []
-    uid = uuid.uuid4()
+    uuid.uuid4()
     for i in range(0, n_items, freq):
         report_progress(uuid, float(i) / n_items, fn_report(sequence[i]))
         output += list(map(fn_map, sequence[i : i + freq]))

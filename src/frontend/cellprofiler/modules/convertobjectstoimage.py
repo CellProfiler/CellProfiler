@@ -122,7 +122,7 @@ Preferences*.
 
         if self.image_mode.value not in [i.value for i in ImageMode]:
             raise ValueError(f"Unknown image mode: {self.image_mode.value}")
-        convert = False if self.image_mode.value == ImageMode.UINT16 else True
+        convert = self.image_mode.value != ImageMode.UINT16
         image = Image(
             pixel_data,
             parent_image=objects.parent_image,

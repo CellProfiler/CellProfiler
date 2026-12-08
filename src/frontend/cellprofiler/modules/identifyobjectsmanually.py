@@ -124,7 +124,7 @@ refer to your objects in subsequent modules.""",
         labels = workspace.display_data.labels
         pixel_data = workspace.display_data.pixel_data
         figure.set_subplots((1, 1))
-        cplabels = [dict(name=objects_name, labels=[labels])]
+        cplabels = [{"name": objects_name, "labels": [labels]}]
         if pixel_data.ndim == 3:
             figure.subplot_imshow_color(
                 0, 0, pixel_data, title=objects_name, cplabels=cplabels

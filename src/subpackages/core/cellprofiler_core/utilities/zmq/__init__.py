@@ -60,14 +60,13 @@ def make_CP_fallback_encoder(buffers):
                 and data.dtype.itemsize > 4
                 or data.dtype.kind == "u"
                 and data.dtype.itemsize >= 4
+            ) and (
+                numpy.prod(data.shape) == 0
+                or (numpy.min(data) >= info32.min and numpy.max(data) <= info32.max)
             ):
-                if numpy.prod(data.shape) == 0 or (
-                    numpy.min(data) >= info32.min and numpy.max(data) <= info32.max
-                ):
-                    data = data.astype(numpy.int32)
+                data = data.astype(numpy.int32)
             idx = len(buffers)
             buffers.append(numpy.ascontiguousarray(data))
-            dtype = str(data.dtype)
             return {
                 "__ndarray__": True,
                 "dtype": str(data.dtype),

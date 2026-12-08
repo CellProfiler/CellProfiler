@@ -609,9 +609,7 @@ class CPFrame(wx.Frame):
         wx.ID_DELETE
         wx.ID_SELECTALL
         """
-        d = dict(
-            [(x, False) for x in (wx.ID_COPY, wx.ID_CUT, wx.ID_PASTE, wx.ID_SELECTALL)]
-        )
+        d = {x: False for x in (wx.ID_COPY, wx.ID_CUT, wx.ID_PASTE, wx.ID_SELECTALL)}
         for eyedee in ids:
             d[eyedee] = True
         for k, v in list(d.items()):
@@ -1446,7 +1444,7 @@ class CPFrame(wx.Frame):
             LOGGER.error(f"Item with id {item_id} does not exist")
             return
         parent = menu_item.GetMenu()
-        removed = parent.Remove(menu_item)
+        parent.Remove(menu_item)
 
     # caller responsible for making sure child does not already exist
     def _inject_menu_item(self, parent_menu, child_id, title, sibling_id=None):

@@ -202,9 +202,8 @@ class MeasureGranularity(Module):
         if len(self.images_list.value) == 0:
             raise ValidationError("No images selected", self.images_list)
 
-        if self.wants_objects.value:
-            if len(self.objects_list.value) == 0:
-                raise ValidationError("No object sets selected", self.objects_list)
+        if self.wants_objects.value and len(self.objects_list.value) == 0:
+            raise ValidationError("No object sets selected", self.objects_list)
 
         measurements, sources = self.get_measurement_columns(
             pipeline, return_sources=True
@@ -402,7 +401,7 @@ class MeasureGranularity(Module):
             setting_values = new_setting_values
             variable_revision_number = 3
         if variable_revision_number == 3:
-            n_images = int(setting_values[0])
+            int(setting_values[0])
             grouplist = setting_values[1:]
             images_list = []
             objects_list = []
@@ -420,8 +419,7 @@ class MeasureGranularity(Module):
             images_set = set(images_list)
             objects_set = set(objects_list)
             settings_set = set(setting_groups)
-            if "None" in images_set:
-                images_set.remove("None")
+            images_set.discard("None")
             if len(settings_set) > 1:
                 LOGGER.warning(
                     "The pipeline you loaded was converted from an older version of CellProfiler.\n"

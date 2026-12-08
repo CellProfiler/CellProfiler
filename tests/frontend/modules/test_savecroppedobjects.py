@@ -51,7 +51,7 @@ def test_run_images(image, module, image_set, workspace, object_set, tmpdir):
     if unique_labels[0] == 0:
         unique_labels = unique_labels[1:]
 
-    filenames = glob.glob(os.path.join(directory, "example_*.tiff"))
+    glob.glob(os.path.join(directory, "example_*.tiff"))
 
     for label in unique_labels:
         mask_in = obj.segmented == label
@@ -181,7 +181,7 @@ def test_run_masks(image, module, image_set, workspace, object_set, tmpdir):
     if unique_labels[0] == 0:
         unique_labels = unique_labels[1:]
 
-    filenames = glob.glob(os.path.join(directory, "example_*.tiff"))
+    glob.glob(os.path.join(directory, "example_*.tiff"))
 
     for label in unique_labels:
         mask = obj.segmented == label
@@ -231,7 +231,7 @@ def test_create_subfolders(image, module, image_set, workspace, object_set, tmpd
     if unique_labels[0] == 0:
         unique_labels = unique_labels[1:]
 
-    filenames = glob.glob(os.path.join(directory, "subdirectory", "example_*.tiff"))
+    glob.glob(os.path.join(directory, "subdirectory", "example_*.tiff"))
 
     for label in unique_labels:
         mask = obj.segmented == label
@@ -351,7 +351,7 @@ def test_run_images_add_image_name(
     if unique_labels[0] == 0:
         unique_labels = unique_labels[1:]
 
-    filenames = glob.glob(os.path.join(directory, "example_*.tiff"))
+    glob.glob(os.path.join(directory, "example_*.tiff"))
 
     for label in unique_labels:
         mask_in = obj.segmented == label
@@ -419,7 +419,7 @@ def test_nested_folders(image, module, image_set, workspace, object_set, tmpdir)
     if unique_labels[0] == 0:
         unique_labels = unique_labels[1:]
 
-    filenames = glob.glob(os.path.join(directory, "example", "example_*.tiff"))
+    glob.glob(os.path.join(directory, "example", "example_*.tiff"))
 
     for label in unique_labels:
         mask_in = obj.segmented == label

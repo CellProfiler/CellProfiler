@@ -184,19 +184,19 @@ def test_classify_single_even():
     module.single_measurements[0].wants_high_bin.value = True
     module.single_measurements[0].wants_images.value = True
 
-    expected_obj = dict(
-        Classify_Measurement1_Bin_1=(0, 1, 0, 1),
-        Classify_Measurement1_Bin_2=(1, 0, 0, 0),
-        Classify_Measurement1_Bin_3=(0, 0, 1, 0),
-    )
-    expected_img = dict(
-        Classify_Measurement1_Bin_1_NumObjectsPerBin=2,
-        Classify_Measurement1_Bin_2_NumObjectsPerBin=1,
-        Classify_Measurement1_Bin_3_NumObjectsPerBin=1,
-        Classify_Measurement1_Bin_1_PctObjectsPerBin=50.0,
-        Classify_Measurement1_Bin_2_PctObjectsPerBin=25.0,
-        Classify_Measurement1_Bin_3_PctObjectsPerBin=25.0,
-    )
+    expected_obj = {
+        "Classify_Measurement1_Bin_1": (0, 1, 0, 1),
+        "Classify_Measurement1_Bin_2": (1, 0, 0, 0),
+        "Classify_Measurement1_Bin_3": (0, 0, 1, 0),
+    }
+    expected_img = {
+        "Classify_Measurement1_Bin_1_NumObjectsPerBin": 2,
+        "Classify_Measurement1_Bin_2_NumObjectsPerBin": 1,
+        "Classify_Measurement1_Bin_3_NumObjectsPerBin": 1,
+        "Classify_Measurement1_Bin_1_PctObjectsPerBin": 50.0,
+        "Classify_Measurement1_Bin_2_PctObjectsPerBin": 25.0,
+        "Classify_Measurement1_Bin_3_PctObjectsPerBin": 25.0,
+    }
     module.run(workspace)
     for measurement, expected_values in list(expected_obj.items()):
         values = workspace.measurements.get_current_measurement(
@@ -217,7 +217,7 @@ def test_classify_single_even():
 
     columns = module.get_measurement_columns(None)
     assert len(columns) == 9
-    assert len(set([column[1] for column in columns])) == 9  # no duplicates
+    assert len({column[1] for column in columns}) == 9  # no duplicates
     for column in columns:
         if column[0] != OBJECTS_NAME:  # Must be image
             assert column[0] == "Image"
@@ -254,11 +254,9 @@ def test_classify_single_even():
     assert len(names) == 3
     assert len(set(names)) == 3
     assert all(
-        [
-            "_".join((cellprofiler.modules.classifyobjects.M_CATEGORY, name))
-            in list(expected_obj.keys())
-            for name in names
-        ]
+        "_".join((cellprofiler.modules.classifyobjects.M_CATEGORY, name))
+        in list(expected_obj.keys())
+        for name in names
     )
     names = module.get_measurements(
         None,
@@ -268,11 +266,9 @@ def test_classify_single_even():
     assert len(names) == 6
     assert len(set(names)) == 6
     assert all(
-        [
-            "_".join((cellprofiler.modules.classifyobjects.M_CATEGORY, name))
-            in list(expected_img.keys())
-            for name in names
-        ]
+        "_".join((cellprofiler.modules.classifyobjects.M_CATEGORY, name))
+        in list(expected_img.keys())
+        for name in names
     )
 
 
@@ -297,19 +293,19 @@ def test_classify_single_custom():
     module.single_measurements[0].bin_names.value = "Three,Blind,Mice"
     module.single_measurements[0].wants_images.value = True
 
-    expected_img = dict(
-        Classify_Three_NumObjectsPerBin=2,
-        Classify_Three_PctObjectsPerBin=50.0,
-        Classify_Blind_NumObjectsPerBin=1,
-        Classify_Blind_PctObjectsPerBin=25.0,
-        Classify_Mice_NumObjectsPerBin=1,
-        Classify_Mice_PctObjectsPerBin=25.0,
-    )
-    expected_obj = dict(
-        Classify_Three=(0, 1, 0, 1),
-        Classify_Blind=(1, 0, 0, 0),
-        Classify_Mice=(0, 0, 1, 0),
-    )
+    expected_img = {
+        "Classify_Three_NumObjectsPerBin": 2,
+        "Classify_Three_PctObjectsPerBin": 50.0,
+        "Classify_Blind_NumObjectsPerBin": 1,
+        "Classify_Blind_PctObjectsPerBin": 25.0,
+        "Classify_Mice_NumObjectsPerBin": 1,
+        "Classify_Mice_PctObjectsPerBin": 25.0,
+    }
+    expected_obj = {
+        "Classify_Three": (0, 1, 0, 1),
+        "Classify_Blind": (1, 0, 0, 0),
+        "Classify_Mice": (0, 0, 1, 0),
+    }
     module.run(workspace)
     for measurement, expected_values in list(expected_obj.items()):
         values = workspace.measurements.get_current_measurement(
@@ -329,7 +325,7 @@ def test_classify_single_custom():
 
     columns = module.get_measurement_columns(None)
     assert len(columns) == 9
-    assert len(set([column[1] for column in columns])) == 9  # no duplicates
+    assert len({column[1] for column in columns}) == 9  # no duplicates
     for column in columns:
         if column[0] != OBJECTS_NAME:  # Must be image
             assert column[0] == "Image"
@@ -363,11 +359,9 @@ def test_classify_single_custom():
     assert len(names) == 3
     assert len(set(names)) == 3
     assert all(
-        [
-            "_".join((cellprofiler.modules.classifyobjects.M_CATEGORY, name))
-            in list(expected_obj.keys())
-            for name in names
-        ]
+        "_".join((cellprofiler.modules.classifyobjects.M_CATEGORY, name))
+        in list(expected_obj.keys())
+        for name in names
     )
     names = module.get_measurements(
         None,
@@ -377,11 +371,9 @@ def test_classify_single_custom():
     assert len(names) == 6
     assert len(set(names)) == 6
     assert all(
-        [
-            "_".join((cellprofiler.modules.classifyobjects.M_CATEGORY, name))
-            in list(expected_img.keys())
-            for name in names
-        ]
+        "_".join((cellprofiler.modules.classifyobjects.M_CATEGORY, name))
+        in list(expected_img.keys())
+        for name in names
     )
 
 
@@ -415,19 +407,19 @@ def test_last_is_nan():
         module.single_measurements[0].bin_names.value = "Three,Blind,Mice"
         module.single_measurements[0].wants_images.value = True
 
-        expected_img = dict(
-            Classify_Three_NumObjectsPerBin=1,
-            Classify_Three_PctObjectsPerBin=25.0,
-            Classify_Blind_NumObjectsPerBin=1,
-            Classify_Blind_PctObjectsPerBin=25.0,
-            Classify_Mice_NumObjectsPerBin=1,
-            Classify_Mice_PctObjectsPerBin=25.0,
-        )
-        expected_obj = dict(
-            Classify_Three=(0, 1, 0, 0),
-            Classify_Blind=(1, 0, 0, 0),
-            Classify_Mice=(0, 0, 1, 0),
-        )
+        expected_img = {
+            "Classify_Three_NumObjectsPerBin": 1,
+            "Classify_Three_PctObjectsPerBin": 25.0,
+            "Classify_Blind_NumObjectsPerBin": 1,
+            "Classify_Blind_PctObjectsPerBin": 25.0,
+            "Classify_Mice_NumObjectsPerBin": 1,
+            "Classify_Mice_PctObjectsPerBin": 25.0,
+        }
+        expected_obj = {
+            "Classify_Three": (0, 1, 0, 0),
+            "Classify_Blind": (1, 0, 0, 0),
+            "Classify_Mice": (0, 0, 1, 0),
+        }
         module.run(workspace)
         for measurement, expected_values in list(expected_obj.items()):
             values = workspace.measurements.get_current_measurement(
@@ -549,9 +541,7 @@ def test_two():
                         assert column[2] == COLTYPE_INTEGER
 
                 assert len(columns) == 12
-                assert (
-                    len(set([column[1] for column in columns])) == 12
-                )  # no duplicates
+                assert len({column[1] for column in columns}) == 12  # no duplicates
 
                 categories = module.get_categories(None, "Image")
                 assert len(categories) == 1
@@ -608,7 +598,7 @@ def test_two():
                 colors = image[(labels > 0) & (m[labels - 1] == 1), :]
                 if colors.shape[0] > 0:
                     assert all(
-                        [numpy.all(colors[:, i] == colors[0, i]) for i in range(3)]
+                        numpy.all(colors[:, i] == colors[0, i]) for i in range(3)
                     )
 
 

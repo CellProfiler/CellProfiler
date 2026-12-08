@@ -8,10 +8,8 @@ class URL(Pathname):
 
     def is_url(self):
         return any(
-            [
-                self.value_text.lower().startswith(scheme)
-                for scheme in ("http:", "https:", "ftp:")
-            ]
+            self.value_text.lower().startswith(scheme)
+            for scheme in ("http:", "https:", "ftp:")
         )
 
     def test_valid(self, pipeline):

@@ -20,7 +20,6 @@ from ._workspace_view_row import WorkspaceViewRow
 class WorkspaceViewImageRow(WorkspaceViewRow):
     def __init__(self, workspace_view, color, can_delete):
         super().__init__(workspace_view, color, can_delete)
-        image_set = workspace_view.workspace.image_set
         name = self.chooser.GetStringSelection()
 
         im = get_intensity_mode()

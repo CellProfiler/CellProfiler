@@ -107,6 +107,8 @@ from ..utilities.core.module.identify import (
     get_object_measurement_columns,
 )
 from ..utilities.image import image_resource
+import functools
+import operator
 
 LOGGER = logging.getLogger(__name__)
 
@@ -241,8 +243,10 @@ class NamesAndTypes(Module):
     def create_settings(self):
         self.pipeline = None
         module_explanation = (
-            f"The {self.module_name} module allows you to assign a meaningful name to each image by "
-            f"which other modules will refer to it.",
+            (
+                f"The {self.module_name} module allows you to assign a meaningful name to each image by "
+                f"which other modules will refer to it."
+            ),
         )
 
         self.set_notes(module_explanation)
@@ -881,14 +885,17 @@ requests an object selection.
 
         if self.assignment_method == ASSIGN_ALL:
             result += [self.single_load_as_choice, self.single_image_provider]
-            if self.single_load_as_choice in (
-                LOAD_AS_COLOR_IMAGE,
-                LOAD_AS_GRAYSCALE_IMAGE,
+            if (
+                self.single_load_as_choice
+                in (
+                    LOAD_AS_COLOR_IMAGE,
+                    LOAD_AS_GRAYSCALE_IMAGE,
+                )
+                and not self.process_as_3d.value
             ):
-                if not self.process_as_3d.value:
-                    result += [self.single_rescale_method]
-                    if self.single_rescale_method == INTENSITY_MANUAL:
-                        result += [self.manual_rescale]
+                result += [self.single_rescale_method]
+                if self.single_rescale_method == INTENSITY_MANUAL:
+                    result += [self.manual_rescale]
         elif self.assignment_method == ASSIGN_RULES:
             for assignment in self.assignments:
                 if assignment.can_remove:
@@ -899,14 +906,17 @@ requests an object selection.
                 else:
                     result += [assignment.image_name]
                 result += [assignment.load_as_choice]
-                if assignment.load_as_choice in (
-                    LOAD_AS_COLOR_IMAGE,
-                    LOAD_AS_GRAYSCALE_IMAGE,
+                if (
+                    assignment.load_as_choice
+                    in (
+                        LOAD_AS_COLOR_IMAGE,
+                        LOAD_AS_GRAYSCALE_IMAGE,
+                    )
+                    and not self.process_as_3d.value
                 ):
-                    if not self.process_as_3d.value:
-                        result += [assignment.rescale_method]
-                        if assignment.rescale_method == INTENSITY_MANUAL:
-                            result += [self.manual_rescale]
+                    result += [assignment.rescale_method]
+                    if assignment.rescale_method == INTENSITY_MANUAL:
+                        result += [self.manual_rescale]
                 result += [assignment.copy_button]
                 if assignment.can_remove:
                     result += [assignment.remover]
@@ -917,14 +927,17 @@ requests an object selection.
                 else:
                     result += [single_image.image_name]
                 result += [single_image.load_as_choice]
-                if single_image.load_as_choice in (
-                    LOAD_AS_COLOR_IMAGE,
-                    LOAD_AS_GRAYSCALE_IMAGE,
+                if (
+                    single_image.load_as_choice
+                    in (
+                        LOAD_AS_COLOR_IMAGE,
+                        LOAD_AS_GRAYSCALE_IMAGE,
+                    )
+                    and not self.process_as_3d.value
                 ):
-                    if not self.process_as_3d.value:
-                        result += [single_image.rescale_method]
-                        if single_image.rescale_method == INTENSITY_MANUAL:
-                            result += [single_image.manual_rescale]
+                    result += [single_image.rescale_method]
+                    if single_image.rescale_method == INTENSITY_MANUAL:
+                        result += [single_image.manual_rescale]
                 result += [single_image.copy_button, single_image.remover]
             result += [self.add_assignment_divider, self.add_assignment_button]
             if len(self.assignments) > 1:
@@ -1163,9 +1176,9 @@ requests an object selection.
         measurement_columns = workspace.pipeline.get_measurement_columns(
             self
         ) + self.get_measurement_columns(workspace.pipeline)
-        required = dict(
-            [(x[1], x[2]) for x in measurement_columns if x[1].startswith(C_METADATA)]
-        )
+        required = {
+            x[1]: x[2] for x in measurement_columns if x[1].startswith(C_METADATA)
+        }
         aggregated = {key: [] for key in required}
         offset = len(C_METADATA) + 1
         for image_set in image_sets:
@@ -1305,9 +1318,8 @@ requests an object selection.
         image_sets = []
         for pack in zip(*groups.values()):
             image_sets.append({group_names[i]: planes for i, planes in enumerate(pack)})
-        if len(errors) > 0:
-            if not self.handle_error_messages(errors):
-                return None
+        if len(errors) > 0 and not self.handle_error_messages(errors):
+            return None
         self.append_single_images(image_sets)
         return image_sets
 
@@ -1368,7 +1380,7 @@ requests an object selection.
         # Let's make some image sets.
         image_sets = []
         errors = []
-        for key in groups[anchor_channel].keys():
+        for key in groups[anchor_channel].keys():  # noqa: SIM118
             image_set = {}
             for channel_name in channel_names:
                 match = groups[channel_name][key]
@@ -1385,9 +1397,8 @@ requests an object selection.
             else:
                 image_sets.append(image_set)
 
-        if len(errors) > 0:
-            if not self.handle_error_messages(errors):
-                return None
+        if len(errors) > 0 and not self.handle_error_messages(errors):
+            return None
 
         self.append_single_images(image_sets)
         return image_sets
@@ -1703,7 +1714,6 @@ requests an object selection.
         url = image_plane.url
         series = image_plane.series
         index = image_plane.index
-        channel = image_plane.channel
         z = image_plane.z
         t = image_plane.t
         url = workspace.measurements.alter_url_post_create_batch(url)
@@ -2181,7 +2191,8 @@ requests an object selection.
                 :n_assignments
             ]
 
-            assignment_settings = sum(
+            assignment_settings = functools.reduce(
+                operator.iadd,
                 [
                     list(settings)
                     for settings in zip(
@@ -2221,7 +2232,8 @@ requests an object selection.
                 :n_single_images
             ]
 
-            single_image_settings = sum(
+            single_image_settings = functools.reduce(
+                operator.iadd,
                 [
                     list(settings)
                     for settings in zip(
@@ -2252,12 +2264,10 @@ requests an object selection.
     def update_joiner(self):
         """Update the joiner setting's entities"""
         if self.assignment_method == ASSIGN_RULES:
-            self.join.entities = dict(
-                [
-                    (column_name, self.metadata_keys)
-                    for column_name in self.get_column_names()
-                ]
-            )
+            self.join.entities = {
+                column_name: self.metadata_keys
+                for column_name in self.get_column_names()
+            }
             try:
                 joins = self.join.parse()
                 if len(joins) > 0:
@@ -2282,7 +2292,7 @@ requests an object selection.
         if self.matching_method == MATCH_BY_METADATA:
             joins = self.join.parse()
             metadata_columns = [
-                " / ".join(set([k for k in list(join.values()) if k is not None]))
+                " / ".join({k for k in list(join.values()) if k is not None})
                 for join in joins
             ]
         else:

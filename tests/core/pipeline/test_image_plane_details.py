@@ -20,7 +20,7 @@ class TestImagePlaneDetails(unittest.TestCase):
             ipd.putAll(d);
             ipd;
             """,
-            dict(url=url, series=series, index=index, channel=channel, d=d),
+            {"url": url, "series": series, "index": index, "channel": channel, "d": d},
         )
         return cellprofiler_core.pipeline.ImagePlane(jipd)
 

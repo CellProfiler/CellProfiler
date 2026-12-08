@@ -263,8 +263,7 @@ module, such as multiplying or exponentiating your image by a constant.
         self.wants_log = Binary(
             "Take log10 of result?",
             False,
-            doc="""Select *Yes* if you want the log (base 10) of the result."""
-            % globals(),
+            doc="""Select *Yes* if you want the log (base 10) of the result.""",
         )
 
         self.final_multiplicand = Float(
@@ -296,8 +295,7 @@ Enter the power by which you would like to raise the result.
         self.constrain_lower_bound = Binary(
             "Constrain the result to a lower bound?",
             False,
-            doc="""Select *Yes* if you want the result to be constrained to a lower bound."""
-            % globals(),
+            doc="""Select *Yes* if you want the result to be constrained to a lower bound.""",
         )
 
         self.lower_bound = Float(
@@ -309,8 +307,7 @@ Enter the power by which you would like to raise the result.
         self.constrain_upper_bound = Binary(
             "Constrain the result to an upper bound?",
             False,
-            doc="""Select *Yes* if you want the result to be constrained to an upper bound."""
-            % globals(),
+            doc="""Select *Yes* if you want the result to be constrained to an upper bound.""",
         )
 
         self.upper_bound = Float(
@@ -403,10 +400,10 @@ one decimal place (e.g. 0.1, 0.2), -1 to one value before the decimal place (e.g
         values = []
         input_values = []
         has_image_measurement = any(
-            [operand.object == IMAGE for operand in self.get_operands()]
+            operand.object == IMAGE for operand in self.get_operands()
         )
         all_image_measurements = all(
-            [operand.object == IMAGE for operand in self.get_operands()]
+            operand.object == IMAGE for operand in self.get_operands()
         )
         all_object_names = list(
             dict.fromkeys(
@@ -655,13 +652,11 @@ one decimal place (e.g. 0.1, 0.2), -1 to one value before the decimal place (e.g
 
     def get_measurement_columns(self, pipeline):
         all_object_names = list(
-            set(
-                [
-                    operand.operand_objects.value
-                    for operand in self.get_operands()
-                    if operand.object != IMAGE
-                ]
-            )
+            {
+                operand.operand_objects.value
+                for operand in self.get_operands()
+                if operand.object != IMAGE
+            }
         )
         if len(all_object_names):
             return [

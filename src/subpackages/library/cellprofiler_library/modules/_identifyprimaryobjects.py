@@ -153,7 +153,7 @@ def identifyprimaryobjects(
             watershed_method=WatershedMethod.INTENSITY,
             fill_holes_method=FillHolesMethod.THRESHOLDING,
             smoothing_filter_size=None,
-            low_res_maxima=True if min_size > 10 else False,
+            low_res_maxima=min_size > 10,
             automatic_suppression=True,
             return_cp_output=return_cp_output,
         )
@@ -262,12 +262,11 @@ def identifyprimaryobjects(
     # Relabel the image
     labeled_image, object_count = cpmorphology.relabel(labeled_image)
 
-    if maximum_object_count is not None:
-        if object_count > maximum_object_count:
-            labeled_image = numpy.zeros(labeled_image.shape, int)
-            border_excluded_labeled_image = numpy.zeros(labeled_image.shape, int)
-            size_excluded_labeled_image = numpy.zeros(labeled_image.shape, int)
-            object_count = 0
+    if maximum_object_count is not None and object_count > maximum_object_count:
+        labeled_image = numpy.zeros(labeled_image.shape, int)
+        border_excluded_labeled_image = numpy.zeros(labeled_image.shape, int)
+        size_excluded_labeled_image = numpy.zeros(labeled_image.shape, int)
+        object_count = 0
 
     if return_cp_output:
         return (

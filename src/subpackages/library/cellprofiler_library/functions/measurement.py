@@ -175,11 +175,11 @@ def measure_image_overlap_statistics(
 
         true_positive_rate = float(true_positive_count) / float(true_count)
 
-    ground_truth_labels, ground_truth_count = scipy.ndimage.label(
+    ground_truth_labels, _ground_truth_count = scipy.ndimage.label(
         ground_truth_image & mask, numpy.ones((3, 3), bool)
     )
 
-    test_labels, test_count = scipy.ndimage.label(
+    test_labels, _test_count = scipy.ndimage.label(
         test_image & mask, numpy.ones((3, 3), bool)
     )
 
@@ -1237,7 +1237,7 @@ def measure_costes_coefficient(
     (
         im1_costes_thr_mask,
         im2_costes_thr_mask,
-        combined_thresh_c,
+        _combined_thresh_c,
         im1_costes_thr_common_pixels,
         im2_costes_thr_common_pixels,
     ) = get_costes_thresholded_pixels_and_mask(
@@ -3016,7 +3016,7 @@ def make_objskeleton_graph(
     # First, break the skeleton by removing the branchpoints, endpoints
     # and trunks
     #
-    broken_skeleton = skeleton & (~points_of_interest)
+    skeleton & (~points_of_interest)
     #
     # Label the broken skeleton: this labels each edge differently
     #
@@ -3579,13 +3579,15 @@ def measure_object_neighbors(
     neighbor_count = numpy.zeros((nobjects,))
     pixel_count = numpy.zeros((nobjects,))
 
-    distance, scale, labels, expanded_labels, neighbor_labels = get_distance_and_labels(
-        labels,
-        neighbor_labels,
-        neighbors_are_objects,
-        distance_method,
-        distance_value,
-        dimensions,
+    distance, _scale, labels, expanded_labels, neighbor_labels = (
+        get_distance_and_labels(
+            labels,
+            neighbor_labels,
+            neighbors_are_objects,
+            distance_method,
+            distance_value,
+            dimensions,
+        )
     )
 
     if nneighbors > (1 if neighbors_are_objects else 0):
@@ -3786,7 +3788,7 @@ def compute_center_distances(
         #
         # Resize the centering-object labels to match the object label matrix
         # so the two can be indexed together.
-        center_labels, center_resized_mask = size_similarly(
+        center_labels, _center_resized_mask = size_similarly(
             labels, center_objects_segmented
         )
 
@@ -4382,7 +4384,7 @@ def compute_minimum_distances(
     # It's possible a parent has no perimeter pixels? (single pixel object?)
     # find_boundaries should handle it.
 
-    valid_parents_mask = parents_of_masked < len(counts)
+    parents_of_masked < len(counts)
     # Further filter if needed, but assuming parents_of aligns with parent_labels
 
     # For the children, get the index and count of the parent's perimeter points

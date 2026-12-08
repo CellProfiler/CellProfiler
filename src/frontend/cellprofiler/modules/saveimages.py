@@ -535,7 +535,7 @@ to unexpected behavior like saving in the original input file directory. For saf
             frame        - display within this frame (or None to not display)
         """
         if self.save_image_or_figure.value in (IF_IMAGE, IF_MASK, IF_CROPPING):
-            should_save = self.run_image(workspace)
+            self.run_image(workspace)
         elif self.save_image_or_figure == IF_MOVIE:
             self.run_movie(workspace)
         else:

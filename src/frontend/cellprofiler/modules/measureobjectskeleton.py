@@ -119,8 +119,7 @@ by the **Morph** module’s *Skel* operation.""",
             doc="""\
 Select "*Yes*" if you want to save the color image of branchpoints and
 trunks. This is the image that is displayed in the output window for
-this module."""
-            % globals(),
+this module.""",
         )
 
         self.branchpoint_image_name = ImageName(
@@ -140,8 +139,7 @@ in a later module, such as **SaveImages**.""",
 The algorithm reskeletonizes the image and this can leave artifacts
 caused by small holes in the image prior to skeletonizing. These holes
 result in false trunks and branchpoints. Select "*Yes*" to fill in
-these small holes prior to skeletonizing."""
-            % globals(),
+these small holes prior to skeletonizing.""",
         )
 
         self.maximum_hole_size = Integer(
@@ -160,8 +158,7 @@ algorithm will fill in any hole whose area is this size or smaller.""",
             False,
             doc="""\
 Select "*Yes*" to produce an edge file and a vertex file that gives the
-relationships between vertices (trunks, branchpoints and endpoints)."""
-            % globals(),
+relationships between vertices (trunks, branchpoints and endpoints).""",
         )
 
         self.intensity_image_name = ImageSubscriber(
@@ -456,7 +453,7 @@ The file has the following columns:
             vertex_graph = workspace.display_data.vertex_graph
             i = vertex_graph["i"]
             j = vertex_graph["j"]
-            kind = vertex_graph["kind"]
+            vertex_graph["kind"]
             brightness = edge_graph["total_intensity"] / edge_graph["length"]
             brightness = (brightness - numpy.min(brightness)) / (
                 numpy.max(brightness) - numpy.min(brightness) + 0.000001

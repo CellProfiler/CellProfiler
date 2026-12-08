@@ -14,7 +14,7 @@ def princomp(x):
     (unpublished)
     """
 
-    (M, N) = x.shape
+    (M, _N) = x.shape
     Mean = x.mean(0)
     y = x - Mean
     cov = numpy.dot(y.transpose(), y) / (M - 1)

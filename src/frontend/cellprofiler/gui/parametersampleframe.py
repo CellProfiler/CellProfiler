@@ -383,18 +383,14 @@ class ParameterSampleFrame(wx.Frame):
     @staticmethod
     def get_parameter_type(setting):
         """Get parameter type of 'setting' by considering its class."""
-        if isinstance(setting, Binary) or isinstance(setting, Choice):
+        if isinstance(setting, (Binary, Choice)):
             return PARAM_CLASS_BOUNDED_DISCRETE
-        elif isinstance(setting, Divider) or isinstance(setting, DoSomething):
+        elif isinstance(setting, (Divider, DoSomething)):
             return PARAM_CLASS_DECORATION
         elif isinstance(setting, FigureSubscriber):
             return PARAM_CLASS_BOUNDED_DISCRETE
-        elif (
-            isinstance(setting, Float)
-            or isinstance(setting, FloatRange)
-            or isinstance(setting, Integer)
-            or isinstance(setting, IntegerRange)
-            or isinstance(setting, IntegerOrUnboundedRange)
+        elif isinstance(
+            setting, (Float, FloatRange, Integer, IntegerRange, IntegerOrUnboundedRange)
         ):
             return PARAM_CLASS_UNBOUNDED
         elif isinstance(setting, Measurement):
@@ -423,21 +419,13 @@ class ParameterSampleFrame(wx.Frame):
 
     @staticmethod
     def is_parameter_float(setting):
-        if isinstance(setting, Float) or isinstance(setting, FloatRange):
-            return True
-        else:
-            return False
+        return bool(isinstance(setting, (Float, FloatRange)))
 
     @staticmethod
     def is_parameter_int(setting):
-        if (
-            isinstance(setting, Integer)
-            or isinstance(setting, IntegerRange)
-            or isinstance(setting, IntegerOrUnboundedRange)
-        ):
-            return True
-        else:
-            return False
+        return bool(
+            isinstance(setting, (Integer, IntegerRange, IntegerOrUnboundedRange))
+        )
 
     def validate_input_ranges(self):
         """Validates input ranges specified by the input widgets.

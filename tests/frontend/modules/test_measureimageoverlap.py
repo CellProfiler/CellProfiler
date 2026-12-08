@@ -170,7 +170,7 @@ def test_zeros():
     """Test ground-truth of zeros and image of zeros"""
 
     workspace, module = make_workspace(
-        dict(image=numpy.ones((20, 10), bool)), dict(image=numpy.ones((20, 10), bool))
+        {"image": numpy.ones((20, 10), bool)}, {"image": numpy.ones((20, 10), bool)}
     )
 
     assert isinstance(
@@ -198,7 +198,7 @@ def test_ones():
     """Test ground-truth of ones and image of ones"""
 
     workspace, module = make_workspace(
-        dict(image=numpy.zeros((20, 10), bool)), dict(image=numpy.zeros((20, 10), bool))
+        {"image": numpy.zeros((20, 10), bool)}, {"image": numpy.zeros((20, 10), bool)}
     )
 
     assert isinstance(
@@ -241,8 +241,8 @@ def test_masked():
     """Test ground-truth of a masked image"""
 
     workspace, module = make_workspace(
-        dict(image=numpy.zeros((20, 10), bool)),
-        dict(image=numpy.zeros((20, 10), bool), mask=numpy.zeros((20, 10), bool)),
+        {"image": numpy.zeros((20, 10), bool)},
+        {"image": numpy.zeros((20, 10), bool), "mask": numpy.zeros((20, 10), bool)},
     )
 
     assert isinstance(
@@ -288,7 +288,7 @@ def test_masked():
 def test_all_right():
     numpy.random.seed(34)
     image = numpy.random.uniform(size=(10, 20)) > 0.5
-    workspace, module = make_workspace(dict(image=image), dict(image=image))
+    workspace, module = make_workspace({"image": image}, {"image": image})
     module.run(workspace)
     measurements = workspace.measurements
     assert isinstance(measurements, cellprofiler_core.measurement.Measurements)
@@ -320,7 +320,7 @@ def test_one_false_positive():
     ground_truth = ((i + j) % 2) == 0
     test = ground_truth.copy()
     test[0, 1] = True
-    workspace, module = make_workspace(dict(image=ground_truth), dict(image=test))
+    workspace, module = make_workspace({"image": ground_truth}, {"image": test})
     module.run(workspace)
     measurements = workspace.measurements
     precision = 100.0 / 101.0
@@ -351,7 +351,7 @@ def test_one_false_negative():
     ground_truth = ((i + j) % 2) == 0
     test = ground_truth.copy()
     test[0, 0] = False
-    workspace, module = make_workspace(dict(image=ground_truth), dict(image=test))
+    workspace, module = make_workspace({"image": ground_truth}, {"image": test})
     module.run(workspace)
     measurements = workspace.measurements
     recall = 0.99
@@ -384,7 +384,7 @@ def test_one_false_positive_and_mask():
     test[0, 1] = True
     mask = j < 10
     workspace, module = make_workspace(
-        dict(image=ground_truth), dict(image=test, mask=mask)
+        {"image": ground_truth}, {"image": test, "mask": mask}
     )
     module.run(workspace)
     measurements = workspace.measurements
@@ -417,7 +417,7 @@ def test_one_false_negative_and_mask():
     test[0, 0] = False
     mask = j < 10
     workspace, module = make_workspace(
-        dict(image=ground_truth), dict(image=test, mask=mask)
+        {"image": ground_truth}, {"image": test, "mask": mask}
     )
     module.run(workspace)
     measurements = workspace.measurements
@@ -450,7 +450,7 @@ def test_masked_errors():
     mask = numpy.random.uniform(size=(20, 10)) > 0.5
     test[~mask] = numpy.random.uniform(size=numpy.sum(~mask)) > 0.5
     workspace, module = make_workspace(
-        dict(image=ground_truth), dict(image=test, mask=mask)
+        {"image": ground_truth}, {"image": test, "mask": mask}
     )
     module.run(workspace)
     measurements = workspace.measurements
@@ -485,7 +485,7 @@ def test_cropped():
     big_ground_truth = numpy.random.uniform(size=(20, 40)) > 0.5
     big_ground_truth[10:20, 10:30] = ground_truth
     workspace, module = make_workspace(
-        dict(image=big_ground_truth), dict(image=test, crop_mask=cropping)
+        {"image": big_ground_truth}, {"image": test, "crop_mask": cropping}
     )
     module.run(workspace)
     measurements = workspace.measurements
@@ -515,7 +515,7 @@ def test_cropped():
 
 def test_rand_index():
     numpy.random.seed(310)
-    i, j = numpy.mgrid[0:10, 0:20]
+    _i, j = numpy.mgrid[0:10, 0:20]
     #
     # Create a labeling with two objects 0:10, 0:5 and 0:10, 15:20.
     # The background class is 0:10, 5:15
@@ -538,7 +538,7 @@ def test_rand_index():
     #
     expected_rand_index = 0.9469347
     expected_adj_rand_index = 0.8830027
-    workspace, module = make_workspace(dict(image=ground_truth), dict(image=test))
+    workspace, module = make_workspace({"image": ground_truth}, {"image": test})
     module.run(workspace)
     measurements = workspace.measurements
     mname = "_".join(
@@ -578,7 +578,7 @@ def test_rand_index():
 
 def test_masked_rand_index():
     numpy.random.seed(310)
-    i, j = numpy.mgrid[0:10, 0:20]
+    _i, j = numpy.mgrid[0:10, 0:20]
     #
     # Create a labeling with two objects 0:10, 0:5 and 0:10, 15:20.
     # The background class is 0:10, 5:15
@@ -601,7 +601,7 @@ def test_masked_rand_index():
     expected_rand_index = 0.9503666
     expected_adj_rand_index = 0.8907784
     workspace, module = make_workspace(
-        dict(image=ground_truth, mask=mask), dict(image=test, mask=mask)
+        {"image": ground_truth, "mask": mask}, {"image": test, "mask": mask}
     )
     module.run(workspace)
     measurements = workspace.measurements
@@ -643,7 +643,7 @@ def test_masked_rand_index():
 
 def test_get_measurement_columns():
     workspace, module = make_workspace(
-        dict(image=numpy.zeros((20, 10), bool)), dict(image=numpy.zeros((20, 10), bool))
+        {"image": numpy.zeros((20, 10), bool)}, {"image": numpy.zeros((20, 10), bool)}
     )
 
     assert isinstance(
@@ -653,7 +653,7 @@ def test_get_measurement_columns():
 
     columns = module.get_measurement_columns(workspace.pipeline)
     # All columns should be unique
-    assert len(columns) == len(set([x[1] for x in columns]))
+    assert len(columns) == len({x[1] for x in columns})
     # All columns should be floats and done on images
     x = columns[-1]
     assert all([x[0] == "Image"])
@@ -667,7 +667,7 @@ def test_get_measurement_columns():
 
 def test_get_categories():
     workspace, module = make_workspace(
-        dict(image=numpy.zeros((20, 10), bool)), dict(image=numpy.zeros((20, 10), bool))
+        {"image": numpy.zeros((20, 10), bool)}, {"image": numpy.zeros((20, 10), bool)}
     )
     categories = module.get_categories(workspace.pipeline, "Foo")
     assert len(categories) == 0
@@ -678,7 +678,7 @@ def test_get_categories():
 
 def test_get_measurements():
     workspace, module = make_workspace(
-        dict(image=numpy.zeros((20, 10), bool)), dict(image=numpy.zeros((20, 10), bool))
+        {"image": numpy.zeros((20, 10), bool)}, {"image": numpy.zeros((20, 10), bool)}
     )
     for wants_emd, features in (
         (
@@ -708,7 +708,7 @@ def test_get_measurements():
 
 def test_get_measurement_images():
     workspace, module = make_workspace(
-        dict(image=numpy.zeros((20, 10), bool)), dict(image=numpy.zeros((20, 10), bool))
+        {"image": numpy.zeros((20, 10), bool)}, {"image": numpy.zeros((20, 10), bool)}
     )
 
     for feature in ALL_FEATURES:
@@ -745,7 +745,7 @@ def test_get_measurement_images():
 
 def test_get_measurement_scales():
     workspace, module = make_workspace(
-        dict(image=numpy.zeros((20, 10), bool)), dict(image=numpy.zeros((20, 10), bool))
+        {"image": numpy.zeros((20, 10), bool)}, {"image": numpy.zeros((20, 10), bool)}
     )
     scales = module.get_measurement_scales(
         workspace.pipeline,
@@ -768,7 +768,7 @@ def test_test_objects_rand_index():
     test[r.randint(0, 100, size=5), r.randint(0, 100, size=5)] = True
     gt = scipy.ndimage.binary_dilation(gt, numpy.ones((5, 5), bool))
     test = scipy.ndimage.binary_dilation(test, numpy.ones((5, 5), bool))
-    workspace, module = make_workspace(dict(image=gt), dict(image=test))
+    workspace, module = make_workspace({"image": gt}, {"image": test})
     module.wants_emd.value = False
     module.run(workspace)
 
@@ -780,7 +780,7 @@ def test_test_objects_rand_index():
             TEST_IMAGE_NAME,
         )
     )
-    expected_rand_index = measurements.get_current_image_measurement(mname)
+    measurements.get_current_image_measurement(mname)
     mname = "_".join(
         (
             cellprofiler.modules.measureimageoverlap.C_IMAGE_OVERLAP,
@@ -788,12 +788,12 @@ def test_test_objects_rand_index():
             TEST_IMAGE_NAME,
         )
     )
-    expected_adjusted_rand_index = measurements.get_current_image_measurement(mname)
+    measurements.get_current_image_measurement(mname)
 
 
 def test_no_emd():
     workspace, module = make_workspace(
-        dict(image=numpy.ones((20, 10), bool)), dict(image=numpy.ones((20, 10), bool))
+        {"image": numpy.ones((20, 10), bool)}, {"image": numpy.ones((20, 10), bool)}
     )
     module.wants_emd.value = False
     module.run(workspace)
@@ -811,7 +811,7 @@ def test_one_pixel():
     dest = numpy.zeros((20, 10), bool)
     src[5, 3] = True
     dest[8, 7] = True
-    workspace, module = make_workspace(dict(image=src), dict(image=dest))
+    workspace, module = make_workspace({"image": src}, {"image": dest})
     module.run(workspace)
     assert (
         workspace.measurements[
@@ -832,7 +832,7 @@ def test_missing_penalty():
     dest[2, 2] = True
     dest[8, 7] = True
     dest[2, 6] = True
-    workspace, module = make_workspace(dict(image=src), dict(image=dest))
+    workspace, module = make_workspace({"image": src}, {"image": dest})
     module.penalize_missing.value = True
     module.max_distance.value = 8
     module.run(workspace)
@@ -852,7 +852,7 @@ def test_max_distance():
     dest[8, 7] = True
     src[19, 9] = True
     dest[11, 9] = True
-    workspace, module = make_workspace(dict(image=src), dict(image=dest))
+    workspace, module = make_workspace({"image": src}, {"image": dest})
     module.max_distance.value = 6
     module.run(workspace)
     assert (
@@ -868,7 +868,7 @@ def test_decimate_k_means():
     r = numpy.random.RandomState()
     r.seed(64)
     img = r.uniform(size=(10, 10)) > 0.5
-    workspace, module = make_workspace(dict(image=img), dict(image=img.transpose()))
+    workspace, module = make_workspace({"image": img}, {"image": img.transpose()})
     #
     # Pick a single point for decimation - the emd should be zero
     #
@@ -885,7 +885,7 @@ def test_decimate_k_means():
     #
     # Pick a large number of points to get the real EMD
     #
-    workspace, module = make_workspace(dict(image=img), dict(image=img.transpose()))
+    workspace, module = make_workspace({"image": img}, {"image": img.transpose()})
     module.max_points._Number__minval = 1
     module.max_points.value = 100
     module.run(workspace)
@@ -897,7 +897,7 @@ def test_decimate_k_means():
     # The EMD after decimation is going to be randomly different,
     # but not by much.
     #
-    workspace, module = make_workspace(dict(image=img), dict(image=img.transpose()))
+    workspace, module = make_workspace({"image": img}, {"image": img.transpose()})
     module.max_points._Number__minval = 1
     module.max_points.value = numpy.sum(img | img.transpose()) / 2
     module.run(workspace)
@@ -916,7 +916,7 @@ def test_decimate_skel():
     i, j = numpy.mgrid[0:10, 0:20]
     image1 = ((i - 4) ** 2) * 4 + (j - 8) ** 2 < 32
     image2 = ((i - 6) ** 2) * 4 + (j - 12) ** 2 < 32
-    workspace, module = make_workspace(dict(image=image1), dict(image=image2))
+    workspace, module = make_workspace({"image": image1}, {"image": image2})
     module.max_points._Number__minval = 1
     module.max_points.value = 5
     module.decimation_method.value = (

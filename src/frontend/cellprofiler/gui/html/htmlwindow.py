@@ -19,7 +19,7 @@ class HtmlClickableWindow(wx.html.HtmlWindow):
         href = linkinfo.Href
         if href.startswith("#"):
             super().OnLinkClicked(linkinfo)
-        elif href.startswith("http://") or href.startswith("https://"):
+        elif href.startswith(("http://", "https://")):
             webbrowser.open(href)
         else:
             newpage = utils.find_link(href)
@@ -29,17 +29,16 @@ class HtmlClickableWindow(wx.html.HtmlWindow):
                 super().OnLinkClicked(linkinfo)
 
     def OnOpeningURL(self, url_type, url, redirect=None):
-        if url_type == wx.html.HTML_URL_IMAGE:
-            if url.startswith(MEMORY_SCHEME):
-                path = cellprofiler.icons.get_builtin_images_path()
+        if url_type == wx.html.HTML_URL_IMAGE and url.startswith(MEMORY_SCHEME):
+            path = cellprofiler.icons.get_builtin_images_path()
 
-                full_path = os.path.join(path, url[len(MEMORY_SCHEME) :])
+            full_path = os.path.join(path, url[len(MEMORY_SCHEME) :])
 
-                if sys.platform.startswith("win"):
-                    my_url = full_path
-                else:
-                    my_url = "file:" + pathname2url(full_path)
+            if sys.platform.startswith("win"):
+                my_url = full_path
+            else:
+                my_url = "file:" + pathname2url(full_path)
 
-                return wx.html.HTML_REDIRECT, my_url
+            return wx.html.HTML_REDIRECT, my_url
 
         return wx.html.HTML_OPEN, ""

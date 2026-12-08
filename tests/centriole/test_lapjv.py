@@ -10,32 +10,32 @@ class TestLAPJVPYX(unittest.TestCase):
         """Test the reduction transfer implementation"""
 
         cases = [
-            dict(
-                i=[0, 1, 2],
-                j=[0, 1, 2, 0, 1, 2, 0, 1, 2],
-                idx=[0, 3, 6],
-                count=[3, 3, 3],
-                x=[2, 0, 1],
-                y=[1, 2, 0],
-                c=[5.0, 4.0, 1.0, 2.0, 6.0, 4.0, 4.0, 3.0, 7.0],
-                u_in=[0.0, 0.0, 0.0],
-                v_in=[1.0, 2.0, 3.0],
-                u_out=[2.0, 3.0, 6.0],
-                v_out=[-2.0, -4.0, 1.0],
-            ),
-            dict(
-                i=[1, 2, 3],
-                j=[0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2],
-                idx=[0, 3, 6, 9],
-                count=[3, 3, 3, 3],
-                x=[3, 2, 0, 1],
-                y=[1, 2, 0, 3],
-                c=[0.0, 0.0, 0.0, 5.0, 4.0, 1.0, 2.0, 6.0, 4.0, 4.0, 3.0, 7.0],
-                u_in=[0.0, 0.0, 0.0, 0.0],
-                v_in=[1.0, 2.0, 3.0, 0.0],
-                u_out=[0.0, 2.0, 3.0, 6.0],
-                v_out=[-2.0, -4.0, 1.0, 0.0],
-            ),
+            {
+                "i": [0, 1, 2],
+                "j": [0, 1, 2, 0, 1, 2, 0, 1, 2],
+                "idx": [0, 3, 6],
+                "count": [3, 3, 3],
+                "x": [2, 0, 1],
+                "y": [1, 2, 0],
+                "c": [5.0, 4.0, 1.0, 2.0, 6.0, 4.0, 4.0, 3.0, 7.0],
+                "u_in": [0.0, 0.0, 0.0],
+                "v_in": [1.0, 2.0, 3.0],
+                "u_out": [2.0, 3.0, 6.0],
+                "v_out": [-2.0, -4.0, 1.0],
+            },
+            {
+                "i": [1, 2, 3],
+                "j": [0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2],
+                "idx": [0, 3, 6, 9],
+                "count": [3, 3, 3, 3],
+                "x": [3, 2, 0, 1],
+                "y": [1, 2, 0, 3],
+                "c": [0.0, 0.0, 0.0, 5.0, 4.0, 1.0, 2.0, 6.0, 4.0, 4.0, 3.0, 7.0],
+                "u_in": [0.0, 0.0, 0.0, 0.0],
+                "v_in": [1.0, 2.0, 3.0, 0.0],
+                "u_out": [0.0, 2.0, 3.0, 6.0],
+                "v_out": [-2.0, -4.0, 1.0, 0.0],
+            },
         ]
         for case in cases:
             u = np.ascontiguousarray(case["u_in"], np.float64)
@@ -58,22 +58,22 @@ class TestLAPJVPYX(unittest.TestCase):
     def test_02_01_augmenting_row_reduction(self):
 
         cases = [
-            dict(
-                n=3,
-                ii=[1],
-                jj=[0, 1, 2, 0, 1, 2, 0, 1, 2],
-                idx=[0, 3, 6],
-                count=[3, 3, 3],
-                x=[1, 3, 0],
-                y=[2, 0, 3],
-                u_in=[1.0, 2.0, 3.0],
-                v_in=[1.0, 2.0, 3.0],
-                c=[3.0, 6.0, 5.0, 5.0, 5.0, 7.1, 8.0, 11.0, 9.0],
-                u_out=[1.0, 2.0, 3.0],
-                v_out=[1.0, 1.0, 3.0],
-                x_out=[2, 1, 0],
-                y_out=[2, 1, 0],
-            )
+            {
+                "n": 3,
+                "ii": [1],
+                "jj": [0, 1, 2, 0, 1, 2, 0, 1, 2],
+                "idx": [0, 3, 6],
+                "count": [3, 3, 3],
+                "x": [1, 3, 0],
+                "y": [2, 0, 3],
+                "u_in": [1.0, 2.0, 3.0],
+                "v_in": [1.0, 2.0, 3.0],
+                "c": [3.0, 6.0, 5.0, 5.0, 5.0, 7.1, 8.0, 11.0, 9.0],
+                "u_out": [1.0, 2.0, 3.0],
+                "v_out": [1.0, 1.0, 3.0],
+                "x_out": [2, 1, 0],
+                "y_out": [2, 1, 0],
+            }
         ]
         for case in cases:
             u = np.ascontiguousarray(case["u_in"], np.float64)
@@ -103,22 +103,22 @@ class TestLAPJVPYX(unittest.TestCase):
 
     def test_03_01_augment(self):
         cases = [
-            dict(
-                n=3,
-                i=[2],
-                j=[0, 1, 2, 0, 1, 2, 0, 1, 2],
-                idx=[0, 3, 6],
-                count=[3, 3, 3],
-                x_in=[0, 1, 3],
-                x_out=[0, 1, 2],
-                y_in=[0, 1, 3],
-                y_out=[0, 1, 2],
-                u_in=[4, 0, 2],
-                v_in=[-1, 1, 1],
-                u_out=[4, 0, 2],
-                v_out=[-1, 1, 1],
-                c=[3, 5, 7, 4, 1, 6, 2, 3, 3],
-            )
+            {
+                "n": 3,
+                "i": [2],
+                "j": [0, 1, 2, 0, 1, 2, 0, 1, 2],
+                "idx": [0, 3, 6],
+                "count": [3, 3, 3],
+                "x_in": [0, 1, 3],
+                "x_out": [0, 1, 2],
+                "y_in": [0, 1, 3],
+                "y_out": [0, 1, 2],
+                "u_in": [4, 0, 2],
+                "v_in": [-1, 1, 1],
+                "u_out": [4, 0, 2],
+                "v_out": [-1, 1, 1],
+                "c": [3, 5, 7, 4, 1, 6, 2, 3, 3],
+            }
         ]
         for case in cases:
             n = case["n"]
@@ -148,13 +148,12 @@ class TestLAPJV(unittest.TestCase):
                 i, j = np.mgrid[0:5, 0:5]
                 i = i.flatten()
                 j = j.flatten()
-                x, y, u, v = LAPJV.lapjv(i, j, c.flatten(), True, reductions)
+                x, _y, _u, _v = LAPJV.lapjv(i, j, c.flatten(), True, reductions)
                 min_cost = np.sum(c)
-                best = None
                 for permutation in permutations([0, 1, 2, 3, 4]):
                     cost = sum([c[i, permutation[i]] for i in range(5)])
                     if cost < min_cost:
-                        best = list(permutation)
+                        list(permutation)
                         min_cost = cost
                 result_cost = sum([c[i, x[i]] for i in range(5)])
                 self.assertAlmostEqual(min_cost, result_cost)

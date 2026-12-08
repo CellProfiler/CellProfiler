@@ -1,5 +1,4 @@
-from ...pipeline import ImageFile
-from ...pipeline import ImagePlane as ImagePlane
+from ...pipeline import ImageFile, ImagePlane
 from .._file_collection_display import FileCollectionDisplay
 from ._does_not_predicate import DoesNotPredicate
 from ._does_predicate import DoesPredicate
@@ -55,7 +54,7 @@ class MetadataPredicate(FilterPredicate):
         The metadata predicate has subpredicates that look up their
         metadata key in the ipd and compare it against a literal.
         """
-        node_type, modpath, plane = arg
+        _node_type, _modpath, plane = arg
         return vargs[0](plane, *vargs[1:])
 
     def test_valid(self, pipeline, *args):
@@ -70,7 +69,7 @@ class MetadataPredicate(FilterPredicate):
 
             def get_image_plane_details(self, modpath):
                 assert len(modpath) == len(self.modpath)
-                assert all([m1 == m2 for m1, m2 in zip(self.modpath, modpath)])
+                assert all(m1 == m2 for m1, m2 in zip(self.modpath, modpath))
                 return self.ipd
 
         modpath = ["imaging", "image.png"]

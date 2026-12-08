@@ -11,6 +11,7 @@ import cellprofiler_core.utilities.hdf5_dict as H5DICT
 import h5py
 import numpy
 import numpy as np
+import itertools
 
 OBJECT_NAME = "objectname"
 FEATURE_NAME = "featurename"
@@ -111,8 +112,8 @@ class TestHDF5Dict(unittest.TestCase):
             d2 = self.hdf5_dict[OBJECT_NAME, ftr, [1, 2, 3, 4]]
             self.assertEqual(len(d2), 4)
             self.assertIsNone(d2[0])
-            self.assertTrue(all([d.dtype.kind == code for d in d2[1:]]))
-            self.assertTrue(all([np.all(d == e) for d, e in zip(d2[1:], data[1:])]))
+            self.assertTrue(all(d.dtype.kind == code for d in d2[1:]))
+            self.assertTrue(all(np.all(d == e) for d, e in zip(d2[1:], data[1:])))
 
     def test_02_04_write_string_imagesets(self):
         data = [None, "foo", "bar", None, "baz"]
@@ -368,7 +369,7 @@ class TestHDF5FileList(unittest.TestCase):
         self.assertEqual(s, s)
 
     def test_02_01_get_new_filelist_group(self):
-        g = self.filelist.get_filelist_group()
+        self.filelist.get_filelist_group()
         self.assertIn(H5DICT.FILE_LIST_GROUP, self.hdf_file)
         self.assertIn(H5DICT.DEFAULT_GROUP, self.hdf_file[H5DICT.FILE_LIST_GROUP])
 
@@ -549,7 +550,6 @@ class TestHDF5FileList(unittest.TestCase):
         self.assertIn("bar.jpg", filenames[0].decode())
 
     def test_05_01_get_filelist(self):
-        filelist = self.filelist
         self.filelist.add_files_to_filelist(
             ["file:///foo/bar.jpg", "file:///foo/baz.jpg"]
         )
@@ -601,7 +601,7 @@ class TestHDF5FileList(unittest.TestCase):
         data = level2[H5DICT.FILES][:]
         self.assertEqual(2, len(data))
         # H5Py returns strings as bytes, manually decode.
-        data = set([d.decode() for d in data])
+        data = {d.decode() for d in data}
         assert data == {"bar.jpg", "baz.jpg"}
 
     def test_06_02_walk_many(self):
@@ -648,7 +648,7 @@ class TestHDF5FileList(unittest.TestCase):
         data = level2_foo[H5DICT.FILES][:]
         self.assertEqual(2, len(data))
         # H5Py returns strings as bytes, manually decode.
-        data = set([d.decode() for d in data])
+        data = {d.decode() for d in data}
         assert data == {"bar.jpg", "baz.jpg"}
 
         level3_bar = level2_foo["bar"]
@@ -848,7 +848,7 @@ class TestHDF5ObjectSet(HDF5DictTessstBase):
     ALT_SEGMENTATION_NAME = "altsegmentationname"
 
     def test_01_01_init(self):
-        object_set = H5DICT.HDF5ObjectSet(self.hdf_file)
+        H5DICT.HDF5ObjectSet(self.hdf_file)
 
     def test_01_02_set_has_get_dense(self):
         # Test set_dense, has_dense, get_dense
@@ -1004,7 +1004,7 @@ class TestHDFCSV(HDF5DictTessstBase):
 
     def test_02_01_add_column_empty(self):
         csv = H5DICT.HDFCSV(self.hdf_file, "csv")
-        column = csv.add_column("kolumn")
+        csv.add_column("kolumn")
         self.assertTrue("kolumn" in csv.top_level_group)
 
     def test_02_02_add_column_with_data(self):
@@ -1247,7 +1247,7 @@ class TestVStringArray(HDF5DictTessstBase):
         idx = np.hstack([[0], np.cumsum(lengths)])
         chars = r.randint(ord("A"), ord("F") + 1, idx[-1]).astype(np.uint8)
         strings = [
-            chars[i:j].tobytes().decode("utf-8") for i, j in zip(idx[:-1], idx[1:])
+            chars[i:j].tobytes().decode("utf-8") for i, j in itertools.pairwise(idx)
         ]
         a = H5DICT.VStringArray(self.hdf_file)
         a.set_all(strings)
@@ -1287,7 +1287,7 @@ class TestVStringArray(HDF5DictTessstBase):
         idx = np.hstack([[0], np.cumsum(lengths)])
         chars = r.randint(ord("A"), ord("F") + 1, idx[-1]).astype(np.uint8)
         strings = [
-            chars[i:j].tobytes().decode("utf-8") for i, j in zip(idx[:-1], idx[1:])
+            chars[i:j].tobytes().decode("utf-8") for i, j in itertools.pairwise(idx)
         ]
         a = H5DICT.VStringArray(self.hdf_file)
         a.set_all(strings[:50])
@@ -1362,7 +1362,7 @@ class TestVStringArray(HDF5DictTessstBase):
 
 class TestStringReference(HDF5DictTessstBase):
     def test_01_01_init(self):
-        sr = H5DICT.StringReferencer(self.hdf_file.create_group("test"))
+        H5DICT.StringReferencer(self.hdf_file.create_group("test"))
 
     def test_01_02_insert_one(self):
         sr = H5DICT.StringReferencer(self.hdf_file.create_group("test"))
@@ -1396,7 +1396,7 @@ class TestStringReference(HDF5DictTessstBase):
         self.assertEqual(len(result), len(strings))
         self.assertTrue(result[0] == result[2])
         rstrings = sr.get_strings(result)
-        self.assertTrue(all([s == r for s, r in zip(strings, rstrings)]))
+        self.assertTrue(all(s == r for s, r in zip(strings, rstrings)))
 
     def test_01_05_unicode(self):
         sr = H5DICT.StringReferencer(self.hdf_file.create_group("test"))

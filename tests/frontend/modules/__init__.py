@@ -324,7 +324,7 @@ def maybe_download_tesst_image(file_name):
         except OSError as e:
             # This raises the "expected failure" exception.
             def bad_url(e=e):
-                raise e
+                raise
 
             unittest.expectedFailure(bad_url)()
     return local_path

@@ -38,11 +38,9 @@ class SubscriberMultiChoice(MultiChoice):
         check that here.
         """
         return all(
-            [
-                provider.provided_attributes.get(key, None)
-                == self.__required_attributes[key]
-                for key in self.__required_attributes
-            ]
+            provider.provided_attributes.get(key, None)
+            == self.__required_attributes[key]
+            for key in self.__required_attributes
         )
 
     def test_valid(self, pipeline):

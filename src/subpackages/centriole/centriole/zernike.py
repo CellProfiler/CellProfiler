@@ -8,6 +8,9 @@ from .cpmorphology import minimum_enclosing_circle, fixup_scipy_ndimage_result
 from .cpmorphology import fill_labeled_holes, draw_line
 from centriole._np_compat import np_cumproduct
 
+# Limit each batch of complex polynomial values to 64 MiB when possible.
+_ZERNIKE_BATCH_BYTES = 64 * 1024 * 1024
+
 
 def construct_zernike_lookuptable(zernike_indexes):
     """Return a lookup table of the sum-of-factorial part of the radial
@@ -105,8 +108,8 @@ def construct_zernike_polynomials(x, y, zernike_indexes, mask=None, weight=None)
 def score_zernike(zf, radii, labels, indexes=None):
     """Score the output of construct_zernike_polynomials
     
-    zf - the output of construct_zernike_polynomials which is I x J x K
-         where K is the number of zernike polynomials computed
+    zf - polynomial values, with the shape of labels plus a final axis
+         for the K polynomials
     radii - a vector of the radius of each of N labeled objects
     labels - a label matrix
     
@@ -119,14 +122,14 @@ def score_zernike(zf, radii, labels, indexes=None):
         indexes = np.array(indexes, dtype=np.int32)
     radii = np.asarray(radii, dtype=float)
     n = radii.size
-    k = zf.shape[2]
+    k = zf.shape[-1]
     score = np.zeros((n, k))
     if n == 0:
         return score
     areas = np.square(radii)
     areas *= np.pi
     for ki in range(k):
-        zfk = zf[:, :, ki]
+        zfk = zf[..., ki]
         real_score = scipy.ndimage.sum(zfk.real, labels, indexes)
         real_score = fixup_scipy_ndimage_result(real_score)
 
@@ -145,7 +148,7 @@ def score_zernike(zf, radii, labels, indexes=None):
 def zernike(zernike_indexes, labels, indexes):
     """Compute the Zernike features for the labels with the label #s in indexes
     
-    returns the score per labels and an array of one image per zernike feature
+    Returns an array of scores, with one row per label and one column per feature.
     """
     #
     # "Reverse_indexes" is -1 if a label # is not to be processed. Otherwise
@@ -160,39 +163,29 @@ def zernike(zernike_indexes, labels, indexes):
     mask = reverse_indexes[labels] != -1
 
     centers, radii = minimum_enclosing_circle(labels, indexes)
-    ny, nx = labels.shape[0:2]
-    y, x = np.asarray(
-        np.mgrid[0 : ny - 1 : complex(0, ny), 0 : nx - 1 : complex(0, nx)], dtype=float
-    )
-    xm = x[mask]
-    ym = y[mask]
-    lm = labels[mask]
-    #
-    # The Zernikes are inscribed in circles with points labeled by
-    # their fractional distance (-1 <= x,y <= 1) from the center.
-    # So we transform x and y by subtracting the center and
-    # dividing by the radius
-    #
-    rev_ind = reverse_indexes[lm]
-    ## ym = (ym-centers[reverse_indexes[lm],0]) / radii[reverse_indexes[lm]]
-    ym -= centers[rev_ind, 0]
-    ym /= radii[rev_ind]
-    ## xm = (xm-centers[reverse_indexes[lm],1]) / radii[reverse_indexes[lm]]
-    xm -= centers[rev_ind, 1]
-    xm /= radii[rev_ind]
-    #
-    # Blow up ym and xm into new x and y vectors
-    #
-    x = np.zeros_like(x)
-    x[mask] = xm
-    y = np.zeros_like(y)
-    y[mask] = ym
-    #
-    # Pass the resulting x and y through the rest of Zernikeland
-    #
-    score = np.zeros((nindexes, len(zernike_indexes)))
-    zf = construct_zernike_polynomials(x, y, zernike_indexes, mask)
-    score = score_zernike(zf, radii, labels, indexes)
+    rows, cols = np.nonzero(mask)
+    selected_labels = labels[rows, cols]
+    if selected_labels.size == 0:
+        # Absent labels have no area, so their normalized scores are undefined.
+        return np.full((nindexes, len(zernike_indexes)), np.nan)
+    object_indices = reverse_indexes[selected_labels]
+
+    # Normalize the selected pixels to their objects' enclosing circles.
+    y = (rows - centers[object_indices, 0]) / radii[object_indices]
+    x = (cols - centers[object_indices, 1]) / radii[object_indices]
+
+    # Score only the selected pixels and keep a bounded batch of terms in memory.
+    bytes_per_term = max(1, selected_labels.size) * np.dtype(complex).itemsize
+    batch_size = max(1, _ZERNIKE_BATCH_BYTES // bytes_per_term)
+    score = np.empty((nindexes, len(zernike_indexes)))
+    for start in range(0, len(zernike_indexes), batch_size):
+        stop = start + batch_size
+        score[:, start:stop] = score_zernike(
+            construct_zernike_polynomials(x, y, zernike_indexes[start:stop]),
+            radii,
+            selected_labels,
+            indexes,
+        )
     return score
 
 

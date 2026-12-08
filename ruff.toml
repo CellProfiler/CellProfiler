@@ -1,0 +1,8 @@
+target-version = "py311"
+line-length = 88
+
+[lint]
+ignore = [
+    "UP031",  # printf-string-formatting: prefer f-strings/.format over "%s" % x
+    "FLY002", # static-join-to-f-string: prefer f-strings over "".join([...]) of literals
+]

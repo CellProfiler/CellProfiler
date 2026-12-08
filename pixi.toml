@@ -112,6 +112,15 @@ cellprofiler-library = { path = "./src/subpackages/library", editable = false }
 cellprofiler-core = { path = "./src/subpackages/core", editable = false }
 cellprofiler = { path = "./src/frontend", editable = false }
 
+[feature.lint.dependencies]
+ruff = "==0.17.6"
+pre-commit = ">=4.7.0,<5"
+
+[feature.lint.tasks]
+lint = { cmd = "ruff check", default-environment = "lint" }
+fmt = { cmd = "ruff format", default-environment = "lint" }
+hooks = { cmd = "pre-commit install", default-environment = "lint" }
+
 [feature.profile]
 platforms = ["linux-64", "osx-64", "osx-arm64"]
 
@@ -136,8 +145,9 @@ cibuildwheel = ">=4.3.5,<5"
 pixi-pack = "*"
 
 [environments]
-dev = ["mod", "java", "mysql"]
+dev = ["mod", "java", "mysql", "lint"]
 build = ["build", "java", "mysql"]
 prod = ["publish", "java"]
 profile = ["mod", "java", "mysql", "profile"]
 ci-tools = { features = ["ci-tools"], no-default-feature = true }
+lint = { features = ["lint"], no-default-feature = true }

@@ -323,12 +323,12 @@ path and ``/server_name/your_name/`` here for the cluster root path.""",
         # This must be the last module in the pipeline
         if id(self) != id(pipeline.modules()[-1]):
             raise ValidationError(
-                "The CreateBatchFiles module must be " "the last in the pipeline.",
+                "The CreateBatchFiles module must be the last in the pipeline.",
                 self.wants_default_output_directory,
             )
 
     def validate_module_warnings(self, pipeline):
-        """Warn user re: Test mode """
+        """Warn user re: Test mode"""
         if pipeline.test_mode:
             raise ValidationError(
                 "CreateBatchFiles will not produce output in Test Mode",

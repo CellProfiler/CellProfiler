@@ -1,6 +1,13 @@
 from cellprofiler_core.constants.measurement import (
-    C_CHILDREN, C_PARENT, C_LOCATION, C_NUMBER, FTR_OBJECT_NUMBER, C_COUNT, FTR_CENTER_X,
-    FTR_CENTER_Y, FTR_CENTER_Z,
+    C_CHILDREN,
+    C_PARENT,
+    C_LOCATION,
+    C_NUMBER,
+    FTR_OBJECT_NUMBER,
+    C_COUNT,
+    FTR_CENTER_X,
+    FTR_CENTER_Y,
+    FTR_CENTER_Z,
 )
 from cellprofiler_core.module.image_segmentation import ObjectProcessing
 from cellprofiler_core.preferences import (
@@ -31,7 +38,7 @@ from cellprofiler_library.opts.filterobjects import (
     OverlapAssignment,
     FI_ALL,
     DIR_CUSTOM,
-    PO_ALL
+    PO_ALL,
 )
 
 __doc__ = """\
@@ -84,9 +91,7 @@ Measurements made by this module
    filtered (remaining) object.
 -  *Location\\_X, Location\\_Y, Location\\_Z:* The pixel (X,Y,Z)
    coordinates of the center of mass of the filtered (remaining) objects.
-""".format(
-    **{"HELP_ON_SAVING_OBJECTS": _help.HELP_ON_SAVING_OBJECTS}
-)
+""".format(**{"HELP_ON_SAVING_OBJECTS": _help.HELP_ON_SAVING_OBJECTS})
 
 import logging
 import os
@@ -109,6 +114,7 @@ ADDITIONAL_OBJECT_SETTING_INDEX = 9
 MEASUREMENT_COUNT_SETTING_INDEX = 8
 
 S_RULES = "Rules"
+
 
 class FilterObjects(ObjectProcessing):
     module_name = "FilterObjects"
@@ -144,7 +150,12 @@ object."""
 
         self.mode = Choice(
             "Select the filtering mode",
-            [FilterMode.MEASUREMENTS.value, FilterMode.RULES.value, FilterMode.BORDER.value, FilterMode.CLASSIFIERS.value],
+            [
+                FilterMode.MEASUREMENTS.value,
+                FilterMode.RULES.value,
+                FilterMode.BORDER.value,
+                FilterMode.CLASSIFIERS.value,
+            ],
             doc="""\
 You can choose from the following options:
 
@@ -304,7 +315,10 @@ Please note the following:
 -  You can make multiple class selections. If you do so, the module will
    retain the object if the object falls into any of the selected
    classes.""".format(
-                **{"MODE_CLASSIFIERS": FilterMode.CLASSIFIERS.value, "MODE_RULES": FilterMode.RULES.value}
+                **{
+                    "MODE_CLASSIFIERS": FilterMode.CLASSIFIERS.value,
+                    "MODE_RULES": FilterMode.RULES.value,
+                }
             ),
         )
 
@@ -345,10 +359,12 @@ You will need to ensure that the measurements specified by the file are
 produced by upstream modules in the pipeline. This setting is not compatible
 with data processed as 3D.
 """.format(
-                **{"MODE_CLASSIFIERS": FilterMode.CLASSIFIERS.value, "MODE_RULES": FilterMode.RULES.value}
+                **{
+                    "MODE_CLASSIFIERS": FilterMode.CLASSIFIERS.value,
+                    "MODE_RULES": FilterMode.RULES.value,
+                }
             ),
         )
-
 
         self.keep_removed_objects = Binary(
             "Keep removed objects as a separate set?",
@@ -356,14 +372,13 @@ with data processed as 3D.
             doc="""
 Select *Yes* to create an object set from objects that did not pass your filter.
             
-This may be useful if you want to make use of the negative (filtered out) population as well."""
+This may be useful if you want to make use of the negative (filtered out) population as well.""",
         )
 
         self.removed_objects_name = LabelName(
             "Name the objects removed by the filter",
             "RemovedObjects",
             doc="Enter the name you want to call the objects removed by the filter.",
-
         )
 
         self.additional_objects = []
@@ -424,9 +439,7 @@ could have unexpected parent-child relations.""",
 *(Used only if filtering using {MODE_MEASUREMENTS})*
 
 See the **Measurements** modules help pages for more information on the
-features measured.""".format(
-                    **{"MODE_MEASUREMENTS": FilterMode.MEASUREMENTS.value}
-                ),
+features measured.""".format(**{"MODE_MEASUREMENTS": FilterMode.MEASUREMENTS.value}),
             ),
         )
 
@@ -487,7 +500,8 @@ value will be retained.""".format(
         )
 
         group.append(
-            "target_name", LabelName("Name the relabeled objects", "FilteredGreen"),
+            "target_name",
+            LabelName("Name the relabeled objects", "FilteredGreen"),
         )
 
         group.append(
@@ -497,8 +511,8 @@ value will be retained.""".format(
                 False,
                 doc="""\
                 Select *{YES}* to keep objects that do not have a parent object. Select *{NO}* to only keep child objects of the objects that get selected by the filter.
-                """
-            )
+                """,
+            ),
         )
 
         group.append(
@@ -514,7 +528,7 @@ value will be retained.""".format(
 
     def prepare_settings(self, setting_values):
         """Make sure the # of slots for additional objects matches
-           the anticipated number of additional objects"""
+        the anticipated number of additional objects"""
         additional_object_count = int(setting_values[ADDITIONAL_OBJECT_SETTING_INDEX])
         while len(self.additional_objects) > additional_object_count:
             self.remove_additional_object(self.additional_objects[-1].key)
@@ -576,7 +590,10 @@ value will be retained.""".format(
 
         visible_settings += [self.spacer_2, self.mode]
 
-        if self.mode == FilterMode.RULES.value or self.mode == FilterMode.CLASSIFIERS.value:
+        if (
+            self.mode == FilterMode.RULES.value
+            or self.mode == FilterMode.CLASSIFIERS.value
+        ):
             visible_settings += [
                 self.allow_fuzzy,
                 self.rules_file_name,
@@ -593,12 +610,18 @@ value will be retained.""".format(
 
         elif self.mode == FilterMode.MEASUREMENTS.value:
             visible_settings += [self.spacer_1, self.filter_choice]
-            if self.filter_choice in (FilterMethod.MINIMAL.value, FilterMethod.MAXIMAL.value):
+            if self.filter_choice in (
+                FilterMethod.MINIMAL.value,
+                FilterMethod.MAXIMAL.value,
+            ):
                 visible_settings += [
                     self.measurements[0].measurement,
                     self.measurements[0].divider,
                 ]
-            elif self.filter_choice in (FilterMethod.MINIMAL_PER_OBJECT.value, FilterMethod.MAXIMAL_PER_OBJECT.value):
+            elif self.filter_choice in (
+                FilterMethod.MINIMAL_PER_OBJECT.value,
+                FilterMethod.MAXIMAL_PER_OBJECT.value,
+            ):
                 visible_settings += [
                     self.per_object_assignment,
                     self.measurements[0].measurement,
@@ -628,7 +651,10 @@ value will be retained.""".format(
 
     def validate_module(self, pipeline):
         """Make sure that the user has selected some limits when filtering"""
-        if self.mode == FilterMode.MEASUREMENTS.value and self.filter_choice == FilterMethod.LIMITS.value:
+        if (
+            self.mode == FilterMode.MEASUREMENTS.value
+            and self.filter_choice == FilterMethod.LIMITS.value
+        ):
             for group in self.measurements:
                 if not (group.wants_minimum.value or group.wants_maximum.value):
                     raise ValidationError(
@@ -639,18 +665,19 @@ value will be retained.""".format(
             try:
                 rules = self.get_rules()
             except Exception as instance:
-                LOGGER.warning(
-                    "Failed to load rules: %s", str(instance), exc_info=True
-                )
+                LOGGER.warning("Failed to load rules: %s", str(instance), exc_info=True)
                 raise ValidationError(str(instance), self.rules_file_name)
             for r in rules.rules:
-                if Rule.return_fuzzy_measurement_name(
-                    pipeline.get_measurement_columns(self),
-                    r.object_name,
-                    r.feature,
-                    True,
-                    self.allow_fuzzy
-                    ) == '':
+                if (
+                    Rule.return_fuzzy_measurement_name(
+                        pipeline.get_measurement_columns(self),
+                        r.object_name,
+                        r.feature,
+                        True,
+                        self.allow_fuzzy,
+                    )
+                    == ""
+                ):
                     raise ValidationError(
                         (
                             "The rules file, %s, uses the measurement, %s "
@@ -683,17 +710,17 @@ value will be retained.""".format(
             for feature in features:
                 fuzzy_feature = Rule.return_fuzzy_measurement_name(
                     pipeline.get_measurement_columns(),
-                    feature[:feature.index('_')],
-                    feature[feature.index('_'):],
+                    feature[: feature.index("_")],
+                    feature[feature.index("_") :],
                     True,
-                    self.allow_fuzzy
-                    )
-                if fuzzy_feature == '':
+                    self.allow_fuzzy,
+                )
+                if fuzzy_feature == "":
                     raise ValidationError(
                         f"""The classifier {self.rules_file_name}, requires the measurement "{feature}", but that 
 measurement is not available at this stage of the pipeline. Consider adding modules to produce the measurement.""",
-                        self.rules_file_name
-                    )              
+                        self.rules_file_name,
+                    )
 
     def run(self, workspace):
         """Filter objects for this image set, display results"""
@@ -736,8 +763,12 @@ measurement is not available at this stage of the pipeline. Consider adding modu
             # if present. "small_removed_segmented" should really be
             # "filtered_removed_segmented".
             #
-            target_objects_small_removed_segmented = src_objects.small_removed_segmented.copy()
-            target_objects_small_removed_segmented[(target_objects_segmented == 0) & (src_objects.segmented != 0)] = 0
+            target_objects_small_removed_segmented = (
+                src_objects.small_removed_segmented.copy()
+            )
+            target_objects_small_removed_segmented[
+                (target_objects_segmented == 0) & (src_objects.segmented != 0)
+            ] = 0
 
             #
             # Make a new set of objects - retain the old set's unedited
@@ -747,7 +778,9 @@ measurement is not available at this stage of the pipeline. Consider adding modu
             target_objects = cellprofiler_core.object.Objects()
             target_objects.segmented = target_objects_segmented
             target_objects.unedited_segmented = src_objects.unedited_segmented
-            target_objects.small_removed_segmented = target_objects_small_removed_segmented
+            target_objects.small_removed_segmented = (
+                target_objects_small_removed_segmented
+            )
 
             if src_objects.has_parent_image:
                 target_objects.parent_image = src_objects.parent_image
@@ -756,7 +789,9 @@ measurement is not available at this stage of the pipeline. Consider adding modu
             self.add_measurements(workspace, src_name, target_name)
             if self.show_window and first_set:
                 workspace.display_data.src_objects_segmented = src_objects.segmented
-                workspace.display_data.target_objects_segmented = target_objects.segmented
+                workspace.display_data.target_objects_segmented = (
+                    target_objects.segmented
+                )
                 workspace.display_data.dimensions = src_objects.dimensions
             first_set = False
 
@@ -782,11 +817,17 @@ measurement is not available at this stage of the pipeline. Consider adding modu
             removed_objects.small_removed_segmented = small_removed
             if src_objects.has_parent_image:
                 removed_objects.parent_image = src_objects.parent_image
-            workspace.object_set.add_objects(removed_objects, self.removed_objects_name.value)
+            workspace.object_set.add_objects(
+                removed_objects, self.removed_objects_name.value
+            )
 
-            self.add_measurements(workspace, self.x_name.value, self.removed_objects_name.value)
+            self.add_measurements(
+                workspace, self.x_name.value, self.removed_objects_name.value
+            )
             if self.show_window:
-                workspace.display_data.removed_objects_segmented = removed_objects.segmented
+                workspace.display_data.removed_objects_segmented = (
+                    removed_objects.segmented
+                )
 
     def display(self, workspace, figure):
         """Display what was filtered"""
@@ -857,32 +898,61 @@ measurement is not available at this stage of the pipeline. Consider adding modu
         """
         m = workspace.measurements
         parent_feature = f"Parent_{self.x_name.value}"
-        parent_relation_exists = len(
-            [i for i in m.get_measurement_columns() if i[0] == object_name and i[1] == parent_feature]
-        ) > 0
-        return m.get_measurement(object_name, parent_feature) if parent_relation_exists else None
+        parent_relation_exists = (
+            len(
+                [
+                    i
+                    for i in m.get_measurement_columns()
+                    if i[0] == object_name and i[1] == parent_feature
+                ]
+            )
+            > 0
+        )
+        return (
+            m.get_measurement(object_name, parent_feature)
+            if parent_relation_exists
+            else None
+        )
 
     def get_filter_kwargs(self, workspace, src_objects, src_name):
         # keep_by_rules
         if self.mode == FilterMode.RULES.value:
             rules = self.get_rules()
             rules_class = int(self.rules_class.value) - 1
-            return {"rules_class": rules_class, "scores": scores_from_measurements(workspace.measurements, rules)}
+            return {
+                "rules_class": rules_class,
+                "scores": scores_from_measurements(workspace.measurements, rules),
+            }
 
         elif self.mode == FilterMode.MEASUREMENTS.value:
             filter_choice = self.filter_choice.value
             # keep_one
-            if filter_choice in (FilterMethod.MINIMAL.value, FilterMethod.MAXIMAL.value):
+            if filter_choice in (
+                FilterMethod.MINIMAL.value,
+                FilterMethod.MAXIMAL.value,
+            ):
                 measurement = self.measurements[0].measurement.value
-                values = workspace.measurements.get_current_measurement(src_name, measurement)
+                values = workspace.measurements.get_current_measurement(
+                    src_name, measurement
+                )
                 return {"filter_choice": filter_choice, "values": values}
 
             # keep_per_object
-            elif filter_choice in (FilterMethod.MINIMAL_PER_OBJECT.value, FilterMethod.MAXIMAL_PER_OBJECT.value):
+            elif filter_choice in (
+                FilterMethod.MINIMAL_PER_OBJECT.value,
+                FilterMethod.MAXIMAL_PER_OBJECT.value,
+            ):
                 measurement = self.measurements[0].measurement.value
-                values = workspace.measurements.get_current_measurement(src_name, measurement)
-                enclosing_objects = workspace.get_objects(self.enclosing_object_name.value)
-                enclosing_labels, enclosing_count = enclosing_objects.segmented, enclosing_objects.count
+                values = workspace.measurements.get_current_measurement(
+                    src_name, measurement
+                )
+                enclosing_objects = workspace.get_objects(
+                    self.enclosing_object_name.value
+                )
+                enclosing_labels, enclosing_count = (
+                    enclosing_objects.segmented,
+                    enclosing_objects.count,
+                )
                 return {
                     "filter_choice": filter_choice,
                     "values": values,
@@ -896,21 +966,37 @@ measurement is not available at this stage of the pipeline. Consider adding modu
                 limit_groups = []
                 for group in self.measurements:
                     measurement = group.measurement.value
-                    values = workspace.measurements.get_current_measurement(src_name, measurement)
-                    limit_groups.append({
-                        "values": values,
-                        "min_limit": group.min_limit.value if group.wants_minimum.value else None,
-                        "max_limit": group.max_limit.value if group.wants_maximum.value else None,
-                    })
+                    values = workspace.measurements.get_current_measurement(
+                        src_name, measurement
+                    )
+                    limit_groups.append(
+                        {
+                            "values": values,
+                            "min_limit": group.min_limit.value
+                            if group.wants_minimum.value
+                            else None,
+                            "max_limit": group.max_limit.value
+                            if group.wants_maximum.value
+                            else None,
+                        }
+                    )
                 return {"filter_choice": filter_choice, "limit_groups": limit_groups}
 
             else:
-                raise ValueError(f"Unknown filter choice: {filter_choice} for mode {self.mode.value}")
+                raise ValueError(
+                    f"Unknown filter choice: {filter_choice} for mode {self.mode.value}"
+                )
 
         # discard_border_objects
         elif self.mode == FilterMode.BORDER.value:
-            parent_image = src_objects.parent_image if src_objects.has_parent_image else None
-            parent_image_mask = src_objects.parent_image.mask if parent_image and parent_image.has_mask else None
+            parent_image = (
+                src_objects.parent_image if src_objects.has_parent_image else None
+            )
+            parent_image_mask = (
+                src_objects.parent_image.mask
+                if parent_image and parent_image.has_mask
+                else None
+            )
             return {"parent_image_mask": parent_image_mask}
 
         elif self.mode == FilterMode.CLASSIFIERS.value:
@@ -920,13 +1006,18 @@ measurement is not available at this stage of the pipeline. Consider adding modu
             # keep_by_rules
             if self.get_classifier_type() == S_RULES:
                 rules_class = self.get_bin_labels().index(self.rules_class.value)
-                return {"rules_class": rules_class, "scores": self.get_scores(workspace, classifier)}
+                return {
+                    "rules_class": rules_class,
+                    "scores": self.get_scores(workspace, classifier),
+                }
 
             # keep_by_hits
 
             target_idx = self.get_bin_labels().index(self.rules_class.value)
             target_class = classifier.classes_[target_idx]
-            features = self.split_feature_names(self.get_classifier_features(), workspace.object_set.get_object_names())
+            features = self.split_feature_names(
+                self.get_classifier_features(), workspace.object_set.get_object_names()
+            )
             feature_vector = numpy.column_stack(
                 [
                     workspace.measurements[
@@ -936,13 +1027,13 @@ measurement is not available at this stage of the pipeline. Consider adding modu
                             object_name,
                             feature_name,
                             False,
-                            self.allow_fuzzy
-                            )
-                            ]
+                            self.allow_fuzzy,
+                        ),
+                    ]
                     for object_name, feature_name in features
                 ]
             )
-            if hasattr(classifier, 'scaler') and classifier.scaler is not None:
+            if hasattr(classifier, "scaler") and classifier.scaler is not None:
                 feature_vector = classifier.scaler.transform(feature_vector)
             numpy.nan_to_num(feature_vector, copy=False)
             predicted_classes = classifier.predict(feature_vector)
@@ -967,30 +1058,40 @@ measurement is not available at this stage of the pipeline. Consider adding modu
                     "No such classifier file: %s" % path_, self.rules_file_name
                 )
             else:
-                if not file_.endswith('.txt'):
+                if not file_.endswith(".txt"):
                     # Probably a model file
                     import joblib
+
                     d[path_] = joblib.load(path_)
                     if len(d[path_]) < 3:
-                        raise IOError("The selected model file doesn't look like a CellProfiler Analyst classifier."
-                                      "See the help dialog for more info on model formats.")
+                        raise IOError(
+                            "The selected model file doesn't look like a CellProfiler Analyst classifier."
+                            "See the help dialog for more info on model formats."
+                        )
                     if d[path_][2] == "FastGentleBoosting":
                         # FGB model files are not sklearn-based, we'll load it as rules instead.
                         rules = Rules(allow_fuzzy=self.allow_fuzzy)
                         rules.load(d[path_][0])
-                        d[path_] = (rules,
-                                    d[path_][1],
-                                    S_RULES,
-                                    [f"{rule.object_name}_{rule.feature}" for rule in rules.rules])
+                        d[path_] = (
+                            rules,
+                            d[path_][1],
+                            S_RULES,
+                            [
+                                f"{rule.object_name}_{rule.feature}"
+                                for rule in rules.rules
+                            ],
+                        )
                 else:
                     # Probably a rules list
                     rules = Rules(allow_fuzzy=self.allow_fuzzy)
                     rules.parse(path_)
                     # Construct a classifier-like object
-                    d[path_] = (rules,
-                                rules.get_classes(),
-                                S_RULES,
-                                [f"{rule.object_name}_{rule.feature}" for rule in rules.rules])
+                    d[path_] = (
+                        rules,
+                        rules.get_classes(),
+                        S_RULES,
+                        [f"{rule.object_name}_{rule.feature}" for rule in rules.rules],
+                    )
         return d[path_]
 
     def get_classifier(self):
@@ -1009,32 +1110,51 @@ measurement is not available at this stage of the pipeline. Consider adding modu
         return super(FilterObjects, self).get_measurement_columns(
             pipeline,
             additional_objects=[
-                (x.object_name.value, x.target_name.valu, x.keep_unassociated_objects.value)
+                (
+                    x.object_name.value,
+                    x.target_name.valu,
+                    x.keep_unassociated_objects.value,
+                )
                 for x in self.additional_objects
-            ] + [(self.x_name.value,self.removed_objects_name.value)] if self.keep_removed_objects.value else [],
+            ]
+            + [(self.x_name.value, self.removed_objects_name.value)]
+            if self.keep_removed_objects.value
+            else [],
         )
 
     def get_categories(self, pipeline, object_name):
         categories = super(FilterObjects, self).get_categories(pipeline, object_name)
-        if self.keep_removed_objects.value and object_name == self.removed_objects_name.value:
+        if (
+            self.keep_removed_objects.value
+            and object_name == self.removed_objects_name.value
+        ):
             categories += [C_PARENT, C_LOCATION, C_NUMBER]
         return categories
 
     def get_measurements(self, pipeline, object_name, category):
         if object_name == self.x_name.value and category == C_CHILDREN:
             measures = ["%s_Count" % self.y_name.value]
-            if self.keep_removed_objects.value and object_name == self.removed_objects_name.value:
+            if (
+                self.keep_removed_objects.value
+                and object_name == self.removed_objects_name.value
+            ):
                 measures += ["%s_Count" % self.removed_objects_name.value]
             return measures
 
         if object_name == self.y_name.value or (
-                self.keep_removed_objects.value and object_name == self.removed_objects_name.value):
+            self.keep_removed_objects.value
+            and object_name == self.removed_objects_name.value
+        ):
             if category == C_NUMBER:
                 return [FTR_OBJECT_NUMBER]
             if category == C_PARENT:
                 return [self.x_name.value]
             if category == C_LOCATION:
-                return [FTR_CENTER_X, FTR_CENTER_Y, FTR_CENTER_Z,]
+                return [
+                    FTR_CENTER_X,
+                    FTR_CENTER_Y,
+                    FTR_CENTER_Z,
+                ]
 
         if object_name == "Image" and category == C_COUNT:
             measures = [self.y_name.value]
@@ -1069,7 +1189,11 @@ measurement is not available at this stage of the pipeline. Consider adding modu
             #
             setting_values = (
                 setting_values[:11]
-                + [FilterMode.MEASUREMENTS.value, DEFAULT_INPUT_FOLDER_NAME, ".",]
+                + [
+                    FilterMode.MEASUREMENTS.value,
+                    DEFAULT_INPUT_FOLDER_NAME,
+                    ".",
+                ]
                 + setting_values[11:]
             )
             variable_revision_number = 2
@@ -1236,12 +1360,18 @@ measurement is not available at this stage of the pipeline. Consider adding modu
 
             additional_object_settings_index_offset = 13 + n_measurement_settings
 
-            additional_object_settings = setting_values[additional_object_settings_index_offset: additional_object_settings_index_offset + (additional_object_count*2) ] 
+            additional_object_settings = setting_values[
+                additional_object_settings_index_offset : additional_object_settings_index_offset
+                + (additional_object_count * 2)
+            ]
             additional_object_names = additional_object_settings[::2]
             additional_target_names = additional_object_settings[1::2]
 
-            (allow_fuzzy, ) = setting_values[additional_object_settings_index_offset + ((additional_object_count)*2):]
-            
+            (allow_fuzzy,) = setting_values[
+                additional_object_settings_index_offset
+                + ((additional_object_count) * 2) :
+            ]
+
             # Add 'No' for keep_unassociated_objects setting
             new_additional_object_settings = sum(
                 [
@@ -1250,26 +1380,27 @@ measurement is not available at this stage of the pipeline. Consider adding modu
                         additional_object_names, additional_target_names
                     )
                 ],
-                []
+                [],
             )
-            setting_values = ([
-                x_name,
-                y_name,
-                mode,
-                filter_choice,
-                enclosing_object_name,
-                rules_directory,
-                rules_file_name,
-                rules_class,
-                str(measurement_count),
-                str(additional_object_count),
-                per_object_assignment,
-                keep_removed_objects,
-                removed_objects_name,
-            ]
-            + setting_values[13:13+n_measurement_settings]
-            + new_additional_object_settings
-            + [allow_fuzzy]
+            setting_values = (
+                [
+                    x_name,
+                    y_name,
+                    mode,
+                    filter_choice,
+                    enclosing_object_name,
+                    rules_directory,
+                    rules_file_name,
+                    rules_class,
+                    str(measurement_count),
+                    str(additional_object_count),
+                    per_object_assignment,
+                    keep_removed_objects,
+                    removed_objects_name,
+                ]
+                + setting_values[13 : 13 + n_measurement_settings]
+                + new_additional_object_settings
+                + [allow_fuzzy]
             )
             variable_revision_number = 11
 
@@ -1285,11 +1416,18 @@ measurement is not available at this stage of the pipeline. Consider adding modu
         # We want to test the longest keys first, so that "Cells_Edited" is matched before "Cells".
         available_objects = tuple(sorted(available_objects, key=len, reverse=True))
         for feature_name in features:
-            obj, feature_name = next(((s, feature_name.split(f"{s}_", 1)[-1]) for s in available_objects if
-                                      feature_name.startswith(s)), feature_name.split("_", 1))
+            obj, feature_name = next(
+                (
+                    (s, feature_name.split(f"{s}_", 1)[-1])
+                    for s in available_objects
+                    if feature_name.startswith(s)
+                ),
+                feature_name.split("_", 1),
+            )
             features_list.append((obj, feature_name))
         return features_list
-        
+
+
 #
 # backwards compatibility
 #

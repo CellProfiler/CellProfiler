@@ -937,7 +937,7 @@ def test_well_row_column_before_import():
     )
     em.source.value = cellprofiler_core.constants.modules.metadata.XM_FILE_NAME
     em.file_regexp.value = (
-        "^Channel(?P<Wavelength>[1-2])-" "(?P<%s>[A-H])-" "(?P<%s>[0-9]{2}).tif$"
+        "^Channel(?P<Wavelength>[1-2])-(?P<%s>[A-H])-(?P<%s>[0-9]{2}).tif$"
     ) % (
         cellprofiler_core.constants.measurement.FTR_ROW,
         cellprofiler_core.constants.measurement.FTR_COLUMN,
@@ -987,4 +987,3 @@ C05,DMSO
         )
     except:
         os.remove(path)
-

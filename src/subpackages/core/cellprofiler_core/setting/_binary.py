@@ -25,8 +25,7 @@ class Binary(Setting):
             super(Binary, self).set_value(str_value)
 
     def get_value(self):
-        """Get the value of a binary setting as a truth value
-        """
+        """Get the value of a binary setting as a truth value"""
         return super(Binary, self).get_value() == "Yes"
 
     def eq(self, x):

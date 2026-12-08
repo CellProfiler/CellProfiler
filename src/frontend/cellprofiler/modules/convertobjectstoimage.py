@@ -6,7 +6,7 @@ ConvertObjectsToImage
 an image.
 
 This module allows you to take previously identified objects and convert
-them into an image according to a colormap you select, which can then be saved 
+them into an image according to a colormap you select, which can then be saved
 with the **SaveImages** module.
 
 This module does not support overlapping objects, such as those produced by the
@@ -20,7 +20,6 @@ Supports 2D? Supports 3D? Respects masks?
 YES          YES          YES
 ============ ============ ===============
 """
-
 
 from cellprofiler_core.image import Image
 from cellprofiler_core.module import Module
@@ -114,7 +113,6 @@ Preferences*.
             settings = settings + [self.colormap]
 
         return settings
-    
 
     def run(self, workspace):
         objects = workspace.object_set.get_objects(self.object_name.value)
@@ -125,7 +123,9 @@ Preferences*.
         if colormap_value == DEFAULT_COLORMAP:
             colormap_value = get_default_colormap()
 
-        pixel_data = convert_objects_to_image(self.image_mode.value, object_labels, objects.shape, str(colormap_value))
+        pixel_data = convert_objects_to_image(
+            self.image_mode.value, object_labels, objects.shape, str(colormap_value)
+        )
 
         if self.image_mode.value not in [i.value for i in ImageMode]:
             raise ValueError(f"Unknown image mode: {self.image_mode.value}")

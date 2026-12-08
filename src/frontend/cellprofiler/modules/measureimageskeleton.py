@@ -67,9 +67,9 @@ You can create a morphological skeleton with the
         pixels = input_image.pixel_data
 
         result = measure_image_skeleton(
-            pixels, 
+            pixels,
             im_name=self.skeleton_name.value,
-            return_visualization_data=self.show_window
+            return_visualization_data=self.show_window,
         )
 
         if self.show_window:
@@ -101,7 +101,11 @@ You can create a morphological skeleton with the
         )
 
         figure.subplot_imshow_labels(
-            image=workspace.display_data.skeleton, title="Skeleton", x=0, y=0, colormap=cmap,
+            image=workspace.display_data.skeleton,
+            title="Skeleton",
+            x=0,
+            y=0,
+            colormap=cmap,
         )
 
         figure.subplot_imshow_labels(
@@ -111,7 +115,6 @@ You can create a morphological skeleton with the
             y=0,
             sharexy=figure.subplot(0, 0),
             colormap=cmap,
-
         )
 
         figure.subplot_table(
@@ -135,10 +138,7 @@ You can create a morphological skeleton with the
 
     def get_measurements(self, pipeline, object_name, category):
         if object_name == "Image" and category == "Skeleton":
-            return [
-                "Branches",
-                "Endpoints"
-            ]
+            return ["Branches", "Endpoints"]
 
         return []
 

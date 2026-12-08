@@ -75,7 +75,7 @@ for pyxfile in glob.glob(os.path.join("centriole", "*.pyx")):
             name="centriole.{}".format(name),
             sources=["centriole/{}.{}".format(name, __suffix)],
             include_dirs=["centriole/include", numpy.get_include()],
-            **__extkwargs
+            **__extkwargs,
         )
     ]
 

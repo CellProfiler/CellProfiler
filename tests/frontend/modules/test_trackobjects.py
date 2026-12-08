@@ -27,7 +27,9 @@ OBJECT_NAME = "objects"
 
 
 def test_load_v3():
-    file = tests.frontend.modules.get_test_resources_directory("trackobjects/v3.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "trackobjects/v3.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -57,7 +59,9 @@ def test_load_v3():
 
 
 def test_load_v4():
-    file = tests.frontend.modules.get_test_resources_directory("trackobjects/v4.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "trackobjects/v4.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -108,7 +112,9 @@ def test_load_v4():
 
 
 def test_load_v5():
-    file = tests.frontend.modules.get_test_resources_directory("trackobjects/v5.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "trackobjects/v5.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -145,7 +151,9 @@ def test_load_v5():
 
 
 def test_load_v6():
-    file = tests.frontend.modules.get_test_resources_directory("trackobjects/v6.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "trackobjects/v6.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -202,10 +210,14 @@ def runTrackObjects(labels_list, fn=None, measurement=None):
     module.measurement.value = "measurement"
     measurements = cellprofiler_core.measurement.Measurements()
     measurements.add_all_measurements(
-        "Image", GROUP_NUMBER, [1] * len(labels_list),
+        "Image",
+        GROUP_NUMBER,
+        [1] * len(labels_list),
     )
     measurements.add_all_measurements(
-        "Image", GROUP_INDEX, list(range(1, len(labels_list) + 1)),
+        "Image",
+        GROUP_INDEX,
+        list(range(1, len(labels_list) + 1)),
     )
     pipeline = Pipeline()
     pipeline.add_module(module)
@@ -370,7 +382,9 @@ def test_track_one_moving():
 
     def m(feature, expected):
         name = "_".join((cellprofiler.modules.trackobjects.F_PREFIX, feature, "3"))
-        value_set = measurements.get_measurement(OBJECT_NAME, name, measurements.get_image_numbers())
+        value_set = measurements.get_measurement(
+            OBJECT_NAME, name, measurements.get_image_numbers()
+        )
         assert len(expected) == len(value_set)
         for values, x in zip(value_set, expected):
             assert len(values) == 1
@@ -443,7 +457,9 @@ def test_track_split():
         name = "_".join(
             (cellprofiler.modules.trackobjects.F_PREFIX, feature, OBJECT_NAME, "5")
         )
-        return measurements.get_measurement("Image", name, measurements.get_image_numbers())[1]
+        return measurements.get_measurement(
+            "Image", name, measurements.get_image_numbers()
+        )[1]
 
     assert m(cellprofiler.modules.trackobjects.F_NEW_OBJECT_COUNT) == 0
     assert m(cellprofiler.modules.trackobjects.F_LOST_OBJECT_COUNT) == 0
@@ -712,7 +728,10 @@ def test_measurement_columns():
     )
     for object_name, features in (
         (OBJECT_NAME, cellprofiler.modules.trackobjects.F_ALL),
-        ("Image", cellprofiler.modules.trackobjects.F_IMAGE_ALL,),
+        (
+            "Image",
+            cellprofiler.modules.trackobjects.F_IMAGE_ALL,
+        ),
     ):
         for feature in features:
             if object_name == OBJECT_NAME:
@@ -965,7 +984,10 @@ def test_measurement_columns_lap():
                 + kalman_features
                 + other_features,
             ),
-            ("Image", cellprofiler.modules.trackobjects.F_IMAGE_ALL,),
+            (
+                "Image",
+                cellprofiler.modules.trackobjects.F_IMAGE_ALL,
+            ),
         ):
             for feature in features:
                 if object_name == OBJECT_NAME:
@@ -1217,7 +1239,14 @@ def make_lap2_workspace(objs, nimages, group_numbers=None, group_indexes=None):
     image_set_list = ImageSetList()
     for i in range(nimages):
         image_set = image_set_list.get_image_set(i)
-    workspace = Workspace(pipeline, module, image_set, ObjectSet(), m, image_set_list,)
+    workspace = Workspace(
+        pipeline,
+        module,
+        image_set,
+        ObjectSet(),
+        m,
+        image_set_list,
+    )
     return workspace, module
 
 
@@ -1228,7 +1257,7 @@ def check_measurements(workspace, d):
     d - dictionary of feature name and list of expected measurement values
     """
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     module = workspace.module
     assert isinstance(module, cellprofiler.modules.trackobjects.TrackObjects)
     for feature, expected in list(d.items()):
@@ -1269,7 +1298,7 @@ def check_relationships(
     expected_child_image_numbers = numpy.atleast_1d(expected_child_image_numbers)
     expected_parent_object_numbers = numpy.atleast_1d(expected_parent_object_numbers)
     expected_child_object_numbers = numpy.atleast_1d(expected_child_object_numbers)
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     r = m.get_relationships(
         1, cellprofiler.modules.trackobjects.R_PARENT, OBJECT_NAME, OBJECT_NAME
     )
@@ -1550,7 +1579,7 @@ def test_split():
     module.max_split_score.value = 30
     module.run_as_data_tool(workspace)
     d200 = numpy.sqrt(200)
-    tot = numpy.sqrt(13 ** 2 + 14 ** 2)
+    tot = numpy.sqrt(13**2 + 14**2)
     lin = tot / (d200 + 5)
     check_measurements(
         workspace,
@@ -1802,7 +1831,9 @@ def test_dont_merge():
     module.max_merge_score.value = 30
     module.run_as_data_tool(workspace)
     labels = workspace.measurements.get_measurement(
-        OBJECT_NAME, module.measurement_name(cellprofiler.modules.trackobjects.F_LABEL), workspace.measurements.get_image_numbers()
+        OBJECT_NAME,
+        module.measurement_name(cellprofiler.modules.trackobjects.F_LABEL),
+        workspace.measurements.get_image_numbers(),
     )
     assert len(labels) == 3
     assert len(labels[0]) == 2
@@ -1837,7 +1868,9 @@ def test_filter_merge():
     module.max_merge_score.value = 28
     module.run_as_data_tool(workspace)
     labels = workspace.measurements.get_measurement(
-        OBJECT_NAME, module.measurement_name(cellprofiler.modules.trackobjects.F_LABEL), workspace.measurements.get_image_numbers()
+        OBJECT_NAME,
+        module.measurement_name(cellprofiler.modules.trackobjects.F_LABEL),
+        workspace.measurements.get_image_numbers(),
     )
     assert len(labels) == 3
     assert len(labels[0]) == 2
@@ -1946,7 +1979,7 @@ def test_multi_group():
     module.run_as_data_tool(workspace)
     distance = numpy.array([numpy.sqrt(2 * 100 * 100)])
     d200 = numpy.sqrt(200)
-    tot = numpy.sqrt(13 ** 2 + 14 ** 2)
+    tot = numpy.sqrt(13**2 + 14**2)
     lin = tot / (d200 + 5)
     check_measurements(
         workspace,
@@ -2714,7 +2747,9 @@ def test_neighbour_track_one_moving():
 
     def m(feature, expected):
         name = "_".join((cellprofiler.modules.trackobjects.F_PREFIX, feature, "3"))
-        value_set = measurements.get_measurement(OBJECT_NAME, name, measurements.get_image_numbers())
+        value_set = measurements.get_measurement(
+            OBJECT_NAME, name, measurements.get_image_numbers()
+        )
         assert len(expected) == len(value_set)
         for values, x in zip(value_set, expected):
             assert len(values) == 1

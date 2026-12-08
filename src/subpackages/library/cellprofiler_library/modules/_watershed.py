@@ -6,6 +6,7 @@ from ..functions.object_processing import (
     watershed as library_watershed,
 )
 
+
 # Simple wrapper for the object_procceing watershed function
 def watershed(
     input_image: numpy.ndarray,

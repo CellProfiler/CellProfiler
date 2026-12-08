@@ -96,7 +96,7 @@ label numbers.""",
             labels=x_data,
             structuring_element=self.structuring_element.value,
             preserve_midpoints=self.preserve_midpoints.value,
-            relabel_objects=self.relabel_objects.value
+            relabel_objects=self.relabel_objects.value,
         )
 
         y = Objects()

@@ -19,7 +19,7 @@ from ..legacy import cmp
 
 
 def add_all_images(handles, image_set, object_set):
-    """ Add all images to the handles structure passed
+    """Add all images to the handles structure passed
 
     Add images to the handles structure, for example in the Python sandwich.
     """
@@ -37,9 +37,9 @@ def add_all_images(handles, image_set, object_set):
         if objects.has_unedited_segmented():
             images["UneditedSegmented" + object_name] = objects.unedited_segmented
         if objects.has_small_removed_segmented():
-            images[
-                "SmallRemovedSegmented" + object_name
-            ] = objects.small_removed_segmented
+            images["SmallRemovedSegmented" + object_name] = (
+                objects.small_removed_segmented
+            )
 
     npy_images = numpy.ndarray(
         (1, 1), dtype=make_cell_struct_dtype(list(images.keys()))
@@ -350,8 +350,7 @@ def encapsulate_strings_in_arrays(handles):
 
 
 def encapsulate_string(s):
-    """Encapsulate a string in an array of shape 1 of the length of the string
-    """
+    """Encapsulate a string in an array of shape 1 of the length of the string"""
     result = numpy.ndarray((1,), "<U%d" % (len(s)))
 
     result[0] = s

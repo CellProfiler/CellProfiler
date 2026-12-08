@@ -20,7 +20,7 @@ from cellprofiler_core.constants.measurement import FF_ORIG_THRESHOLD
 from cellprofiler_core.constants.module._identify import TS_GLOBAL
 import cellprofiler_library.modules
 import cellprofiler_library.functions
-import cellprofiler_library.opts.threshold as ThresholdOpts 
+import cellprofiler_library.opts.threshold as ThresholdOpts
 import tests.frontend.modules
 
 INPUT_IMAGE_NAME = "inputimage"
@@ -79,8 +79,7 @@ def test_load_v7():
     assert module.thresholding_measurement.value == "Pony_Perimeter"
     assert module.two_class_otsu.value == ThresholdOpts.OtsuMethod.TWO_CLASS
     assert (
-        module.assign_middle_to_foreground.value
-        == ThresholdOpts.Assignment.FOREGROUND
+        module.assign_middle_to_foreground.value == ThresholdOpts.Assignment.FOREGROUND
     )
     assert module.adaptive_window_size.value == 13
 
@@ -106,10 +105,7 @@ def test_load_v8():
     assert module.manual_threshold == 0.0
     assert module.thresholding_measurement == "None"
     assert module.two_class_otsu == ThresholdOpts.OtsuMethod.TWO_CLASS
-    assert (
-        module.assign_middle_to_foreground
-        == ThresholdOpts.Assignment.FOREGROUND
-    )
+    assert module.assign_middle_to_foreground == ThresholdOpts.Assignment.FOREGROUND
     assert module.adaptive_window_size == 50
 
 
@@ -134,10 +130,7 @@ def test_load_v9():
     assert module.manual_threshold == 0.0
     assert module.thresholding_measurement == "None"
     assert module.two_class_otsu == ThresholdOpts.OtsuMethod.TWO_CLASS
-    assert (
-        module.assign_middle_to_foreground
-        == ThresholdOpts.Assignment.FOREGROUND
-    )
+    assert module.assign_middle_to_foreground == ThresholdOpts.Assignment.FOREGROUND
     assert module.adaptive_window_size == 50
 
     module = pipeline.modules()[5]
@@ -146,10 +139,7 @@ def test_load_v9():
 
     module = pipeline.modules()[6]
     assert module.threshold_scope.value == ThresholdOpts.Scope.GLOBAL
-    assert (
-        module.global_operation.value
-        == ThresholdOpts.Method.ROBUST_BACKGROUND
-    )
+    assert module.global_operation.value == ThresholdOpts.Method.ROBUST_BACKGROUND
 
     module = pipeline.modules()[7]
     assert module.threshold_scope.value == ThresholdOpts.Scope.GLOBAL
@@ -177,10 +167,7 @@ def test_load_v10():
     assert module.manual_threshold == 0.0
     assert module.thresholding_measurement == "None"
     assert module.two_class_otsu == ThresholdOpts.OtsuMethod.TWO_CLASS
-    assert (
-        module.assign_middle_to_foreground
-        == ThresholdOpts.Assignment.FOREGROUND
-    )
+    assert module.assign_middle_to_foreground == ThresholdOpts.Assignment.FOREGROUND
     assert module.adaptive_window_size == 50
     assert module.local_operation.value == ThresholdOpts.Method.OTSU
 
@@ -206,10 +193,7 @@ def test_load_v11():
     assert module.manual_threshold == 0.0
     assert module.thresholding_measurement == "None"
     assert module.two_class_otsu == ThresholdOpts.OtsuMethod.TWO_CLASS
-    assert (
-        module.assign_middle_to_foreground
-        == ThresholdOpts.Assignment.FOREGROUND
-    )
+    assert module.assign_middle_to_foreground == ThresholdOpts.Assignment.FOREGROUND
     assert module.adaptive_window_size == 51
     assert module.local_operation.value == ThresholdOpts.Method.SAUVOLA
 
@@ -236,12 +220,10 @@ def test_load_v12():
     assert module.log_transform
     assert module.thresholding_measurement == "None"
     assert module.two_class_otsu == ThresholdOpts.OtsuMethod.TWO_CLASS
-    assert (
-        module.assign_middle_to_foreground
-        == ThresholdOpts.Assignment.FOREGROUND
-    )
+    assert module.assign_middle_to_foreground == ThresholdOpts.Assignment.FOREGROUND
     assert module.adaptive_window_size == 51
     assert module.local_operation.value == ThresholdOpts.Method.SAUVOLA
+
 
 def test_binary_manual():
     """Test a binary threshold with manual threshold value"""
@@ -355,13 +337,12 @@ def test_otsu3_low():
     module.threshold_scope.value = ThresholdOpts.Scope.GLOBAL
     module.global_operation.value = ThresholdOpts.Method.OTSU
     module.two_class_otsu.value = ThresholdOpts.OtsuMethod.THREE_CLASS
-    module.assign_middle_to_foreground.value = (
-        ThresholdOpts.Assignment.BACKGROUND
-    )
+    module.assign_middle_to_foreground.value = ThresholdOpts.Assignment.BACKGROUND
     module.run(workspace)
     m = workspace.measurements
     m_threshold = m[
-        "Image", FF_ORIG_THRESHOLD % module.y_name.value,
+        "Image",
+        FF_ORIG_THRESHOLD % module.y_name.value,
     ]
     assert round(abs(m_threshold - threshold), 7) == 0
 
@@ -383,13 +364,12 @@ def test_otsu3_high():
     module.threshold_scope.value = ThresholdOpts.Scope.GLOBAL
     module.global_operation.value = ThresholdOpts.Method.OTSU
     module.two_class_otsu.value = ThresholdOpts.OtsuMethod.THREE_CLASS
-    module.assign_middle_to_foreground.value = (
-        ThresholdOpts.Assignment.FOREGROUND
-    )
+    module.assign_middle_to_foreground.value = ThresholdOpts.Assignment.FOREGROUND
     module.run(workspace)
     m = workspace.measurements
     m_threshold = m[
-        "Image", FF_ORIG_THRESHOLD % module.y_name.value,
+        "Image",
+        FF_ORIG_THRESHOLD % module.y_name.value,
     ]
     assert round(abs(m_threshold - threshold), 7) == 0
 
@@ -586,10 +566,12 @@ def test_threshold_li_adaptive_image():
 
     t_guide_expected = skimage.filters.threshold_li(data)
 
-    t_local_expected = cellprofiler_library.functions.image_processing.get_adaptive_threshold(
-        data,
-        threshold_method = ThresholdOpts.Method.MINIMUM_CROSS_ENTROPY,
-        window_size = 3
+    t_local_expected = (
+        cellprofiler_library.functions.image_processing.get_adaptive_threshold(
+            data,
+            threshold_method=ThresholdOpts.Method.MINIMUM_CROSS_ENTROPY,
+            window_size=3,
+        )
     )
 
     numpy.testing.assert_almost_equal(t_guide, t_guide_expected)
@@ -620,15 +602,17 @@ def test_threshold_li_adaptive_image_masked():
 
     t_local = module.final_threshold
 
-    t_guide = module.guide_threshold    
+    t_guide = module.guide_threshold
 
     t_guide_expected = skimage.filters.threshold_li(data[mask])
 
-    t_local_expected = cellprofiler_library.functions.image_processing.get_adaptive_threshold(
-        data,
-        mask = mask,
-        threshold_method = ThresholdOpts.Method.MINIMUM_CROSS_ENTROPY,
-        window_size = 3
+    t_local_expected = (
+        cellprofiler_library.functions.image_processing.get_adaptive_threshold(
+            data,
+            mask=mask,
+            threshold_method=ThresholdOpts.Method.MINIMUM_CROSS_ENTROPY,
+            window_size=3,
+        )
     )
 
     numpy.testing.assert_almost_equal(t_guide, t_guide_expected)
@@ -657,7 +641,7 @@ def test_threshold_li_image_automatic():
 
     t_local = module.final_threshold
 
-    t_global = module.orig_threshold   
+    t_global = module.orig_threshold
 
     expected = skimage.filters.threshold_li(data)
 
@@ -700,6 +684,7 @@ def test_threshold_li_image_log():
     t_expected = centriole.threshold.inverse_log_transform(t_expected, d)
 
     numpy.testing.assert_almost_equal(t_global, t_expected, decimal=5)
+
 
 def test_threshold_li_volume():
     numpy.random.seed(73)
@@ -744,10 +729,10 @@ def test_threshold_robust_background_mean_sd_volume():
 
     t_local_expected, _, _, _, _ = cellprofiler_library.modules.threshold(
         data,
-        threshold_method = ThresholdOpts.Method.ROBUST_BACKGROUND,
-        threshold_scope = ThresholdOpts.Scope.GLOBAL,
-        averaging_method = ThresholdOpts.AveragingMethod.MEAN,
-        variance_method = ThresholdOpts.VarianceMethod.STANDARD_DEVIATION, 
+        threshold_method=ThresholdOpts.Method.ROBUST_BACKGROUND,
+        threshold_scope=ThresholdOpts.Scope.GLOBAL,
+        averaging_method=ThresholdOpts.AveragingMethod.MEAN,
+        variance_method=ThresholdOpts.VarianceMethod.STANDARD_DEVIATION,
     )
 
     numpy.testing.assert_almost_equal(t_local, t_local_expected)
@@ -756,7 +741,7 @@ def test_threshold_robust_background_mean_sd_volume():
 def test_threshold_robust_background_median_sd_volume():
     numpy.random.seed(73)
 
-    data = numpy.random.uniform(low=0, high=1, size=(10,10,10))
+    data = numpy.random.uniform(low=0, high=1, size=(10, 10, 10))
 
     workspace, module = make_workspace(data, dimensions=3)
 
@@ -774,10 +759,10 @@ def test_threshold_robust_background_median_sd_volume():
 
     t_local_expected, _, _, _, _ = cellprofiler_library.modules.threshold(
         data,
-        threshold_method = ThresholdOpts.Method.ROBUST_BACKGROUND,
-        threshold_scope = ThresholdOpts.Scope.GLOBAL,
-        averaging_method = ThresholdOpts.AveragingMethod.MEDIAN,
-        variance_method = ThresholdOpts.VarianceMethod.STANDARD_DEVIATION, 
+        threshold_method=ThresholdOpts.Method.ROBUST_BACKGROUND,
+        threshold_scope=ThresholdOpts.Scope.GLOBAL,
+        averaging_method=ThresholdOpts.AveragingMethod.MEDIAN,
+        variance_method=ThresholdOpts.VarianceMethod.STANDARD_DEVIATION,
     )
 
     numpy.testing.assert_almost_equal(t_local, t_local_expected)
@@ -802,12 +787,14 @@ def test_threshold_robust_background_mode_sd_volume():
 
     t_local, t_global, _, _, _ = module.get_threshold(image, workspace)
 
-    t_local_expected, t_global_expected, _, _, _ = cellprofiler_library.modules.threshold(
-        data,
-        threshold_method = ThresholdOpts.Method.ROBUST_BACKGROUND,
-        threshold_scope = ThresholdOpts.Scope.GLOBAL,
-        averaging_method = ThresholdOpts.AveragingMethod.MODE,
-        variance_method = ThresholdOpts.VarianceMethod.STANDARD_DEVIATION, 
+    t_local_expected, t_global_expected, _, _, _ = (
+        cellprofiler_library.modules.threshold(
+            data,
+            threshold_method=ThresholdOpts.Method.ROBUST_BACKGROUND,
+            threshold_scope=ThresholdOpts.Scope.GLOBAL,
+            averaging_method=ThresholdOpts.AveragingMethod.MODE,
+            variance_method=ThresholdOpts.VarianceMethod.STANDARD_DEVIATION,
+        )
     )
 
     numpy.testing.assert_almost_equal(t_local, t_local_expected)
@@ -830,16 +817,20 @@ def test_threshold_robust_background_mean_mad_volume():
 
     module.averaging_method.value = ThresholdOpts.AveragingMethod.MEAN
 
-    module.variance_method.value = ThresholdOpts.VarianceMethod.MEDIAN_ABSOLUTE_DEVIATION
+    module.variance_method.value = (
+        ThresholdOpts.VarianceMethod.MEDIAN_ABSOLUTE_DEVIATION
+    )
 
     t_local, t_global, _, _, _ = module.get_threshold(image, workspace)
 
-    t_local_expected, t_global_expected, _, _, _ = cellprofiler_library.modules.threshold(
-        data,
-        threshold_method = ThresholdOpts.Method.ROBUST_BACKGROUND,
-        threshold_scope = ThresholdOpts.Scope.GLOBAL,
-        averaging_method = ThresholdOpts.AveragingMethod.MEAN,
-        variance_method = ThresholdOpts.VarianceMethod.MEDIAN_ABSOLUTE_DEVIATION, 
+    t_local_expected, t_global_expected, _, _, _ = (
+        cellprofiler_library.modules.threshold(
+            data,
+            threshold_method=ThresholdOpts.Method.ROBUST_BACKGROUND,
+            threshold_scope=ThresholdOpts.Scope.GLOBAL,
+            averaging_method=ThresholdOpts.AveragingMethod.MEAN,
+            variance_method=ThresholdOpts.VarianceMethod.MEDIAN_ABSOLUTE_DEVIATION,
+        )
     )
 
     numpy.testing.assert_almost_equal(t_local, t_local_expected)
@@ -868,19 +859,23 @@ def test_threshold_robust_background_adaptive():
 
     t_local, t_uncorrected, t_guide, _, _ = module.get_threshold(image, workspace)
 
-    t_guide_expected = cellprofiler_library.functions.image_processing.get_global_threshold(
-        data,
-        threshold_method = ThresholdOpts.Method.ROBUST_BACKGROUND,
-        averaging_method = ThresholdOpts.AveragingMethod.MEAN,
-        variance_method = ThresholdOpts.VarianceMethod.STANDARD_DEVIATION
+    t_guide_expected = (
+        cellprofiler_library.functions.image_processing.get_global_threshold(
+            data,
+            threshold_method=ThresholdOpts.Method.ROBUST_BACKGROUND,
+            averaging_method=ThresholdOpts.AveragingMethod.MEAN,
+            variance_method=ThresholdOpts.VarianceMethod.STANDARD_DEVIATION,
+        )
     )
 
-    t_local_expected = cellprofiler_library.functions.image_processing.get_adaptive_threshold(
-        data,
-        threshold_method = ThresholdOpts.Method.ROBUST_BACKGROUND,
-        window_size = 3,
-        averaging_method = ThresholdOpts.AveragingMethod.MEAN,
-        variance_method = ThresholdOpts.VarianceMethod.STANDARD_DEVIATION,
+    t_local_expected = (
+        cellprofiler_library.functions.image_processing.get_adaptive_threshold(
+            data,
+            threshold_method=ThresholdOpts.Method.ROBUST_BACKGROUND,
+            window_size=3,
+            averaging_method=ThresholdOpts.AveragingMethod.MEAN,
+            variance_method=ThresholdOpts.VarianceMethod.STANDARD_DEVIATION,
+        )
     )
 
     numpy.testing.assert_almost_equal(t_guide, t_guide_expected)
@@ -893,7 +888,7 @@ def test_threshold_otsu_full_mask():
 
     data = numpy.random.rand(10, 10)
 
-    mask = numpy.zeros_like(data, dtype = bool)
+    mask = numpy.zeros_like(data, dtype=bool)
 
     workspace, module = make_workspace(data, mask=mask)
 
@@ -929,7 +924,7 @@ def test_threshold_otsu_partial_mask_uniform_data():
 
     data = numpy.random.rand(10, 10)
 
-    mask = numpy.zeros_like(data, dtype = bool)
+    mask = numpy.zeros_like(data, dtype=bool)
 
     mask[2:5, 2:5] = True
 
@@ -951,16 +946,18 @@ def test_threshold_otsu_partial_mask_uniform_data():
 
     t_local = module.final_threshold
 
-    t_guide = module.guide_threshold 
+    t_guide = module.guide_threshold
 
     t_guide_expected = 0.2
 
-    t_local_expected = cellprofiler_library.functions.image_processing.get_adaptive_threshold(
-        data,
-        mask = mask,
-        threshold_method = ThresholdOpts.Method.OTSU,
-        window_size = 3,
-        nbins = 128
+    t_local_expected = (
+        cellprofiler_library.functions.image_processing.get_adaptive_threshold(
+            data,
+            mask=mask,
+            threshold_method=ThresholdOpts.Method.OTSU,
+            window_size=3,
+            nbins=128,
+        )
     )
 
     numpy.testing.assert_array_almost_equal(t_local, t_local_expected)
@@ -969,7 +966,7 @@ def test_threshold_otsu_partial_mask_uniform_data():
 
 
 def test_threshold_otsu_uniform_data():
-    data = numpy.ones((10, 10), dtype = numpy.float32)
+    data = numpy.ones((10, 10), dtype=numpy.float32)
 
     data *= 0.2
 
@@ -993,10 +990,10 @@ def test_threshold_otsu_uniform_data():
 
     t_guide_expected = 0.2
 
-    t_local_expected = cellprofiler_library.functions.image_processing.get_adaptive_threshold(
-        data,
-        threshold_method = ThresholdOpts.Method.OTSU,
-        window_size = 3
+    t_local_expected = (
+        cellprofiler_library.functions.image_processing.get_adaptive_threshold(
+            data, threshold_method=ThresholdOpts.Method.OTSU, window_size=3
+        )
     )
 
     numpy.testing.assert_array_almost_equal(t_local, t_local_expected)
@@ -1009,7 +1006,7 @@ def test_threshold_otsu_image():
 
     data = numpy.random.rand(10, 10)
 
-    mask = numpy.zeros_like(data, dtype = bool)
+    mask = numpy.zeros_like(data, dtype=bool)
 
     mask[1:-1, 1:-1] = True
 
@@ -1033,11 +1030,10 @@ def test_threshold_otsu_image():
 
     t_guide_expected = skimage.filters.threshold_otsu(data[mask])
 
-    t_local_expected = cellprofiler_library.functions.image_processing.get_adaptive_threshold(
-        data,
-        mask = mask,
-        threshold_method = ThresholdOpts.Method.OTSU,
-        window_size = 3
+    t_local_expected = (
+        cellprofiler_library.functions.image_processing.get_adaptive_threshold(
+            data, mask=mask, threshold_method=ThresholdOpts.Method.OTSU, window_size=3
+        )
     )
 
     numpy.testing.assert_almost_equal(t_guide, t_guide_expected)
@@ -1050,7 +1046,7 @@ def test_threshold_otsu_volume():
 
     data = numpy.random.rand(10, 10, 10)
 
-    mask = numpy.zeros_like(data, dtype = bool)
+    mask = numpy.zeros_like(data, dtype=bool)
 
     mask[1:-1, 1:-1, 1:-1] = True
 
@@ -1076,11 +1072,13 @@ def test_threshold_otsu_volume():
 
     data = numpy.where(mask, data, False)
 
-    t_local_expected = cellprofiler_library.functions.image_processing.get_adaptive_threshold(
-        data,
-        threshold_method = ThresholdOpts.Method.OTSU,
-        window_size = 3,
-        volumetric = True
+    t_local_expected = (
+        cellprofiler_library.functions.image_processing.get_adaptive_threshold(
+            data,
+            threshold_method=ThresholdOpts.Method.OTSU,
+            window_size=3,
+            volumetric=True,
+        )
     )
 
     numpy.testing.assert_almost_equal(t_guide, t_guide_expected)
@@ -1105,9 +1103,7 @@ def test_threshold_otsu3_full_mask():
 
     module.two_class_otsu.value = ThresholdOpts.OtsuMethod.THREE_CLASS
 
-    module.assign_middle_to_foreground.value = (
-        ThresholdOpts.Assignment.FOREGROUND
-    )
+    module.assign_middle_to_foreground.value = ThresholdOpts.Assignment.FOREGROUND
 
     module.adaptive_window_size.value = 3
 
@@ -1145,9 +1141,7 @@ def test_threshold_otsu3_image():
 
     module.two_class_otsu.value = ThresholdOpts.OtsuMethod.THREE_CLASS
 
-    module.assign_middle_to_foreground.value = (
-        ThresholdOpts.Assignment.FOREGROUND
-    )
+    module.assign_middle_to_foreground.value = ThresholdOpts.Assignment.FOREGROUND
 
     module.adaptive_window_size.value = 3
 
@@ -1159,12 +1153,14 @@ def test_threshold_otsu3_image():
 
     t_guide_expected = skimage.filters.threshold_multiotsu(data[mask], nbins=128)[0]
 
-    t_local_expected = cellprofiler_library.functions.image_processing.get_adaptive_threshold(
-        data,
-        mask = mask,
-        threshold_method = ThresholdOpts.Method.MULTI_OTSU,
-        window_size = 3,
-        nbins = 128
+    t_local_expected = (
+        cellprofiler_library.functions.image_processing.get_adaptive_threshold(
+            data,
+            mask=mask,
+            threshold_method=ThresholdOpts.Method.MULTI_OTSU,
+            window_size=3,
+            nbins=128,
+        )
     )
 
     numpy.testing.assert_almost_equal(t_guide, t_guide_expected)
@@ -1191,9 +1187,7 @@ def test_threshold_otsu3_volume():
 
     module.two_class_otsu.value = ThresholdOpts.OtsuMethod.THREE_CLASS
 
-    module.assign_middle_to_foreground.value = (
-        ThresholdOpts.Assignment.FOREGROUND
-    )
+    module.assign_middle_to_foreground.value = ThresholdOpts.Assignment.FOREGROUND
 
     module.adaptive_window_size.value = 3
 
@@ -1205,13 +1199,15 @@ def test_threshold_otsu3_volume():
 
     t_guide_expected = skimage.filters.threshold_multiotsu(data[mask], nbins=128)[0]
 
-    t_local_expected = cellprofiler_library.functions.image_processing.get_adaptive_threshold(
-        data,
-        mask = mask,
-        threshold_method = ThresholdOpts.Method.MULTI_OTSU,
-        window_size = 3,
-        volumetric = True,
-        nbins = 128,
+    t_local_expected = (
+        cellprofiler_library.functions.image_processing.get_adaptive_threshold(
+            data,
+            mask=mask,
+            threshold_method=ThresholdOpts.Method.MULTI_OTSU,
+            window_size=3,
+            volumetric=True,
+            nbins=128,
+        )
     )
 
     numpy.testing.assert_almost_equal(t_guide, t_guide_expected)
@@ -1240,9 +1236,7 @@ def test_threshold_otsu3_oblong_volume():
 
     module.two_class_otsu.value = ThresholdOpts.OtsuMethod.THREE_CLASS
 
-    module.assign_middle_to_foreground.value = (
-        ThresholdOpts.Assignment.FOREGROUND
-    )
+    module.assign_middle_to_foreground.value = ThresholdOpts.Assignment.FOREGROUND
 
     module.adaptive_window_size.value = 3
 
@@ -1250,13 +1244,15 @@ def test_threshold_otsu3_oblong_volume():
 
     t_guide_expected = skimage.filters.threshold_multiotsu(data[mask], nbins=128)[0]
 
-    t_local_expected = cellprofiler_library.functions.image_processing.get_adaptive_threshold(
-        data,
-        mask = mask,
-        threshold_method = ThresholdOpts.Method.MULTI_OTSU,
-        window_size = 3,
-        volumetric = True,
-        nbins = 128,
+    t_local_expected = (
+        cellprofiler_library.functions.image_processing.get_adaptive_threshold(
+            data,
+            mask=mask,
+            threshold_method=ThresholdOpts.Method.MULTI_OTSU,
+            window_size=3,
+            volumetric=True,
+            nbins=128,
+        )
     )
 
     numpy.testing.assert_almost_equal(t_guide, t_guide_expected)
@@ -1285,9 +1281,7 @@ def test_threshold_otsu3_image_log():
 
     module.two_class_otsu.value = ThresholdOpts.OtsuMethod.THREE_CLASS
 
-    module.assign_middle_to_foreground.value = (
-        ThresholdOpts.Assignment.FOREGROUND
-    )
+    module.assign_middle_to_foreground.value = ThresholdOpts.Assignment.FOREGROUND
 
     module.log_transform.value = True
 
@@ -1297,9 +1291,9 @@ def test_threshold_otsu3_image_log():
 
     t_expected = cellprofiler_library.functions.image_processing.get_global_threshold(
         data,
-        mask = mask,
-        threshold_method = "Multi-Otsu",
-        log_transform = True,
+        mask=mask,
+        threshold_method="Multi-Otsu",
+        log_transform=True,
     )
 
     numpy.testing.assert_almost_equal(t_global, t_expected, decimal=5)
@@ -1324,9 +1318,7 @@ def test_threshold_otsu3_volume_log():
 
     module.two_class_otsu.value = ThresholdOpts.OtsuMethod.THREE_CLASS
 
-    module.assign_middle_to_foreground.value = (
-        ThresholdOpts.Assignment.FOREGROUND
-    )
+    module.assign_middle_to_foreground.value = ThresholdOpts.Assignment.FOREGROUND
 
     module.adaptive_window_size.value = 3
 
@@ -1340,24 +1332,29 @@ def test_threshold_otsu3_volume_log():
 
     transformed_data, d = centriole.threshold.log_transform(data)
 
-    t_guide_expected = skimage.filters.threshold_multiotsu(transformed_data[mask], nbins=128)[0]
-    
+    t_guide_expected = skimage.filters.threshold_multiotsu(
+        transformed_data[mask], nbins=128
+    )[0]
+
     t_guide_expected = centriole.threshold.inverse_log_transform(t_guide_expected, d)
 
-    t_local_expected = cellprofiler_library.functions.image_processing.get_adaptive_threshold(
-        data,
-        mask = mask,
-        threshold_method = ThresholdOpts.Method.MULTI_OTSU,
-        assign_middle_to_foreground = ThresholdOpts.Assignment.FOREGROUND,
-        window_size = 3,
-        volumetric = True,
-        log_transform = True,
-        nbins = 128
+    t_local_expected = (
+        cellprofiler_library.functions.image_processing.get_adaptive_threshold(
+            data,
+            mask=mask,
+            threshold_method=ThresholdOpts.Method.MULTI_OTSU,
+            assign_middle_to_foreground=ThresholdOpts.Assignment.FOREGROUND,
+            window_size=3,
+            volumetric=True,
+            log_transform=True,
+            nbins=128,
+        )
     )
 
     numpy.testing.assert_almost_equal(t_guide, t_guide_expected, decimal=5)
 
     numpy.testing.assert_array_almost_equal(t_local, t_local_expected)
+
 
 def test_threshold_sauvola_image():
     numpy.random.seed(73)
@@ -1380,13 +1377,15 @@ def test_threshold_sauvola_image():
 
     t_guide = module.guide_threshold
 
-    t_local_expected = cellprofiler_library.functions.image_processing.get_adaptive_threshold(
-        data,
-        threshold_method = ThresholdOpts.Method.SAUVOLA,
-        window_size = 3,
+    t_local_expected = (
+        cellprofiler_library.functions.image_processing.get_adaptive_threshold(
+            data,
+            threshold_method=ThresholdOpts.Method.SAUVOLA,
+            window_size=3,
+        )
     )
 
-    t_guide_expected = skimage.filters.threshold_li(data)    
+    t_guide_expected = skimage.filters.threshold_li(data)
 
     numpy.testing.assert_almost_equal(t_guide, t_guide_expected)
 
@@ -1420,11 +1419,13 @@ def test_threshold_sauvola_image_masked():
 
     t_guide_expected = skimage.filters.threshold_li(data[mask])
 
-    t_local_expected = cellprofiler_library.functions.image_processing.get_adaptive_threshold(
-        data,
-        mask = mask,
-        threshold_method = ThresholdOpts.Method.SAUVOLA,
-        window_size = 3,
+    t_local_expected = (
+        cellprofiler_library.functions.image_processing.get_adaptive_threshold(
+            data,
+            mask=mask,
+            threshold_method=ThresholdOpts.Method.SAUVOLA,
+            window_size=3,
+        )
     )
 
     numpy.testing.assert_almost_equal(t_guide, t_guide_expected)
@@ -1437,7 +1438,7 @@ def test_threshold_sauvola_volume():
 
     data = numpy.random.rand(10, 10, 10)
 
-    workspace, module = make_workspace(data, dimensions = 3)
+    workspace, module = make_workspace(data, dimensions=3)
 
     image = workspace.image_set.get_image(INPUT_IMAGE_NAME)
 
@@ -1455,11 +1456,13 @@ def test_threshold_sauvola_volume():
 
     t_guide_expected = skimage.filters.threshold_li(data)
 
-    t_local_expected = cellprofiler_library.functions.image_processing.get_adaptive_threshold(
-        data,
-        threshold_method = ThresholdOpts.Method.SAUVOLA,
-        window_size = 3,
-        volumetric = True
+    t_local_expected = (
+        cellprofiler_library.functions.image_processing.get_adaptive_threshold(
+            data,
+            threshold_method=ThresholdOpts.Method.SAUVOLA,
+            window_size=3,
+            volumetric=True,
+        )
     )
 
     assert t_local.ndim == 3

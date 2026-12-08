@@ -15,4 +15,3 @@ BAD_READERS = dict()
 AVAILABLE_READERS = dict()
 
 ZARR_FILETYPE = re.compile(r"(?<=\.zarr)", flags=re.IGNORECASE)
-

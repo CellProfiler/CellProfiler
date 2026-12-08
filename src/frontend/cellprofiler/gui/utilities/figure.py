@@ -84,9 +84,9 @@ def allow_sharexy(fn):
     @functools.wraps(fn)
     def wrapper(*args, **kwargs):
         if "sharexy" in kwargs:
-            assert ("sharex" not in kwargs) and (
-                "sharey" not in kwargs
-            ), "Cannot specify sharexy with sharex or sharey"
+            assert ("sharex" not in kwargs) and ("sharey" not in kwargs), (
+                "Cannot specify sharexy with sharex or sharey"
+            )
             kwargs["sharex"] = kwargs["sharey"] = kwargs.pop("sharexy")
         return fn(*args, **kwargs)
 
@@ -104,7 +104,7 @@ def get_menu_id(d, idx):
 
 
 def format_plate_data_as_array(plate_dict, plate_type):
-    """ Returns an array shaped like the given plate type with the values from
+    """Returns an array shaped like the given plate type with the values from
     plate_dict stored in it.  Wells without data will be set to np.NaN
     plate_dict  -  dict mapping well names to data. eg: d["A01"] --> data
                    data values must be of numerical or string types
@@ -161,7 +161,9 @@ def show_image(url, parent=None, needs_raise_after=True, dimensions=2, series=No
     frame.set_subplots(dimensions=dimensions, subplots=(1, 1))
 
     if dimensions == 2 and image.ndim == 3:  # multichannel images
-        frame.subplot_imshow_color(0, 0, image[:, :, :3], title=filename, normalize=True)
+        frame.subplot_imshow_color(
+            0, 0, image[:, :, :3], title=filename, normalize=True
+        )
     else:  # grayscale image or volume
         frame.subplot_imshow_grayscale(0, 0, image, title=filename, normalize=True)
 

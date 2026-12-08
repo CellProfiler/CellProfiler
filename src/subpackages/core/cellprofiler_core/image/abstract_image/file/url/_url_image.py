@@ -19,7 +19,7 @@ class URLImage(FileImage):
         volume=False,
         spacing=None,
         z=None,
-        t=None
+        t=None,
     ):
         if url.lower().startswith("file:"):
             path = url2pathname(url)
@@ -39,7 +39,7 @@ class URLImage(FileImage):
             volume=volume,
             spacing=spacing,
             z=z,
-            t=t
+            t=t,
         )
         self.url = url
 

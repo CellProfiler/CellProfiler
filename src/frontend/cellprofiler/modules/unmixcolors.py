@@ -462,7 +462,7 @@ blue absorbance values from the image.
         else:
             result = STAIN_DICTIONARY[output.stain_choice.value]
         result = numpy.array(result)
-        result = result / numpy.sqrt(numpy.sum(result ** 2))
+        result = result / numpy.sqrt(numpy.sum(result**2))
         return result
 
     def get_inverse_absorbances(self, output):
@@ -528,7 +528,7 @@ blue absorbance values from the image.
             # Normalize
             #
             absorbances = numpy.array(absorbances)
-            return absorbances / numpy.sqrt(numpy.sum(absorbances ** 2))
+            return absorbances / numpy.sqrt(numpy.sum(absorbances**2))
         return None
 
     def prepare_settings(self, setting_values):

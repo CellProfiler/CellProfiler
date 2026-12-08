@@ -5,7 +5,9 @@ from pydantic import BaseModel, Field, validate_call, ConfigDict
 from cellprofiler_library.types import ImageGrayscale, ImageGrayscaleMask
 from cellprofiler_library.measurements.measurement_model import LibraryMeasurements
 from cellprofiler_library.opts.measureimagequality import (
-     Feature, ScaledThresholdMethod, TemplateMeasurementFormat
+    Feature,
+    ScaledThresholdMethod,
+    TemplateMeasurementFormat,
 )
 from cellprofiler_library.functions.measurement import (
     get_focus_score_for_scale_group,
@@ -13,12 +15,12 @@ from cellprofiler_library.functions.measurement import (
     get_saturation_value,
     get_intensity_measurement_values,
     get_power_spectrum_measurement_values,
-    calculate_threshold_for_threshold_group
+    calculate_threshold_for_threshold_group,
 )
 
 ImageQualityMesVal = Union[
     # image scaling, blur powerslope, saturation percent_minimal|percent_maximal, threshold global_threshold
-    float, 
+    float,
     # blur focus_score
     NDArray[numpy.float64],
     # intensity pixel_count
@@ -28,17 +30,16 @@ ImageQualityMesVal = Union[
     #  pixel_sum|pixel_mean|pixel_std|pixel_mad|pixel_median|pixel_min|pixel_max
     numpy.float64,
     # converted stat vals
-    str
+    str,
 ]
 ImageQualityStatistics = List[Tuple[str, ImageQualityMesVal]]
 
+
 class ImageQualityDisplayData(BaseModel):
-    model_config = ConfigDict(
-        arbitrary_types_allowed=True,
-        populate_by_name=True
-    )
+    model_config = ConfigDict(arbitrary_types_allowed=True, populate_by_name=True)
 
     statistics: ImageQualityStatistics
+
 
 class ThresholdConfig(BaseModel):
     algorithm: str
@@ -58,21 +59,47 @@ class ThresholdConfig(BaseModel):
             return str(int(self.object_fraction * 100))
         return None
 
+
 @validate_call(config=ConfigDict(arbitrary_types_allowed=True))
 def measure_image_quality(
-    image:                  Annotated[ImageGrayscale, Field(description="The image to measure.")],
-    image_name:             Annotated[str, Field(description="The name of the image.")],
-    image_mask:             Annotated[Optional[ImageGrayscaleMask], Field(description="The mask for the image.")] = None,
-    volumetric:             Annotated[bool, Field(description="Whether the image is volumetric (3D).")] = False,
-    include_image_scalings: Annotated[bool, Field(description="Whether to include image scalings in the measurements.")] = False,
-    image_scale_value:      Annotated[float, Field(description="The scaling value of the image.")] = numpy.nan,
-    check_blur:             Annotated[bool, Field(description="Whether to calculate blur metrics.")] = False,
-    blur_scales:            Annotated[Optional[Sequence[int]], Field(description="List of scales (window sizes) for blur metrics.")] = None,
-    check_saturation:       Annotated[bool, Field(description="Whether to calculate saturation metrics.")] = False,
-    check_intensity:        Annotated[bool, Field(description="Whether to calculate intensity metrics.")] = False,
-    calculate_threshold:    Annotated[bool, Field(description="Whether to calculate threshold metrics.")] = False,
-    threshold_groups:       Annotated[Optional[List[ThresholdConfig]], Field(description="List of threshold configurations.")] = None,
-    return_visualization_data: Annotated[bool, Field(description="Return data for display")] = False,
+    image: Annotated[ImageGrayscale, Field(description="The image to measure.")],
+    image_name: Annotated[str, Field(description="The name of the image.")],
+    image_mask: Annotated[
+        Optional[ImageGrayscaleMask], Field(description="The mask for the image.")
+    ] = None,
+    volumetric: Annotated[
+        bool, Field(description="Whether the image is volumetric (3D).")
+    ] = False,
+    include_image_scalings: Annotated[
+        bool,
+        Field(description="Whether to include image scalings in the measurements."),
+    ] = False,
+    image_scale_value: Annotated[
+        float, Field(description="The scaling value of the image.")
+    ] = numpy.nan,
+    check_blur: Annotated[
+        bool, Field(description="Whether to calculate blur metrics.")
+    ] = False,
+    blur_scales: Annotated[
+        Optional[Sequence[int]],
+        Field(description="List of scales (window sizes) for blur metrics."),
+    ] = None,
+    check_saturation: Annotated[
+        bool, Field(description="Whether to calculate saturation metrics.")
+    ] = False,
+    check_intensity: Annotated[
+        bool, Field(description="Whether to calculate intensity metrics.")
+    ] = False,
+    calculate_threshold: Annotated[
+        bool, Field(description="Whether to calculate threshold metrics.")
+    ] = False,
+    threshold_groups: Annotated[
+        Optional[List[ThresholdConfig]],
+        Field(description="List of threshold configurations."),
+    ] = None,
+    return_visualization_data: Annotated[
+        bool, Field(description="Return data for display")
+    ] = False,
 ) -> Union[LibraryMeasurements, Tuple[LibraryMeasurements, ImageQualityDisplayData]]:
     """
     Measure image quality metrics.
@@ -119,19 +146,20 @@ def measure_image_quality(
         TemplateMeasurementFormat.IQ_CORR: f"{image_name} {Feature.CORRELATION.value} @%d",
         TemplateMeasurementFormat.IQ_THRESHOLD: f"{image_name} %s threshold",
     }
+
     def add_measurement(
-            feature_template: str,
-            template_val: str,
-            feat_val: ImageQualityMesVal,
-            stat_template_val: Optional[Any]=None,
-            feat_val_template: Optional[str]=None
-        ):
+        feature_template: str,
+        template_val: str,
+        feat_val: ImageQualityMesVal,
+        stat_template_val: Optional[Any] = None,
+        feat_val_template: Optional[str] = None,
+    ):
         feature = feature_template % template_val
         measurements.add_image_measurement(feature, feat_val)
         if return_visualization_data:
             stat_name = feat_stat_name_map.get(feature_template, None)
             if stat_name is None:
-                return # TODO: 5114 - handle this
+                return  # TODO: 5114 - handle this
             if stat_template_val is not None:
                 stat_name = stat_name % stat_template_val
             if feat_val_template is not None:
@@ -140,7 +168,9 @@ def measure_image_quality(
 
     # Image Scalings
     if include_image_scalings:
-        add_measurement(TemplateMeasurementFormat.IQ_SCALING, image_name, image_scale_value)
+        add_measurement(
+            TemplateMeasurementFormat.IQ_SCALING, image_name, image_scale_value
+        )
 
     # Blur Measurements
     if check_blur and blur_scales is not None:
@@ -152,14 +182,16 @@ def measure_image_quality(
             image_mask,
         )
         # Correlation
-        scale_measurements = get_correlation_for_scale_group(image, blur_scales, image_mask)
+        scale_measurements = get_correlation_for_scale_group(
+            image, blur_scales, image_mask
+        )
 
         # Focus Score
         add_measurement(
             TemplateMeasurementFormat.IQ_FOCUS_SCORE,
             image_name,
             focus_score,
-            stat_template_val=blur_scales[-1]
+            stat_template_val=blur_scales[-1],
         )
 
         for idx, scale in enumerate(blur_scales):
@@ -182,7 +214,9 @@ def measure_image_quality(
 
         # Power Spectrum
         if dimensions == 2:
-            powerslope = get_power_spectrum_measurement_values(image, image_mask, dimensions)
+            powerslope = get_power_spectrum_measurement_values(
+                image, image_mask, dimensions
+            )
             add_measurement(
                 TemplateMeasurementFormat.IQ_POWER_SPECTRUM_SLOPE,
                 image_name,
@@ -263,7 +297,9 @@ def measure_image_quality(
             feat_val_template="%.2f",
         )
         add_measurement(
-            TemplateMeasurementFormat.IQ_TOTAL_VOLUME if volumetric else TemplateMeasurementFormat.IQ_TOTAL_AREA,
+            TemplateMeasurementFormat.IQ_TOTAL_VOLUME
+            if volumetric
+            else TemplateMeasurementFormat.IQ_TOTAL_AREA,
             image_name,
             pixel_count,
             feat_val_template="%.2f",

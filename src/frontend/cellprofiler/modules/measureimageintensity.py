@@ -11,8 +11,13 @@ from cellprofiler_core.setting.subscriber import (
 )
 
 from cellprofiler.modules import _help
-from cellprofiler_library.opts.measureimageintensity import TemplateMeasurementFormat, TemplateFeature, ALL_MEASUREMENTS
+from cellprofiler_library.opts.measureimageintensity import (
+    TemplateMeasurementFormat,
+    TemplateFeature,
+    ALL_MEASUREMENTS,
+)
 from cellprofiler_library.modules._measureimageintensity import measure_image_intensity
+
 LOGGER = logging.getLogger(__name__)
 
 __doc__ = """
@@ -69,9 +74,8 @@ Measurements made by this module
 -  *Percentile_N:* The intensity value of the pixel for which
    N% of the pixels in the object have lower values.
 
-""".format(
-    **{"HELP_ON_MEASURING_INTENSITIES": _help.HELP_ON_MEASURING_INTENSITIES}
-)
+""".format(**{"HELP_ON_MEASURING_INTENSITIES": _help.HELP_ON_MEASURING_INTENSITIES})
+
 
 class MeasureImageIntensity(Module):
     module_name = "MeasureImageIntensity"
@@ -165,7 +169,13 @@ class MeasureImageIntensity(Module):
                     )
 
     def settings(self):
-        result = [self.images_list, self.wants_objects, self.objects_list, self.wants_percentiles, self.percentiles]
+        result = [
+            self.images_list,
+            self.wants_objects,
+            self.objects_list,
+            self.wants_percentiles,
+            self.percentiles,
+        ]
         return result
 
     def visible_settings(self):
@@ -182,13 +192,13 @@ class MeasureImageIntensity(Module):
         percentiles_to_measure = self.percentiles.value
         wants_object = self.wants_objects.value
         objects_list = self.objects_list.value
-            
+
         statistics = []
         if self.wants_percentiles:
             percentiles = self.get_percentiles(percentiles_to_measure, stop=True)
         else:
             percentiles = None
-        
+
         for im in self.images_list.value:
             image = workspace.image_set.get_image(im, must_be_grayscale=True)
             input_pixels = image.pixel_data
@@ -202,7 +212,12 @@ class MeasureImageIntensity(Module):
                             "The %s image and %s objects do not (%s vs %s).\n"
                             "If they are paired correctly you may want to use the Resize, ResizeObjects or "
                             "Crop module(s) to make them the same size."
-                            % (im, object_set, input_pixels.shape, objects.shape,)
+                            % (
+                                im,
+                                object_set,
+                                input_pixels.shape,
+                                objects.shape,
+                            )
                         )
                     if image.has_mask:
                         pixels = input_pixels[
@@ -210,7 +225,7 @@ class MeasureImageIntensity(Module):
                         ]
                     else:
                         pixels = input_pixels[objects.segmented != 0]
-                    
+
                     lib_measurements, lib_display = measure_image_intensity(
                         pixels=pixels,
                         image_name=im,
@@ -218,7 +233,7 @@ class MeasureImageIntensity(Module):
                         percentiles=percentiles,
                         return_visualization_data=True,
                     )
-                    
+
                     self._add_library_measurements_to_core(lib_measurements, workspace)
                     statistics += lib_display.statistics
             else:
@@ -226,7 +241,7 @@ class MeasureImageIntensity(Module):
                     pixels = input_pixels[image.mask]
                 else:
                     pixels = input_pixels
-                
+
                 lib_measurements, lib_display = measure_image_intensity(
                     pixels=pixels,
                     image_name=im,
@@ -234,7 +249,7 @@ class MeasureImageIntensity(Module):
                     percentiles=percentiles,
                     return_visualization_data=True,
                 )
-                
+
                 self._add_library_measurements_to_core(lib_measurements, workspace)
                 statistics += lib_display.statistics
 
@@ -255,7 +270,7 @@ class MeasureImageIntensity(Module):
     def _add_library_measurements_to_core(self, lib_measurements, workspace):
         for feature_name, value in lib_measurements.image.items():
             workspace.measurements.add_image_measurement(feature_name, value)
-            
+
     def get_measurement_columns(self, pipeline):
         """Return column definitions for measurements made by this module"""
         columns = []
@@ -276,17 +291,34 @@ class MeasureImageIntensity(Module):
             percentiles = self.get_percentiles(self.percentiles.value, stop=False)
             for percentile in percentiles:
                 # partial application of template
-                col_defs.append((TemplateMeasurementFormat.PERCENTILE % (percentile, '%s'), COLTYPE_FLOAT))
+                col_defs.append(
+                    (
+                        TemplateMeasurementFormat.PERCENTILE % (percentile, "%s"),
+                        COLTYPE_FLOAT,
+                    )
+                )
 
         for im in self.images_list.value:
             for feature, coltype in col_defs:
                 if self.wants_objects:
                     for object_set in self.objects_list.value:
                         measurement_name = im + "_" + object_set
-                        columns.append(("Image", feature % measurement_name, coltype,))
+                        columns.append(
+                            (
+                                "Image",
+                                feature % measurement_name,
+                                coltype,
+                            )
+                        )
                 else:
                     measurement_name = im
-                    columns.append(("Image", feature % measurement_name, coltype,))
+                    columns.append(
+                        (
+                            "Image",
+                            feature % measurement_name,
+                            coltype,
+                        )
+                    )
         return columns
 
     def get_categories(self, pipeline, object_name):
@@ -373,5 +405,7 @@ class MeasureImageIntensity(Module):
             elif percentile.isdigit() and 0 <= int(percentile) <= 100:
                 percentiles.append(int(percentile))
             elif stop:
-                raise ValueError(f"Percentile '{percentile}' is not a valid integer between 0 and 100")
+                raise ValueError(
+                    f"Percentile '{percentile}' is not a valid integer between 0 and 100"
+                )
         return sorted(set(percentiles))

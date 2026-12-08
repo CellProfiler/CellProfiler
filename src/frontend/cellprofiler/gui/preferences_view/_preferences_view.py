@@ -32,9 +32,7 @@ from ..utilities.preferences_view import secs_to_timestr
 
 
 class PreferencesView:
-    """View / controller for the preferences that get displayed in the main window
-
-    """
+    """View / controller for the preferences that get displayed in the main window"""
 
     def __init__(self, parent_sizer, panel, progress_panel, status_panel):
         self.__busy_cursor = None
@@ -363,7 +361,9 @@ class PreferencesView:
     def on_analyze_images(self):
         # begin tracking progress
         self.__progress_watcher = ProgressWatcher(
-            self.__progress_panel, self.update_progress, multiprocessing=use_analysis,
+            self.__progress_panel,
+            self.update_progress,
+            multiprocessing=use_analysis,
         )
         self.show_progress_panel()
 
@@ -473,7 +473,11 @@ class PreferencesView:
             self.set_error_text(error_text)
 
     def __on_help(self, event, help_text):
-        dlg = HTMLDialog(self.__panel, "Help", rst_to_html_fragment(help_text),)
+        dlg = HTMLDialog(
+            self.__panel,
+            "Help",
+            rst_to_html_fragment(help_text),
+        )
         dlg.Show()
 
     def __on_pixel_size_changed(self, event):

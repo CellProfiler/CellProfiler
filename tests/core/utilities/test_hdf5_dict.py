@@ -1,5 +1,4 @@
-"""test_hdf5_dict - test the hdf5_dict module
-"""
+"""test_hdf5_dict - test the hdf5_dict module"""
 
 import os
 import random
@@ -476,7 +475,6 @@ class TestHDF5FileList(unittest.TestCase):
         assert len(returned_list) == 1
         assert returned_list[0] == "file:///foo.jpg"
 
-
     def test_03_07_add_a_file_to_the_schema(self):
         filelist = self.filelist
         g = filelist.get_filelist_group()
@@ -488,7 +486,6 @@ class TestHDF5FileList(unittest.TestCase):
         returned_list = filelist.get_filelist()
         assert len(returned_list) == 1
         assert returned_list[0] == "file:foo.jpg"
-
 
     def test_03_08_what_if_the_user_has_a_directory_named_index(self):
         filelist = self.filelist
@@ -504,7 +501,6 @@ class TestHDF5FileList(unittest.TestCase):
         self.assertEqual(result[0], "file:///foo/bar.jpg")
         self.assertEqual(result[1], "file:///foo/data/xyz.jpg")
         self.assertEqual(result[2], "file:///foo/index/baz.jpg")
-
 
     def test_04_00_remove_none(self):
         filelist = self.filelist
@@ -595,11 +591,11 @@ class TestHDF5FileList(unittest.TestCase):
         full_list = self.filelist.get_filelist()
         assert len(full_list) == 2
         self.assertEqual(1, len(root.keys()))
-        assert 'file:' in root
-        level = root['file:']
+        assert "file:" in root
+        level = root["file:"]
         self.assertEqual(1, len(level.keys()))
-        assert 'foo' in level
-        level2 = level['foo']
+        assert "foo" in level
+        level2 = level["foo"]
         self.assertEqual(3, len(level2.keys()))
         assert H5DICT.FILES in level2
         assert H5DICT.METADATA in level2
@@ -626,11 +622,11 @@ class TestHDF5FileList(unittest.TestCase):
         full_list = self.filelist.get_filelist()
         assert len(full_list) == 5
         self.assertEqual(1, len(root.keys()))
-        assert 'file:' in root
-        level = root['file:']
+        assert "file:" in root
+        level = root["file:"]
         self.assertEqual(2, len(level.keys()))
-        assert 'foo' in level
-        assert 'bar' in level
+        assert "foo" in level
+        assert "bar" in level
 
         level2_bar = level["bar"]
         self.assertEqual(3, len(level2_bar.keys()))
@@ -643,7 +639,13 @@ class TestHDF5FileList(unittest.TestCase):
 
         level2_foo = level["foo"]
         self.assertEqual(5, len(level2_foo.keys()))
-        expected_keys = {H5DICT.FILES, H5DICT.METADATA, H5DICT.SERIESNAMES, "bar", "baz"}
+        expected_keys = {
+            H5DICT.FILES,
+            H5DICT.METADATA,
+            H5DICT.SERIESNAMES,
+            "bar",
+            "baz",
+        }
         assert set(level2_foo.keys()) == expected_keys
         data = level2_foo[H5DICT.FILES][:]
         self.assertEqual(2, len(data))
@@ -688,7 +690,9 @@ class TestHDF5FileList(unittest.TestCase):
         filelist = self.filelist
         filelist.add_files_to_filelist(urls)
         for url in urls:
-            numpy.testing.assert_array_equal([-1, -1, -1, -1, -1], filelist.get_metadata(url)[0])
+            numpy.testing.assert_array_equal(
+                [-1, -1, -1, -1, -1], filelist.get_metadata(url)[0]
+            )
 
     def test_10_02_get_metadata(self):
         urls = ["file://foo.jpg", "file://foo/bar.jpg", "file://foo/bar/baz.jpg"]
@@ -701,7 +705,7 @@ class TestHDF5FileList(unittest.TestCase):
 
         def fn_name(url):
             random.seed(url)
-            return [''.join(random.choice(string.ascii_letters) for i in range(10))]
+            return ["".join(random.choice(string.ascii_letters) for i in range(10))]
 
         filelist = self.filelist
         filelist.add_files_to_filelist(urls)
@@ -726,7 +730,7 @@ class TestHDF5FileList(unittest.TestCase):
 
         def fn_name(url):
             random.seed(url)
-            return [''.join(random.choice(string.ascii_letters) for i in range(10))]
+            return ["".join(random.choice(string.ascii_letters) for i in range(10))]
 
         filelist = self.filelist
         filelist.add_files_to_filelist(urls)
@@ -754,7 +758,7 @@ class TestHDF5FileList(unittest.TestCase):
 
         def fn_name(url):
             random.seed(url)
-            return [''.join(random.choice(string.ascii_letters) for i in range(10))]
+            return ["".join(random.choice(string.ascii_letters) for i in range(10))]
 
         filelist = self.filelist
         filelist.add_files_to_filelist(urls)

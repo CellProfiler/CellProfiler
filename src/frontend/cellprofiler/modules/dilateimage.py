@@ -20,6 +20,7 @@ from cellprofiler_core.setting import StructuringElement
 from ._help import HELP_FOR_STREL
 from cellprofiler_library.modules._dilateimage import dilate_image
 
+
 class DilateImage(ImageProcessing):
     category = "Advanced"
 

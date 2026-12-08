@@ -9,7 +9,11 @@ from cellprofiler_core.preferences import config_write_typed, config_read_typed
 
 from cellprofiler_core.reader import activate_readers
 
-from cellprofiler_core.constants.reader import ALL_READERS, BAD_READERS, AVAILABLE_READERS
+from cellprofiler_core.constants.reader import (
+    ALL_READERS,
+    BAD_READERS,
+    AVAILABLE_READERS,
+)
 from ..html.utils import rst_to_html_fragment
 from ..htmldialog import HTMLDialog
 
@@ -63,13 +67,19 @@ class ReadersDialog(wx.Dialog):
         self.control_sizer = wx.BoxSizer(wx.VERTICAL)
         self.control_panel.SetSizer(self.control_sizer)
         h_splitter.Add(v_splitter, proportion=1, flag=wx.EXPAND | wx.ALL, border=10)
-        h_splitter.Add(self.control_panel, proportion=3, flag=wx.EXPAND | wx.ALL, border=10)
+        h_splitter.Add(
+            self.control_panel, proportion=3, flag=wx.EXPAND | wx.ALL, border=10
+        )
 
-        control_frame_header = wx.StaticText(self.control_panel, label="Reader Properties")
+        control_frame_header = wx.StaticText(
+            self.control_panel, label="Reader Properties"
+        )
         control_frame_header.SetFont(self.header_font)
         self.control_sizer.Add(control_frame_header, flag=wx.ALL)
 
-        default_text = wx.StaticText(self.control_panel, label="Select a reader to configure")
+        default_text = wx.StaticText(
+            self.control_panel, label="Select a reader to configure"
+        )
         self.control_sizer.AddSpacer(20)
         self.control_sizer.Add(default_text, 0, wx.EXPAND)
 
@@ -124,7 +134,9 @@ class ReadersDialog(wx.Dialog):
         text_chunk = AutoWrapStaticText(self.control_panel, label=reader_description)
         self.control_sizer.Add(text_chunk, 0, wx.EXPAND)
         self.control_sizer.AddSpacer(5)
-        enabled_checkbox = wx.CheckBox(self.control_panel, label="Enabled:", style=wx.ALIGN_RIGHT)
+        enabled_checkbox = wx.CheckBox(
+            self.control_panel, label="Enabled:", style=wx.ALIGN_RIGHT
+        )
         enabled_checkbox.SetFont(self.header_font)
         enabled_key = f"Reader.{reader_name}.enabled"
         is_enabled = self.fetch_preference(enabled_key, bool)
@@ -162,15 +174,19 @@ class ReadersDialog(wx.Dialog):
 
         self.control_sizer.AddSpacer(5)
         ext_desc = f"<b>Supported extensions:</b> {', '.join(reader_class.supported_filetypes)}"
-        ext_desc = (textwrap.fill(ext_desc, self.control_sizer.GetSize().GetWidth() // 6))
-        ext_st = wx.StaticText(self.control_panel, label='')
+        ext_desc = textwrap.fill(ext_desc, self.control_sizer.GetSize().GetWidth() // 6)
+        ext_st = wx.StaticText(self.control_panel, label="")
         ext_st.SetLabelMarkup(ext_desc)
         self.control_sizer.Add(ext_st, 0, wx.EXPAND | wx.TE_RICH)
 
         self.control_sizer.AddSpacer(5)
-        scheme_desc = f"<b>Supported schemes:</b> {', '.join(reader_class.supported_schemes)}"
-        scheme_desc = (textwrap.fill(scheme_desc, self.control_sizer.GetSize().GetWidth() // 6))
-        scheme_st = wx.StaticText(self.control_panel, label='')
+        scheme_desc = (
+            f"<b>Supported schemes:</b> {', '.join(reader_class.supported_schemes)}"
+        )
+        scheme_desc = textwrap.fill(
+            scheme_desc, self.control_sizer.GetSize().GetWidth() // 6
+        )
+        scheme_st = wx.StaticText(self.control_panel, label="")
         scheme_st.SetLabelMarkup(scheme_desc)
         self.control_sizer.Add(scheme_st, 0, wx.EXPAND | wx.TE_RICH)
 
@@ -202,8 +218,9 @@ class ReadersDialog(wx.Dialog):
 
                     self.Bind(wx.EVT_CHECKBOX, callback, widget, id=ident)
                 elif setting_type == int:
-                    widget = wx.SpinCtrl(self.control_panel, min=-65536, max=65536,
-                                         id=ident)
+                    widget = wx.SpinCtrl(
+                        self.control_panel, min=-65536, max=65536, id=ident
+                    )
                     widget.SetValue(int(current_value))
 
                     def callback(event, obj=widget, config_key=widget_key):
@@ -211,8 +228,9 @@ class ReadersDialog(wx.Dialog):
 
                     self.Bind(wx.EVT_SPINCTRL, callback, widget, id=ident)
                 elif setting_type == float:
-                    widget = wx.SpinCtrlDouble(self.control_panel, id=ident,
-                                               min=-65536, max=65536)
+                    widget = wx.SpinCtrlDouble(
+                        self.control_panel, id=ident, min=-65536, max=65536
+                    )
                     widget.SetValue(float(current_value))
 
                     def callback(event, obj=widget, config_key=widget_key):
@@ -220,7 +238,9 @@ class ReadersDialog(wx.Dialog):
 
                     self.Bind(wx.EVT_SPINCTRLDOUBLE, callback, widget, id=ident)
                 else:
-                    widget = wx.TextCtrl(self.control_panel, value=current_value, id=ident)
+                    widget = wx.TextCtrl(
+                        self.control_panel, value=current_value, id=ident
+                    )
 
                     def callback(event, obj=widget, config_key=widget_key):
                         self.changed_settings[config_key] = obj.GetValue()
@@ -229,11 +249,15 @@ class ReadersDialog(wx.Dialog):
                 widget.Refresh()
                 setting_sizer.Add(widget, proportion=1)
 
-                help_button = wx.Button(self.control_panel, -1, "?", (0, 0), (30, -1), style=wx.BU_EXACTFIT)
+                help_button = wx.Button(
+                    self.control_panel, -1, "?", (0, 0), (30, -1), style=wx.BU_EXACTFIT
+                )
 
                 def on_help(event, help_text=desc):
                     dlg = HTMLDialog(
-                        self, "Preferences help", rst_to_html_fragment(help_text),
+                        self,
+                        "Preferences help",
+                        rst_to_html_fragment(help_text),
                     )
                     dlg.Show()
 
@@ -251,7 +275,9 @@ class ReadersDialog(wx.Dialog):
         nm.SetFont(self.header_font)
         self.control_sizer.Add(nm, 0, wx.ALIGN_CENTER_HORIZONTAL)
         self.control_sizer.AddSpacer(10)
-        text_chunk = AutoWrapStaticText(self.control_panel, label="Reader failed to load")
+        text_chunk = AutoWrapStaticText(
+            self.control_panel, label="Reader failed to load"
+        )
         text_chunk.SetForegroundColour((255, 0, 0))
         text_chunk.SetFont(self.header_font)
         self.control_sizer.Add(text_chunk, 0, wx.EXPAND)
@@ -279,7 +305,9 @@ class ReadersDialog(wx.Dialog):
 
     def reset_control_frame(self):
         self.control_sizer.Clear(True)
-        control_frame_header = wx.StaticText(self.control_panel, label="Reader Properties")
+        control_frame_header = wx.StaticText(
+            self.control_panel, label="Reader Properties"
+        )
         control_frame_header.SetFont(self.header_font)
         self.control_sizer.Add(control_frame_header, flag=wx.ALL)
 
@@ -292,7 +320,7 @@ class ReadersDialog(wx.Dialog):
         event.Skip()
         changed_active_readers = False
         for key, value in self.changed_settings.items():
-            if key.endswith('.enabled'):
+            if key.endswith(".enabled"):
                 changed_active_readers = True
             config_write_typed(key, value)
         if changed_active_readers:
@@ -300,5 +328,6 @@ class ReadersDialog(wx.Dialog):
         self.Close()
         if not AVAILABLE_READERS:
             wx.MessageBox(
-                'No image readers are enabled!\nCellProfiler will be unable to load data!', caption="Reader config"
+                "No image readers are enabled!\nCellProfiler will be unable to load data!",
+                caption="Reader config",
             )

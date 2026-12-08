@@ -12,6 +12,7 @@ from centriole.filter import permutations
 
 from centriole._np_compat import np_product, np_Inf, np_NaN
 
+
 class TestFillLabeledHoles(unittest.TestCase):
     def test_01_00_zeros(self):
         """A label matrix of all zeros has no hole"""
@@ -230,7 +231,7 @@ class TestAdjacent(unittest.TestCase):
 
     def test_02_01_127_objects(self):
         """Test that adjacency works for int8 and 127 labels
-        
+
         Regression test of img-1099. Adjacent sets the background to the
         maximum value of the labels matrix + 1. For 127 and int8, it wraps
         around and uses -127.
@@ -436,7 +437,7 @@ class TestBinaryShrink(unittest.TestCase):
 
     def test_06_random_filled(self):
         """Shrink random blobs
-        
+
         If you label a random binary image, then fill the holes,
         then shrink the result, each blob should shrink to a point
         """
@@ -454,7 +455,7 @@ class TestBinaryShrink(unittest.TestCase):
 
     def test_07_all_patterns_of_3x3(self):
         """Run all patterns of 3x3 with a 1 in the middle
-        
+
         All of these patterns should shrink to a single pixel since
         all are 8-connected and there are no holes
         """
@@ -597,7 +598,7 @@ class TestConvexHull(unittest.TestCase):
 
     def test_01_031_odd_line(self):
         """Make sure convex_hull can handle the degenerate case of a line with odd length
-        
+
         This is a regression test: the line has a point in the center if
         it's odd and the sign of the difference of that point is zero
         which causes it to be included in the hull.
@@ -860,6 +861,7 @@ class TestConvexHull(unittest.TestCase):
                 break
             old_hull_i = old_hulls[old_hull_starts[i] : old_hull_ends[i], :]
             new_hull_i = new_hulls[new_hull_starts[i] : new_hull_ends[i], :]
+
             # The python code can sometimes leave sets of co-linear points,
             # which we need to prune to compare to the new output, which never
             # should do so.  To test that, we prune colinear points from the
@@ -998,7 +1000,7 @@ class TestMinimumEnclosingCircle(unittest.TestCase):
 
     def test_01_01_02_zeros(self):
         """Make sure minimum_enclosing_circle can work if one of two labels has no points
-        
+
         This is a regression test of a bug
         """
         labels = np.zeros((10, 10), int)
@@ -1110,9 +1112,7 @@ class TestMinimumEnclosingCircle(unittest.TestCase):
                     #
                     for k in range(ct):
                         morph.draw_line(labels, p[k, :], p[(k + 1) % ct, :], idx)
-            center, radius = morph.minimum_enclosing_circle(
-                labels, np.arange(s ** 2) + 1
-            )
+            center, radius = morph.minimum_enclosing_circle(labels, np.arange(s**2) + 1)
             epsilon = 0.000001
             center_per_pt = center[index]
             radius_per_pt = radius[index]
@@ -1125,7 +1125,7 @@ class TestMinimumEnclosingCircle(unittest.TestCase):
             self.assertTrue(np.all(distance_from_center - epsilon < radius_per_pt))
             pt_on_edge = np.abs(distance_from_center - radius_per_pt) < epsilon
             count_pt_on_edge = scind.sum(
-                pt_on_edge, index, np.arange(s ** 2, dtype=np.int32)
+                pt_on_edge, index, np.arange(s**2, dtype=np.int32)
             )
             count_pt_on_edge = np.array(count_pt_on_edge)
             #
@@ -1141,12 +1141,12 @@ class TestMinimumEnclosingCircle(unittest.TestCase):
 class TestEllipseFromSecondMoments(unittest.TestCase):
     def assertWithinFraction(self, actual, expected, fraction=0.001, message=None):
         """Assert that a "correlation" of the actual value to the expected is within the fraction
-        
+
         actual - the value as calculated
         expected - the expected value of the variable
         fraction - the fractional difference of the two
         message - message to print on failure
-        
+
         We divide the absolute difference by 1/2 of the sum of the variables
         to get our measurement.
         """
@@ -2178,7 +2178,7 @@ class TestCalculateExtents(unittest.TestCase):
 
     def test_01_03_two_objects(self):
         """Make sure that calculate_extents works with more than one object
-        
+
         Regression test of a bug: was computing area like this:
         scind.sum(labels, labels, indexes)
         which works for the object that's labeled "1", but is 2x for 2, 3x
@@ -2316,7 +2316,7 @@ class TestCalculateConvexArea(unittest.TestCase):
 
     def test_01_02_cross(self):
         """The convex area of a cross should be the area of the enclosing diamond
-        
+
         The area of a diamond is 1/2 of the area of the enclosing bounding box
         """
         labels = np.zeros((10, 10), int)
@@ -2428,7 +2428,7 @@ class TestWhiteTophat(unittest.TestCase):
 
     def test_01_03_edge(self):
         """Test white_tophat on an image whose edge is zeros.
-        
+
         The image should erode off the sides to a depth of 1
         and then should dilate, leaving the four corners as one
         """
@@ -3078,7 +3078,7 @@ class TestRegionalMaximum(unittest.TestCase):
         # Create a gradient of distance from the point 5,5 in an 11x11 array
         #
         i, j = np.mgrid[-5:6, -5:6].astype(float) / 5
-        image = 1 - i ** 2 - j ** 2
+        image = 1 - i**2 - j**2
         result = morph.regional_maximum(image)
         self.assertTrue(result[5, 5])
         self.assertTrue(np.all(result[image != np.max(image)] == False))
@@ -3086,7 +3086,7 @@ class TestRegionalMaximum(unittest.TestCase):
     def test_01_02_two_maxima(self):
         """Test an image with two maxima"""
         i, j = np.mgrid[-5:6, -5:6].astype(float) / 5
-        half_image = 1 - i ** 2 - j ** 2
+        half_image = 1 - i**2 - j**2
         image = np.zeros((11, 22))
         image[:, :11] = half_image
         image[:, 11:] = half_image
@@ -3098,7 +3098,7 @@ class TestRegionalMaximum(unittest.TestCase):
     def test_02_01_mask(self):
         """Test that a mask eliminates one of the maxima"""
         i, j = np.mgrid[-5:6, -5:6].astype(float) / 5
-        half_image = 1 - i ** 2 - j ** 2
+        half_image = 1 - i**2 - j**2
         image = np.zeros((11, 22))
         image[:, :11] = half_image
         image[:, 11:] = half_image
@@ -4192,7 +4192,7 @@ class TestColor(unittest.TestCase):
 
     def test_02_01_color_127(self):
         """Color 127 labels stored in a int8 array
-        
+
         Regression test of img-1099
         """
         # Create 127 labels
@@ -4708,9 +4708,9 @@ class TestLabelSkeleton(unittest.TestCase):
 
     def test_02_02_four_edges_meet(self):
         """Check the odd case of four edges meeting at a square
-        
+
         The shape is something like this:
-        
+
         .    .
          .  .
           ..
@@ -18274,7 +18274,7 @@ class TestIsLocalMaximum(unittest.TestCase):
 
     def test_03_01_disk_1(self):
         """regression test of img-1194, footprint = [1]
-        
+
         Test is_local_maximum when every point is a local maximum
         """
         np.random.seed(31)
@@ -18441,7 +18441,7 @@ class TestIsObtuse(unittest.TestCase):
         vp2 = np.sqrt(np.sum((v - p2) * (v - p2), 1))
         p1p2 = np.sqrt(np.sum((p1 - p2) * (p1 - p2), 1))
         # Law of cosines
-        theta = np.arccos((vp1 ** 2 + vp2 ** 2 - p1p2 ** 2) / (2 * vp1 * vp2))
+        theta = np.arccos((vp1**2 + vp2**2 - p1p2**2) / (2 * vp1 * vp2))
         result = morph.is_obtuse(p1, v, p2)
         is_obtuse = theta > np.pi / 2
         np.testing.assert_array_equal(result, is_obtuse)

@@ -265,7 +265,7 @@ but the results will be zero or not-a-number (NaN).
             primary_labels=primary_labels,
             secondary_labels=secondary_labels,
             shrink_primary=self.shrink_primary.value,
-            return_cp_output=True
+            return_cp_output=True,
         )
 
         #
@@ -389,7 +389,11 @@ but the results will be zero or not-a-number (NaN).
         cmap = figure.return_cmap(numpy.max(primary_labels))
 
         figure.subplot_imshow_labels(
-            0, 0, primary_labels, self.primary_objects_name.value, colormap=cmap,
+            0,
+            0,
+            primary_labels,
+            self.primary_objects_name.value,
+            colormap=cmap,
         )
         figure.subplot_imshow_labels(
             1,
@@ -424,8 +428,16 @@ but the results will be zero or not-a-number (NaN).
             self.secondary_objects_name.value,
         ):
             columns += [
-                (parent, FF_CHILDREN_COUNT % subregion_name, COLTYPE_INTEGER,),
-                (subregion_name, FF_PARENT % parent, COLTYPE_INTEGER,),
+                (
+                    parent,
+                    FF_CHILDREN_COUNT % subregion_name,
+                    COLTYPE_INTEGER,
+                ),
+                (
+                    subregion_name,
+                    FF_PARENT % parent,
+                    COLTYPE_INTEGER,
+                ),
             ]
         return columns
 

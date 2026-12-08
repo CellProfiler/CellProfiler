@@ -11,7 +11,7 @@ entirely within the boundary of labeled objects are filled with the surrounding 
 **FillObjects** can also be optionally run on a "per-plane" basis working with volumetric data.
 Holes will be filled for each XY plane, rather than on the whole volume.
 
-Alternatively, objects can be filled on the basis of a convex hull.  
+Alternatively, objects can be filled on the basis of a convex hull.
 This is the smallest convex polygon that surrounds all pixels in the object.
 
 |
@@ -35,6 +35,7 @@ from cellprofiler_library.modules import fillobjects
 
 MODE_HOLES = "Holes"
 MODE_CHULL = "Convex hull"
+
 
 class FillObjects(ObjectProcessing):
     category = "Advanced"
@@ -62,9 +63,7 @@ volumetric image, rather than on the image as a whole.
 This may be helpful for removing seed artifacts that 
 are the result of segmentation.
 **Note**: Planewise operations will be considerably slower.
-""".format(
-                **{"YES": "Yes"}
-            ),
+""".format(**{"YES": "Yes"}),
         )
 
         self.mode = Choice(
@@ -83,7 +82,7 @@ not entirely enclosed.
 
 Note: Convex hulls for each object are applied sequentially and may overlap. This means 
 that touching objects may not be perfectly convex if there was a region of overlap. 
-"""           
+""",
         )
 
     def settings(self):
@@ -100,10 +99,10 @@ that touching objects may not be perfectly convex if there was a region of overl
 
     def run(self, workspace):
         self.function = lambda labels, diameter, planewise, mode: fillobjects(
-            labels, 
+            labels,
             mode=self.mode.value,
-            diameter=self.size.value, 
-            planewise=self.planewise.value
+            diameter=self.size.value,
+            planewise=self.planewise.value,
         )
 
         super(FillObjects, self).run(workspace)

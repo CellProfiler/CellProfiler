@@ -16,8 +16,7 @@ from ...preferences import standardize_default_folder_names
 
 
 class Directory(Text):
-    """A setting that displays a filesystem path name
-    """
+    """A setting that displays a filesystem path name"""
 
     DIR_ALL = [
         ABSOLUTE_FOLDER_NAME,

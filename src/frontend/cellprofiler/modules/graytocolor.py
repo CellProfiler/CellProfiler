@@ -100,8 +100,13 @@ This module can use one of two color schemes to combine images:
    together. An arbitrary number of channels can be composited into a
    single color image.
 """.format(
-                **{"SCHEME_RGB": Scheme.RGB.value, "SCHEME_CMYK": Scheme.CMYK.value, "SCHEME_STACK": Scheme.STACK.value, "SCHEME_COMPOSITE": Scheme.COMPOSITE.value}
-            )
+                **{
+                    "SCHEME_RGB": Scheme.RGB.value,
+                    "SCHEME_CMYK": Scheme.CMYK.value,
+                    "SCHEME_STACK": Scheme.STACK.value,
+                    "SCHEME_COMPOSITE": Scheme.COMPOSITE.value,
+                }
+            ),
         )
 
         self.wants_rescale = Binary(
@@ -132,9 +137,7 @@ in clipping.""",
 *(Used only if "{SCHEME_RGB}" is selected as the color scheme)*
 
 Select the input image to be displayed in red.
-""".format(
-                **{"SCHEME_RGB": Scheme.RGB.value}
-            )
+""".format(**{"SCHEME_RGB": Scheme.RGB.value}),
         )
 
         self.green_image_name = ImageSubscriber(
@@ -145,9 +148,7 @@ Select the input image to be displayed in red.
 *(Used only if "{SCHEME_RGB}" is selected as the color scheme)*
 
 Select the input image to be displayed in green.
-""".format(
-                **{"SCHEME_RGB": Scheme.RGB.value}
-            )
+""".format(**{"SCHEME_RGB": Scheme.RGB.value}),
         )
 
         self.blue_image_name = ImageSubscriber(
@@ -158,9 +159,7 @@ Select the input image to be displayed in green.
 *(Used only if "{SCHEME_RGB}" is selected as the color scheme)*
 
 Select the input image to be displayed in blue.
-""".format(
-                **{"SCHEME_RGB": Scheme.RGB.value}
-            )
+""".format(**{"SCHEME_RGB": Scheme.RGB.value}),
         )
 
         self.rgb_image_name = ImageName(
@@ -180,9 +179,7 @@ Enter the relative weight for the red image. If all relative weights are
 equal, all three colors contribute equally in the final image. To weight
 colors relative to each other, increase or decrease the relative
 weights.
-""".format(
-                **{"SCHEME_RGB": Scheme.RGB.value}
-            )
+""".format(**{"SCHEME_RGB": Scheme.RGB.value}),
         )
 
         self.green_adjustment_factor = Float(
@@ -196,9 +193,7 @@ Enter the relative weight for the green image. If all relative weights
 are equal, all three colors contribute equally in the final image. To
 weight colors relative to each other, increase or decrease the relative
 weights.
-""".format(
-                **{"SCHEME_RGB": Scheme.RGB.value}
-            )
+""".format(**{"SCHEME_RGB": Scheme.RGB.value}),
         )
 
         self.blue_adjustment_factor = Float(
@@ -212,9 +207,7 @@ Enter the relative weight for the blue image. If all relative weights
 are equal, all three colors contribute equally in the final image. To
 weight colors relative to each other, increase or decrease the relative
 weights.
-""".format(
-                **{"SCHEME_RGB": Scheme.RGB.value}
-            )
+""".format(**{"SCHEME_RGB": Scheme.RGB.value}),
         )
         # # # # # # # # # # # # # #
         #
@@ -229,9 +222,7 @@ weights.
 *(Used only if "{SCHEME_CMYK}" is selected as the color scheme)*
 
 Select the input image to be displayed in cyan.
-""".format(
-                **{"SCHEME_CMYK": Scheme.CMYK.value}
-            )
+""".format(**{"SCHEME_CMYK": Scheme.CMYK.value}),
         )
 
         self.magenta_image_name = ImageSubscriber(
@@ -242,9 +233,7 @@ Select the input image to be displayed in cyan.
 *(Used only if "{SCHEME_CMYK}" is selected as the color scheme)*
 
 Select the input image to be displayed in magenta.
-""".format(
-                **{"SCHEME_CMYK": Scheme.CMYK.value}
-            )
+""".format(**{"SCHEME_CMYK": Scheme.CMYK.value}),
         )
 
         self.yellow_image_name = ImageSubscriber(
@@ -255,9 +244,7 @@ Select the input image to be displayed in magenta.
 *(Used only if "{SCHEME_CMYK}" is selected as the color scheme)*
 
 Select the input image to be displayed in yellow.
-""".format(
-                **{"SCHEME_CMYK": Scheme.CMYK.value}
-            )
+""".format(**{"SCHEME_CMYK": Scheme.CMYK.value}),
         )
 
         self.gray_image_name = ImageSubscriber(
@@ -268,9 +255,7 @@ Select the input image to be displayed in yellow.
 *(Used only if "{SCHEME_CMYK}" is selected as the color scheme)*
 
 Select the input image that will determine each pixel's brightness.
-""".format(
-                **{"SCHEME_CMYK": Scheme.CMYK.value}
-            )
+""".format(**{"SCHEME_CMYK": Scheme.CMYK.value}),
         )
 
         self.cyan_adjustment_factor = Float(
@@ -284,9 +269,7 @@ Enter the relative weight for the cyan image. If all relative weights
 are equal, all colors contribute equally in the final image. To weight
 colors relative to each other, increase or decrease the relative
 weights.
-""".format(
-                **{"SCHEME_CMYK": Scheme.CMYK.value}
-            )
+""".format(**{"SCHEME_CMYK": Scheme.CMYK.value}),
         )
 
         self.magenta_adjustment_factor = Float(
@@ -300,9 +283,7 @@ Enter the relative weight for the magenta image. If all relative weights
 are equal, all colors contribute equally in the final image. To weight
 colors relative to each other, increase or decrease the relative
 weights.
-""".format(
-                **{"SCHEME_CMYK": Scheme.CMYK.value}
-            )
+""".format(**{"SCHEME_CMYK": Scheme.CMYK.value}),
         )
 
         self.yellow_adjustment_factor = Float(
@@ -316,9 +297,7 @@ Enter the relative weight for the yellow image. If all relative weights
 are equal, all colors contribute equally in the final image. To weight
 colors relative to each other, increase or decrease the relative
 weights.
-""".format(
-                **{"SCHEME_CMYK": Scheme.CMYK.value}
-            )
+""".format(**{"SCHEME_CMYK": Scheme.CMYK.value}),
         )
 
         self.gray_adjustment_factor = Float(
@@ -332,9 +311,7 @@ Enter the relative weight for the brightness image. If all relative
 weights are equal, all colors contribute equally in the final image. To
 weight colors relative to each other, increase or decrease the relative
 weights.
-""".format(
-                **{"SCHEME_CMYK": Scheme.CMYK.value}
-            )
+""".format(**{"SCHEME_CMYK": Scheme.CMYK.value}),
         )
 
         # # # # # # # # # # # # # #
@@ -368,8 +345,11 @@ weights.
 
 Select the input image to add to the stacked image.
 """.format(
-                **{"SCHEME_STACK": Scheme.STACK.value, "SCHEME_COMPOSITE": Scheme.COMPOSITE.value}
-            )
+                    **{
+                        "SCHEME_STACK": Scheme.STACK.value,
+                        "SCHEME_COMPOSITE": Scheme.COMPOSITE.value,
+                    }
+                ),
             ),
         )
         group.append(
@@ -381,9 +361,7 @@ Select the input image to add to the stacked image.
 *(Used only if "{SCHEME_COMPOSITE}" is chosen)*
 
 The color to be assigned to the above image.
-""".format(
-                **{"SCHEME_COMPOSITE": Scheme.COMPOSITE.value}
-            )
+""".format(**{"SCHEME_COMPOSITE": Scheme.COMPOSITE.value}),
             ),
         )
         group.append(
@@ -397,9 +375,7 @@ The color to be assigned to the above image.
 
 The weighting of the above image relative to the others. The image’s
 pixel values are multiplied by this weight before assigning the color.
-""".format(
-                **{"SCHEME_COMPOSITE": Scheme.COMPOSITE.value}
-            )
+""".format(**{"SCHEME_COMPOSITE": Scheme.COMPOSITE.value}),
             ),
         )
 
@@ -532,14 +508,30 @@ pixel values are multiplied by this weight before assigning the color.
         rgb_pixel_data = None
         input_image_names = []
         channel_names = []
-        channelstack =  self.scheme_choice == Scheme.STACK
+        channelstack = self.scheme_choice == Scheme.STACK
         if self.scheme_choice.value not in (Scheme.STACK, Scheme.COMPOSITE):
-            input_image_names = [c.image_name.value for c in self.color_scheme_settings if c.image_name.value != LEAVE_THIS_BLACK]
+            input_image_names = [
+                c.image_name.value
+                for c in self.color_scheme_settings
+                if c.image_name.value != LEAVE_THIS_BLACK
+            ]
             if self.scheme_choice.value == Scheme.RGB:
                 image_arr: List[Image2DGrayscale] = [
-                    None if self.red_image_name.value == LEAVE_THIS_BLACK else imgset.get_image(self.red_image_name.value, must_be_grayscale=True).pixel_data,
-                    None if self.green_image_name.value == LEAVE_THIS_BLACK else imgset.get_image(self.green_image_name.value, must_be_grayscale=True).pixel_data,
-                    None if self.blue_image_name.value == LEAVE_THIS_BLACK else imgset.get_image(self.blue_image_name.value, must_be_grayscale=True).pixel_data,
+                    None
+                    if self.red_image_name.value == LEAVE_THIS_BLACK
+                    else imgset.get_image(
+                        self.red_image_name.value, must_be_grayscale=True
+                    ).pixel_data,
+                    None
+                    if self.green_image_name.value == LEAVE_THIS_BLACK
+                    else imgset.get_image(
+                        self.green_image_name.value, must_be_grayscale=True
+                    ).pixel_data,
+                    None
+                    if self.blue_image_name.value == LEAVE_THIS_BLACK
+                    else imgset.get_image(
+                        self.blue_image_name.value, must_be_grayscale=True
+                    ).pixel_data,
                 ]
                 adjustment_factor_array = [
                     self.red_adjustment_factor.value,
@@ -552,22 +544,50 @@ pixel values are multiplied by this weight before assigning the color.
                     (0.0, 0.0, 1.0),
                 ]
                 rgb_pixel_data = gray_to_color(
-                    pixel_data_arr = image_arr, 
-                    scheme = self.scheme_choice.value,
-                    adjustment_factor_array = adjustment_factor_array, 
-                    intensities = intensities, 
-                    wants_rescale = self.wants_rescale.value
-                    )
+                    pixel_data_arr=image_arr,
+                    scheme=self.scheme_choice.value,
+                    adjustment_factor_array=adjustment_factor_array,
+                    intensities=intensities,
+                    wants_rescale=self.wants_rescale.value,
+                )
                 # First non-blank image is considered to be the parent image
-                non_blank_image_names = [i for i in [self.red_image_name.value, self.green_image_name.value, self.blue_image_name.value] if i != LEAVE_THIS_BLACK]
-                assert len(non_blank_image_names) != 0, "At least one of the images must not be blank"
-                parent_image = imgset.get_image(non_blank_image_names[0], must_be_grayscale=True)
+                non_blank_image_names = [
+                    i
+                    for i in [
+                        self.red_image_name.value,
+                        self.green_image_name.value,
+                        self.blue_image_name.value,
+                    ]
+                    if i != LEAVE_THIS_BLACK
+                ]
+                assert len(non_blank_image_names) != 0, (
+                    "At least one of the images must not be blank"
+                )
+                parent_image = imgset.get_image(
+                    non_blank_image_names[0], must_be_grayscale=True
+                )
             elif self.scheme_choice.value == Scheme.CMYK:
                 image_arr: List[Image2DGrayscale] = [
-                    None if self.cyan_image_name.value == LEAVE_THIS_BLACK else imgset.get_image(self.cyan_image_name.value, must_be_grayscale=True).pixel_data,
-                    None if self.magenta_image_name.value == LEAVE_THIS_BLACK else imgset.get_image(self.magenta_image_name.value, must_be_grayscale=True).pixel_data,
-                    None if self.yellow_image_name.value == LEAVE_THIS_BLACK else imgset.get_image(self.yellow_image_name.value, must_be_grayscale=True).pixel_data,
-                    None if self.gray_image_name.value == LEAVE_THIS_BLACK else imgset.get_image(self.gray_image_name.value, must_be_grayscale=True).pixel_data,
+                    None
+                    if self.cyan_image_name.value == LEAVE_THIS_BLACK
+                    else imgset.get_image(
+                        self.cyan_image_name.value, must_be_grayscale=True
+                    ).pixel_data,
+                    None
+                    if self.magenta_image_name.value == LEAVE_THIS_BLACK
+                    else imgset.get_image(
+                        self.magenta_image_name.value, must_be_grayscale=True
+                    ).pixel_data,
+                    None
+                    if self.yellow_image_name.value == LEAVE_THIS_BLACK
+                    else imgset.get_image(
+                        self.yellow_image_name.value, must_be_grayscale=True
+                    ).pixel_data,
+                    None
+                    if self.gray_image_name.value == LEAVE_THIS_BLACK
+                    else imgset.get_image(
+                        self.gray_image_name.value, must_be_grayscale=True
+                    ).pixel_data,
                 ]
                 adjustment_factor_array = [
                     self.cyan_adjustment_factor.value,
@@ -579,21 +599,34 @@ pixel values are multiplied by this weight before assigning the color.
                     (0, 0.5, 0.5),
                     (0.5, 0, 0.5),
                     (0.5, 0.5, 0),
-                    (1.0/3.0, 1.0/3.0, 1.0/3.0),
+                    (1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0),
                 ]
 
                 rgb_pixel_data = gray_to_color(
-                    pixel_data_arr = image_arr, 
+                    pixel_data_arr=image_arr,
                     scheme=self.scheme_choice.value,
-                    adjustment_factor_array = adjustment_factor_array, 
-                    intensities = intensities, 
-                    wants_rescale = self.wants_rescale.value
-                    )
+                    adjustment_factor_array=adjustment_factor_array,
+                    intensities=intensities,
+                    wants_rescale=self.wants_rescale.value,
+                )
 
-                non_blank_image_names = [i for i in [self.cyan_image_name, self.magenta_image_name, self.yellow_image_name, self.gray_image_name] if i != LEAVE_THIS_BLACK]
-                assert len(non_blank_image_names) != 0, "At least one of the images must not be blank"
+                non_blank_image_names = [
+                    i
+                    for i in [
+                        self.cyan_image_name,
+                        self.magenta_image_name,
+                        self.yellow_image_name,
+                        self.gray_image_name,
+                    ]
+                    if i != LEAVE_THIS_BLACK
+                ]
+                assert len(non_blank_image_names) != 0, (
+                    "At least one of the images must not be blank"
+                )
                 # First non-blank image is considered to be the parent image
-                parent_image = imgset.get_image(non_blank_image_names[0], must_be_grayscale=True)
+                parent_image = imgset.get_image(
+                    non_blank_image_names[0], must_be_grayscale=True
+                )
             else:
                 raise ValueError(f"Unimplemented scheme: {self.scheme_choice}")
         else:
@@ -616,20 +649,21 @@ pixel values are multiplied by this weight before assigning the color.
                     color_array += [sc.color.to_rgb()]
                     weight_array += [sc.weight.value]
                 rgb_pixel_data = gray_to_color(
-                    pixel_data_arr = source_channels,
+                    pixel_data_arr=source_channels,
                     scheme=self.scheme_choice.value,
-                    color_array = color_array,
-                    weight_array = weight_array,
-                    wants_rescale =self.wants_rescale.value,
-                
-            )
+                    color_array=color_array,
+                    weight_array=weight_array,
+                    wants_rescale=self.wants_rescale.value,
+                )
             else:
                 raise ValueError(f"Unimplemented scheme: {self.scheme_choice}")
 
         ##############
         # Save image #
         ##############
-        rgb_image = Image(rgb_pixel_data, parent_image=parent_image, channelstack=channelstack)
+        rgb_image = Image(
+            rgb_pixel_data, parent_image=parent_image, channelstack=channelstack
+        )
         rgb_image.channel_names = channel_names
         imgset.add(self.rgb_image_name.value, rgb_image)
 
@@ -690,7 +724,9 @@ pixel values are multiplied by this weight before assigning the color.
             #
             # Was RGB-only. Convert values to CYMK-style
             #
-            setting_values = [Scheme.CMYK.value] + setting_values + ["None"] * 4 + [1] * 4
+            setting_values = (
+                [Scheme.CMYK.value] + setting_values + ["None"] * 4 + [1] * 4
+            )
             variable_revision_number = 2
         if variable_revision_number == 2:
             #

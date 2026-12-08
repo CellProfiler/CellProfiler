@@ -1,6 +1,5 @@
 # coding=utf-8
-"""regexp_editor - give a user feedback on their regular expression
-"""
+"""regexp_editor - give a user feedback on their regular expression"""
 
 import re
 
@@ -50,7 +49,7 @@ RE_FOLDER_GUESSES = [
     # BD Pathway
     r".*[\\/](?P<Plate>[^\\/]+)[\\/](?P<Well>[A-Za-z][0-9]{2})",
     # Molecular devices
-    r".*[\\/](?P<Date>\d{4}-\d{1,2}-\d{1,2})[\\/](?P<PlateID>.*)$"
+    r".*[\\/](?P<Date>\d{4}-\d{1,2}-\d{1,2})[\\/](?P<PlateID>.*)$",
     # Please add more guesses below
 ]
 

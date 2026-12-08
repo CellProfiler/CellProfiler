@@ -2,9 +2,7 @@ from ._event import Event
 
 
 class ModuleMoved(Event):
-    """A module moved up or down
-
-    """
+    """A module moved up or down"""
 
     def __init__(self, module_num, direction, is_image_set_modification):
         super(ModuleMoved, self).__init__(

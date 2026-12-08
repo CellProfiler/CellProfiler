@@ -33,9 +33,17 @@ from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.range import FloatRange
 from cellprofiler_core.setting.subscriber import ImageSubscriber
 from cellprofiler_core.setting.text import Float
-from cellprofiler_library.opts.rescaleintensity import RescaleMethod, MinimumIntensityMethod, MaximumIntensityMethod, M_ALL, LOW_ALL, HIGH_ALL
+from cellprofiler_library.opts.rescaleintensity import (
+    RescaleMethod,
+    MinimumIntensityMethod,
+    MaximumIntensityMethod,
+    M_ALL,
+    LOW_ALL,
+    HIGH_ALL,
+)
 from cellprofiler_library.modules._rescaleintensity import rescale_intensity
 from cellprofiler_library.functions.image_processing import divide
+
 
 class RescaleIntensity(ImageProcessing):
     module_name = "RescaleIntensity"
@@ -83,17 +91,17 @@ There are a number of options for rescaling the input image:
 -  *{M_SCALE_BY_IMAGE_MAXIMUM}:* Scale an image so that its
    maximum value is the same as the maximum value within the reference
    image.""".format(
-       **{
-           "M_STRETCH": RescaleMethod.STRETCH.value,
-           "M_MANUAL_INPUT_RANGE": RescaleMethod.MANUAL_INPUT_RANGE.value,
-           "M_MANUAL_IO_RANGE": RescaleMethod.MANUAL_IO_RANGE.value,
-           "M_DIVIDE_BY_IMAGE_MINIMUM": RescaleMethod.DIVIDE_BY_IMAGE_MINIMUM.value,
-           "M_DIVIDE_BY_IMAGE_MAXIMUM": RescaleMethod.DIVIDE_BY_IMAGE_MAXIMUM.value,
-           "M_DIVIDE_BY_VALUE": RescaleMethod.DIVIDE_BY_VALUE.value,
-           "M_DIVIDE_BY_MEASUREMENT": RescaleMethod.DIVIDE_BY_MEASUREMENT.value,
-           "M_SCALE_BY_IMAGE_MAXIMUM": RescaleMethod.SCALE_BY_IMAGE_MAXIMUM.value,
-       }
-   ),
+                **{
+                    "M_STRETCH": RescaleMethod.STRETCH.value,
+                    "M_MANUAL_INPUT_RANGE": RescaleMethod.MANUAL_INPUT_RANGE.value,
+                    "M_MANUAL_IO_RANGE": RescaleMethod.MANUAL_IO_RANGE.value,
+                    "M_DIVIDE_BY_IMAGE_MINIMUM": RescaleMethod.DIVIDE_BY_IMAGE_MINIMUM.value,
+                    "M_DIVIDE_BY_IMAGE_MAXIMUM": RescaleMethod.DIVIDE_BY_IMAGE_MAXIMUM.value,
+                    "M_DIVIDE_BY_VALUE": RescaleMethod.DIVIDE_BY_VALUE.value,
+                    "M_DIVIDE_BY_MEASUREMENT": RescaleMethod.DIVIDE_BY_MEASUREMENT.value,
+                    "M_SCALE_BY_IMAGE_MAXIMUM": RescaleMethod.SCALE_BY_IMAGE_MAXIMUM.value,
+                }
+            ),
         )
 
         self.wants_automatic_low = Choice(
@@ -115,13 +123,13 @@ This setting controls how the minimum intensity is determined.
    This sort of synchronized action may have a severe impact on your
    network file system.
 """.format(
-    **{
-        "M_MANUAL_IO_RANGE": RescaleMethod.MANUAL_IO_RANGE.value,
-        "CUSTOM_VALUE": MinimumIntensityMethod.CUSTOM_VALUE.value,
-        "LOW_EACH_IMAGE": MinimumIntensityMethod.EACH_IMAGE.value,
-        "LOW_ALL_IMAGES": MinimumIntensityMethod.ALL_IMAGES.value,
-    }
-),
+                **{
+                    "M_MANUAL_IO_RANGE": RescaleMethod.MANUAL_IO_RANGE.value,
+                    "CUSTOM_VALUE": MinimumIntensityMethod.CUSTOM_VALUE.value,
+                    "LOW_EACH_IMAGE": MinimumIntensityMethod.EACH_IMAGE.value,
+                    "LOW_ALL_IMAGES": MinimumIntensityMethod.ALL_IMAGES.value,
+                }
+            ),
         )
 
         self.wants_automatic_high = Choice(
@@ -143,13 +151,13 @@ This setting controls how the maximum intensity is determined.
    This sort of synchronized action may have a severe impact on your
    network file system.
 """.format(
-    **{
-        "M_MANUAL_IO_RANGE": RescaleMethod.MANUAL_IO_RANGE.value,
-        "CUSTOM_VALUE": MaximumIntensityMethod.CUSTOM_VALUE.value,
-        "HIGH_EACH_IMAGE": MaximumIntensityMethod.EACH_IMAGE.value,
-        "HIGH_ALL_IMAGES": MaximumIntensityMethod.ALL_IMAGES.value,
-    }
-),
+                **{
+                    "M_MANUAL_IO_RANGE": RescaleMethod.MANUAL_IO_RANGE.value,
+                    "CUSTOM_VALUE": MaximumIntensityMethod.CUSTOM_VALUE.value,
+                    "HIGH_EACH_IMAGE": MaximumIntensityMethod.EACH_IMAGE.value,
+                    "HIGH_ALL_IMAGES": MaximumIntensityMethod.ALL_IMAGES.value,
+                }
+            ),
         )
 
         self.source_low = Float(
@@ -241,10 +249,10 @@ output image will be rescaled to the maximum output image intensity.
 
 Select the image whose maximum you want the rescaled image to match.
 """.format(
-    **{
-        "M_SCALE_BY_IMAGE_MAXIMUM": RescaleMethod.SCALE_BY_IMAGE_MAXIMUM.value,
-    }
-),
+                **{
+                    "M_SCALE_BY_IMAGE_MAXIMUM": RescaleMethod.SCALE_BY_IMAGE_MAXIMUM.value,
+                }
+            ),
         )
 
         self.divisor_value = Float(
@@ -256,10 +264,10 @@ Select the image whose maximum you want the rescaled image to match.
 
 Enter the value to use as the divisor for the final image.
 """.format(
-    **{
-        "M_DIVIDE_BY_VALUE": RescaleMethod.DIVIDE_BY_VALUE.value,
-    }
-),
+                **{
+                    "M_DIVIDE_BY_VALUE": RescaleMethod.DIVIDE_BY_VALUE.value,
+                }
+            ),
         )
 
         self.divisor_measurement = Measurement(
@@ -270,10 +278,10 @@ Enter the value to use as the divisor for the final image.
 
 Select the measurement value to use as the divisor for the final image.
 """.format(
-    **{
-        "M_DIVIDE_BY_MEASUREMENT": RescaleMethod.DIVIDE_BY_MEASUREMENT.value,
-    }
-),
+                **{
+                    "M_DIVIDE_BY_MEASUREMENT": RescaleMethod.DIVIDE_BY_MEASUREMENT.value,
+                }
+            ),
         )
 
     def settings(self):
@@ -296,16 +304,28 @@ Select the measurement value to use as the divisor for the final image.
         __settings__ = super(RescaleIntensity, self).visible_settings()
 
         __settings__ += [self.rescale_method]
-        if self.rescale_method in (RescaleMethod.MANUAL_INPUT_RANGE.value, RescaleMethod.MANUAL_IO_RANGE.value):
+        if self.rescale_method in (
+            RescaleMethod.MANUAL_INPUT_RANGE.value,
+            RescaleMethod.MANUAL_IO_RANGE.value,
+        ):
             __settings__ += [self.wants_automatic_low]
-            if self.wants_automatic_low.value == MinimumIntensityMethod.CUSTOM_VALUE.value:
-                if self.wants_automatic_high != MaximumIntensityMethod.CUSTOM_VALUE.value:
+            if (
+                self.wants_automatic_low.value
+                == MinimumIntensityMethod.CUSTOM_VALUE.value
+            ):
+                if (
+                    self.wants_automatic_high
+                    != MaximumIntensityMethod.CUSTOM_VALUE.value
+                ):
                     __settings__ += [self.source_low, self.wants_automatic_high]
                 else:
                     __settings__ += [self.wants_automatic_high, self.source_scale]
             else:
                 __settings__ += [self.wants_automatic_high]
-                if self.wants_automatic_high == MaximumIntensityMethod.CUSTOM_VALUE.value:
+                if (
+                    self.wants_automatic_high
+                    == MaximumIntensityMethod.CUSTOM_VALUE.value
+                ):
                     __settings__ += [self.source_high]
         if self.rescale_method == RescaleMethod.MANUAL_IO_RANGE.value:
             __settings__ += [self.dest_scale]
@@ -356,9 +376,8 @@ Select the measurement value to use as the divisor for the final image.
             return True
 
         title = "#%d: RescaleIntensity for %s" % (self.module_num, self.x_name.value)
-        message = (
-            "RescaleIntensity will process %d images while "
-            "preparing for run" % (len(image_numbers))
+        message = "RescaleIntensity will process %d images while preparing for run" % (
+            len(image_numbers)
         )
         min_value = None
         max_value = None
@@ -390,9 +409,9 @@ Select the measurement value to use as the divisor for the final image.
 
     def is_aggregation_module(self):
         """We scan through all images in a group in some cases"""
-        return (self.wants_automatic_high == MaximumIntensityMethod.ALL_IMAGES.value) or (
-            self.wants_automatic_low == MinimumIntensityMethod.ALL_IMAGES.value
-        )
+        return (
+            self.wants_automatic_high == MaximumIntensityMethod.ALL_IMAGES.value
+        ) or (self.wants_automatic_low == MinimumIntensityMethod.ALL_IMAGES.value)
 
     def run(self, workspace):
         input_image = workspace.image_set.get_image(self.x_name.value)
@@ -414,7 +433,9 @@ Select the measurement value to use as the divisor for the final image.
             reference_image_pixel_data = None
             reference_image_mask = None
             if self.rescale_method == RescaleMethod.SCALE_BY_IMAGE_MAXIMUM.value:
-                reference_image = workspace.image_set.get_image(self.matching_image_name.value)
+                reference_image = workspace.image_set.get_image(
+                    self.matching_image_name.value
+                )
                 reference_image_pixel_data = reference_image.pixel_data
                 reference_image_mask = reference_image.mask
             output_image = rescale_intensity(
@@ -430,8 +451,12 @@ Select the measurement value to use as the divisor for the final image.
                 source_low,
                 source_scale_min,
                 source_scale_max,
-                shared_dict.get(MinimumIntensityMethod.ALL_IMAGES.value, None), # global_min
-                shared_dict.get(MaximumIntensityMethod.ALL_IMAGES.value, None), # global_max
+                shared_dict.get(
+                    MinimumIntensityMethod.ALL_IMAGES.value, None
+                ),  # global_min
+                shared_dict.get(
+                    MaximumIntensityMethod.ALL_IMAGES.value, None
+                ),  # global_max
                 self.dest_scale.min,
                 self.dest_scale.max,
                 reference_image_pixel_data,
@@ -494,7 +519,10 @@ Select the measurement value to use as the divisor for the final image.
             #
             setting_values = list(setting_values)
 
-            for i, automatic in ((3, MinimumIntensityMethod.EACH_IMAGE.value), (4, MaximumIntensityMethod.EACH_IMAGE.value)):
+            for i, automatic in (
+                (3, MinimumIntensityMethod.EACH_IMAGE.value),
+                (4, MaximumIntensityMethod.EACH_IMAGE.value),
+            ):
                 if setting_values[i] == "Yes":
                     setting_values[i] = automatic
                 else:

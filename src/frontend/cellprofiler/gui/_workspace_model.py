@@ -43,13 +43,20 @@ class Workspace(workspace.Workspace):
 
         window_name = window_name(module)
 
-        if self.measurements.has_feature(EXPERIMENT, M_GROUPING_TAGS,):
+        if self.measurements.has_feature(
+            EXPERIMENT,
+            M_GROUPING_TAGS,
+        ):
             group_number = self.measurements[
-                IMAGE, GROUP_NUMBER, image_set_number,
+                IMAGE,
+                GROUP_NUMBER,
+                image_set_number,
             ]
 
             group_index = self.measurements[
-                IMAGE, GROUP_INDEX, image_set_number,
+                IMAGE,
+                GROUP_INDEX,
+                image_set_number,
             ]
 
             title = "{} #{}, image cycle #{}, group #{}, group index #{}".format(

@@ -14,8 +14,8 @@ import scipy.ndimage
 ##################################
 
 # Reference
-# 
-# If you're using a technique or method that's used in this module 
+#
+# If you're using a technique or method that's used in this module
 # and has a publication attached to it, please include the paper link below.
 # Otherwise, remove the line below and remove the "References" section from __doc__.
 #
@@ -171,14 +171,17 @@ class ImageTemplate(ImageProcessing):
     #
     # Citation
     #
-    # If you're using a technique or method that's used in this module 
+    # If you're using a technique or method that's used in this module
     # and has a publication attached to it, please include the paper link below.
     # Edit accordingly and add the link for the paper as "https://doi.org/XXXX".
-    # If no citation is necessary, remove the "doi" dictionary below. 
+    # If no citation is necessary, remove the "doi" dictionary below.
     #
 
-    doi = {"Please cite the following when using ImageTemplate:": 'https://doi.org/10.1016/1047-3203(90)90014-M', 
-           "If you're also using specific technique X, cite:": 'https://doi.org/10.1016/1047-3203(90)90014-M'}
+    doi = {
+        "Please cite the following when using ImageTemplate:": "https://doi.org/10.1016/1047-3203(90)90014-M",
+        "If you're also using specific technique X, cite:": "https://doi.org/10.1016/1047-3203(90)90014-M",
+    }
+
     #
     # "create_settings" is where you declare the user interface elements
     # (the "settings") which the user will use to customize your module.
@@ -390,7 +393,7 @@ def gradient_image(pixels, gradient_choice, automatic_smoothing, scale):
         # http://scikit-image.org/docs/dev/user_guide/numpy_images.html#coordinate-conventions
         x = scipy.ndimage.correlate1d(gradient_magnitude, [-1, 0, 1], 1)
         y = scipy.ndimage.correlate1d(gradient_magnitude, [-1, 0, 1], 0)
-        norm = numpy.sqrt(x ** 2 + y ** 2)
+        norm = numpy.sqrt(x**2 + y**2)
         if gradient_choice == GRADIENT_DIRECTION_X:
             gradient_image = 0.5 + x / norm / 2
         else:

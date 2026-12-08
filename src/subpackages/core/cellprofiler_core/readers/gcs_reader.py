@@ -4,21 +4,28 @@ import logging
 
 import imageio.v2 as imageio
 from cellprofiler_core.readers.imageio_reader import ImageIOReader
-from cellprofiler_core.readers.imageio_reader import SUPPORTED_EXTENSIONS as IMAGEIO_SUPPORTED_EXTENSIONS
-from cellprofiler_core.readers.imageio_reader import SEMI_SUPPORTED_EXTENSIONS as IMAGEIO_SEMI_SUPPORTED_EXTENSIONS
+from cellprofiler_core.readers.imageio_reader import (
+    SUPPORTED_EXTENSIONS as IMAGEIO_SUPPORTED_EXTENSIONS,
+)
+from cellprofiler_core.readers.imageio_reader import (
+    SEMI_SUPPORTED_EXTENSIONS as IMAGEIO_SEMI_SUPPORTED_EXTENSIONS,
+)
 
 # TODO: python update - this is needed for python < 3.10 only,
 #   remove when ugprading (and also "importlib_metadata" dependency from pyproject.toml, and core/utilities/image.py)
 # google tries to access importlib.metadata.packages_distributions which doesn't exist
 # and pinning it isn't a good idea for security reasons, so force the use of a backport instead
 import importlib.metadata
+
 if not hasattr(importlib.metadata, "packages_distributions"):
     from importlib_metadata import packages_distributions
+
     importlib.metadata.packages_distributions = packages_distributions
 import warnings
+
 # this is likewise only needed to prevent warnings for eol python versions
 # when using google packages
-warnings.simplefilter(action='ignore', category=FutureWarning)
+warnings.simplefilter(action="ignore", category=FutureWarning)
 
 from google.cloud import storage
 from google.auth.exceptions import DefaultCredentialsError
@@ -26,16 +33,18 @@ from google.cloud.exceptions import NotFound
 
 LOGGER = logging.getLogger(__name__)
 
-SUPPORTED_EXTENSIONS = {'.tiff'}
-SEMI_SUPPORTED_EXTENSIONS = IMAGEIO_SUPPORTED_EXTENSIONS.union(IMAGEIO_SEMI_SUPPORTED_EXTENSIONS).difference(SUPPORTED_EXTENSIONS)
-SUPPORTED_SCHEMES = {'gs'}
+SUPPORTED_EXTENSIONS = {".tiff"}
+SEMI_SUPPORTED_EXTENSIONS = IMAGEIO_SUPPORTED_EXTENSIONS.union(
+    IMAGEIO_SEMI_SUPPORTED_EXTENSIONS
+).difference(SUPPORTED_EXTENSIONS)
+SUPPORTED_SCHEMES = {"gs"}
 
 
 class GcsReader(ImageIOReader):
     """
     Reads images from bucket(s) in Google Cloud Storage via user's Application
     Default Credential (ADC).
-    
+
     Once the file is downloaded from GCS, this reader leverages ImageIO Reader's
     image loading methods.
 
@@ -84,9 +93,9 @@ class GcsReader(ImageIOReader):
         image_resource = self.__download_blob(self.file.url)
         if self._reader is None or volume != self._volume:
             if volume:
-                self._reader = imageio.get_reader(image_resource, mode='v')
+                self._reader = imageio.get_reader(image_resource, mode="v")
             else:
-                self._reader = imageio.get_reader(image_resource, mode='i')
+                self._reader = imageio.get_reader(image_resource, mode="i")
             self._volume = volume
         return self._reader
 
@@ -103,7 +112,7 @@ class GcsReader(ImageIOReader):
         file_path = p.path[1:] if p.path.startswith("/") else p.path
         bucket_id = p.netloc
         return bucket_id, file_path
-  
+
     def __download_blob(self, url):
         if url:
             # Create client to access Google Cloud Storage.
@@ -118,8 +127,8 @@ class GcsReader(ImageIOReader):
                 blob_bytes = io.BytesIO(blob.download_as_bytes())
                 return blob_bytes
             except DefaultCredentialsError as e:
-               LOGGER.error(e.args[0])
-               return url
+                LOGGER.error(e.args[0])
+                return url
             except NotFound as e:
                 # 404 error
                 LOGGER.error(e)

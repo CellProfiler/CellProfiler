@@ -1,15 +1,19 @@
 from ..functions.object_processing import (
-    merge_objects, preserve_objects, discard_objects, segment_objects
+    merge_objects,
+    preserve_objects,
+    discard_objects,
+    segment_objects,
 )
 
-def combineobjects(method, labels_x, labels_y, dimensions):
-    assert (
-    dimensions in (2, 3)
-    ), f"Only dimensions of 2 or 3 are supported, got {dimensions}"
 
-    assert (
-        method.casefold() in ("merge", "preserve", "discard", "segment")
-    ), f"Method {method} not in 'merge', 'preserve', 'discard', or 'segment'"
+def combineobjects(method, labels_x, labels_y, dimensions):
+    assert dimensions in (2, 3), (
+        f"Only dimensions of 2 or 3 are supported, got {dimensions}"
+    )
+
+    assert method.casefold() in ("merge", "preserve", "discard", "segment"), (
+        f"Method {method} not in 'merge', 'preserve', 'discard', or 'segment'"
+    )
 
     if method.casefold() == "merge":
         return merge_objects(labels_x, labels_y, dimensions)

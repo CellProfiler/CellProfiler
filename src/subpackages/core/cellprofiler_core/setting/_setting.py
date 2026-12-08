@@ -5,10 +5,7 @@ from ._validation_error import ValidationError
 
 
 class Setting(abc.ABC):
-    """A module setting which holds a single string value
-
-    """
-
+    """A module setting which holds a single string value"""
 
     #
     # This should be set to False for UI elements like buttons and dividers
@@ -30,16 +27,22 @@ class Setting(abc.ABC):
         self.reset_view = reset_view
 
     def to_dict(self, sanitize=False) -> dict:
-        if sanitize and any(phrase in self.text.lower() for phrase in ("username", "password", "host")):
+        if sanitize and any(
+            phrase in self.text.lower() for phrase in ("username", "password", "host")
+        ):
             text = "[SensitiveSetting]:*****"
         else:
             text = self.text
-        return {"name": ".".join([self.__module__, self.__class__.__qualname__]),
-                "text": text,
-                "value": self.unicode_value}
+        return {
+            "name": ".".join([self.__module__, self.__class__.__qualname__]),
+            "text": text,
+            "value": self.unicode_value,
+        }
 
     def from_dict(self, setting_dict: dict) -> "Setting":
-        parts = setting_dict["name"].split('.') #example: "cellprofiler_core.setting._path_list_display.PathListDisplay"
+        parts = setting_dict["name"].split(
+            "."
+        )  # example: "cellprofiler_core.setting._path_list_display.PathListDisplay"
         module = __import__(parts[0])
         for part in parts[1:]:
             module = getattr(module, part)
@@ -49,21 +52,18 @@ class Setting(abc.ABC):
             if "Choice" in setting_dict["name"]:
                 return module(setting_dict["text"], None, setting_dict["value"])
             return module(setting_dict["text"], setting_dict["value"])
-        except (AttributeError, TypeError) as e: #We'll handle this later
+        except (AttributeError, TypeError) as e:  # We'll handle this later
             pass
 
     def set_value(self, value):
         self.__value = value
 
     def key(self):
-        """Return a key that can be used in a dictionary to refer to this setting
-
-        """
+        """Return a key that can be used in a dictionary to refer to this setting"""
         return self.__key
 
     def get_text(self):
-        """The explanatory text for the setting
-        """
+        """The explanatory text for the setting"""
         return self.__text
 
     def set_text(self, value):

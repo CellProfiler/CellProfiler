@@ -81,7 +81,7 @@ def test_forced_location():
     x_locations[gridding.spot_table.flatten()] = gridding.x_locations[jspot.flatten()]
     idist = i - y_locations[expected]
     jdist = j - x_locations[expected]
-    expected[idist ** 2 + jdist ** 2 > (float(diameter + 1) / 2) ** 2] = 0
+    expected[idist**2 + jdist**2 > (float(diameter + 1) / 2) ** 2] = 0
     workspace, module = make_workspace(gridding)
     assert isinstance(
         module, cellprofiler.modules.identifyobjectsingrid.IdentifyObjectsInGrid
@@ -98,7 +98,7 @@ def test_forced_location():
     # Check measurements
     #
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     xm = m.get_current_measurement(OUTPUT_OBJECTS_NAME, "Location_Center_X")
     assert numpy.all(xm == x_locations[1:])
     ym = m.get_current_measurement(OUTPUT_OBJECTS_NAME, "Location_Center_Y")
@@ -139,9 +139,7 @@ def test_forced_location():
     categories = module.get_categories(None, "Image")
     assert len(categories) == 1
     assert categories[0] == "Count"
-    measurements = module.get_measurements(
-        None, "Image", "Count"
-    )
+    measurements = module.get_measurements(None, "Image", "Count")
     assert len(measurements) == 1
     assert measurements[0] == OUTPUT_OBJECTS_NAME
     measurements = module.get_measurements(None, OUTPUT_OBJECTS_NAME, "Location")
@@ -171,14 +169,14 @@ def test_forced_location_auto():
     x_locations[gridding.spot_table.flatten()] = gridding.x_locations[jspot.flatten()]
     idist = i - y_locations[expected]
     jdist = j - x_locations[expected]
-    expected[idist ** 2 + jdist ** 2 > (float(diameter + 1) / 2) ** 2] = 0
+    expected[idist**2 + jdist**2 > (float(diameter + 1) / 2) ** 2] = 0
     #
     # Make a fuzzy mask to account for the diameter being +/- 1
     #
     mask = numpy.ones(expected.shape, bool)
-    mask[
-        numpy.abs(numpy.sqrt(idist ** 2 + jdist ** 2) - float(diameter + 1) / 2) <= 1
-    ] = False
+    mask[numpy.abs(numpy.sqrt(idist**2 + jdist**2) - float(diameter + 1) / 2) <= 1] = (
+        False
+    )
     #
     # Make a labels matrix that's like the expected one, but
     # is relabeled randomly
@@ -231,9 +229,9 @@ def test_natural_circle():
     idist = i - y_locations[expected]
     jdist = j - x_locations[expected]
     guide_labels = expected.copy()
-    expected[idist ** 2 + jdist ** 2 > (float(diameter + 1) / 2) ** 2] = 0
+    expected[idist**2 + jdist**2 > (float(diameter + 1) / 2) ** 2] = 0
     guide_labels[
-        idist ** 2 + jdist ** 2 > ((random_diameters[guide_labels] + 1) / 2) ** 2
+        idist**2 + jdist**2 > ((random_diameters[guide_labels] + 1) / 2) ** 2
     ] = 0
     workspace, module = make_workspace(gridding, guide_labels)
     assert isinstance(
@@ -248,7 +246,7 @@ def test_natural_circle():
     labels = workspace.object_set.get_objects(OUTPUT_OBJECTS_NAME).segmented
     assert numpy.all(labels == expected[0 : labels.shape[0], 0 : labels.shape[1]])
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     xm = m.get_current_measurement(OUTPUT_OBJECTS_NAME, "Location_Center_X")
     assert numpy.all(xm == x_locations[1:])
     ym = m.get_current_measurement(OUTPUT_OBJECTS_NAME, "Location_Center_Y")
@@ -291,9 +289,9 @@ def test_natural_circle_edges():
     idist = i - y_locations[expected]
     jdist = j - x_locations[expected]
     guide_labels = expected.copy()
-    expected[idist ** 2 + jdist ** 2 > (float(diameter + 1) / 2) ** 2] = 0
+    expected[idist**2 + jdist**2 > (float(diameter + 1) / 2) ** 2] = 0
     guide_labels[
-        idist ** 2 + jdist ** 2 > ((random_diameters[guide_labels] + 1) / 2) ** 2
+        idist**2 + jdist**2 > ((random_diameters[guide_labels] + 1) / 2) ** 2
     ] = 0
     #
     # Add objects in bad places
@@ -321,7 +319,7 @@ def test_natural_circle_edges():
     labels = workspace.object_set.get_objects(OUTPUT_OBJECTS_NAME).segmented
     assert numpy.all(labels == expected[0 : labels.shape[0], 0 : labels.shape[1]])
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     xm = m.get_current_measurement(OUTPUT_OBJECTS_NAME, "Location_Center_X")
     assert numpy.all(xm == x_locations[1:])
     ym = m.get_current_measurement(OUTPUT_OBJECTS_NAME, "Location_Center_Y")
@@ -356,9 +354,9 @@ def test_img_891():
     idist = i - y_locations[expected]
     jdist = j - x_locations[expected]
     guide_labels = expected.copy()
-    expected[idist ** 2 + jdist ** 2 > (float(diameter + 1) / 2) ** 2] = 0
+    expected[idist**2 + jdist**2 > (float(diameter + 1) / 2) ** 2] = 0
     guide_labels[
-        idist ** 2 + jdist ** 2 > ((random_diameters[guide_labels] + 1) / 2) ** 2
+        idist**2 + jdist**2 > ((random_diameters[guide_labels] + 1) / 2) ** 2
     ] = 0
     #
     # Erase the last one... this triggered the bug
@@ -378,7 +376,7 @@ def test_img_891():
     labels = workspace.object_set.get_objects(OUTPUT_OBJECTS_NAME).segmented
     assert numpy.all(labels == expected[0 : labels.shape[0], 0 : labels.shape[1]])
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     xm = m.get_current_measurement(OUTPUT_OBJECTS_NAME, "Location_Center_X")
     assert len(xm) == 96
     assert numpy.all(xm[:-1] == x_locations[1:-1])
@@ -427,7 +425,7 @@ def test_natural():
     idist = i - y_locations[guide_labels]
     jdist = j - x_locations[guide_labels]
     guide_labels[
-        idist ** 2 + jdist ** 2 > ((random_diameters[guide_labels] + 1) / 2) ** 2
+        idist**2 + jdist**2 > ((random_diameters[guide_labels] + 1) / 2) ** 2
     ] = 0
     expected = guide_labels.copy()
     guide_labels[guide_labels != 0] += (
@@ -470,7 +468,7 @@ def test_natural():
     labels = workspace.object_set.get_objects(OUTPUT_OBJECTS_NAME).segmented
     assert numpy.all(labels == expected[0 : labels.shape[0], 0 : labels.shape[1]])
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     xm = m.get_current_measurement(OUTPUT_OBJECTS_NAME, "Location_Center_X")
     assert numpy.all(xm == x_locations[1:])
     ym = m.get_current_measurement(OUTPUT_OBJECTS_NAME, "Location_Center_Y")

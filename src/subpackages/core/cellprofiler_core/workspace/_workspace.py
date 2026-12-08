@@ -1,5 +1,4 @@
-"""_workspace.py - the workspace for an imageset
-"""
+"""_workspace.py - the workspace for an imageset"""
 
 import io
 import logging
@@ -15,6 +14,7 @@ from ..utilities.hdf5_dict import HDF5FileList
 
 
 LOGGER = logging.getLogger(__name__)
+
 
 class Workspace:
     """The workspace contains the processing information and state for
@@ -98,8 +98,7 @@ class Workspace:
     pipeline = property(get_pipeline)
 
     def get_image_set(self):
-        """The image set is the set of images currently being processed
-        """
+        """The image set is the set of images currently being processed"""
         return self.__image_set
 
     def set_image_set_for_testing_only(self, image_set_number):
@@ -114,8 +113,7 @@ class Workspace:
     image_set_list = property(get_image_set_list)
 
     def get_object_set(self):
-        """The object set is the set of image labels for the current image set
-        """
+        """The object set is the set of image labels for the current image set"""
         return self.__object_set
 
     object_set = property(get_object_set)
@@ -128,8 +126,7 @@ class Workspace:
         return self.object_set.get_objects(objects_name)
 
     def get_measurements(self):
-        """The measurements contain measurements made on images and objects
-        """
+        """The measurements contain measurements made on images and objects"""
         return self.__measurements
 
     measurements = property(get_measurements)
@@ -569,9 +566,7 @@ class Workspace:
         self.notify(self.WorkspaceFileListNotification(self))
 
     class WorkspaceEvent(object):
-        """The base for any event sent to a workspace callback via Workspace.notify
-
-        """
+        """The base for any event sent to a workspace callback via Workspace.notify"""
 
         def __init__(self, workspace):
             self.workspace = workspace

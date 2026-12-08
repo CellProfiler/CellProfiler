@@ -10,7 +10,10 @@ from cellprofiler_core.setting.subscriber import (
 from cellprofiler_core.setting.text import Float, Integer
 
 from cellprofiler.gui.help.content import image_resource
-from cellprofiler_library.modules._measuregranularity import measure_granularity, ObjectRecord
+from cellprofiler_library.modules._measuregranularity import (
+    measure_granularity,
+    ObjectRecord,
+)
 from cellprofiler_library.opts.measuregranularity import TemplateMeasurementFormat
 
 LOGGER = logging.getLogger(__name__)
@@ -262,7 +265,6 @@ class MeasureGranularity(Module):
             title="If individual objects were measured, use an Export module to view their results",
         )
 
-
     def run_on_image_setting(self, workspace, image_name):
         im = workspace.image_set.get_image(image_name, must_be_grayscale=True)
         im_pixel_data = im.pixel_data
@@ -271,32 +273,40 @@ class MeasureGranularity(Module):
         image_sample_size = self.image_sample_size.value
         element_size = self.element_size.value
         object_records = [
-            ObjectRecord(objects_name, workspace.object_set.get_objects(objects_name).segmented, im_mask, im_pixel_data) for objects_name in self.objects_list.value
+            ObjectRecord(
+                objects_name,
+                workspace.object_set.get_objects(objects_name).segmented,
+                im_mask,
+                im_pixel_data,
+            )
+            for objects_name in self.objects_list.value
         ]
         granular_spectrum_length = self.granular_spectrum_length.value
         dimensions = im.dimensions
 
         lib_measurements, lib_display = measure_granularity(
             image_name,
-            im_pixel_data, 
-            im_mask, 
-            subsample_size, 
-            image_sample_size, 
-            element_size, 
-            object_records, 
-            granular_spectrum_length, 
+            im_pixel_data,
+            im_mask,
+            subsample_size,
+            image_sample_size,
+            element_size,
+            object_records,
+            granular_spectrum_length,
             dimensions,
             return_visualization_data=True,
         )
-        
+
         # Record Image Measurements
         for feature_name, value in lib_measurements.image.items():
             workspace.measurements.add_image_measurement(feature_name, value)
-            
+
         # Record Object Measurements
         for object_name, features in lib_measurements.objects.items():
             for feature_name, values in features.items():
-                workspace.measurements.add_measurement(object_name, feature_name, values)
+                workspace.measurements.add_measurement(
+                    object_name, feature_name, values
+                )
 
         return lib_display.statistics
 
@@ -307,7 +317,11 @@ class MeasureGranularity(Module):
             gslength = self.granular_spectrum_length.value
             for i in range(1, gslength + 1):
                 result += [
-                    ("Image", self.granularity_feature(i, image_name), COLTYPE_FLOAT,)
+                    (
+                        "Image",
+                        self.granularity_feature(i, image_name),
+                        COLTYPE_FLOAT,
+                    )
                 ]
                 sources += [(image_name, self.granularity_feature(i, image_name))]
             for object_name in self.objects_list.value:

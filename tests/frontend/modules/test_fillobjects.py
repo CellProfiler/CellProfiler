@@ -49,9 +49,9 @@ def test_run(object_set_with_data, module, workspace_with_data):
     actual = workspace_with_data.object_set.get_objects("OutputObjects").segmented
 
     if actual.ndim == 2:
-        factor = 3 ** 2
+        factor = 3**2
     else:
-        factor = (4.0 / 3.0) * (3 ** 3)
+        factor = (4.0 / 3.0) * (3**3)
 
     size = numpy.pi * factor
 

@@ -11,7 +11,13 @@ import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
 from cellprofiler_core.constants.measurement import COLTYPE_FLOAT
-from cellprofiler_library.opts.objectsizeshapefeatures import ObjectSizeShapeFeatures, F_STD_2D, F_ADV_2D, F_ADV_3D, F_STANDARD
+from cellprofiler_library.opts.objectsizeshapefeatures import (
+    ObjectSizeShapeFeatures,
+    F_STD_2D,
+    F_ADV_2D,
+    F_ADV_3D,
+    F_STANDARD,
+)
 
 import tests.frontend
 import tests.frontend.modules
@@ -46,7 +52,9 @@ def make_workspace(labels, object_set=None):
 
 
 def test_01_load_v1():
-    file = tests.frontend.modules.get_test_resources_directory("measureobjectsizeshape/v1.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "measureobjectsizeshape/v1.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -130,7 +138,7 @@ def test_run():
     object_set.add_objects(objects, "SomeObjects")
     labels = numpy.zeros((115, 115), int)
     x, y = numpy.mgrid[-50:51, -50:51]
-    labels[:101, :101][x ** 2 + y ** 2 <= 2500] = 1
+    labels[:101, :101][x**2 + y**2 <= 2500] = 1
     objects = cellprofiler_core.object.Objects()
     objects.segmented = labels
     object_set.add_objects(objects, "OtherObjects")
@@ -171,7 +179,7 @@ def test_run():
     wrongness = (perim[0] / expected) ** 2
 
     # It's an approximate circle...
-    expected = numpy.pi * 50.0 ** 2
+    expected = numpy.pi * 50.0**2
     diff = abs((area[0] - expected) / (area[0] + expected))
     assert diff < 0.05, "area off by %f" % diff
     wrongness *= expected / area[0]
@@ -202,10 +210,7 @@ def test_measurements_zernike():
     pipeline = cellprofiler_core.pipeline.Pipeline()
     for object_name in settings[:-1]:
         measurements = module.get_measurements(pipeline, object_name, "AreaShape")
-        for measurement in (
-            F_STANDARD
-            + F_STD_2D
-        ):
+        for measurement in F_STANDARD + F_STD_2D:
             assert measurement.value in measurements
         assert "Zernike_3_1" in measurements
 
@@ -217,10 +222,7 @@ def test_measurements_no_zernike():
     pipeline = cellprofiler_core.pipeline.Pipeline()
     for object_name in settings[:-1]:
         measurements = module.get_measurements(pipeline, object_name, "AreaShape")
-        for measurement in (
-            F_STANDARD
-            + F_STD_2D
-        ):
+        for measurement in F_STANDARD + F_STD_2D:
             assert measurement.value in measurements
         assert not ("Zernike_3_1" in measurements)
 
@@ -408,7 +410,7 @@ def test_overlapping():
         if oname != "SomeObjects":
             continue
         measurements = mlist[0]
-        assert isinstance(measurements,cellprofiler_core.measurement.Measurements)
+        assert isinstance(measurements, cellprofiler_core.measurement.Measurements)
         v1 = measurements.get_current_measurement(oname, feature)
         assert len(v1) == 1
         v1 = v1[0]
@@ -423,6 +425,7 @@ def test_overlapping():
         else:
             assert tuple(v) == expected
 
+
 def test_measurements_overlapping_objects():
     labels = numpy.zeros((20, 20), int)
     labels[11:19, 2:7] = 1
@@ -430,7 +433,7 @@ def test_measurements_overlapping_objects():
     objects.segmented = labels
     object_set = cellprofiler_core.object.ObjectSet()
     object_set.add_objects(objects, OBJECTS_NAME)
-    
+
     workspace, module = make_workspace(labels, object_set=object_set)
     # update labels of object1 to 0 to simulate removal of object1 via a module like
     # identify tertiary objects
@@ -439,13 +442,13 @@ def test_measurements_overlapping_objects():
     m = workspace.measurements
     assert len(workspace.object_set.get_objects(OBJECTS_NAME).indices) == 0
     for i in workspace.object_set.get_object_names():
-        assert i in ['myobjects']
+        assert i in ["myobjects"]
     measurements_values = m.get_current_measurement(
-            OBJECTS_NAME,
-            ObjectSizeShapeFeatures.AREA_SHAPE.value
-            + "_"
-            + ObjectSizeShapeFeatures.F_AREA.value,
-        )
+        OBJECTS_NAME,
+        ObjectSizeShapeFeatures.AREA_SHAPE.value
+        + "_"
+        + ObjectSizeShapeFeatures.F_AREA.value,
+    )
     assert len(measurements_values) == 0
 
 
@@ -506,9 +509,7 @@ def test_run_volume():
             len(
                 workspace.measurements.get_current_measurement(
                     OBJECTS_NAME,
-                    ObjectSizeShapeFeatures.AREA_SHAPE.value
-                    + "_"
-                    + feature,
+                    ObjectSizeShapeFeatures.AREA_SHAPE.value + "_" + feature,
                 )
             )
             == 1
@@ -595,15 +596,8 @@ def test_run_without_advanced():
 
     measurements = workspace.measurements
 
-    standard = [
-        f"AreaShape_{name.value}"
-        for name in F_STANDARD
-        + F_STD_2D
-    ]
-    advanced = [
-        f"AreaShape_{name.value}"
-        for name in F_ADV_2D
-    ]
+    standard = [f"AreaShape_{name.value}" for name in F_STANDARD + F_STD_2D]
+    advanced = [f"AreaShape_{name.value}" for name in F_ADV_2D]
     measures = measurements.get_feature_names(OBJECTS_NAME)
     for feature in standard:
         assert feature in measures
@@ -626,10 +620,7 @@ def test_run_with_advanced():
     measurements = workspace.measurements
 
     allfeatures = [
-        f"AreaShape_{name.value}"
-        for name in F_STANDARD
-        + F_STD_2D
-        + F_ADV_2D
+        f"AreaShape_{name.value}" for name in F_STANDARD + F_STD_2D + F_ADV_2D
     ]
     measures = measurements.get_feature_names(OBJECTS_NAME)
     for feature in allfeatures:

@@ -43,7 +43,11 @@ from cellprofiler_core.setting.text import Float
 from cellprofiler_core.setting.text import ImageName
 from cellprofiler_core.setting.text import Integer
 from cellprofiler_library.modules._colortogray import color_to_gray
-from cellprofiler_library.opts.colortogray import ConversionMethod, ImageChannelType, Channel
+from cellprofiler_library.opts.colortogray import (
+    ConversionMethod,
+    ImageChannelType,
+    Channel,
+)
 
 
 SLOT_CHANNEL_COUNT = 19
@@ -75,11 +79,11 @@ How do you want to convert the color image?
    image (e.g., red, green, blue) into separate grayscale images.
 -  *{COMBINE}:* Converts a color image to a grayscale image by
    combining channels together (e.g., red, green, blue).""".format(
-       **{
-           "SPLIT": ConversionMethod.SPLIT.value,
-           "COMBINE": ConversionMethod.COMBINE.value,
-       }
-   ),
+                **{
+                    "SPLIT": ConversionMethod.SPLIT.value,
+                    "COMBINE": ConversionMethod.COMBINE.value,
+                }
+            ),
         )
 
         self.rgb_or_channels = Choice(
@@ -102,12 +106,12 @@ This setting provides three options to choose from:
    different detectors, filters or lighting conditions. This setting
    allows you to handle a more complex model for images that
    have more than three channels.""".format(
-       **{
-           "CH_RGB": ImageChannelType.RGB.value,
-           "CH_HSV": ImageChannelType.HSV.value,
-           "CH_CHANNELS": ImageChannelType.CHANNELS.value,
-       }
-   )
+                **{
+                    "CH_RGB": ImageChannelType.RGB.value,
+                    "CH_HSV": ImageChannelType.HSV.value,
+                    "CH_CHANNELS": ImageChannelType.CHANNELS.value,
+                }
+            ),
         )
 
         # The following settings are used for the combine option
@@ -515,7 +519,11 @@ Select the name of the output grayscale image.""",
         if self.rgb_or_channels == ImageChannelType.HSV:
             hsv = (
                 (self.use_hue.value, self.hue_name.value, Channel.HUE.value),
-                (self.use_saturation.value, self.saturation_name.value, Channel.SATURATION.value),
+                (
+                    self.use_saturation.value,
+                    self.saturation_name.value,
+                    Channel.SATURATION.value,
+                ),
                 (self.use_value.value, self.value_name.value, Channel.VALUE.value),
             )
             return [
@@ -548,8 +556,10 @@ Select the name of the output grayscale image.""",
         image = workspace.image_set.get_image(self.image_name.value, must_be_color=True)
 
         init_channels_and_contributions_fn = {
-            ConversionMethod.COMBINE: lambda : list(zip(*self.channels_and_contributions())),
-            ConversionMethod.SPLIT: lambda : (None, None),
+            ConversionMethod.COMBINE: lambda: list(
+                zip(*self.channels_and_contributions())
+            ),
+            ConversionMethod.SPLIT: lambda: (None, None),
         }
 
         add_to_workspace_fn = {
@@ -560,7 +570,13 @@ Select the name of the output grayscale image.""",
         combine_or_split = self.combine_or_split.value
 
         channels, contributions = init_channels_and_contributions_fn[combine_or_split]()
-        output = color_to_gray(image.pixel_data, self.rgb_or_channels.value, self.should_combine(), channels, contributions)
+        output = color_to_gray(
+            image.pixel_data,
+            self.rgb_or_channels.value,
+            self.should_combine(),
+            channels,
+            contributions,
+        )
         add_to_workspace_fn[combine_or_split](workspace, image, output)
 
     def display(self, workspace, figure):
@@ -604,7 +620,9 @@ Select the name of the output grayscale image.""",
         input_image = image.pixel_data
         disp_collection = []
         for index, name, title in self.channels_and_image_names():
-            workspace.image_set.add(name, Image(output_image[index], parent_image=image))
+            workspace.image_set.add(
+                name, Image(output_image[index], parent_image=image)
+            )
             disp_collection.append([output_image, name])
 
         workspace.display_data.input_image = input_image

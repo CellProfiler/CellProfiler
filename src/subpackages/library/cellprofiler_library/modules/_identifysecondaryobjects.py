@@ -5,7 +5,13 @@ import centriole
 import centriole.propagate
 from typing import Annotated, Optional, Union, Tuple
 from pydantic import validate_call, ConfigDict, Field
-from cellprofiler_library.types import Image2DGrayscale, Image2DGrayscaleMask, ObjectSegmentation, ImageGrayscale, ImageGrayscaleMask
+from cellprofiler_library.types import (
+    Image2DGrayscale,
+    Image2DGrayscaleMask,
+    ObjectSegmentation,
+    ImageGrayscale,
+    ImageGrayscaleMask,
+)
 from cellprofiler_library.modules import threshold
 from cellprofiler_library.functions.object_processing import filter_labels
 from cellprofiler_library.opts.identifysecondaryobjects import SecondaryObjectMethod
@@ -20,37 +26,86 @@ CP_Output_Type = Tuple[
     float,
     ObjectSegmentation,
     ObjectSegmentation,
-    ObjectSegmentation
+    ObjectSegmentation,
 ]
+
 
 @validate_call(config=ConfigDict(arbitrary_types_allowed=True))
 def identifysecondaryobjects(
-    image:                      Annotated[Image2DGrayscale, Field(description="Input image")],
-    objects:                    Annotated[ObjectSegmentation, Field(description="Object segmentations")],
-    unedited_objects:           Annotated[Optional[ObjectSegmentation], Field(description="Unedited object segmentations")] = None,
-    mask:                       Annotated[Optional[Image2DGrayscaleMask], Field(description="Input mask")] = None,
-    secondary_object_method:    Annotated[SecondaryObjectMethod , Field(description="Method to determine edges of secondary objects")] = SecondaryObjectMethod.PROPAGATION,
-    threshold_method:           Annotated[ThresholdOpts.Method, Field(description="Thresholding method")] = ThresholdOpts.Method.MINIMUM_CROSS_ENTROPY, 
-    threshold_scope:            Annotated[ThresholdOpts.Scope, Field(description="Thresholding scope")] = ThresholdOpts.Scope.GLOBAL, 
-    assign_middle_to_foreground:Annotated[ThresholdOpts.Assignment, Field(description="Assign middle to foreground")] = ThresholdOpts.Assignment.BACKGROUND, 
-    log_transform:              Annotated[bool, Field(description="Apply log transform to image before thresholding")] = False,
-    threshold_correction_factor:Annotated[float, Field(description="Multiply threshold by this factor")] = 1.0,
-    threshold_min:              Annotated[float, Field(description="Minimum threshold value")] = 0.0,
-    threshold_max:              Annotated[float, Field(description="Maximum threshold value")] = 1.0,
-    window_size:                Annotated[int, Field(description="Size of window for thresholding")] = 50,
-    threshold_smoothing:        Annotated[float, Field(description="Smoothing factor for thresholding")] = 0.0,
-    lower_outlier_fraction:     Annotated[float, Field(description="Fraction of pixels to use for lower outlier detection")] = 0.05,
-    upper_outlier_fraction:     Annotated[float, Field(description="Fraction of pixels to use for upper outlier detection")] = 0.05,
-    averaging_method:           Annotated[ThresholdOpts.AveragingMethod, Field(description="Averaging method for thresholding")] = ThresholdOpts.AveragingMethod.MEAN, 
-    variance_method:            Annotated[ThresholdOpts.VarianceMethod, Field(description="Variance method for thresholding")] = ThresholdOpts.VarianceMethod.STANDARD_DEVIATION, 
-    number_of_deviations:       Annotated[float, Field(description="Number of deviations for thresholding")] = 2.0,
-    predefined_threshold:       Annotated[Optional[float], Field(description="Predefined threshold value")] = None,
-    distance_to_dilate:         Annotated[int, Field(description="Number of pixels by which to expand the primary objects")] = 10,
-    fill_holes:                 Annotated[bool, Field(description="Fill holes in identified objects?")] = True,
-    discard_edge:               Annotated[bool, Field(description="Discard objects touching the edge of the image")] = False,
-    regularization_factor:      Annotated[float, Field(description="Regularization factor")] = 0.05,
-    return_cp_output:           Annotated[bool, Field(description="Return CellProfiler output")] = False,
-    ) -> Union[ObjectSegmentation, CP_Output_Type]:
+    image: Annotated[Image2DGrayscale, Field(description="Input image")],
+    objects: Annotated[ObjectSegmentation, Field(description="Object segmentations")],
+    unedited_objects: Annotated[
+        Optional[ObjectSegmentation], Field(description="Unedited object segmentations")
+    ] = None,
+    mask: Annotated[
+        Optional[Image2DGrayscaleMask], Field(description="Input mask")
+    ] = None,
+    secondary_object_method: Annotated[
+        SecondaryObjectMethod,
+        Field(description="Method to determine edges of secondary objects"),
+    ] = SecondaryObjectMethod.PROPAGATION,
+    threshold_method: Annotated[
+        ThresholdOpts.Method, Field(description="Thresholding method")
+    ] = ThresholdOpts.Method.MINIMUM_CROSS_ENTROPY,
+    threshold_scope: Annotated[
+        ThresholdOpts.Scope, Field(description="Thresholding scope")
+    ] = ThresholdOpts.Scope.GLOBAL,
+    assign_middle_to_foreground: Annotated[
+        ThresholdOpts.Assignment, Field(description="Assign middle to foreground")
+    ] = ThresholdOpts.Assignment.BACKGROUND,
+    log_transform: Annotated[
+        bool, Field(description="Apply log transform to image before thresholding")
+    ] = False,
+    threshold_correction_factor: Annotated[
+        float, Field(description="Multiply threshold by this factor")
+    ] = 1.0,
+    threshold_min: Annotated[float, Field(description="Minimum threshold value")] = 0.0,
+    threshold_max: Annotated[float, Field(description="Maximum threshold value")] = 1.0,
+    window_size: Annotated[
+        int, Field(description="Size of window for thresholding")
+    ] = 50,
+    threshold_smoothing: Annotated[
+        float, Field(description="Smoothing factor for thresholding")
+    ] = 0.0,
+    lower_outlier_fraction: Annotated[
+        float,
+        Field(description="Fraction of pixels to use for lower outlier detection"),
+    ] = 0.05,
+    upper_outlier_fraction: Annotated[
+        float,
+        Field(description="Fraction of pixels to use for upper outlier detection"),
+    ] = 0.05,
+    averaging_method: Annotated[
+        ThresholdOpts.AveragingMethod,
+        Field(description="Averaging method for thresholding"),
+    ] = ThresholdOpts.AveragingMethod.MEAN,
+    variance_method: Annotated[
+        ThresholdOpts.VarianceMethod,
+        Field(description="Variance method for thresholding"),
+    ] = ThresholdOpts.VarianceMethod.STANDARD_DEVIATION,
+    number_of_deviations: Annotated[
+        float, Field(description="Number of deviations for thresholding")
+    ] = 2.0,
+    predefined_threshold: Annotated[
+        Optional[float], Field(description="Predefined threshold value")
+    ] = None,
+    distance_to_dilate: Annotated[
+        int,
+        Field(description="Number of pixels by which to expand the primary objects"),
+    ] = 10,
+    fill_holes: Annotated[
+        bool, Field(description="Fill holes in identified objects?")
+    ] = True,
+    discard_edge: Annotated[
+        bool, Field(description="Discard objects touching the edge of the image")
+    ] = False,
+    regularization_factor: Annotated[
+        float, Field(description="Regularization factor")
+    ] = 0.05,
+    return_cp_output: Annotated[
+        bool, Field(description="Return CellProfiler output")
+    ] = False,
+) -> Union[ObjectSegmentation, CP_Output_Type]:
     if image.shape != objects.shape:
         raise ValueError(
             f"""
@@ -66,7 +121,7 @@ def identifysecondaryobjects(
             final_threshold,
             orig_threshold,
             guide_threshold,
-            binary_image, # thresholded_image
+            binary_image,  # thresholded_image
             sigma,
         ) = threshold(
             image=image,
@@ -127,14 +182,17 @@ def identifysecondaryobjects(
         tmp[:i_max, :j_max] = labels_in[:i_max, :j_max]
         labels_in = tmp
 
-    if secondary_object_method in (SecondaryObjectMethod.DISTANCE_B, SecondaryObjectMethod.DISTANCE_N):
+    if secondary_object_method in (
+        SecondaryObjectMethod.DISTANCE_B,
+        SecondaryObjectMethod.DISTANCE_N,
+    ):
         if secondary_object_method == SecondaryObjectMethod.DISTANCE_N:
             distances, (i, j) = scipy.ndimage.distance_transform_edt(
                 labels_in == 0, return_indices=True
             )
             labels_out = numpy.zeros(labels_in.shape, int)
             dilate_mask = distances <= distance_to_dilate
-            labels_out[dilate_mask] = labels_in[i[dilate_mask], j[dilate_mask]] 
+            labels_out[dilate_mask] = labels_in[i[dilate_mask], j[dilate_mask]]
         else:
             labels_out, distances = centriole.propagate.propagate(
                 image, labels_in, binary_image, 1.0
@@ -232,8 +290,10 @@ def identifysecondaryobjects(
             small_removed_segmented_out, objects, mask=mask, discard_edge=discard_edge
         )
     else:
-        raise ValueError(f"Method {secondary_object_method.value if isinstance(secondary_object_method, SecondaryObjectMethod) else secondary_object_method} is not supported")
-    
+        raise ValueError(
+            f"Method {secondary_object_method.value if isinstance(secondary_object_method, SecondaryObjectMethod) else secondary_object_method} is not supported"
+        )
+
     if discard_edge:
         lookup = scipy.ndimage.maximum(
             segmented_out,
@@ -252,13 +312,13 @@ def identifysecondaryobjects(
             orig_threshold,
             guide_threshold,
             binary_image,
-            sigma, 
+            sigma,
             # Input primary objects, but if discard_edge==True, will be primary
             # objects that have been discarded due to edge touching secondary
             # objects following edge discard
             segmented_labels,
-            segmented_out, # The actual output objects
-            small_removed_segmented_out
+            segmented_out,  # The actual output objects
+            small_removed_segmented_out,
         )
     else:
         return segmented_out

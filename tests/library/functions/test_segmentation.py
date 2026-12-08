@@ -4,6 +4,7 @@ import centriole.outline
 import cellprofiler_library.functions.segmentation as lib_seg
 from cellprofiler_library.functions.segmentation import SPARSE_FIELD
 
+
 def _check_indices(indices, indices_expected):
     assert len(indices) == len(indices_expected)
     for labels, labels_expected in zip(indices, indices_expected):
@@ -38,19 +39,21 @@ class TestSegmentation:
         np.testing.assert_array_equal(sparse[SPARSE_FIELD.label.value], expected_labels)
         np.testing.assert_equal(sparse[SPARSE_FIELD.y.value].dtype, expected_ys.dtype)
         np.testing.assert_equal(sparse[SPARSE_FIELD.x.value].dtype, expected_xs.dtype)
-        np.testing.assert_equal(sparse[SPARSE_FIELD.label.value].dtype, expected_labels.dtype)
+        np.testing.assert_equal(
+            sparse[SPARSE_FIELD.label.value].dtype, expected_labels.dtype
+        )
 
     def test_01_02_2d_dense_nonoverlap_to_sparse(self):
         """
         Test conversion of 2D dense without overlapping labels to sparse
-        
+
         dense input: label=1, c=1,t=1,z=1,y=3,x=3
 
             1 1 0
             2 0 0
             2 0 0
         """
-        dense = np.array([1,1,0,2,0,0,2,0,0]).reshape((1,1,1,1,3,3))
+        dense = np.array([1, 1, 0, 2, 0, 0, 2, 0, 0]).reshape((1, 1, 1, 1, 3, 3))
         indices = lib_seg.indices_from_dense(dense)
         indices_expected = [np.array([1, 2], dtype=np.uint8)]
 
@@ -67,7 +70,9 @@ class TestSegmentation:
         np.testing.assert_array_equal(sparse[SPARSE_FIELD.label.value], expected_labels)
         np.testing.assert_equal(sparse[SPARSE_FIELD.y.value].dtype, expected_ys.dtype)
         np.testing.assert_equal(sparse[SPARSE_FIELD.x.value].dtype, expected_xs.dtype)
-        np.testing.assert_equal(sparse[SPARSE_FIELD.label.value].dtype, expected_labels.dtype)
+        np.testing.assert_equal(
+            sparse[SPARSE_FIELD.label.value].dtype, expected_labels.dtype
+        )
 
     def test_01_03_2d_dense_overlap_to_sparse(self):
         """
@@ -83,27 +88,31 @@ class TestSegmentation:
             2 2
             0 0
         """
-        dense = np.array([[1,0,1,0,0,0],[0,0,2,2,0,0]]).reshape((2,1,1,1,3,2))
+        dense = np.array([[1, 0, 1, 0, 0, 0], [0, 0, 2, 2, 0, 0]]).reshape(
+            (2, 1, 1, 1, 3, 2)
+        )
         indices = lib_seg.indices_from_dense(dense)
         indices_expected = [
             np.array([1], dtype=np.uint8),
-            np.array([2], dtype=np.uint8)
+            np.array([2], dtype=np.uint8),
         ]
 
         _check_indices(indices, indices_expected)
 
         sparse = lib_seg.convert_dense_to_sparse(dense)
 
-        expected_ys = np.array([0,1,1,1], dtype=np.uint16)
-        expected_xs = np.array([0,0,0,1], dtype=np.uint16)
-        expected_labels = np.array([1,1,2,2], dtype=np.uint8)
+        expected_ys = np.array([0, 1, 1, 1], dtype=np.uint16)
+        expected_xs = np.array([0, 0, 0, 1], dtype=np.uint16)
+        expected_labels = np.array([1, 1, 2, 2], dtype=np.uint8)
 
         np.testing.assert_array_equal(sparse[SPARSE_FIELD.y.value], expected_ys)
         np.testing.assert_array_equal(sparse[SPARSE_FIELD.x.value], expected_xs)
         np.testing.assert_array_equal(sparse[SPARSE_FIELD.label.value], expected_labels)
         np.testing.assert_equal(sparse[SPARSE_FIELD.y.value].dtype, expected_ys.dtype)
         np.testing.assert_equal(sparse[SPARSE_FIELD.x.value].dtype, expected_xs.dtype)
-        np.testing.assert_equal(sparse[SPARSE_FIELD.label.value].dtype, expected_labels.dtype)
+        np.testing.assert_equal(
+            sparse[SPARSE_FIELD.label.value].dtype, expected_labels.dtype
+        )
 
     def test_02_04_2d_dense_some_overlap_to_sparse(self):
         """
@@ -123,41 +132,75 @@ class TestSegmentation:
             0 0 0 0 5
         """
         dense = np.array(
-            [[
-                1, 1, 2, 0, 0,
-                1, 1, 2, 0, 0,
-                0, 0, 0, 4, 4,
-                0, 0, 0, 0, 0,
-            ],[
-                0, 0, 0, 0, 0,
-                0, 0, 3, 0, 0,
-                0, 0, 0, 0, 5,
-                0, 0, 0, 0, 5,
-            ]],
-            np.uint8
-        ).reshape((2,1,1,1,4,5))
+            [
+                [
+                    1,
+                    1,
+                    2,
+                    0,
+                    0,
+                    1,
+                    1,
+                    2,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    4,
+                    4,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                ],
+                [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    3,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    5,
+                    0,
+                    0,
+                    0,
+                    0,
+                    5,
+                ],
+            ],
+            np.uint8,
+        ).reshape((2, 1, 1, 1, 4, 5))
 
         indices = lib_seg.indices_from_dense(dense)
 
-        indices_expected = [
-            np.array([1, 2, 4], np.uint8),
-            np.array([3, 5], np.uint8)
-        ]
+        indices_expected = [np.array([1, 2, 4], np.uint8), np.array([3, 5], np.uint8)]
 
         _check_indices(indices, indices_expected)
 
         sparse = lib_seg.convert_dense_to_sparse(dense)
 
-        expected_ys = np.array([0,0,0,1,1,1,2,2,1,2,3], dtype=np.uint16)
-        expected_xs = np.array([0,1,2,0,1,2,3,4,2,4,4], dtype=np.uint16)
-        expected_labels = np.array([1,1,2,1,1,2,4,4,3,5,5], dtype=np.uint8)
+        expected_ys = np.array([0, 0, 0, 1, 1, 1, 2, 2, 1, 2, 3], dtype=np.uint16)
+        expected_xs = np.array([0, 1, 2, 0, 1, 2, 3, 4, 2, 4, 4], dtype=np.uint16)
+        expected_labels = np.array([1, 1, 2, 1, 1, 2, 4, 4, 3, 5, 5], dtype=np.uint8)
 
         np.testing.assert_array_equal(sparse[SPARSE_FIELD.y.value], expected_ys)
         np.testing.assert_array_equal(sparse[SPARSE_FIELD.x.value], expected_xs)
         np.testing.assert_array_equal(sparse[SPARSE_FIELD.label.value], expected_labels)
         np.testing.assert_equal(sparse[SPARSE_FIELD.y.value].dtype, expected_ys.dtype)
         np.testing.assert_equal(sparse[SPARSE_FIELD.x.value].dtype, expected_xs.dtype)
-        np.testing.assert_equal(sparse[SPARSE_FIELD.label.value].dtype, expected_labels.dtype)
+        np.testing.assert_equal(
+            sparse[SPARSE_FIELD.label.value].dtype, expected_labels.dtype
+        )
 
     def test_01_04_2d_random_dense_to_sparse(self):
         """
@@ -174,7 +217,7 @@ class TestSegmentation:
             y_loc = r.uniform() * 30 + 10
             max_radius = np.min([min(loc - 1, 49 - loc) for loc in (x_loc, y_loc)])
             radius = r.uniform() * (max_radius - 5) + 5
-            mask = ((i - y_loc) ** 2 + (j - x_loc) ** 2) <= radius ** 2
+            mask = ((i - y_loc) ** 2 + (j - x_loc) ** 2) <= radius**2
             dense[idx, 0, 0, 0, mask] = idx + 1
 
         indices = np.array([[1], [2], [3], [4], [5], [6], [7], [8], [9], [10]])
@@ -190,7 +233,7 @@ class TestSegmentation:
             sparse[SPARSE_FIELD.y.value],
             sparse[SPARSE_FIELD.x.value],
         ]
-        matches = (retrieval == sparse[SPARSE_FIELD.label.value][None, :])
+        matches = retrieval == sparse[SPARSE_FIELD.label.value][None, :]
         assert np.all(np.sum(matches, 0) == 1)
 
     def test_01_05_3d_dense_nonoverlap_to_sparse(self):
@@ -199,19 +242,19 @@ class TestSegmentation:
 
         dense input: label=1, c=1,t=1,z=3,y=3,x=2
 
-               +------+ 
+               +------+
               / 1  0 /|
              / 1  0 / +
             +------+ /
             | 1  0 |/
             +------+
-               +------+ 
+               +------+
               / 2  2 /|
              / 2  2 / +
             +------+ /
             | 2  2 |/
             +------+
-               +------+ 
+               +------+
               / 0  0 /|
              / 0  0 / +
             +------+ /
@@ -219,8 +262,8 @@ class TestSegmentation:
             +------+
         """
         dense = np.array(
-            [1,0,2,2,0,0,1,0,2,2,0,0,1,0,2,2,0,0]
-        ).reshape((1,1,1,3,3,2))
+            [1, 0, 2, 2, 0, 0, 1, 0, 2, 2, 0, 0, 1, 0, 2, 2, 0, 0]
+        ).reshape((1, 1, 1, 3, 3, 2))
         indices = lib_seg.indices_from_dense(dense)
         indices_expected = [np.array([1, 2], dtype=np.uint8)]
 
@@ -228,10 +271,10 @@ class TestSegmentation:
 
         sparse = lib_seg.convert_dense_to_sparse(dense)
 
-        expected_zs = np.array([0,0,0,1,1,1,2,2,2], dtype=np.uint16)
-        expected_ys = np.array([0,1,1,0,1,1,0,1,1], dtype=np.uint16)
-        expected_xs = np.array([0,0,1,0,0,1,0,0,1], dtype=np.uint16)
-        expected_labels = np.array([1,2,2,1,2,2,1,2,2], dtype=np.uint8)
+        expected_zs = np.array([0, 0, 0, 1, 1, 1, 2, 2, 2], dtype=np.uint16)
+        expected_ys = np.array([0, 1, 1, 0, 1, 1, 0, 1, 1], dtype=np.uint16)
+        expected_xs = np.array([0, 0, 1, 0, 0, 1, 0, 0, 1], dtype=np.uint16)
+        expected_labels = np.array([1, 2, 2, 1, 2, 2, 1, 2, 2], dtype=np.uint8)
 
         np.testing.assert_array_equal(sparse[SPARSE_FIELD.z.value], expected_zs)
         np.testing.assert_array_equal(sparse[SPARSE_FIELD.y.value], expected_ys)
@@ -240,7 +283,9 @@ class TestSegmentation:
         np.testing.assert_equal(sparse[SPARSE_FIELD.z.value].dtype, expected_zs.dtype)
         np.testing.assert_equal(sparse[SPARSE_FIELD.y.value].dtype, expected_ys.dtype)
         np.testing.assert_equal(sparse[SPARSE_FIELD.x.value].dtype, expected_xs.dtype)
-        np.testing.assert_equal(sparse[SPARSE_FIELD.label.value].dtype, expected_labels.dtype)
+        np.testing.assert_equal(
+            sparse[SPARSE_FIELD.label.value].dtype, expected_labels.dtype
+        )
 
     def test_01_06_3d_dense_overlap_to_sparse(self):
         """
@@ -251,40 +296,84 @@ class TestSegmentation:
                +------+  |     +------+
               / 1  1 /|  |    / 0  0 /|
              / 1  1 / +  |   / 2  2 / +
-            +------+ /   |  +------+ / 
-            | 1  1 |/    |  | 0  0 |/  
-            +------+     |  +------+   
+            +------+ /   |  +------+ /
+            | 1  1 |/    |  | 0  0 |/
+            +------+     |  +------+
                +------+  |     +------+
               / 1  1 /|  |    / 0  0 /|
              / 1  1 / +  |   / 2  2 / +
-            +------+ /   |  +------+ / 
-            | 1  1 |/    |  | 0  0 |/  
-            +------+     |  +------+   
+            +------+ /   |  +------+ /
+            | 1  1 |/    |  | 0  0 |/
+            +------+     |  +------+
                +------+  |     +------+
               / 0  0 /|  |    / 0  0 /|
              / 0  0 / +  |   / 2  2 / +
-            +------+ /   |  +------+ / 
-            | 0  0 |/    |  | 0  0 |/  
-            +------+     |  +------+   
+            +------+ /   |  +------+ /
+            | 0  0 |/    |  | 0  0 |/
+            +------+     |  +------+
         """
         dense = np.array(
-            [1,1,1,1,0,0,1,1,1,1,0,0,1,1,1,1,0,0,
-             0,0,0,0,0,0,2,2,2,2,2,2,0,0,0,0,0,0]
-        ).reshape((2,1,1,3,3,2))
+            [
+                1,
+                1,
+                1,
+                1,
+                0,
+                0,
+                1,
+                1,
+                1,
+                1,
+                0,
+                0,
+                1,
+                1,
+                1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+            ]
+        ).reshape((2, 1, 1, 3, 3, 2))
         indices = lib_seg.indices_from_dense(dense)
         indices_expected = [
             np.array([1], dtype=np.uint8),
-            np.array([2], dtype=np.uint8)
+            np.array([2], dtype=np.uint8),
         ]
 
         _check_indices(indices, indices_expected)
 
         sparse = lib_seg.convert_dense_to_sparse(dense)
 
-        expected_zs = np.array([0,0,0,0,1,1,1,1,2,2,2,2, 1,1,1,1,1,1], dtype=np.uint16)
-        expected_ys = np.array([0,0,1,1,0,0,1,1,0,0,1,1, 0,0,1,1,2,2], dtype=np.uint16)
-        expected_xs = np.array([0,1,0,1,0,1,0,1,0,1,0,1, 0,1,0,1,0,1], dtype=np.uint16)
-        expected_labels = np.array([1,1,1,1,1,1,1,1,1,1,1,1, 2,2,2,2,2,2], dtype=np.uint8)
+        expected_zs = np.array(
+            [0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1], dtype=np.uint16
+        )
+        expected_ys = np.array(
+            [0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 2, 2], dtype=np.uint16
+        )
+        expected_xs = np.array(
+            [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1], dtype=np.uint16
+        )
+        expected_labels = np.array(
+            [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2], dtype=np.uint8
+        )
 
         np.testing.assert_array_equal(sparse[SPARSE_FIELD.z.value], expected_zs)
         np.testing.assert_array_equal(sparse[SPARSE_FIELD.y.value], expected_ys)
@@ -293,7 +382,9 @@ class TestSegmentation:
         np.testing.assert_equal(sparse[SPARSE_FIELD.z.value].dtype, expected_zs.dtype)
         np.testing.assert_equal(sparse[SPARSE_FIELD.y.value].dtype, expected_ys.dtype)
         np.testing.assert_equal(sparse[SPARSE_FIELD.x.value].dtype, expected_xs.dtype)
-        np.testing.assert_equal(sparse[SPARSE_FIELD.label.value].dtype, expected_labels.dtype)
+        np.testing.assert_equal(
+            sparse[SPARSE_FIELD.label.value].dtype, expected_labels.dtype
+        )
 
     def test_02_01_sparse_to_2d_empty_dense(self):
         """
@@ -305,17 +396,20 @@ class TestSegmentation:
             0 0 0
             0 0 0
         """
-        sparse_plain = np.array([], dtype=[(SPARSE_FIELD.label.value, 'u1')])
-        sparse_shaped = np.array([], dtype=[
-            (SPARSE_FIELD.y.value, '<u2'),
-            (SPARSE_FIELD.x.value, '<u2'),
-            (SPARSE_FIELD.label.value, 'u1')
-        ])
+        sparse_plain = np.array([], dtype=[(SPARSE_FIELD.label.value, "u1")])
+        sparse_shaped = np.array(
+            [],
+            dtype=[
+                (SPARSE_FIELD.y.value, "<u2"),
+                (SPARSE_FIELD.x.value, "<u2"),
+                (SPARSE_FIELD.label.value, "u1"),
+            ],
+        )
 
         dense_plain, dpi = lib_seg.convert_sparse_to_dense(sparse_plain)
         dense_shaped, dsi = lib_seg.convert_sparse_to_dense(
-            sparse_shaped,
-            dense_shape=(1, 1, 1, 3, 3))
+            sparse_shaped, dense_shape=(1, 1, 1, 3, 3)
+        )
 
         dense_plain_expected = np.zeros((1, 1, 1, 1, 1, 1), np.uint8)
         dense_shaped_expected = np.zeros((1, 1, 1, 1, 3, 3), np.uint8)
@@ -325,7 +419,6 @@ class TestSegmentation:
         np.testing.assert_array_equal(dense_shaped, dense_shaped_expected)
         _check_indices(dpi, indices_expected)
         _check_indices(dsi, indices_expected)
-
 
     def test_02_02_sparse_to_2d_dense_nooverlap(self):
         """
@@ -339,9 +432,11 @@ class TestSegmentation:
         """
         sparse = np.array(
             [(0, 0, 1), (0, 1, 1), (1, 0, 2), (2, 0, 2)],
-            dtype=[(SPARSE_FIELD.y.value, '<u2'),
-                   (SPARSE_FIELD.x.value, '<u2'),
-                   (SPARSE_FIELD.label.value, 'u1')]
+            dtype=[
+                (SPARSE_FIELD.y.value, "<u2"),
+                (SPARSE_FIELD.x.value, "<u2"),
+                (SPARSE_FIELD.label.value, "u1"),
+            ],
         )
 
         dense_plain, dpi = lib_seg.convert_sparse_to_dense(sparse)
@@ -351,14 +446,12 @@ class TestSegmentation:
 
         # + 1 padding
         dense_plain_expected = np.array(
-            [1,1,0,2,0,0,2,0,0,0,0,0],
-            np.uint8
-        ).reshape((1,1,1,1,4,3))
-        dense_shaped_expected = np.array(
-            [1,1,0,2,0,0,2,0,0],
-            np.uint8
-        ).reshape((1,1,1,1,3,3))
-        indices_expected = [np.array([1,2], np.uint8)]
+            [1, 1, 0, 2, 0, 0, 2, 0, 0, 0, 0, 0], np.uint8
+        ).reshape((1, 1, 1, 1, 4, 3))
+        dense_shaped_expected = np.array([1, 1, 0, 2, 0, 0, 2, 0, 0], np.uint8).reshape(
+            (1, 1, 1, 1, 3, 3)
+        )
+        indices_expected = [np.array([1, 2], np.uint8)]
 
         np.testing.assert_array_equal(dense_plain, dense_plain_expected)
         np.testing.assert_array_equal(dense_shaped, dense_shaped_expected)
@@ -381,9 +474,11 @@ class TestSegmentation:
         """
         sparse = np.array(
             [(0, 0, 1), (1, 0, 1), (1, 0, 2), (1, 1, 2)],
-            dtype=[(SPARSE_FIELD.y.value, '<u2'),
-                   (SPARSE_FIELD.x.value, '<u2'),
-                   (SPARSE_FIELD.label.value, 'u1')]
+            dtype=[
+                (SPARSE_FIELD.y.value, "<u2"),
+                (SPARSE_FIELD.x.value, "<u2"),
+                (SPARSE_FIELD.label.value, "u1"),
+            ],
         )
 
         dense_plain, dpi = lib_seg.convert_sparse_to_dense(sparse)
@@ -393,16 +488,14 @@ class TestSegmentation:
 
         # + 1 padding
         dense_plain_expected = np.array(
-            [[1,0,0,1,0,0,0,0,0],[0,0,0,2,2,0,0,0,0]],
-            np.uint8
-        ).reshape((2,1,1,1,3,3))
+            [[1, 0, 0, 1, 0, 0, 0, 0, 0], [0, 0, 0, 2, 2, 0, 0, 0, 0]], np.uint8
+        ).reshape((2, 1, 1, 1, 3, 3))
         dense_shaped_expected = np.array(
-            [[1,0,1,0,0,0],[0,0,2,2,0,0]],
-            np.uint8
-        ).reshape((2,1,1,1,3,2))
+            [[1, 0, 1, 0, 0, 0], [0, 0, 2, 2, 0, 0]], np.uint8
+        ).reshape((2, 1, 1, 1, 3, 2))
         indices_expected = [
             np.array([1], dtype=np.uint8),
-            np.array([2], dtype=np.uint8)
+            np.array([2], dtype=np.uint8),
         ]
 
         np.testing.assert_array_equal(dense_plain, dense_plain_expected)
@@ -427,17 +520,25 @@ class TestSegmentation:
             0 0 0 0 5
             0 0 0 0 5
         """
-        sparse = np.array([
-                (0, 0, 1), (0, 1, 1), (0, 2, 2),
-                (1, 0, 1), (1, 1, 1), (1, 2, 2),
-                (2, 3, 4), (2, 4, 4),
-
+        sparse = np.array(
+            [
+                (0, 0, 1),
+                (0, 1, 1),
+                (0, 2, 2),
+                (1, 0, 1),
+                (1, 1, 1),
+                (1, 2, 2),
+                (2, 3, 4),
+                (2, 4, 4),
                 (1, 2, 3),
-                (2, 4, 5), (3, 4, 5)
+                (2, 4, 5),
+                (3, 4, 5),
             ],
-            dtype=[(SPARSE_FIELD.y.value, '<u2'),
-                   (SPARSE_FIELD.x.value, '<u2'),
-                   (SPARSE_FIELD.label.value, 'u1')]
+            dtype=[
+                (SPARSE_FIELD.y.value, "<u2"),
+                (SPARSE_FIELD.x.value, "<u2"),
+                (SPARSE_FIELD.label.value, "u1"),
+            ],
         )
 
         dense_plain, dpi = lib_seg.convert_sparse_to_dense(sparse)
@@ -447,39 +548,124 @@ class TestSegmentation:
 
         # + 1 padding
         dense_plain_expected = np.array(
-            [[
-                1, 1, 2, 0, 0, 0,
-                1, 1, 2, 0, 0, 0,
-                0, 0, 0, 4, 4, 0,
-                0, 0, 0, 0, 0, 0,
-                0, 0, 0, 0, 0, 0,
-            ],[
-                0, 0, 0, 0, 0, 0,
-                0, 0, 3, 0, 0, 0,
-                0, 0, 0, 0, 5, 0,
-                0, 0, 0, 0, 5, 0,
-                0, 0, 0, 0, 0, 0,
-            ]],
-            np.uint8
-        ).reshape((2,1,1,1,5,6))
+            [
+                [
+                    1,
+                    1,
+                    2,
+                    0,
+                    0,
+                    0,
+                    1,
+                    1,
+                    2,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    4,
+                    4,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                ],
+                [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    3,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    5,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    5,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                ],
+            ],
+            np.uint8,
+        ).reshape((2, 1, 1, 1, 5, 6))
         dense_shaped_expected = np.array(
-            [[
-                1, 1, 2, 0, 0,
-                1, 1, 2, 0, 0,
-                0, 0, 0, 4, 4,
-                0, 0, 0, 0, 0,
-            ],[
-                0, 0, 0, 0, 0,
-                0, 0, 3, 0, 0,
-                0, 0, 0, 0, 5,
-                0, 0, 0, 0, 5,
-            ]],
-            np.uint8
-        ).reshape((2,1,1,1,4,5))
-        indices_expected = [
-            np.array([1, 2, 4], np.uint8),
-            np.array([3, 5], np.uint8)
-        ]
+            [
+                [
+                    1,
+                    1,
+                    2,
+                    0,
+                    0,
+                    1,
+                    1,
+                    2,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    4,
+                    4,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                ],
+                [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    3,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    5,
+                    0,
+                    0,
+                    0,
+                    0,
+                    5,
+                ],
+            ],
+            np.uint8,
+        ).reshape((2, 1, 1, 1, 4, 5))
+        indices_expected = [np.array([1, 2, 4], np.uint8), np.array([3, 5], np.uint8)]
 
         np.testing.assert_array_equal(dense_plain, dense_plain_expected)
         np.testing.assert_array_equal(dense_shaped, dense_shaped_expected)
@@ -501,24 +687,26 @@ class TestSegmentation:
         for idx in range(10):
             x_loc = r.uniform() * 30 + 10
             y_loc = r.uniform() * 30 + 10
-            max_radius = np.min(
-                [min(loc - 1, 49 - loc) for loc in (x_loc, y_loc)]
-            )
+            max_radius = np.min([min(loc - 1, 49 - loc) for loc in (x_loc, y_loc)])
             radius = r.uniform() * (max_radius - 5) + 5
-            mask = ((i - y_loc) ** 2 + (j - x_loc) ** 2) <= radius ** 2
+            mask = ((i - y_loc) ** 2 + (j - x_loc) ** 2) <= radius**2
             ii.append(i[mask])
             jj.append(j[mask])
             vv.append(np.ones(np.sum(mask), np.uint32) * (idx + 1))
 
         sparse = np.rec.fromarrays(
             [np.hstack(x) for x in (ii, jj, vv)],
-            [(SPARSE_FIELD.y.value, np.uint32),
-             (SPARSE_FIELD.x.value, np.uint32),
-             (SPARSE_FIELD.label.value, np.uint32)]
+            [
+                (SPARSE_FIELD.y.value, np.uint32),
+                (SPARSE_FIELD.x.value, np.uint32),
+                (SPARSE_FIELD.label.value, np.uint32),
+            ],
         )
 
         dense_shape = (1, 1, 1, 50, 50)
-        dense, indices = lib_seg.convert_sparse_to_dense(sparse, dense_shape=dense_shape)
+        dense, indices = lib_seg.convert_sparse_to_dense(
+            sparse, dense_shape=dense_shape
+        )
         assert tuple(dense.shape[1:]) == dense_shape
         assert np.sum(dense > 0) == len(sparse)
 
@@ -530,7 +718,7 @@ class TestSegmentation:
             sparse[SPARSE_FIELD.y.value],
             sparse[SPARSE_FIELD.x.value],
         ]
-        matches = (retrieval == sparse[SPARSE_FIELD.label.value][None, :])
+        matches = retrieval == sparse[SPARSE_FIELD.label.value][None, :]
         assert np.all(np.sum(matches, 0) == 1)
 
     def test_02_06_sparse_to_3d_dense_nooverlap(self):
@@ -539,19 +727,19 @@ class TestSegmentation:
 
         dense output: label=1, c=1,t=1,z=3,y=3,x=2
 
-               +------+ 
+               +------+
               / 1  0 /|
              / 1  0 / +
             +------+ /
             | 1  0 |/
             +------+
-               +------+ 
+               +------+
               / 2  2 /|
              / 2  2 / +
             +------+ /
             | 2  2 |/
             +------+
-               +------+ 
+               +------+
               / 0  0 /|
              / 0  0 / +
             +------+ /
@@ -559,13 +747,23 @@ class TestSegmentation:
             +------+
         """
         sparse = np.array(
-            [(0, 0, 0, 1), (0, 1, 0, 2), (0, 1, 1, 2),
-             (1, 0, 0, 1), (1, 1, 0, 2), (1, 1, 1, 2),
-             (2, 0, 0, 1), (2, 1, 0, 2), (2, 1, 1, 2)],
-            dtype=[(SPARSE_FIELD.z.value, '<u2'),
-                   (SPARSE_FIELD.y.value, '<u2'),
-                   (SPARSE_FIELD.x.value, '<u2'),
-                   (SPARSE_FIELD.label.value, 'u1')]
+            [
+                (0, 0, 0, 1),
+                (0, 1, 0, 2),
+                (0, 1, 1, 2),
+                (1, 0, 0, 1),
+                (1, 1, 0, 2),
+                (1, 1, 1, 2),
+                (2, 0, 0, 1),
+                (2, 1, 0, 2),
+                (2, 1, 1, 2),
+            ],
+            dtype=[
+                (SPARSE_FIELD.z.value, "<u2"),
+                (SPARSE_FIELD.y.value, "<u2"),
+                (SPARSE_FIELD.x.value, "<u2"),
+                (SPARSE_FIELD.label.value, "u1"),
+            ],
         )
 
         dense_plain, dpi = lib_seg.convert_sparse_to_dense(sparse)
@@ -575,18 +773,49 @@ class TestSegmentation:
 
         # + 1 padding
         dense_plain_expected = np.array(
-             [1,0,0,2,2,0,0,0,0,
-              1,0,0,2,2,0,0,0,0,
-              1,0,0,2,2,0,0,0,0,
-              0,0,0,0,0,0,0,0,0],
-              np.uint8
-        ).reshape((1,1,1,4,3,3))
+            [
+                1,
+                0,
+                0,
+                2,
+                2,
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                2,
+                2,
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                2,
+                2,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+            ],
+            np.uint8,
+        ).reshape((1, 1, 1, 4, 3, 3))
         dense_shaped_expected = np.array(
-             [1,0,2,2,0,0,
-              1,0,2,2,0,0,
-              1,0,2,2,0,0],
-              np.uint8
-        ).reshape((1,1,1,3,3,2))
+            [1, 0, 2, 2, 0, 0, 1, 0, 2, 2, 0, 0, 1, 0, 2, 2, 0, 0], np.uint8
+        ).reshape((1, 1, 1, 3, 3, 2))
         indices_expected = [np.array([1, 2], dtype=np.uint8)]
 
         np.testing.assert_array_equal(dense_plain, dense_plain_expected)
@@ -603,34 +832,49 @@ class TestSegmentation:
                +------+  |     +------+
               / 1  1 /|  |    / 0  0 /|
              / 1  1 / +  |   / 2  2 / +
-            +------+ /   |  +------+ / 
-            | 1  1 |/    |  | 0  0 |/  
-            +------+     |  +------+   
+            +------+ /   |  +------+ /
+            | 1  1 |/    |  | 0  0 |/
+            +------+     |  +------+
                +------+  |     +------+
               / 1  1 /|  |    / 0  0 /|
              / 1  1 / +  |   / 2  2 / +
-            +------+ /   |  +------+ / 
-            | 1  1 |/    |  | 0  0 |/  
-            +------+     |  +------+   
+            +------+ /   |  +------+ /
+            | 1  1 |/    |  | 0  0 |/
+            +------+     |  +------+
                +------+  |     +------+
               / 0  0 /|  |    / 0  0 /|
              / 0  0 / +  |   / 2  2 / +
-            +------+ /   |  +------+ / 
-            | 0  0 |/    |  | 0  0 |/  
-            +------+     |  +------+   
+            +------+ /   |  +------+ /
+            | 0  0 |/    |  | 0  0 |/
+            +------+     |  +------+
         """
         sparse = np.array(
-            [(0, 0, 0, 1), (0, 0, 1, 1), (0, 1, 0, 1), (0, 1, 1, 1),
-             (1, 0, 0, 1), (1, 0, 1, 1), (1, 1, 0, 1), (1, 1, 1, 1),
-             (2, 0, 0, 1), (2, 0, 1, 1), (2, 1, 0, 1), (2, 1, 1, 1),
-             
-             (1, 0, 0, 2), (1, 0, 1, 2),
-             (1, 1, 0, 2), (1, 1, 1, 2),
-             (1, 2, 0, 2), (1, 2, 1, 2)],
-            dtype=[(SPARSE_FIELD.z.value, '<u2'),
-                   (SPARSE_FIELD.y.value, '<u2'),
-                   (SPARSE_FIELD.x.value, '<u2'),
-                   (SPARSE_FIELD.label.value, 'u1')]
+            [
+                (0, 0, 0, 1),
+                (0, 0, 1, 1),
+                (0, 1, 0, 1),
+                (0, 1, 1, 1),
+                (1, 0, 0, 1),
+                (1, 0, 1, 1),
+                (1, 1, 0, 1),
+                (1, 1, 1, 1),
+                (2, 0, 0, 1),
+                (2, 0, 1, 1),
+                (2, 1, 0, 1),
+                (2, 1, 1, 1),
+                (1, 0, 0, 2),
+                (1, 0, 1, 2),
+                (1, 1, 0, 2),
+                (1, 1, 1, 2),
+                (1, 2, 0, 2),
+                (1, 2, 1, 2),
+            ],
+            dtype=[
+                (SPARSE_FIELD.z.value, "<u2"),
+                (SPARSE_FIELD.y.value, "<u2"),
+                (SPARSE_FIELD.x.value, "<u2"),
+                (SPARSE_FIELD.label.value, "u1"),
+            ],
         )
 
         dense_plain, dpi = lib_seg.convert_sparse_to_dense(sparse)
@@ -640,30 +884,150 @@ class TestSegmentation:
 
         # + 1 padding
         dense_plain_expected = np.array(
-            [1,1,0,1,1,0,0,0,0,0,0,0,
-             1,1,0,1,1,0,0,0,0,0,0,0,
-             1,1,0,1,1,0,0,0,0,0,0,0,
-             0,0,0,0,0,0,0,0,0,0,0,0,
-
-             0,0,0,0,0,0,0,0,0,0,0,0,
-             2,2,0,2,2,0,2,2,0,0,0,0,
-             0,0,0,0,0,0,0,0,0,0,0,0,
-             0,0,0,0,0,0,0,0,0,0,0,0],
-             np.uint8
-        ).reshape((2,1,1,4,4,3))
+            [
+                1,
+                1,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1,
+                1,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1,
+                1,
+                0,
+                1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                2,
+                2,
+                0,
+                2,
+                2,
+                0,
+                2,
+                2,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+            ],
+            np.uint8,
+        ).reshape((2, 1, 1, 4, 4, 3))
         dense_shaped_expected = np.array(
-            [1,1,1,1,0,0,
-             1,1,1,1,0,0,
-             1,1,1,1,0,0,
-
-             0,0,0,0,0,0,
-             2,2,2,2,2,2,
-             0,0,0,0,0,0],
-             np.uint8
-        ).reshape((2,1,1,3,3,2))
+            [
+                1,
+                1,
+                1,
+                1,
+                0,
+                0,
+                1,
+                1,
+                1,
+                1,
+                0,
+                0,
+                1,
+                1,
+                1,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+            ],
+            np.uint8,
+        ).reshape((2, 1, 1, 3, 3, 2))
         indices_expected = [
             np.array([1], dtype=np.uint8),
-            np.array([2], dtype=np.uint8)
+            np.array([2], dtype=np.uint8),
         ]
 
         np.testing.assert_array_equal(dense_plain, dense_plain_expected)
@@ -689,29 +1053,61 @@ class TestSegmentation:
             0 0 0 0 5
         """
         dense = np.array(
-            [[
-                1, 1, 2, 0, 0,
-                1, 1, 2, 0, 0,
-                0, 0, 0, 4, 4,
-                0, 0, 0, 0, 0,
-            ],[
-                0, 0, 0, 0, 0,
-                0, 0, 3, 0, 0,
-                0, 0, 0, 0, 5,
-                0, 0, 0, 0, 5,
-            ]],
-            np.uint8
-        ).reshape((2,1,1,1,4,5))
+            [
+                [
+                    1,
+                    1,
+                    2,
+                    0,
+                    0,
+                    1,
+                    1,
+                    2,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    4,
+                    4,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                ],
+                [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    3,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    5,
+                    0,
+                    0,
+                    0,
+                    0,
+                    5,
+                ],
+            ],
+            np.uint8,
+        ).reshape((2, 1, 1, 1, 4, 5))
 
         indices = lib_seg.indices_from_dense(dense)
 
         label_set = lib_seg.convert_dense_to_label_set(dense)
 
         for i in range(len(label_set)):
-            np.testing.assert_array_equal(
-                label_set[i][0],
-                np.squeeze(dense[i])
-            )
+            np.testing.assert_array_equal(label_set[i][0], np.squeeze(dense[i]))
             np.testing.assert_array_equal(label_set[i][1], indices[i])
 
     def test_04_01_2d_dense_some_overlap_to_ijv(self):
@@ -746,36 +1142,73 @@ class TestSegmentation:
             3 4 5
         """
         dense = np.array(
-            [[
-                1, 1, 2, 0, 0,
-                1, 1, 2, 0, 0,
-                0, 0, 0, 4, 4,
-                0, 0, 0, 0, 0,
-            ],[
-                0, 0, 0, 0, 0,
-                0, 0, 3, 0, 0,
-                0, 0, 0, 0, 5,
-                0, 0, 0, 0, 5,
-            ]],
-            np.uint8
-        ).reshape((2,1,1,1,4,5))
+            [
+                [
+                    1,
+                    1,
+                    2,
+                    0,
+                    0,
+                    1,
+                    1,
+                    2,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    4,
+                    4,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                ],
+                [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    3,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    5,
+                    0,
+                    0,
+                    0,
+                    0,
+                    5,
+                ],
+            ],
+            np.uint8,
+        ).reshape((2, 1, 1, 1, 4, 5))
 
         sparse = lib_seg.convert_dense_to_sparse(dense)
         ijv = lib_seg.convert_sparse_to_ijv(sparse)
 
         ijv_expected = np.array(
-            [[0, 0, 1],
-             [0, 1, 1],
-             [0, 2, 2],
-             [1, 0, 1],
-             [1, 1, 1],
-             [1, 2, 2],
-             [2, 3, 4],
-             [2, 4, 4],
-             [1, 2, 3],
-             [2, 4, 5],
-             [3, 4, 5]],
-             dtype=np.uint16
+            [
+                [0, 0, 1],
+                [0, 1, 1],
+                [0, 2, 2],
+                [1, 0, 1],
+                [1, 1, 1],
+                [1, 2, 2],
+                [2, 3, 4],
+                [2, 4, 4],
+                [1, 2, 3],
+                [2, 4, 5],
+                [3, 4, 5],
+            ],
+            dtype=np.uint16,
         )
 
         np.testing.assert_array_equal(ijv, ijv_expected)
@@ -813,41 +1246,47 @@ class TestSegmentation:
         label_set = [
             (
                 np.array(
-                    [[1, 1, 2, 0, 0],
-                     [1, 1, 2, 0, 0],
-                     [0, 0, 0, 4, 4],
-                     [0, 0, 0, 0, 0]],
-                     dtype=np.uint8
+                    [
+                        [1, 1, 2, 0, 0],
+                        [1, 1, 2, 0, 0],
+                        [0, 0, 0, 4, 4],
+                        [0, 0, 0, 0, 0],
+                    ],
+                    dtype=np.uint8,
                 ),
-                np.array([1,2,4], dtype=np.uint8)
+                np.array([1, 2, 4], dtype=np.uint8),
             ),
             (
                 np.array(
-                    [[0, 0, 0, 0, 0],
-                     [0, 0, 3, 0, 0],
-                     [0, 0, 0, 0, 5],
-                     [0, 0, 0, 0, 5]],
-                     dtype=np.uint8
+                    [
+                        [0, 0, 0, 0, 0],
+                        [0, 0, 3, 0, 0],
+                        [0, 0, 0, 0, 5],
+                        [0, 0, 0, 0, 5],
+                    ],
+                    dtype=np.uint8,
                 ),
-                np.array([1,2,4], dtype=np.uint8)
-            )
+                np.array([1, 2, 4], dtype=np.uint8),
+            ),
         ]
 
         ijv = lib_seg.convert_label_set_to_ijv(label_set)
 
         ijv_expected = np.array(
-            [[0, 0, 1],
-             [0, 1, 1],
-             [0, 2, 2],
-             [1, 0, 1],
-             [1, 1, 1],
-             [1, 2, 2],
-             [2, 3, 4],
-             [2, 4, 4],
-             [1, 2, 3],
-             [2, 4, 5],
-             [3, 4, 5]],
-             dtype=np.uint16
+            [
+                [0, 0, 1],
+                [0, 1, 1],
+                [0, 2, 2],
+                [1, 0, 1],
+                [1, 1, 1],
+                [1, 2, 2],
+                [2, 3, 4],
+                [2, 4, 4],
+                [1, 2, 3],
+                [2, 4, 5],
+                [3, 4, 5],
+            ],
+            dtype=np.uint16,
         )
 
         np.testing.assert_array_equal(ijv, ijv_expected)
@@ -865,7 +1304,7 @@ class TestSegmentation:
 
         ii, jj = np.mgrid[0:10, 0:20]
         masks = [
-            (ii - ic) ** 2 + (jj - jc) ** 2 < r ** 2
+            (ii - ic) ** 2 + (jj - jc) ** 2 < r**2
             for ic, jc, r in ((4, 5, 5), (4, 12, 5), (6, 8, 5))
         ]
         i = np.hstack([ii[mask] for mask in masks])
@@ -873,13 +1312,17 @@ class TestSegmentation:
         v = np.hstack([[k + 1] * np.sum(mask) for k, mask in enumerate(masks)])
 
         ijv = np.column_stack((i, j, v))
-        label_set = lib_seg.convert_ijv_to_label_set(ijv, dense_shape=(1,1,1,*ii.shape))
+        label_set = lib_seg.convert_ijv_to_label_set(
+            ijv, dense_shape=(1, 1, 1, *ii.shape)
+        )
 
         colors = np.random.uniform(size=(3, 3)).astype(np.float32)
 
         rgb_image = lib_seg.make_rgb_outlines(label_set, colors)
 
-        i1 = [i for i, color in enumerate(colors) if np.all(color == rgb_image[0, 5, :])]
+        i1 = [
+            i for i, color in enumerate(colors) if np.all(color == rgb_image[0, 5, :])
+        ]
         assert len(i1) == 1
         i2 = [
             i for i, color in enumerate(colors) if np.all(color == rgb_image[0, 12, :])

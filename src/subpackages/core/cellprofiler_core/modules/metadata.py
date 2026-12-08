@@ -8,7 +8,15 @@ import time
 import urllib.request
 
 from ..constants.image import MD_SIZE_C, MD_SIZE_T, MD_SIZE_Z, MD_SIZE_X, MD_SIZE_Y
-from ..constants.measurement import COLTYPE_FLOAT, C_Z, C_T, C_C, FTR_WELL, ROW_KEYS, COL_KEYS
+from ..constants.measurement import (
+    COLTYPE_FLOAT,
+    C_Z,
+    C_T,
+    C_C,
+    FTR_WELL,
+    ROW_KEYS,
+    COL_KEYS,
+)
 from ..constants.measurement import COLTYPE_INTEGER
 from ..constants.measurement import COLTYPE_VARCHAR
 from ..constants.measurement import COLTYPE_VARCHAR_FILE_NAME
@@ -229,9 +237,7 @@ class Metadata(Module):
 Select "*{YES}*" if your file or path names contain
 information (i.e., metadata) you would like to extract and store along
 with your measurements. See the main module help for more details.
-""".format(
-                **{"YES": "Yes"}
-            ),
+""".format(**{"YES": "Yes"}),
         )
 
         self.extraction_methods = []
@@ -269,9 +275,7 @@ Metadata can be stored as either a text or numeric value:
    zeroes be retained, setting it to an integer would remove them upon
    conversion to a number. In this case, storing the metadata values as
    “Text” would be more appropriate.
-""".format(
-                **{"DTC_CHOOSE": DTC_CHOOSE, "DTC_TEXT": DTC_TEXT}
-            ),
+""".format(**{"DTC_CHOOSE": DTC_CHOOSE, "DTC_TEXT": DTC_TEXT}),
         )
 
         self.data_types = DataTypes(
@@ -291,9 +295,7 @@ stored as a measurement.
 If you are using the metadata to match images to create your image set,
 the choice of metadata type here will determine the order of matching.
 See **NamesAndTypes** for more details.
-""".format(
-                **{"DTC_CHOOSE": DTC_CHOOSE}
-            ),
+""".format(**{"DTC_CHOOSE": DTC_CHOOSE}),
         )
 
         self.table = Table(
@@ -532,7 +534,11 @@ There are two choices:
             "filter",
             Filter(
                 "Select the filtering criteria",
-                [FilePredicate(), DirectoryPredicate(), ExtensionPredicate(), ],
+                [
+                    FilePredicate(),
+                    DirectoryPredicate(),
+                    ExtensionPredicate(),
+                ],
                 'and (file does contain "")',
                 doc="""\
 Select "*{YES}*" to display and use rules to select files for metadata
@@ -618,9 +624,7 @@ done for as many metadata correspondences as you may have for each
 source; press |image0| to add more rows.
 
 .. |image0| image:: {MODULE_ADD_BUTTON}
-""".format(
-                    **{"MODULE_ADD_BUTTON": image_resource("module_add.png")}
-                ),
+""".format(**{"MODULE_ADD_BUTTON": image_resource("module_add.png")}),
             ),
         )
 
@@ -851,7 +855,13 @@ not being applied, your choice on this setting may be the culprit.
             for group in self.extraction_methods:
                 if group.filter_choice == F_FILTERED_IMAGES:
                     modpath = file_object.modpath
-                    if not group.filter.evaluate((FileCollectionDisplay.NODE_FILE, modpath, None,)):
+                    if not group.filter.evaluate(
+                        (
+                            FileCollectionDisplay.NODE_FILE,
+                            modpath,
+                            None,
+                        )
+                    ):
                         # Doesn't pass file filter for this extraction method
                         continue
                 if group.extraction_method == X_MANUAL_EXTRACTION:
@@ -881,7 +891,10 @@ not being applied, your choice on this setting may be the culprit.
                             csv_key = join_dict[CSV_JOIN_NAME]
                             image_key = join_dict[IPD_JOIN_NAME]
                             csv_val = candidate_dict[csv_key]
-                            image_val = self.apply_data_type(image_meta.get(image_key, ""), self.get_data_type(image_key))
+                            image_val = self.apply_data_type(
+                                image_meta.get(image_key, ""),
+                                self.get_data_type(image_key),
+                            )
                             if group.wants_case_insensitive:
                                 if isinstance(csv_val, str):
                                     csv_val = csv_val.lower()
@@ -894,11 +907,15 @@ not being applied, your choice on this setting may be the culprit.
                             file_object.add_metadata(candidate_dict)
                             break
                     if not valid:
-                        LOGGER.info(f"No matching metadata found for {file_object.filename}")
+                        LOGGER.info(
+                            f"No matching metadata found for {file_object.filename}"
+                        )
                         break
                     pass
                 else:
-                    raise NotImplementedError(f"Invalid extraction method '{group.extraction_method}'")
+                    raise NotImplementedError(
+                        f"Invalid extraction method '{group.extraction_method}'"
+                    )
             if FTR_WELL not in file_object.metadata:
                 row_key = next((x for x in ROW_KEYS if x in file_object.metadata), None)
                 col_key = next((x for x in COL_KEYS if x in file_object.metadata), None)
@@ -922,7 +939,10 @@ not being applied, your choice on this setting may be the culprit.
 
     def import_csv_dict(self, group):
         csv_path = self.csv_path(group)
-        if csv_path == group.imported_metadata_dicts_path and group.imported_metadata_dicts is not None:
+        if (
+            csv_path == group.imported_metadata_dicts_path
+            and group.imported_metadata_dicts is not None
+        ):
             if group.csv_location.is_url():
                 return group.imported_metadata_dicts
             if os.path.isfile(csv_path):
@@ -946,7 +966,7 @@ not being applied, your choice on this setting may be the culprit.
 
     def run(self, workspace):
         pass
-        
+
     def on_activated(self, workspace):
         self.workspace = workspace
         self.pipeline = workspace.pipeline
@@ -1076,18 +1096,21 @@ not being applied, your choice on this setting may be the culprit.
                 self.compile_regex(extract_group)
                 keys.update(extract_group.regex_pattern.groupindex.keys())
             elif extract_group.extraction_method == X_IMPORTED_EXTRACTION:
-                keys.update(self.get_csv_header(extract_group) or '')
-        if FTR_WELL not in keys and any(k in keys for k in ROW_KEYS) and any(k in keys for k in COL_KEYS):
+                keys.update(self.get_csv_header(extract_group) or "")
+        if (
+            FTR_WELL not in keys
+            and any(k in keys for k in ROW_KEYS)
+            and any(k in keys for k in COL_KEYS)
+        ):
             keys.add(FTR_WELL)
         return keys
 
     def get_dt_metadata_keys(self):
-        """Get the metadata keys which can have flexible datatyping
-
-        """
+        """Get the metadata keys which can have flexible datatyping"""
         return list(
             filter(
-                (lambda k: k not in self.NUMERIC_DATA_TYPES), self.get_metadata_keys() or []
+                (lambda k: k not in self.NUMERIC_DATA_TYPES),
+                self.get_metadata_keys() or [],
             )
         )
 
@@ -1128,7 +1151,10 @@ not being applied, your choice on this setting may be the culprit.
         return result
 
     def apply_data_types(self, input_dict):
-        return {k: self.apply_data_type(v, self.get_data_type(k)) for k, v, in input_dict.items()}
+        return {
+            k: self.apply_data_type(v, self.get_data_type(k))
+            for k, v in input_dict.items()
+        }
 
     @staticmethod
     def apply_data_type(value, data_type):
@@ -1138,13 +1164,17 @@ not being applied, your choice on this setting may be the culprit.
             try:
                 return int(value)
             except ValueError:
-                LOGGER.warning(f"Metadata value {value} cannot be interpreted as an integer number.")
+                LOGGER.warning(
+                    f"Metadata value {value} cannot be interpreted as an integer number."
+                )
                 return value
         elif data_type == DataTypes.DT_FLOAT:
             try:
                 return float(value)
             except ValueError:
-                LOGGER.warning(f"Metadata value {value} cannot be interpreted as a floating point number.")
+                LOGGER.warning(
+                    f"Metadata value {value} cannot be interpreted as a floating point number."
+                )
                 return value
 
         return value
@@ -1163,8 +1193,8 @@ not being applied, your choice on this setting may be the culprit.
             return False
         for group in self.extraction_methods:
             if (
-                    group.extraction_method == X_IMPORTED_EXTRACTION
-                    and group.wants_case_insensitive
+                group.extraction_method == X_IMPORTED_EXTRACTION
+                and group.wants_case_insensitive
             ):
                 joins = group.csv_joiner.parse()
                 for join in joins:
@@ -1189,7 +1219,13 @@ not being applied, your choice on this setting may be the culprit.
                     data_type = COLTYPE_VARCHAR_FILE_NAME
             else:
                 data_type = COLTYPE_VARCHAR_FILE_NAME
-            result.append(("Image", "_".join((C_METADATA, key)), data_type,))
+            result.append(
+                (
+                    "Image",
+                    "_".join((C_METADATA, key)),
+                    data_type,
+                )
+            )
         return result
 
     def get_categories(self, pipeline, object_name):
@@ -1210,10 +1246,10 @@ not being applied, your choice on this setting may be the culprit.
             new_setting_values = setting_values[:IDX_EXTRACTION_METHOD_V1]
             for i in range(n_groups):
                 new_setting_values += setting_values[
-                                      (IDX_EXTRACTION_METHOD_V1 + LEN_EXTRACTION_METHOD_V1 * i): (
-                                              IDX_EXTRACTION_METHOD_V1 + LEN_EXTRACTION_METHOD_V1 * (i + 1)
-                                      )
-                                      ]
+                    (IDX_EXTRACTION_METHOD_V1 + LEN_EXTRACTION_METHOD_V1 * i) : (
+                        IDX_EXTRACTION_METHOD_V1 + LEN_EXTRACTION_METHOD_V1 * (i + 1)
+                    )
+                ]
                 new_setting_values.append("No")
             setting_values = new_setting_values
             variable_revision_number = 2
@@ -1224,10 +1260,10 @@ not being applied, your choice on this setting may be the culprit.
             new_setting_values = setting_values[:IDX_EXTRACTION_METHOD_V2]
             for i in range(n_groups):
                 group = setting_values[
-                        (IDX_EXTRACTION_METHOD_V2 + LEN_EXTRACTION_METHOD * i): (
-                                IDX_EXTRACTION_METHOD_V2 + LEN_EXTRACTION_METHOD * (i + 1)
-                        )
-                        ]
+                    (IDX_EXTRACTION_METHOD_V2 + LEN_EXTRACTION_METHOD * i) : (
+                        IDX_EXTRACTION_METHOD_V2 + LEN_EXTRACTION_METHOD * (i + 1)
+                    )
+                ]
                 group[0] = (
                     X_AUTOMATIC_EXTRACTION
                     if group[0] == "Automatic"
@@ -1252,9 +1288,9 @@ not being applied, your choice on this setting may be the culprit.
         if variable_revision_number == 3:
             # Added data types
             setting_values = (
-                    setting_values[:IDX_EXTRACTION_METHOD_COUNT_V3]
-                    + [DTC_TEXT, "{}"]
-                    + setting_values[IDX_EXTRACTION_METHOD_COUNT_V3:]
+                setting_values[:IDX_EXTRACTION_METHOD_COUNT_V3]
+                + [DTC_TEXT, "{}"]
+                + setting_values[IDX_EXTRACTION_METHOD_COUNT_V3:]
             )
             variable_revision_number = 4
 
@@ -1265,15 +1301,15 @@ not being applied, your choice on this setting may be the culprit.
             for group_idx in range(n_groups):
                 # group offset: 4
                 # no. group settings: 9
-                group = setting_values[4 + (group_idx * 9): 4 + ((group_idx + 1) * 9)]
+                group = setting_values[4 + (group_idx * 9) : 4 + ((group_idx + 1) * 9)]
 
                 csv_location = group[6]
                 directory, filename = os.path.split(csv_location)
                 if any(
-                        [
-                            csv_location.lower().startswith(scheme)
-                            for scheme in ["http:", "https:", "ftp:"]
-                        ]
+                    [
+                        csv_location.lower().startswith(scheme)
+                        for scheme in ["http:", "https:", "ftp:"]
+                    ]
                 ):
                     directory_choice = URL_FOLDER_NAME
                 else:
@@ -1294,8 +1330,8 @@ not being applied, your choice on this setting may be the culprit.
                 # group offset: 4
                 # no. group settings: 10
                 group = setting_values[
-                        4 + (group_idx * 10): 4 + ((group_idx + 1) * 10)
-                        ]
+                    4 + (group_idx * 10) : 4 + ((group_idx + 1) * 10)
+                ]
                 group += ["No"]
                 groups += [group]
             new_setting_values[4:] = sum(groups, [])
@@ -1310,8 +1346,8 @@ not being applied, your choice on this setting may be the culprit.
                 # group offset: 4
                 # no. group settings: 11
                 group = setting_values[
-                        4 + (group_idx * 11): 4 + ((group_idx + 1) * 11)
-                        ]
+                    4 + (group_idx * 11) : 4 + ((group_idx + 1) * 11)
+                ]
                 if group[0] == X_AUTOMATIC_EXTRACTION:
                     self.removed_automatic_extraction = True
                     continue

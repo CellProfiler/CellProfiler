@@ -2,14 +2,26 @@ import numpy
 
 import cellprofiler_core.image
 import cellprofiler_core.measurement
-from cellprofiler_core.constants.measurement import GROUP_INDEX, GROUP_NUMBER, COLTYPE_INTEGER
+from cellprofiler_core.constants.measurement import (
+    GROUP_INDEX,
+    GROUP_NUMBER,
+    COLTYPE_INTEGER,
+)
 
 
 import cellprofiler.modules.crop
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
-from cellprofiler_library.opts.crop import Shape, CroppingMethod, CroppingPattern, RemovalMethod, Limits, Ellipse, Rectangle
+from cellprofiler_library.opts.crop import (
+    Shape,
+    CroppingMethod,
+    CroppingPattern,
+    RemovalMethod,
+    Limits,
+    Ellipse,
+    Rectangle,
+)
 
 INPUT_IMAGE = "input_image"
 CROP_IMAGE = "crop_image"

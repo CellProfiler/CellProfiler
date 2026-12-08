@@ -1,4 +1,5 @@
 """test_worker.py - test the analysis client framework"""
+
 import io
 import queue
 import time
@@ -48,7 +49,7 @@ class TestAnalysisWorker(unittest.TestCase):
 
         def bogus_display_post_group(self, workspace, figure):
             pass
-        
+
         Align.display_post_group = bogus_display_post_group
 
     def cancel(self):
@@ -60,7 +61,9 @@ class TestAnalysisWorker(unittest.TestCase):
         self.zmq_context = zmq.Context()
         self.zmq_context.setsockopt(zmq.LINGER, 0)
         self.notify_pub_socket = self.zmq_context.socket(zmq.PUB)
-        self.notify_pub_socket.connect(cellprofiler_core.utilities.zmq.NOTIFY_SOCKET_ADDR)
+        self.notify_pub_socket.connect(
+            cellprofiler_core.utilities.zmq.NOTIFY_SOCKET_ADDR
+        )
         self.out_dir = tempfile.mkdtemp()
         cellprofiler_core.preferences.set_default_output_directory(self.out_dir)
         self.work_addr = "inproc://" + uuid.uuid4().hex
@@ -91,8 +94,8 @@ class TestAnalysisWorker(unittest.TestCase):
 
     class AWThread(threading.Thread):
         def __init__(self, work_addr, context, *args, **kwargs):
-            if not 'name' in kwargs:
-                kwargs['name'] = "AW thread"
+            if not "name" in kwargs:
+                kwargs["name"] = "AW thread"
             threading.Thread.__init__(self, *args, **kwargs)
             self.analysis_id = uuid.uuid4().hex
             self.context = context
@@ -106,9 +109,7 @@ class TestAnalysisWorker(unittest.TestCase):
             self.up_queue = queue.Queue()
             self.notify_addr = "inproc://" + uuid.uuid4().hex
             self.keepalive_addr = "inproc://heartbeat"
-            self.up_queue_recv_socket = self.context.socket(
-                zmq.SUB
-            )
+            self.up_queue_recv_socket = self.context.socket(zmq.SUB)
             self.up_queue_recv_socket.setsockopt(zmq.SUBSCRIBE, b"")
             self.up_queue_recv_socket.bind(self.notify_addr)
             self.down_queue = queue.Queue()
@@ -125,19 +126,20 @@ class TestAnalysisWorker(unittest.TestCase):
             heartbeat_socket.close()
 
         def run(self):
-            up_queue_send_socket = self.context.socket(
-                zmq.PUB
-            )
+            up_queue_send_socket = self.context.socket(zmq.PUB)
             up_queue_send_socket.connect(self.notify_addr)
 
-            heartbeat_thread = threading.Thread(target=self.heartbeat_thread,
-                                                name="KeepAlive test thread", daemon=True)
+            heartbeat_thread = threading.Thread(
+                target=self.heartbeat_thread, name="KeepAlive test thread", daemon=True
+            )
             heartbeat_thread.start()
 
-
             with cellprofiler_core.worker.Worker(
-                    self.context, self.analysis_id, self.work_addr,
-                    self.keepalive_addr, with_stop_run_loop=False
+                self.context,
+                self.analysis_id,
+                self.work_addr,
+                self.keepalive_addr,
+                with_stop_run_loop=False,
             ) as aw:
                 aw.enter_thread()
                 self.aw = aw
@@ -184,8 +186,10 @@ class TestAnalysisWorker(unittest.TestCase):
                             "Unexpected exit during recv"
                         )
                 if socket == work_socket and state == zmq.POLLIN:
-                    return cellprofiler_core.utilities.zmq.communicable.Communicable.recv(
-                        work_socket
+                    return (
+                        cellprofiler_core.utilities.zmq.communicable.Communicable.recv(
+                            work_socket
+                        )
                     )
             raise queue.Empty
 
@@ -238,9 +242,7 @@ class TestAnalysisWorker(unittest.TestCase):
 
         def do_set_work_socket(aw):
             aw.work_socket.close()
-            aw.work_socket = self.zmq_context.socket(
-                zmq.REQ
-            )
+            aw.work_socket = self.zmq_context.socket(zmq.REQ)
             aw.work_socket.connect(self.work_addr)
             aw.work_request_address = self.work_addr
             aw.current_analysis_id = self.analysis_id
@@ -375,7 +377,9 @@ class TestAnalysisWorker(unittest.TestCase):
             ["ExampleHT29"], "AS_09125_050116030001_D03f00d0.tif"
         )
         input_dir = os.path.normcase(
-            os.path.join(tests.core.modules.example_images_directory(), "ExampleSBSImages")
+            os.path.join(
+                tests.core.modules.example_images_directory(), "ExampleSBSImages"
+            )
         )
         output_dir = os.path.normcase(
             os.path.join(tests.core.modules.example_images_directory(), "ExampleHT29")
@@ -434,10 +438,13 @@ class TestAnalysisWorker(unittest.TestCase):
         self.awthread.start()
         self.set_work_socket()
         work_reply = anareply.Work(
-            image_set_numbers=[1], worker_runs_post_group=False, wants_dictionary=True,
+            image_set_numbers=[1],
+            worker_runs_post_group=False,
+            wants_dictionary=True,
         )
         self.awthread.ex(
-            self.awthread.aw.do_job, work_reply,
+            self.awthread.aw.do_job,
+            work_reply,
         )
         #
         # The worker should ask for the pipeline and preferences next.
@@ -559,7 +566,9 @@ class TestAnalysisWorker(unittest.TestCase):
         req = self.awthread.recv(self.work_socket)
         self.assertIsInstance(req, anarequest.SharedDictionary)
         rep = anareply.SharedDictionary(
-            dictionaries=[{("foo%d" % i): "bar%d" % i} for i in range(1, NUM_MODULES+1)]
+            dictionaries=[
+                {("foo%d" % i): "bar%d" % i} for i in range(1, NUM_MODULES + 1)
+            ]
         )
         req.reply(rep)
         #
@@ -632,7 +641,9 @@ class TestAnalysisWorker(unittest.TestCase):
         #
         req = self.awthread.recv(self.work_socket)
         self.assertIsInstance(req, anarequest.SharedDictionary)
-        shared_dictionaries = [{("foo%d" % i): "bar%d" % i} for i in range(1, NUM_MODULES+1)]
+        shared_dictionaries = [
+            {("foo%d" % i): "bar%d" % i} for i in range(1, NUM_MODULES + 1)
+        ]
         rep = anareply.SharedDictionary(dictionaries=shared_dictionaries)
         req.reply(rep)
         #
@@ -652,7 +663,7 @@ class TestAnalysisWorker(unittest.TestCase):
             self.assertIn(item, list(d.keys()))
 
         self.assertEqual(len(d["image_info"]), 2)
-        
+
         self.assertEqual(len(d["image_info"][0]), 7)
         self.assertEqual(d["image_info"][0][0], "DNA")
         self.assertIsInstance(d["image_info"][0][1], numpy.ndarray)
@@ -660,7 +671,7 @@ class TestAnalysisWorker(unittest.TestCase):
         self.assertIsInstance(d["image_info"][0][3], numpy.ndarray)
         self.assertEqual(d["image_info"][0][4], 0)
         self.assertEqual(d["image_info"][0][5], 0)
-        self.assertEqual(d["image_info"][0][6], [640,640])
+        self.assertEqual(d["image_info"][0][6], [640, 640])
 
         self.assertEqual(len(d["image_info"][1]), 7)
         self.assertEqual(d["image_info"][1][0], "DNA")
@@ -669,7 +680,7 @@ class TestAnalysisWorker(unittest.TestCase):
         self.assertIsInstance(d["image_info"][1][3], numpy.ndarray)
         self.assertEqual(d["image_info"][1][4], 0)
         self.assertEqual(d["image_info"][1][5], 0)
-        self.assertEqual(d["image_info"][1][6], [640,640])
+        self.assertEqual(d["image_info"][1][6], [640, 640])
 
         req.reply(anareply.Ack())
         #
@@ -837,7 +848,9 @@ class TestAnalysisWorker(unittest.TestCase):
         #
         req = self.awthread.recv(self.work_socket)
         self.assertIsInstance(req, anarequest.SharedDictionary)
-        shared_dictionaries = [{("foo%d" % i): "bar%d" % i} for i in range(1, NUM_MODULES+1)]
+        shared_dictionaries = [
+            {("foo%d" % i): "bar%d" % i} for i in range(1, NUM_MODULES + 1)
+        ]
         rep = anareply.SharedDictionary(dictionaries=shared_dictionaries)
         req.reply(rep)
         #
@@ -1009,6 +1022,7 @@ class TestAnalysisWorker(unittest.TestCase):
     #             self.assertFalse(isinstance(req, cellprofiler_core.analysis.ExceptionReport))
     #
 
+
 GOOD_PIPELINE = r"""CellProfiler Pipeline: http://www.cellprofiler.org
 Version:5
 DateRevision:421
@@ -1081,8 +1095,8 @@ BAD_PIPELINE = GOOD_PIPELINE.replace("Image name:DNA", "Image name:RNA")
 
 """This pipeline should issue a request.Display when FlipAndRotate/Align is run"""
 DISPLAY_PIPELINE = GOOD_PIPELINE.replace(
-    "[module_num:5|svn_version:\'Unknown\'|variable_revision_number:3|show_window:False",
-    "[module_num:5|svn_version:\'Unknown\'|variable_revision_number:3|show_window:True",
+    "[module_num:5|svn_version:'Unknown'|variable_revision_number:3|show_window:False",
+    "[module_num:5|svn_version:'Unknown'|variable_revision_number:3|show_window:True",
 )
 
 

@@ -1,5 +1,4 @@
-"""treecheckboxdialog.py - tree checkbox dialog for selection of tree branches
-"""
+"""treecheckboxdialog.py - tree checkbox dialog for selection of tree branches"""
 
 import wx
 

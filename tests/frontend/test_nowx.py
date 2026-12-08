@@ -1,12 +1,15 @@
-"""test_nowx.py - ensure that there's no dependency on wx when headless
-"""
+"""test_nowx.py - ensure that there's no dependency on wx when headless"""
+
 import builtins
 import sys
 import tempfile
 import unittest
 from urllib.request import urlopen
 
-from tests.frontend.modules import example_images_directory, get_test_resources_directory
+from tests.frontend.modules import (
+    example_images_directory,
+    get_test_resources_directory,
+)
 
 
 def import_all_but_wx(
@@ -66,6 +69,7 @@ class TestNoWX(unittest.TestCase):
 
     def test_01_05_load_pipeline(self):
         import cellprofiler_core.pipeline as cpp
+
         def callback(caller, event):
             self.assertFalse(isinstance(event, cpp.event.LoadException))
 
@@ -79,8 +83,10 @@ class TestNoWX(unittest.TestCase):
         import cellprofiler_core.module as cpm
 
         def callback(caller, event):
-            self.assertFalse(isinstance(event, (cpp.event.LoadException,
-                                                cpp.event.RunException)))
+            self.assertFalse(
+                isinstance(event, (cpp.event.LoadException, cpp.event.RunException))
+            )
+
         pipeline = cpp.Pipeline()
         pipeline.add_listener(callback)
         fly_pipe = get_test_resources_directory("../ExampleFlyURL.cppipe")
@@ -89,10 +95,12 @@ class TestNoWX(unittest.TestCase):
             removed_something = False
             for module in reversed(pipeline.modules()):
                 self.assertTrue(isinstance(module, cpm.Module))
-                if module.module_name in ("SaveImages",
-                                          "CalculateStatistics",
-                                          "ExportToSpreadsheet",
-                                          "ExportToDatabase"):
+                if module.module_name in (
+                    "SaveImages",
+                    "CalculateStatistics",
+                    "ExportToSpreadsheet",
+                    "ExportToDatabase",
+                ):
                     pipeline.remove_module(module.module_num)
                     removed_something = True
                     break

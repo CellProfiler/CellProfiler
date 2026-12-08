@@ -2,15 +2,23 @@ import collections
 import numpy
 import imageio.v2 as imageio
 
-from ..constants.image import MD_SIZE_S, MD_SIZE_C, MD_SIZE_Z, MD_SIZE_T, MD_SIZE_Y, MD_SIZE_X
+from ..constants.image import (
+    MD_SIZE_S,
+    MD_SIZE_C,
+    MD_SIZE_Z,
+    MD_SIZE_T,
+    MD_SIZE_Y,
+    MD_SIZE_X,
+)
 from ..preferences import config_read_typed
 from ..reader import Reader
 
 
-SUPPORTED_EXTENSIONS = {'.png', '.bmp', '.jpeg', '.jpg', '.gif'}
+SUPPORTED_EXTENSIONS = {".png", ".bmp", ".jpeg", ".jpg", ".gif"}
 # bioformats returns 2 for these, imageio reader returns 3
-SEMI_SUPPORTED_EXTENSIONS = {'.tiff', '.tif', '.ome.tif', '.ome.tiff'}
-SUPPORTED_SCHEMES = {'file', 'http', 'https', 'ftp', 'ftps'}
+SEMI_SUPPORTED_EXTENSIONS = {".tiff", ".tif", ".ome.tif", ".ome.tiff"}
+SUPPORTED_SCHEMES = {"file", "http", "https", "ftp", "ftps"}
+
 
 class ImageIOReader(Reader):
     """
@@ -35,22 +43,23 @@ class ImageIOReader(Reader):
         if self._reader is None or volume != self._volume:
             path = self.file.path
             if volume:
-                self._reader = imageio.get_reader(path, mode='v')
+                self._reader = imageio.get_reader(path, mode="v")
             else:
-                self._reader = imageio.get_reader(path, mode='i')
+                self._reader = imageio.get_reader(path, mode="i")
             self._volume = volume
         return self._reader
 
-    def read(self,
-             wants_metadata_rescale=False,
-             series=None,
-             index=None,
-             c=None,
-             z=None,
-             t=None,
-             xywh=None,
-             channel_names=None,
-             ):
+    def read(
+        self,
+        wants_metadata_rescale=False,
+        series=None,
+        index=None,
+        c=None,
+        z=None,
+        t=None,
+        xywh=None,
+        channel_names=None,
+    ):
         """Read a single plane from the image file. Mimics the Bioformats API
         :param wants_metadata_rescale: if `True`, return a tuple of image and a
                tuple of (min, max) for range values of image dtype gathered from
@@ -81,26 +90,27 @@ class ImageIOReader(Reader):
             return data, (0.0, float(scale)) if scale else None
         return data
 
-    def read_volume(self,
-                    wants_metadata_rescale=False,
-                    series=None,
-                    c=None,
-                    z=None,
-                    t=None,
-                    xywh=None,
-                    channel_names=None,
-                    ):
+    def read_volume(
+        self,
+        wants_metadata_rescale=False,
+        series=None,
+        c=None,
+        z=None,
+        t=None,
+        xywh=None,
+        channel_names=None,
+    ):
         reader = self.get_reader(volume=True)
         if series is None:
             series = 0
         img = reader.get_data(series)
         data = numpy.asarray(img)
         if c is not None and len(data.shape) > 3:
-            data = data[:, :, :,  c, ...]
+            data = data[:, :, :, c, ...]
         if wants_metadata_rescale == True:
             # tiff-specific
             scale = getattr(img.meta, "BitsPerSample", None)
-            return data, (0.0, float(2**scale-1)) if scale else None
+            return data, (0.0, float(2**scale - 1)) if scale else None
         return data
 
     @classmethod
@@ -167,14 +177,16 @@ class ImageIOReader(Reader):
     @staticmethod
     def get_settings():
         return [
-            ('read_tif',
-             "Read TIFF files",
-             """
+            (
+                "read_tif",
+                "Read TIFF files",
+                """
              If enabled, this reader will attempt to read TIFF files.
              Note that this reader cannot properly handle complex, multi-series
              TIFF formats or special compression methods. 
              Only enable this option if you're loading simple TIFF images.
              """,
-             bool,
-             False)
+                bool,
+                False,
+            )
         ]

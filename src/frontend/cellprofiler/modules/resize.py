@@ -4,7 +4,7 @@ Resize
 
 **Resize** resizes images (changes their resolution).
 
-This module is compatible with 2D and 3D/volumetric images. 
+This module is compatible with 2D and 3D/volumetric images.
 
 Images are resized (made smaller or larger) based on your input. You can
 resize an image by applying a resizing factor or by specifying the
@@ -35,7 +35,11 @@ from cellprofiler_core.setting.subscriber import ImageSubscriber
 from cellprofiler_core.setting.text import Float, Integer, ImageName
 
 from cellprofiler_library.modules._resize import resize_image
-from cellprofiler_library.opts.resize import DimensionMethod, InterpolationMethod, ResizingMethod
+from cellprofiler_library.opts.resize import (
+    DimensionMethod,
+    InterpolationMethod,
+    ResizingMethod,
+)
 
 LOGGER = logging.getLogger(__name__)
 
@@ -71,7 +75,7 @@ Numbers less than one (that is, fractions) will shrink the image;
 numbers greater than one (that is, multiples) will enlarge the image.""",
         )
 
-        self.resizing_factor_y= Float(
+        self.resizing_factor_y = Float(
             "Y Resizing factor",
             0.25,
             minval=0,
@@ -82,7 +86,7 @@ Numbers less than one (that is, fractions) will shrink the image;
 numbers greater than one (that is, multiples) will enlarge the image.""",
         )
 
-        self.resizing_factor_z= Float(
+        self.resizing_factor_z = Float(
             "Z Resizing factor",
             0.25,
             minval=0,
@@ -104,7 +108,10 @@ You have two options on how to resize your image:
 -  *{C_MANUAL}:* Specify the height and width of the output image.
 -  *{C_IMAGE}:* Specify an image and the input image will be resized to the same dimensions.
             """.format(
-                **{"C_IMAGE": DimensionMethod.IMAGE.value, "C_MANUAL": DimensionMethod.MANUAL.value}
+                **{
+                    "C_IMAGE": DimensionMethod.IMAGE.value,
+                    "C_MANUAL": DimensionMethod.MANUAL.value,
+                }
             ),
         )
 
@@ -249,14 +256,22 @@ resized with the same settings as the first image.""",
         visible_settings += [self.size_method]
 
         if self.size_method.value == ResizingMethod.BY_FACTOR:
-            visible_settings += [self.resizing_factor_x, self.resizing_factor_y, self.resizing_factor_z,]
+            visible_settings += [
+                self.resizing_factor_x,
+                self.resizing_factor_y,
+                self.resizing_factor_z,
+            ]
         elif self.size_method.value == ResizingMethod.TO_SIZE:
             visible_settings += [self.use_manual_or_image]
 
             if self.use_manual_or_image.value == DimensionMethod.IMAGE:
                 visible_settings += [self.specific_image]
             elif self.use_manual_or_image.value == DimensionMethod.MANUAL:
-                visible_settings += [self.specific_width, self.specific_height, self.specific_planes]
+                visible_settings += [
+                    self.specific_width,
+                    self.specific_height,
+                    self.specific_planes,
+                ]
         else:
             raise ValueError(
                 "Unsupported size method: {}".format(self.size_method.value)
@@ -296,30 +311,41 @@ resized with the same settings as the first image.""",
     def run(self, workspace):
         # Extract reference image shape if needed
         reference_image_shape = None
-        if self.size_method.value == ResizingMethod.TO_SIZE and self.use_manual_or_image.value == DimensionMethod.IMAGE:
+        if (
+            self.size_method.value == ResizingMethod.TO_SIZE
+            and self.use_manual_or_image.value == DimensionMethod.IMAGE
+        ):
             reference_image = workspace.image_set.get_image(self.specific_image.value)
             reference_image_shape = reference_image.pixel_data.shape
-        
+
         # Process main image
         image = workspace.image_set.get_image(self.x_name.value)
-        
+
         # Extract raw data from Image object
         pixel_data = image.pixel_data
         mask = image.mask
         multichannel = image.multichannel
         dimensions = image.dimensions
         crop_mask = image.crop_mask if image.has_crop_mask else None
-        
+
         # Call library dispatcher with raw data
         output_pixels, output_mask, output_crop_mask = resize_image(
-            pixel_data, mask,
-            dimensions, crop_mask,
-            self.size_method.value, self.resizing_factor_x.value, self.resizing_factor_y.value,
-            self.resizing_factor_z.value, self.use_manual_or_image.value,
-            self.specific_width.value, self.specific_height.value, self.specific_planes.value,
-            reference_image_shape, self.interpolation.value
+            pixel_data,
+            mask,
+            dimensions,
+            crop_mask,
+            self.size_method.value,
+            self.resizing_factor_x.value,
+            self.resizing_factor_y.value,
+            self.resizing_factor_z.value,
+            self.use_manual_or_image.value,
+            self.specific_width.value,
+            self.specific_height.value,
+            self.specific_planes.value,
+            reference_image_shape,
+            self.interpolation.value,
         )
-        
+
         # Reconstruct Image object from raw data
         output_image = Image(
             output_pixels,
@@ -328,10 +354,10 @@ resized with the same settings as the first image.""",
             crop_mask=output_crop_mask,
             dimensions=dimensions,
         )
-        
+
         # Add output image to workspace
         workspace.image_set.add(self.y_name.value, output_image)
-        
+
         # Update display data if needed
         if self.show_window:
             if hasattr(workspace.display_data, "input_images"):
@@ -356,17 +382,25 @@ resized with the same settings as the first image.""",
             mask = image.mask
             dimensions = image.dimensions
             crop_mask = image.crop_mask
-            
+
             # Call library dispatcher with raw data
             output_pixels, output_mask, output_crop_mask = resize_image(
-                pixel_data, mask,
-                dimensions, crop_mask,
-                self.size_method.value, self.resizing_factor_x.value, self.resizing_factor_y.value,
-                self.resizing_factor_z.value, self.use_manual_or_image.value,
-                self.specific_width.value, self.specific_height.value, self.specific_planes.value,
-                reference_image_shape, self.interpolation.value
+                pixel_data,
+                mask,
+                dimensions,
+                crop_mask,
+                self.size_method.value,
+                self.resizing_factor_x.value,
+                self.resizing_factor_y.value,
+                self.resizing_factor_z.value,
+                self.use_manual_or_image.value,
+                self.specific_width.value,
+                self.specific_height.value,
+                self.specific_planes.value,
+                reference_image_shape,
+                self.interpolation.value,
             )
-            
+
             # Reconstruct Image object from raw data
             output_image = Image(
                 output_pixels,
@@ -375,17 +409,21 @@ resized with the same settings as the first image.""",
                 crop_mask=output_crop_mask,
                 dimensions=dimensions,
             )
-            
+
             # Add output image to workspace
             workspace.image_set.add(additional.output_image_name.value, output_image)
-            
+
             # Update display data if needed
             if self.show_window:
                 workspace.display_data.multichannel += [multichannel]
                 workspace.display_data.input_images += [pixel_data]
                 workspace.display_data.output_images += [output_pixels]
-                workspace.display_data.input_image_names += [additional.input_image_name.value]
-                workspace.display_data.output_image_names += [additional.output_image_name.value]
+                workspace.display_data.input_image_names += [
+                    additional.input_image_name.value
+                ]
+                workspace.display_data.output_image_names += [
+                    additional.output_image_name.value
+                ]
 
     def display(self, workspace, figure):
         """Display the resized images
@@ -425,19 +463,35 @@ resized with the same settings as the first image.""",
         ):
             if multichannel:
                 figure.subplot_imshow_color(
-                    0, i, input_image_pixels, title=input_image_name, volumetric=dimensions==3, normalize=None,
+                    0,
+                    i,
+                    input_image_pixels,
+                    title=input_image_name,
+                    volumetric=dimensions == 3,
+                    normalize=None,
                 )
 
                 figure.subplot_imshow_color(
-                    1, i, output_image_pixels, title=output_image_name, volumetric=dimensions==3, normalize=None,
+                    1,
+                    i,
+                    output_image_pixels,
+                    title=output_image_name,
+                    volumetric=dimensions == 3,
+                    normalize=None,
                 )
             else:
                 figure.subplot_imshow_bw(
-                    0, i, input_image_pixels, title=input_image_name,
+                    0,
+                    i,
+                    input_image_pixels,
+                    title=input_image_name,
                 )
 
                 figure.subplot_imshow_bw(
-                    1, i, output_image_pixels, title=output_image_name,
+                    1,
+                    i,
+                    output_image_pixels,
+                    title=output_image_name,
                 )
 
     def upgrade_settings(self, setting_values, variable_revision_number, module_name):
@@ -457,14 +511,20 @@ resized with the same settings as the first image.""",
         if variable_revision_number == 3:
             # Add resizing to another image size
             setting_values = (
-                setting_values[:7] + [DimensionMethod.MANUAL, "None"] + setting_values[7:]
+                setting_values[:7]
+                + [DimensionMethod.MANUAL, "None"]
+                + setting_values[7:]
             )
             variable_revision_number = 4
-        
+
         if variable_revision_number == 4:
-            #Add X, Y and Z resizing factor 
+            # Add X, Y and Z resizing factor
             setting_values = (
-                setting_values[:3] + [setting_values[3], setting_values[3], 1] + setting_values[4:6] + ["10"] + setting_values[6:]
+                setting_values[:3]
+                + [setting_values[3], setting_values[3], 1]
+                + setting_values[4:6]
+                + ["10"]
+                + setting_values[6:]
             )
             variable_revision_number = 5
 

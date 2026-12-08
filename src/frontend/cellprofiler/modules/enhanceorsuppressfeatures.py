@@ -29,8 +29,16 @@ from cellprofiler_core.setting.text import Float
 from cellprofiler_core.setting.text import Integer
 
 from cellprofiler.modules import _help
-from cellprofiler_library.modules._enhanceorsuppressfeatures import enhance_or_suppress_features
-from cellprofiler_library.opts.enhanceorsuppressfeatures import OperationMethod, EnhanceMethod, SpeckleAccuracy, NeuriteMethod
+from cellprofiler_library.modules._enhanceorsuppressfeatures import (
+    enhance_or_suppress_features,
+)
+from cellprofiler_library.opts.enhanceorsuppressfeatures import (
+    OperationMethod,
+    EnhanceMethod,
+    SpeckleAccuracy,
+    NeuriteMethod,
+)
+
 
 class EnhanceOrSuppressFeatures(ImageProcessing):
     module_name = "EnhanceOrSuppressFeatures"
@@ -51,13 +59,23 @@ designate.
    of the features of interest.
 -  *{SUPPRESS}:* Produce an image with the features largely removed.
 """.format(
-                **{"ENHANCE": OperationMethod.ENHANCE.value, "SUPPRESS": OperationMethod.SUPPRESS.value}
+                **{
+                    "ENHANCE": OperationMethod.ENHANCE.value,
+                    "SUPPRESS": OperationMethod.SUPPRESS.value,
+                }
             ),
         )
 
         self.enhance_method = Choice(
             "Feature type",
-            [EnhanceMethod.SPECKLES.value, EnhanceMethod.NEURITES.value, EnhanceMethod.DARK_HOLES.value, EnhanceMethod.CIRCLES.value, EnhanceMethod.TEXTURE.value, EnhanceMethod.DIC.value],
+            [
+                EnhanceMethod.SPECKLES.value,
+                EnhanceMethod.NEURITES.value,
+                EnhanceMethod.DARK_HOLES.value,
+                EnhanceMethod.CIRCLES.value,
+                EnhanceMethod.TEXTURE.value,
+                EnhanceMethod.DIC.value,
+            ],
             doc="""\
 *(Used only if "{ENHANCE}" is selected)*
 
@@ -152,9 +170,7 @@ used to calculate an appropriate filter size.
 
 The range of hole sizes to be enhanced. The algorithm will identify only
 holes whose diameters fall between these two values.
-""".format(
-                **{"E_DARK_HOLES": EnhanceMethod.DARK_HOLES.value}
-            ),
+""".format(**{"E_DARK_HOLES": EnhanceMethod.DARK_HOLES.value}),
         )
 
         self.smoothing = Float(
@@ -206,9 +222,7 @@ direction perpendicular to the shear angle. For example, if the shadows
 run diagonally from lower left to upper right and the highlights appear
 above the shadows, the shear angle is 45°. If the shadows appear on top,
 the shear angle is 180° + 45° = 225°.
-""".format(
-                **{"E_DIC": EnhanceMethod.DIC.value}
-            ),
+""".format(**{"E_DIC": EnhanceMethod.DIC.value}),
         )
 
         self.decay = Float(
@@ -227,9 +241,7 @@ intensities in the middle of large objects. Set the decay to a large
 value, on the order of 1 - 1/diameter of your objects if the intensities
 decrease toward the middle. Set the decay to a small value if there
 appears to be a bias in the integration direction.
-""".format(
-                **{"E_DIC": EnhanceMethod.DIC.value}
-            ),
+""".format(**{"E_DIC": EnhanceMethod.DIC.value}),
         )
 
         self.neurite_choice = Choice(
@@ -279,7 +291,11 @@ Two methods can be used to enhance neurites:
    (greater than 10 pixels) and need not be exactly circular.
 -  *{S_SLOW}:* Use for speckles of small radius.
 """.format(
-                **{"E_SPECKLES": EnhanceMethod.SPECKLES.value, "S_FAST": SpeckleAccuracy.FAST.value, "S_SLOW": SpeckleAccuracy.SLOW.value}
+                **{
+                    "E_SPECKLES": EnhanceMethod.SPECKLES.value,
+                    "S_FAST": SpeckleAccuracy.FAST.value,
+                    "S_SLOW": SpeckleAccuracy.SLOW.value,
+                }
             ),
         )
 
@@ -292,9 +308,7 @@ Two methods can be used to enhance neurites:
 *{E_NEURITES}* can rescale the resulting values to use the 
 whole intensity range of the image (0-1). This can make 
 the output easier to display.
-""".format(
-                **{"E_NEURITES": EnhanceMethod.NEURITES.value}
-            ),
+""".format(**{"E_NEURITES": EnhanceMethod.NEURITES.value}),
         )
 
     def settings(self):
@@ -339,7 +353,6 @@ the output easier to display.
         else:
             __settings__ += [self.object_size]
         return __settings__
-    
 
     def run(self, workspace):
         image = workspace.image_set.get_image(self.x_name.value, must_be_grayscale=True)
@@ -354,14 +367,29 @@ the output easier to display.
         speckle_accuracy = self.speckle_accuracy.value
         neurite_choice = self.neurite_choice.value
         neurite_rescale = self.wants_rescale.value
-        dark_hole_radius_min = self.hole_size.min   
+        dark_hole_radius_min = self.hole_size.min
         dark_hole_radius_max = self.hole_size.max
         smoothing_value = self.smoothing.value
         dic_angle = self.angle.value
         dic_decay = self.decay.value
 
-        result = enhance_or_suppress_features(im_pixel_data, im_mask, im_volumetric, im_spacing, radius, method, enhance_method, speckle_accuracy, neurite_choice, neurite_rescale, dark_hole_radius_min, dark_hole_radius_max, smoothing_value, dic_angle, dic_decay)
-        
+        result = enhance_or_suppress_features(
+            im_pixel_data,
+            im_mask,
+            im_volumetric,
+            im_spacing,
+            radius,
+            method,
+            enhance_method,
+            speckle_accuracy,
+            neurite_choice,
+            neurite_rescale,
+            dark_hole_radius_min,
+            dark_hole_radius_max,
+            smoothing_value,
+            dic_angle,
+            dic_decay,
+        )
 
         result_image = Image(result, parent_image=image, dimensions=image.dimensions)
 
@@ -373,7 +401,6 @@ the output easier to display.
             workspace.display_data.y_data = result
 
             workspace.display_data.dimensions = image.dimensions
-
 
     def upgrade_settings(self, setting_values, variable_revision_number, module_name):
         """Adjust setting values if they came from a previous revision

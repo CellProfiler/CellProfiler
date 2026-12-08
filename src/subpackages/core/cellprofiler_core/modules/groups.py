@@ -154,9 +154,7 @@ CellProfiler) will be allocated to handle each group. This means that
 you may have multiple workers created (as set under the Preferences),
 but only a subset of them may actually be active, depending on the
 number of groups you have.
-""".format(
-    **{"GROUPS_DISPLAY_TABLE": image_resource("Groups_ExampleDisplayTable.png")}
-)
+""".format(**{"GROUPS_DISPLAY_TABLE": image_resource("Groups_ExampleDisplayTable.png")})
 
 
 class Groups(Module):
@@ -185,9 +183,7 @@ class Groups(Module):
 Select "*{YES}*" if you need to split your images into image subsets (or
 *groups*) such that each group is processed independently of each other.
 See the main module help for more details.
-""".format(
-                **{"YES": "Yes"}
-            ),
+""".format(**{"YES": "Yes"}),
         )
 
         self.grouping_text = HTMLText(
@@ -451,7 +447,7 @@ desired behavior.
                 is_valid = False
         if is_valid:
             if needs_prepare_run:
-                result = self.prepare_run(self.workspace, changed_setting = True)
+                result = self.prepare_run(self.workspace, changed_setting=True)
                 if not result:
                     return
             self.update_tables()
@@ -496,8 +492,16 @@ desired behavior.
             self.grouping_list.insert_column(len(metadata_key_names), "Count")
 
             image_numbers = m.get_image_numbers()
-            group_indexes = m["Image", GROUP_INDEX, image_numbers,][:]
-            group_numbers = m["Image", GROUP_NUMBER, image_numbers,][:]
+            group_indexes = m[
+                "Image",
+                GROUP_INDEX,
+                image_numbers,
+            ][:]
+            group_numbers = m[
+                "Image",
+                GROUP_NUMBER,
+                image_numbers,
+            ][:]
             counts = numpy.bincount(group_numbers)
             first_indexes = numpy.argwhere(group_indexes == 1).flatten()
             group_keys = [
@@ -581,7 +585,12 @@ desired behavior.
         if not self.wants_groups:
             return None
         return [
-            "_".join((C_METADATA, g.metadata_choice.value,))
+            "_".join(
+                (
+                    C_METADATA,
+                    g.metadata_choice.value,
+                )
+            )
             for g in self.grouping_metadata
         ]
 
@@ -604,7 +613,7 @@ desired behavior.
     def is_input_module(self):
         return True
 
-    def prepare_run(self, workspace, changed_setting = False):
+    def prepare_run(self, workspace, changed_setting=False):
         """Reorder the image sets and assign group number and index"""
         if workspace.pipeline.in_batch_mode():
             return True
@@ -665,13 +674,19 @@ desired behavior.
         new_image_numbers[image_numbers[order]] = numpy.arange(len(image_numbers)) + 1
         m.reorder_image_measurements(new_image_numbers)
         m.add_all_measurements(
-            "Image", GROUP_NUMBER, group_numbers,
+            "Image",
+            GROUP_NUMBER,
+            group_numbers,
         )
         m.add_all_measurements(
-            "Image", GROUP_INDEX, group_indexes,
+            "Image",
+            GROUP_INDEX,
+            group_indexes,
         )
         m.add_all_measurements(
-            "Image", GROUP_LENGTH, group_lens,
+            "Image",
+            GROUP_LENGTH,
+            group_lens,
         )
         m.set_grouping_tags(self.get_grouping_tags_or_metadata())
         return True
@@ -686,7 +701,13 @@ desired behavior.
         """
         result = []
         if self.wants_groups:
-            result.append((EXPERIMENT, M_GROUPING_TAGS, COLTYPE_VARCHAR,))
+            result.append(
+                (
+                    EXPERIMENT,
+                    M_GROUPING_TAGS,
+                    COLTYPE_VARCHAR,
+                )
+            )
             result.append((IMAGE, GROUP_LENGTH, COLTYPE_INTEGER))
             #
             # These are bound to be produced elsewhere, but it is quite
@@ -694,7 +715,13 @@ desired behavior.
             # duplicated by another module, no big deal.
             #
             for ftr in self.get_grouping_tags_or_metadata():
-                result.append(("Image", ftr, COLTYPE_VARCHAR,))
+                result.append(
+                    (
+                        "Image",
+                        ftr,
+                        COLTYPE_VARCHAR,
+                    )
+                )
         return result
 
     def upgrade_settings(self, setting_values, variable_revision_number, module_name):

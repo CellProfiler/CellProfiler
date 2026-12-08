@@ -366,8 +366,7 @@ create a grid that has roughly the same number of rows and columns.
         return self.tile_method == T_ACROSS_CYCLES
 
     def display(self, workspace, figure):
-        """Display
-        """
+        """Display"""
         figure.set_subplots((1, 1))
         pixels = workspace.display_data.image
         name = self.output_image.value
@@ -377,8 +376,7 @@ create a grid that has roughly the same number of rows and columns.
             figure.subplot_imshow_grayscale(0, 0, pixels, title=name)
 
     def tile(self, workspace):
-        """Tile images across image cycles
-        """
+        """Tile images across image cycles"""
         d = self.get_dictionary(workspace.image_set_list)
         rows, columns = self.get_grid_dimensions(d[IMAGE_COUNT])
         image_set = workspace.image_set

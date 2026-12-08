@@ -71,13 +71,19 @@ class FilterPanelController(object):
             key = None
         else:
             sizer.Add(
-                self.make_delete_button(address), 0, wx.ALIGN_CENTER_VERTICAL,
+                self.make_delete_button(address),
+                0,
+                wx.ALIGN_CENTER_VERTICAL,
             )
             sizer.Add(
-                self.make_add_rule_button(address), 0, wx.ALIGN_CENTER_VERTICAL,
+                self.make_add_rule_button(address),
+                0,
+                wx.ALIGN_CENTER_VERTICAL,
             )
             sizer.Add(
-                self.make_add_rules_button(address), 0, wx.ALIGN_CENTER_VERTICAL,
+                self.make_add_rules_button(address),
+                0,
+                wx.ALIGN_CENTER_VERTICAL,
             )
             key = tuple(address[:-1] + [address[-1] + 1])
             if key not in self.sizer_dict:
@@ -109,7 +115,13 @@ class FilterPanelController(object):
         #
         # Always require an "and" or "or" clause
         #
-        if len(tokens) == 0 or (tokens[0] not in (AND_PREDICATE, OR_PREDICATE,)):
+        if len(tokens) == 0 or (
+            tokens[0]
+            not in (
+                AND_PREDICATE,
+                OR_PREDICATE,
+            )
+        ):
             tokens = [AND_PREDICATE, tokens]
         return tokens
 

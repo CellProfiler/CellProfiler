@@ -3,23 +3,20 @@ import logging
 
 LOGGER = logging.getLogger(__name__)
 
+
 class AbstractImage:
-    """Represents an image provider that returns images
-    """
+    """Represents an image provider that returns images"""
 
     def provide_image(self, image_set):
-        """Return the image that is associated with the image set
-        """
+        """Return the image that is associated with the image set"""
         raise NotImplementedError("Please implement ProvideImage for your class")
 
     def __get_name(self):
-        """Call the abstract function, "get_name"
-        """
+        """Call the abstract function, "get_name" """
         return self.get_name()
 
     def get_name(self):
-        """The user-visible name for the image
-        """
+        """The user-visible name for the image"""
         raise NotImplementedError("Please implement get_name for your class")
 
     def release_memory(self):

@@ -25,6 +25,7 @@ TEST_DB = "cellprofiler_test"
 TEST_USER = "root"
 TEST_PASSWORD = "None"
 
+
 def run_with_mysql():
     import MySQLdb
 

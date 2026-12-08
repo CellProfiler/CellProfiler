@@ -49,7 +49,7 @@ class Measurement(Setting):
         return self.__object_fn()
 
     def get_category_choices(self, pipeline, object_name=None):
-        """Find the categories of measurements available from the object """
+        """Find the categories of measurements available from the object"""
         if object_name is None:
             object_name = self.__object_fn()
         categories = set()

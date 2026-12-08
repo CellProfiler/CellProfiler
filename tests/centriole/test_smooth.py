@@ -8,10 +8,7 @@ import centriole.smooth as cpms
 class TestFitPolynomial(unittest.TestCase):
     def test_known_polynomial(self):
         x, y = np.mgrid[:13, :17]
-        expected = (
-            0.25 + x / 64 + y / 128 + x * x / 4096
-            - x * y / 8192 + y * y / 8192
-        )
+        expected = 0.25 + x / 64 + y / 128 + x * x / 4096 - x * y / 8192 + y * y / 8192
         for dtype in (np.float32, np.float64):
             for masked in (False, True):
                 with self.subTest(dtype=dtype, masked=masked):
@@ -74,10 +71,10 @@ class TestSmoothWithNoise(unittest.TestCase):
         for bits in range(8, 17):
             result = cpms.smooth_with_noise(img, bits)
             im = img.copy()
-            delta = 1.0 / float(2 ** bits)
+            delta = 1.0 / float(2**bits)
             im[im < delta] = delta
             expected = np.exp2(
-                np.log2(im) + (np.log2(im + 2.0 ** -bits) - np.log2(im)) * r
+                np.log2(im) + (np.log2(im + 2.0**-bits) - np.log2(im)) * r
             )
             expected = np.clip(expected, 0, 1)
             np.testing.assert_almost_equal(result, expected)

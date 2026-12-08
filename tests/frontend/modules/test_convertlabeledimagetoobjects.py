@@ -4,8 +4,13 @@ import pytest
 
 import cellprofiler_core.image
 import cellprofiler_core.measurement
-from cellprofiler_core.constants.measurement import M_LOCATION_CENTER_X, FF_COUNT, M_LOCATION_CENTER_Y, \
-    M_LOCATION_CENTER_Z, M_NUMBER_OBJECT_NUMBER
+from cellprofiler_core.constants.measurement import (
+    M_LOCATION_CENTER_X,
+    FF_COUNT,
+    M_LOCATION_CENTER_Y,
+    M_LOCATION_CENTER_Z,
+    M_NUMBER_OBJECT_NUMBER,
+)
 
 import cellprofiler.modules.convertimagetoobjects
 
@@ -64,18 +69,10 @@ def test_run_labels(image, module, workspace):
 
     measurements = workspace.measurements
 
-    assert measurements.has_current_measurements(
-        "labeled", M_LOCATION_CENTER_X
-    )
-    assert measurements.has_current_measurements(
-        "labeled", M_LOCATION_CENTER_Y
-    )
-    assert measurements.has_current_measurements(
-        "labeled", M_LOCATION_CENTER_Z
-    )
-    assert measurements.has_current_measurements(
-        "labeled", M_NUMBER_OBJECT_NUMBER
-    )
+    assert measurements.has_current_measurements("labeled", M_LOCATION_CENTER_X)
+    assert measurements.has_current_measurements("labeled", M_LOCATION_CENTER_Y)
+    assert measurements.has_current_measurements("labeled", M_LOCATION_CENTER_Z)
+    assert measurements.has_current_measurements("labeled", M_NUMBER_OBJECT_NUMBER)
     assert measurements.has_current_measurements(
         "Image",
         FF_COUNT % "labeled",

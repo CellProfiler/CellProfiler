@@ -245,8 +245,7 @@ def bilateral_filter(
         -kernel_range_limit : kernel_range_limit + 1,
     ]
     kernel = np.exp(
-        -0.5
-        * ((ki ** 2 + kj ** 2) / ds_sigma_spatial ** 2 + kz ** 2 / ds_sigma_range ** 2)
+        -0.5 * ((ki**2 + kj**2) / ds_sigma_spatial**2 + kz**2 / ds_sigma_range**2)
     )
 
     blurred_grid_data = convolve(grid_data, kernel, mode="constant")
@@ -280,7 +279,7 @@ def laplacian_of_gaussian(image, mask, size, sigma):
     i, j = np.mgrid[-half_size : half_size + 1, -half_size : half_size + 1].astype(
         float
     ) / float(sigma)
-    distance = (i ** 2 + j ** 2) / 2
+    distance = (i**2 + j**2) / 2
     gaussian = np.exp(-distance)
     #
     # Normalize the Gaussian
@@ -684,11 +683,7 @@ def gabor(image, labels, frequency, theta):
     j -= centers[1, lm]
     sigma = np.sqrt(areas / np.pi) / 3.0
     sigma = sigma[lm]
-    g_exp = (
-        1000.0
-        / (2.0 * np.pi * sigma ** 2)
-        * np.exp(-(i ** 2 + j ** 2) / (2 * sigma ** 2))
-    )
+    g_exp = 1000.0 / (2.0 * np.pi * sigma**2) * np.exp(-(i**2 + j**2) / (2 * sigma**2))
     g_angle = 2 * np.pi / frequency * (i * np.cos(theta) + j * np.sin(theta))
     g_cos = g_exp * np.cos(g_angle)
     g_sin = g_exp * np.sin(g_angle)
@@ -782,15 +777,15 @@ def circular_average_filter(image, radius, mask=None):
     maxxy = np.maximum(abs(x), abs(y))
     minxy = np.minimum(abs(x), abs(y))
 
-    m1 = (radius ** 2 < (maxxy + 0.5) ** 2 + (minxy - 0.5) ** 2) * (minxy - 0.5) + (
-        radius ** 2 >= (maxxy + 0.5) ** 2 + (minxy - 0.5) ** 2
-    ) * np.real(np.sqrt(np.asarray(radius ** 2 - (maxxy + 0.5) ** 2, dtype=complex)))
-    m2 = (radius ** 2 > (maxxy - 0.5) ** 2 + (minxy + 0.5) ** 2) * (minxy + 0.5) + (
-        radius ** 2 <= (maxxy - 0.5) ** 2 + (minxy + 0.5) ** 2
-    ) * np.real(np.sqrt(np.asarray(radius ** 2 - (maxxy - 0.5) ** 2, dtype=complex)))
+    m1 = (radius**2 < (maxxy + 0.5) ** 2 + (minxy - 0.5) ** 2) * (minxy - 0.5) + (
+        radius**2 >= (maxxy + 0.5) ** 2 + (minxy - 0.5) ** 2
+    ) * np.real(np.sqrt(np.asarray(radius**2 - (maxxy + 0.5) ** 2, dtype=complex)))
+    m2 = (radius**2 > (maxxy - 0.5) ** 2 + (minxy + 0.5) ** 2) * (minxy + 0.5) + (
+        radius**2 <= (maxxy - 0.5) ** 2 + (minxy + 0.5) ** 2
+    ) * np.real(np.sqrt(np.asarray(radius**2 - (maxxy - 0.5) ** 2, dtype=complex)))
 
     sgrid = (
-        radius ** 2
+        radius**2
         * (
             0.5 * (np.arcsin(m2 / radius) - np.arcsin(m1 / radius))
             + 0.25
@@ -800,25 +795,19 @@ def circular_average_filter(image, radius, mask=None):
         + (m1 - minxy + 0.5)
     ) * (
         (
-            (
-                (radius ** 2 < (maxxy + 0.5) ** 2 + (minxy + 0.5) ** 2)
-                & (radius ** 2 > (maxxy - 0.5) ** 2 + (minxy - 0.5) ** 2)
-            )
-            | ((minxy == 0) & (maxxy - 0.5 < radius) & (maxxy + 0.5 >= radius))
+            (radius**2 < (maxxy + 0.5) ** 2 + (minxy + 0.5) ** 2)
+            & (radius**2 > (maxxy - 0.5) ** 2 + (minxy - 0.5) ** 2)
         )
+        | ((minxy == 0) & (maxxy - 0.5 < radius) & (maxxy + 0.5 >= radius))
     )
 
-    sgrid = sgrid + ((maxxy + 0.5) ** 2 + (minxy + 0.5) ** 2 < radius ** 2)
-    sgrid[crad, crad] = np.minimum(np.pi * radius ** 2, np.pi / 2)
-    if (
-        (crad > 0)
-        and (radius > crad - 0.5)
-        and (radius ** 2 < (crad - 0.5) ** 2 + 0.25)
-    ):
-        m1 = np.sqrt(radius ** 2 - (crad - 0.5) ** 2)
+    sgrid = sgrid + ((maxxy + 0.5) ** 2 + (minxy + 0.5) ** 2 < radius**2)
+    sgrid[crad, crad] = np.minimum(np.pi * radius**2, np.pi / 2)
+    if (crad > 0) and (radius > crad - 0.5) and (radius**2 < (crad - 0.5) ** 2 + 0.25):
+        m1 = np.sqrt(radius**2 - (crad - 0.5) ** 2)
         m1n = m1 / radius
         sg0 = 2 * (
-            radius ** 2 * (0.5 * np.arcsin(m1n) + 0.25 * np.sin(2 * np.arcsin(m1n)))
+            radius**2 * (0.5 * np.arcsin(m1n) + 0.25 * np.sin(2 * np.arcsin(m1n)))
             - m1 * (crad - 0.5)
         )
         sgrid[2 * crad, crad] = sg0
@@ -1325,8 +1314,8 @@ def variance_transform(img, sigma, mask=None):
     #
     gmask = scind.gaussian_filter(mask.astype(float), sigma, mode="constant")
     img_mean = scind.gaussian_filter(img, sigma, mode="constant") / gmask
-    img_squared = scind.gaussian_filter(img ** 2, sigma, mode="constant") / gmask
-    var = img_squared - img_mean ** 2
+    img_squared = scind.gaussian_filter(img**2, sigma, mode="constant") / gmask
+    var = img_squared - img_mean**2
     return var
     # var = var[kernel_half_width:(kernel_half_width + img.shape[0]),
     # kernel_half_width:(kernel_half_width + img.shape[0])]
@@ -1964,9 +1953,9 @@ def poisson_equation(
             np.mgrid[0 : (sub_pe.shape[0] * 2), 0 : (sub_pe.shape[1] * 2)].astype(float)
             / 2
         )
-        pe[
-            1 : (sub_image.shape[0] * 2 + 1), 1 : (sub_image.shape[1] * 2 + 1)
-        ] = scind.map_coordinates(sub_pe, coordinates, order=1)
+        pe[1 : (sub_image.shape[0] * 2 + 1), 1 : (sub_image.shape[1] * 2 + 1)] = (
+            scind.map_coordinates(sub_pe, coordinates, order=1)
+        )
         pe[: image.shape[0], : image.shape[1]][~image] = 0
     else:
         pe[1:-1, 1:-1] = image

@@ -1,8 +1,23 @@
 import six.moves
 
-from cellprofiler_core.constants.measurement import FF_COUNT, COLTYPE_INTEGER, M_NUMBER_OBJECT_NUMBER, \
-    M_LOCATION_CENTER_X, COLTYPE_FLOAT, M_LOCATION_CENTER_Y, FF_PARENT, FF_CHILDREN_COUNT, C_COUNT, C_CHILDREN, \
-    C_LOCATION, FTR_CENTER_X, FTR_CENTER_Y, C_PARENT, C_NUMBER, FTR_OBJECT_NUMBER
+from cellprofiler_core.constants.measurement import (
+    FF_COUNT,
+    COLTYPE_INTEGER,
+    M_NUMBER_OBJECT_NUMBER,
+    M_LOCATION_CENTER_X,
+    COLTYPE_FLOAT,
+    M_LOCATION_CENTER_Y,
+    FF_PARENT,
+    FF_CHILDREN_COUNT,
+    C_COUNT,
+    C_CHILDREN,
+    C_LOCATION,
+    FTR_CENTER_X,
+    FTR_CENTER_Y,
+    C_PARENT,
+    C_NUMBER,
+    FTR_OBJECT_NUMBER,
+)
 
 import tests.frontend.modules
 
@@ -17,7 +32,9 @@ OUTPUT_OBJECTS_NAME = "outputobjects"
 
 
 def test_load_v1():
-    file = tests.frontend.modules.get_test_resources_directory("editobjectsmanually/v1.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "editobjectsmanually/v1.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -40,7 +57,9 @@ def test_load_v1():
 
 
 def test_load_v2():
-    file = tests.frontend.modules.get_test_resources_directory("editobjectsmanually/v2.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "editobjectsmanually/v2.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -65,7 +84,9 @@ def test_load_v2():
 
 
 def test_load_v3():
-    file = tests.frontend.modules.get_test_resources_directory("editobjectsmanually/v3.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "editobjectsmanually/v3.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -90,7 +111,9 @@ def test_load_v3():
 
 
 def test_load_v4():
-    file = tests.frontend.modules.get_test_resources_directory("editobjectsmanually/v4.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "editobjectsmanually/v4.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -156,7 +179,7 @@ def test_measurements():
                 all([column[i] == expected[i] for i in range(3)])
                 for expected in expected_columns
             ]
-        ), ("Unexpected column: %s, %s, %s" % column)
+        ), "Unexpected column: %s, %s, %s" % column
         # Make sure no duplicates
         assert (
             len(["x" for c in columns if all([column[i] == c[i] for i in range(3)])])
@@ -165,7 +188,7 @@ def test_measurements():
     for expected in expected_columns:
         assert any(
             [all([column[i] == expected[i] for i in range(3)]) for column in columns]
-        ), ("Missing column: %s, %s, %s" % expected)
+        ), "Missing column: %s, %s, %s" % expected
 
     #
     # Check the measurement features
@@ -176,9 +199,7 @@ def test_measurements():
             "Foo": [],
         },
         INPUT_OBJECTS_NAME: {
-            C_CHILDREN: [
-                "%s_Count" % OUTPUT_OBJECTS_NAME
-            ],
+            C_CHILDREN: ["%s_Count" % OUTPUT_OBJECTS_NAME],
             "Foo": [],
         },
         OUTPUT_OBJECTS_NAME: {
@@ -187,9 +208,7 @@ def test_measurements():
                 FTR_CENTER_Y,
             ],
             C_PARENT: [INPUT_OBJECTS_NAME],
-            C_NUMBER: [
-                FTR_OBJECT_NUMBER
-            ],
+            C_NUMBER: [FTR_OBJECT_NUMBER],
             "Foo": [],
         },
         "Foo": {},

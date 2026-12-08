@@ -6,7 +6,15 @@ from cellprofiler_core.setting.subscriber import LabelListSubscriber
 import cellprofiler.gui.help.content
 
 from cellprofiler_library.modules import measureobjectsizeshape
-from cellprofiler_library.opts.objectsizeshapefeatures import get_zernike_indexes, ObjectSizeShapeFeatures, F_STD_2D, F_STD_3D, F_ADV_2D, F_ADV_3D, F_STANDARD
+from cellprofiler_library.opts.objectsizeshapefeatures import (
+    get_zernike_indexes,
+    ObjectSizeShapeFeatures,
+    F_STD_2D,
+    F_STD_3D,
+    F_ADV_2D,
+    F_ADV_3D,
+    F_STANDARD,
+)
 
 __doc__ = """\
 MeasureObjectSizeShape
@@ -215,9 +223,7 @@ to calculate, but do add many additional columns to the resulting output
 files.
 
 In **3D mode** this setting enables the Solidity measurement, which can be time-consuming
-to calculate.""".format(
-                **{"YES": "Yes"}
-            ),
+to calculate.""".format(**{"YES": "Yes"}),
         )
 
         self.calculate_zernikes = Binary(
@@ -228,9 +234,7 @@ Select *{YES}* to calculate the Zernike shape features. Because the
 first 10 Zernike polynomials (from order 0 to order 9) are calculated,
 this operation can be time consuming if the image contains a lot of
 objects. Select *{NO}* if you are measuring 3D objects with this
-module.""".format(
-                **{"YES": "Yes", "NO": "No"}
-            ),
+module.""".format(**{"YES": "Yes", "NO": "No"}),
         )
 
     def settings(self):
@@ -307,9 +311,8 @@ module.""".format(
                       (or 'Image' for image measurements)
         category - return measurements made in this category
         """
-        if (
-            category == ObjectSizeShapeFeatures.AREA_SHAPE.value
-            and self.get_categories(pipeline, object_name)
+        if category == ObjectSizeShapeFeatures.AREA_SHAPE.value and self.get_categories(
+            pipeline, object_name
         ):
             return self.get_feature_names(pipeline)
         return []
@@ -328,7 +331,6 @@ module.""".format(
 
             workspace.display_data.statistics = []
         for object_name in self.objects_list.value:
-
             objects = workspace.get_objects(object_name)
 
             res = measureobjectsizeshape(
@@ -351,8 +353,13 @@ module.""".format(
             # Unpack LibraryMeasurements into workspace
             for obj_name, features in lib_measurements.objects.items():
                 for feature_name, values in features.items():
-                    if not feature_name.startswith(ObjectSizeShapeFeatures.AREA_SHAPE.value):
-                        f = "%s_%s" % (ObjectSizeShapeFeatures.AREA_SHAPE.value, feature_name)
+                    if not feature_name.startswith(
+                        ObjectSizeShapeFeatures.AREA_SHAPE.value
+                    ):
+                        f = "%s_%s" % (
+                            ObjectSizeShapeFeatures.AREA_SHAPE.value,
+                            feature_name,
+                        )
                     else:
                         f = feature_name
                     workspace.measurements.add_measurement(object_name, f, values)

@@ -11,17 +11,9 @@ LOGGER = logging.getLogger(__name__)
 
 p2j = lambda v: scyjava.to_java(v)
 
+
 def write_image(
-    pathname,
-    pixels,
-    pixel_type,
-    c,
-    z,
-    t,
-    size_c,
-    size_z,
-    size_t,
-    channel_names
+    pathname, pixels, pixel_type, c, z, t, size_c, size_z, size_t, channel_names
 ):
     # https://www.javadoc.io/doc/org.openmicroscopy/ome-common/5.3.2/loci/common/services/ServiceFactory.html
     OMEXMLServiceFactory = jimport("loci.common.services.ServiceFactory")
@@ -52,28 +44,30 @@ def write_image(
     metadata.setPixelsDimensionOrder(DimensionsOrder.XYCTZ, 0)
     metadata.setPixelsType(PixelType.fromString(pixel_type), 0)
 
-
     if pixels.ndim == 3:
         metadata.setPixelsSizeC(PositiveInteger(p2j(pixels.shape[2])), 0)
         metadata.setChannelSamplesPerPixel(PositiveInteger(p2j(pixels.shape[2])), 0, 0)
-        omexml_service.populateOriginalMetadata(metadata, "SamplesPerPixel", str(pixels.shape[2]))
+        omexml_service.populateOriginalMetadata(
+            metadata, "SamplesPerPixel", str(pixels.shape[2])
+        )
         # omexml.structured_annotations.add_original_metadata(
         #     ome.OM_SAMPLES_PER_PIXEL, str(pixels.shape[2]))
     elif size_c > 1:
         # meta.channel_count = size_c <- cant find
         metadata.setPixelsSizeC(PositiveInteger(p2j(pixels.shape[2])), 0)
-        omexml_service.populateOriginalMetadata(metadata, "SamplesPerPixel", str(pixels.shape[2]))
-    
+        omexml_service.populateOriginalMetadata(
+            metadata, "SamplesPerPixel", str(pixels.shape[2])
+        )
+
     metadata.setImageID("Image:0", 0)
     metadata.setPixelsID("Pixels:0", 0)
 
     for i in range(size_c):
         metadata.setChannelID(f"Channel:0:{i}", 0, i)
         metadata.setChannelSamplesPerPixel(PositiveInteger(p2j(1)), 0, i)
-    
+
     index = c + size_c * z + size_c * size_z * t
     pixel_buffer = convert_pixels_to_buffer(pixels, pixel_type)
-
 
     writer = ImageWriter()
     writer.setMetadataRetrieve(metadata)
@@ -82,15 +76,16 @@ def write_image(
     writer.saveBytes(index, pixel_buffer)
     writer.close()
 
+
 def convert_pixels_to_buffer(pixels, pixel_type):
-    '''Convert the pixels in the image into a buffer of the right pixel type
+    """Convert the pixels in the image into a buffer of the right pixel type
 
     pixels - a 2d monochrome or color image
 
     pixel_type - one of the OME pixel types
 
     returns a 1-d byte array
-    '''
+    """
     if pixel_type == omexml.PT_UINT8:
         as_dtype = np.uint8
     elif pixel_type == omexml.PT_UINT16:
@@ -101,4 +96,3 @@ def convert_pixels_to_buffer(pixels, pixel_type):
         raise NotImplementedError("Unsupported pixel type: %d" % pixel_type)
 
     return np.frombuffer(np.ascontiguousarray(pixels, as_dtype).data, np.uint8)
-

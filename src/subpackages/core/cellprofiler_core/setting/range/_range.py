@@ -6,6 +6,7 @@ from .._validation_error import ValidationError
 
 LOGGER = logging.getLogger(__name__)
 
+
 class Range(Setting):
     """A setting representing a range between two values"""
 

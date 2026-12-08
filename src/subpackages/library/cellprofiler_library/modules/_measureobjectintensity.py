@@ -5,30 +5,51 @@ from numpy.typing import NDArray
 from typing import Tuple, Annotated, Optional, List, Any, Union
 from pydantic import Field, validate_call, ConfigDict, BaseModel
 from cellprofiler_core.utilities.core.object import crop_labels_and_image
-from cellprofiler_library.types import ImageGrayscale, ImageGrayscaleMask, ObjectLabelSet, Pixel, ObjectLabel
+from cellprofiler_library.types import (
+    ImageGrayscale,
+    ImageGrayscaleMask,
+    ObjectLabelSet,
+    Pixel,
+    ObjectLabel,
+)
 from cellprofiler_library.measurements.measurement_model import LibraryMeasurements
-from cellprofiler_library.functions.measurement import measure_object_area_occupied, measure_integrated_intensity, measure_mean_intensity, measure_std_intensity, measure_min_intensity, measure_max_intensity, measure_max_position, measure_center_of_mass_binary, measure_center_of_mass_intensity, measure_mass_displacement, measure_quartile_intensity, measure_mad_intensity
-from cellprofiler_library.opts.measureobjectintensity import TemplateMeasurementFormat, IntensityFeature
+from cellprofiler_library.functions.measurement import (
+    measure_object_area_occupied,
+    measure_integrated_intensity,
+    measure_mean_intensity,
+    measure_std_intensity,
+    measure_min_intensity,
+    measure_max_intensity,
+    measure_max_position,
+    measure_center_of_mass_binary,
+    measure_center_of_mass_intensity,
+    measure_mass_displacement,
+    measure_quartile_intensity,
+    measure_mad_intensity,
+)
+from cellprofiler_library.opts.measureobjectintensity import (
+    TemplateMeasurementFormat,
+    IntensityFeature,
+)
 
 
-ObjectIntensityStatistics = List[Tuple[str,str,str,Any,Any,Any]]
+ObjectIntensityStatistics = List[Tuple[str, str, str, Any, Any, Any]]
+
 
 class ObjectIntensityDisplayData(BaseModel):
-    model_config = ConfigDict(
-        arbitrary_types_allowed=True, 
-        populate_by_name=True
-    )
+    model_config = ConfigDict(arbitrary_types_allowed=True, populate_by_name=True)
 
     statistics: ObjectIntensityStatistics
 
+
 @validate_call(config=ConfigDict(arbitrary_types_allowed=True))
 def get_location_measurements(
-        masked_image_shape: Tuple[int, ...],
-        lmask: NDArray[numpy.bool_],
-        limg: NDArray[Pixel],
-        llabels: NDArray[ObjectLabel],
-        lindexes: NDArray[numpy.int_],
-        integrated_intensity: NDArray[numpy.float64],
+    masked_image_shape: Tuple[int, ...],
+    lmask: NDArray[numpy.bool_],
+    limg: NDArray[Pixel],
+    llabels: NDArray[ObjectLabel],
+    lindexes: NDArray[numpy.int_],
+    integrated_intensity: NDArray[numpy.float64],
 ):
     mesh_z, mesh_y, mesh_x = numpy.mgrid[
         0 : masked_image_shape[0],
@@ -55,10 +76,18 @@ def get_location_measurements(
     cm_y = measure_center_of_mass_binary(mesh_y, llabels, lindexes)
     cm_z = measure_center_of_mass_binary(mesh_z, llabels, lindexes)
 
-    _cmi_x = measure_center_of_mass_intensity(mesh_x, limg, llabels, lindexes, integrated_intensity)
-    _cmi_y = measure_center_of_mass_intensity(mesh_y, limg, llabels, lindexes, integrated_intensity)
-    _cmi_z = measure_center_of_mass_intensity(mesh_z, limg, llabels, lindexes, integrated_intensity)
-    _mass_displacement = measure_mass_displacement((cm_x, cm_y, cm_z), (_cmi_x, _cmi_y, _cmi_z))
+    _cmi_x = measure_center_of_mass_intensity(
+        mesh_x, limg, llabels, lindexes, integrated_intensity
+    )
+    _cmi_y = measure_center_of_mass_intensity(
+        mesh_y, limg, llabels, lindexes, integrated_intensity
+    )
+    _cmi_z = measure_center_of_mass_intensity(
+        mesh_z, limg, llabels, lindexes, integrated_intensity
+    )
+    _mass_displacement = measure_mass_displacement(
+        (cm_x, cm_y, cm_z), (_cmi_x, _cmi_y, _cmi_z)
+    )
     return (
         (_max_x, _max_y, _max_z),
         (_cmi_x, _cmi_y, _cmi_z),
@@ -66,29 +95,44 @@ def get_location_measurements(
     )
 
 
-def get_intensity_measurements(limg: NDArray[Pixel], llabels: NDArray[ObjectLabel], lindexes: NDArray[numpy.int_]) -> Tuple[NDArray[numpy.float64], ...]:
+def get_intensity_measurements(
+    limg: NDArray[Pixel], llabels: NDArray[ObjectLabel], lindexes: NDArray[numpy.int_]
+) -> Tuple[NDArray[numpy.float64], ...]:
     lcount = measure_object_area_occupied(limg, llabels, lindexes)
     _integrated_intensity = measure_integrated_intensity(limg, llabels, lindexes)
     _mean_intensity = measure_mean_intensity(_integrated_intensity, lcount)
     _std_intensity = measure_std_intensity(limg, llabels, lindexes, _mean_intensity)
     _min_intensity = measure_min_intensity(limg, llabels, lindexes)
     _max_intensity = measure_max_intensity(limg, llabels, lindexes)
-    return _integrated_intensity, _mean_intensity, _std_intensity, _min_intensity, _max_intensity
+    return (
+        _integrated_intensity,
+        _mean_intensity,
+        _std_intensity,
+        _min_intensity,
+        _max_intensity,
+    )
+
 
 @validate_call(config=ConfigDict(arbitrary_types_allowed=True))
 def measure_object_intensity(
-        img:                Annotated[ImageGrayscale, Field(description="Image to measure")],
-        image_name:         Annotated[str, Field(description="Name of the image")],
-        object_name:        Annotated[str, Field(description="Name of the object set")],
-        image_mask:         Annotated[Optional[ImageGrayscaleMask], Field(description="Mask of the image")],
-        object_labels:      Annotated[ObjectLabelSet, Field(description="Object labels")],
-        nobjects:           Annotated[int, Field(description="Number of objects in object_labels")],
-        image_dimensions:   Annotated[int, Field(description="For 2D images, this is 2. For 3D images, this is 3")],
-        return_visualization_data: Annotated[bool, Field(description="Return data for display")] = False,
-        ) -> Union[LibraryMeasurements, Tuple[LibraryMeasurements, ObjectIntensityDisplayData]]:
+    img: Annotated[ImageGrayscale, Field(description="Image to measure")],
+    image_name: Annotated[str, Field(description="Name of the image")],
+    object_name: Annotated[str, Field(description="Name of the object set")],
+    image_mask: Annotated[
+        Optional[ImageGrayscaleMask], Field(description="Mask of the image")
+    ],
+    object_labels: Annotated[ObjectLabelSet, Field(description="Object labels")],
+    nobjects: Annotated[int, Field(description="Number of objects in object_labels")],
+    image_dimensions: Annotated[
+        int, Field(description="For 2D images, this is 2. For 3D images, this is 3")
+    ],
+    return_visualization_data: Annotated[
+        bool, Field(description="Return data for display")
+    ] = False,
+) -> Union[LibraryMeasurements, Tuple[LibraryMeasurements, ObjectIntensityDisplayData]]:
     """
     Compute intensity measurements for objects in an image.
-    
+
     Args:
         img: Input image pixel data
         image_name: Name of the image (for measurement key construction)
@@ -97,7 +141,7 @@ def measure_object_intensity(
         object_labels: Object label matrix
         nobjects: Number of objects
         image_dimensions: 2 for 2D images, 3 for 3D images
-        
+
     Returns:
         LibraryMeasurements instance with all computed intensity measurements
     """
@@ -143,9 +187,7 @@ def measure_object_intensity(
 
         labels, img = crop_labels_and_image(labels, img)
         _, masked_image = crop_labels_and_image(labels, masked_image)
-        outlines = skimage.segmentation.find_boundaries(
-            labels, mode="inner"
-        )
+        outlines = skimage.segmentation.find_boundaries(labels, mode="inner")
 
         if image_has_mask:
             _, mask = crop_labels_and_image(labels, image_mask)
@@ -160,15 +202,17 @@ def measure_object_intensity(
         lmask = masked_labels > 0 & numpy.isfinite(img)  # Ignore NaNs, Infs
         has_objects = numpy.any(lmask)
         if has_objects:
-            limg: NDArray[Pixel] = img[lmask] # This is a 1D array of pixels
-            llabels: NDArray[ObjectLabel] = labels[lmask] # This is a 1D array of labels
+            limg: NDArray[Pixel] = img[lmask]  # This is a 1D array of pixels
+            llabels: NDArray[ObjectLabel] = labels[
+                lmask
+            ]  # This is a 1D array of labels
 
             (
                 _integrated_intensity,
                 _mean_intensity,
                 _std_intensity,
                 _min_intensity,
-                _max_intensity
+                _max_intensity,
             ) = get_intensity_measurements(limg, llabels, lindexes)
 
             (
@@ -211,7 +255,9 @@ def measure_object_intensity(
                 (median_intensity, 1.0 / 2.0),
                 (upper_quartile_intensity, 3.0 / 4.0),
             ):
-                qmask, _dest, qmask_no_upper, _dest_no_upper = measure_quartile_intensity(indices, areas, fraction, limg, order)
+                qmask, _dest, qmask_no_upper, _dest_no_upper = (
+                    measure_quartile_intensity(indices, areas, fraction, limg, order)
+                )
                 dest[lindexes[qmask] - 1] = _dest
                 dest[lindexes[qmask_no_upper] - 1] = _dest_no_upper
 
@@ -233,7 +279,7 @@ def measure_object_intensity(
         if has_edge:
             (
                 _integrated_intensity_edge,
-                _mean_intensity_edge,                        
+                _mean_intensity_edge,
                 _std_intensity_edge,
                 _min_intensity_edge,
                 _max_intensity_edge,
@@ -248,42 +294,120 @@ def measure_object_intensity(
     measurements = LibraryMeasurements()
     statistics: ObjectIntensityStatistics = []
 
-    def add_measurement(feature_name: str, frmt_template: str, measurement_val: NDArray[numpy.float64]):
-        measurements.add_measurement(object_name, frmt_template % image_name, measurement_val)
+    def add_measurement(
+        feature_name: str, frmt_template: str, measurement_val: NDArray[numpy.float64]
+    ):
+        measurements.add_measurement(
+            object_name, frmt_template % image_name, measurement_val
+        )
 
-        statistics.append((
-            image_name,
-            object_name,
-            feature_name,
-            numpy.round(numpy.mean(measurement_val), 3),
-            numpy.round(numpy.median(measurement_val), 3),
-            numpy.round(numpy.std(measurement_val), 3),
-        ))
+        statistics.append(
+            (
+                image_name,
+                object_name,
+                feature_name,
+                numpy.round(numpy.mean(measurement_val), 3),
+                numpy.round(numpy.median(measurement_val), 3),
+                numpy.round(numpy.std(measurement_val), 3),
+            )
+        )
 
     # Intensity measurements
-    add_measurement(IntensityFeature.INTEGRATED_INTENSITY.value, TemplateMeasurementFormat.INTEGRATED_INTENSITY, integrated_intensity)
-    add_measurement(IntensityFeature.MEAN_INTENSITY.value, TemplateMeasurementFormat.MEAN_INTENSITY, mean_intensity)
-    add_measurement(IntensityFeature.STD_INTENSITY.value, TemplateMeasurementFormat.STD_INTENSITY, std_intensity)
-    add_measurement(IntensityFeature.MIN_INTENSITY.value, TemplateMeasurementFormat.MIN_INTENSITY, min_intensity)
-    add_measurement(IntensityFeature.MAX_INTENSITY.value, TemplateMeasurementFormat.MAX_INTENSITY, max_intensity)
-    add_measurement(IntensityFeature.INTEGRATED_INTENSITY_EDGE.value, TemplateMeasurementFormat.INTEGRATED_INTENSITY_EDGE, integrated_intensity_edge)
-    add_measurement(IntensityFeature.MEAN_INTENSITY_EDGE.value, TemplateMeasurementFormat.MEAN_INTENSITY_EDGE, mean_intensity_edge)
-    add_measurement(IntensityFeature.STD_INTENSITY_EDGE.value, TemplateMeasurementFormat.STD_INTENSITY_EDGE, std_intensity_edge)
-    add_measurement(IntensityFeature.MIN_INTENSITY_EDGE.value, TemplateMeasurementFormat.MIN_INTENSITY_EDGE, min_intensity_edge)
-    add_measurement(IntensityFeature.MAX_INTENSITY_EDGE.value, TemplateMeasurementFormat.MAX_INTENSITY_EDGE, max_intensity_edge)
-    add_measurement(IntensityFeature.MASS_DISPLACEMENT.value, TemplateMeasurementFormat.MASS_DISPLACEMENT, mass_displacement)
-    add_measurement(IntensityFeature.LOWER_QUARTILE_INTENSITY.value, TemplateMeasurementFormat.LOWER_QUARTILE_INTENSITY, lower_quartile_intensity)
-    add_measurement(IntensityFeature.MEDIAN_INTENSITY.value, TemplateMeasurementFormat.MEDIAN_INTENSITY, median_intensity)
-    add_measurement(IntensityFeature.MAD_INTENSITY.value, TemplateMeasurementFormat.MAD_INTENSITY, mad_intensity)
-    add_measurement(IntensityFeature.UPPER_QUARTILE_INTENSITY.value, TemplateMeasurementFormat.UPPER_QUARTILE_INTENSITY, upper_quartile_intensity)
+    add_measurement(
+        IntensityFeature.INTEGRATED_INTENSITY.value,
+        TemplateMeasurementFormat.INTEGRATED_INTENSITY,
+        integrated_intensity,
+    )
+    add_measurement(
+        IntensityFeature.MEAN_INTENSITY.value,
+        TemplateMeasurementFormat.MEAN_INTENSITY,
+        mean_intensity,
+    )
+    add_measurement(
+        IntensityFeature.STD_INTENSITY.value,
+        TemplateMeasurementFormat.STD_INTENSITY,
+        std_intensity,
+    )
+    add_measurement(
+        IntensityFeature.MIN_INTENSITY.value,
+        TemplateMeasurementFormat.MIN_INTENSITY,
+        min_intensity,
+    )
+    add_measurement(
+        IntensityFeature.MAX_INTENSITY.value,
+        TemplateMeasurementFormat.MAX_INTENSITY,
+        max_intensity,
+    )
+    add_measurement(
+        IntensityFeature.INTEGRATED_INTENSITY_EDGE.value,
+        TemplateMeasurementFormat.INTEGRATED_INTENSITY_EDGE,
+        integrated_intensity_edge,
+    )
+    add_measurement(
+        IntensityFeature.MEAN_INTENSITY_EDGE.value,
+        TemplateMeasurementFormat.MEAN_INTENSITY_EDGE,
+        mean_intensity_edge,
+    )
+    add_measurement(
+        IntensityFeature.STD_INTENSITY_EDGE.value,
+        TemplateMeasurementFormat.STD_INTENSITY_EDGE,
+        std_intensity_edge,
+    )
+    add_measurement(
+        IntensityFeature.MIN_INTENSITY_EDGE.value,
+        TemplateMeasurementFormat.MIN_INTENSITY_EDGE,
+        min_intensity_edge,
+    )
+    add_measurement(
+        IntensityFeature.MAX_INTENSITY_EDGE.value,
+        TemplateMeasurementFormat.MAX_INTENSITY_EDGE,
+        max_intensity_edge,
+    )
+    add_measurement(
+        IntensityFeature.MASS_DISPLACEMENT.value,
+        TemplateMeasurementFormat.MASS_DISPLACEMENT,
+        mass_displacement,
+    )
+    add_measurement(
+        IntensityFeature.LOWER_QUARTILE_INTENSITY.value,
+        TemplateMeasurementFormat.LOWER_QUARTILE_INTENSITY,
+        lower_quartile_intensity,
+    )
+    add_measurement(
+        IntensityFeature.MEDIAN_INTENSITY.value,
+        TemplateMeasurementFormat.MEDIAN_INTENSITY,
+        median_intensity,
+    )
+    add_measurement(
+        IntensityFeature.MAD_INTENSITY.value,
+        TemplateMeasurementFormat.MAD_INTENSITY,
+        mad_intensity,
+    )
+    add_measurement(
+        IntensityFeature.UPPER_QUARTILE_INTENSITY.value,
+        TemplateMeasurementFormat.UPPER_QUARTILE_INTENSITY,
+        upper_quartile_intensity,
+    )
 
     # Location measurements (Using the updated Location prefix)
-    add_measurement(IntensityFeature.LOC_CMI_X.value, TemplateMeasurementFormat.LOC_CMI_X, cmi_x)
-    add_measurement(IntensityFeature.LOC_CMI_Y.value, TemplateMeasurementFormat.LOC_CMI_Y, cmi_y)
-    add_measurement(IntensityFeature.LOC_CMI_Z.value, TemplateMeasurementFormat.LOC_CMI_Z, cmi_z)
-    add_measurement(IntensityFeature.LOC_MAX_X.value, TemplateMeasurementFormat.LOC_MAX_X, max_x)
-    add_measurement(IntensityFeature.LOC_MAX_Y.value, TemplateMeasurementFormat.LOC_MAX_Y, max_y)
-    add_measurement(IntensityFeature.LOC_MAX_Z.value, TemplateMeasurementFormat.LOC_MAX_Z, max_z)
+    add_measurement(
+        IntensityFeature.LOC_CMI_X.value, TemplateMeasurementFormat.LOC_CMI_X, cmi_x
+    )
+    add_measurement(
+        IntensityFeature.LOC_CMI_Y.value, TemplateMeasurementFormat.LOC_CMI_Y, cmi_y
+    )
+    add_measurement(
+        IntensityFeature.LOC_CMI_Z.value, TemplateMeasurementFormat.LOC_CMI_Z, cmi_z
+    )
+    add_measurement(
+        IntensityFeature.LOC_MAX_X.value, TemplateMeasurementFormat.LOC_MAX_X, max_x
+    )
+    add_measurement(
+        IntensityFeature.LOC_MAX_Y.value, TemplateMeasurementFormat.LOC_MAX_Y, max_y
+    )
+    add_measurement(
+        IntensityFeature.LOC_MAX_Z.value, TemplateMeasurementFormat.LOC_MAX_Z, max_z
+    )
 
     if return_visualization_data:
         return measurements, ObjectIntensityDisplayData(statistics=statistics)

@@ -12,7 +12,7 @@ from centriole._np_compat import np_cumproduct
 def construct_zernike_lookuptable(zernike_indexes):
     """Return a lookup table of the sum-of-factorial part of the radial
     polynomial of the zernike indexes passed
-    
+
     zernike_indexes - an Nx2 array of the Zernike polynomials to be
                       computed.
     """
@@ -37,14 +37,14 @@ def construct_zernike_lookuptable(zernike_indexes):
 
 def construct_zernike_polynomials(x, y, zernike_indexes, mask=None, weight=None):
     """Return the zernike polynomials for all objects in an image
-    
+
     x - the X distance of a point from the center of its object
     y - the Y distance of a point from the center of its object
     zernike_indexes - an Nx2 array of the Zernike polynomials to be computed.
     mask - a mask with same shape as X and Y of the points to consider
     weight - weightings of points with the same shape as X and Y (default
              weight on each point is 1).
-    
+
     returns a height x width x N array of complex numbers which are the
     e^i portion of the sine and cosine of the Zernikes
     """
@@ -80,7 +80,7 @@ def construct_zernike_polynomials(x, y, zernike_indexes, mask=None, weight=None)
             if m == 0:
                 z_pows[m] = complex(1.0)
             else:
-                z_pows[m] = z if m == 1 else (z ** m)
+                z_pows[m] = z if m == 1 else (z**m)
         z_pow = z_pows[m]
         # use Horner scheme
         for k in range((n - m) // 2 + 1):
@@ -104,12 +104,12 @@ def construct_zernike_polynomials(x, y, zernike_indexes, mask=None, weight=None)
 
 def score_zernike(zf, radii, labels, indexes=None):
     """Score the output of construct_zernike_polynomials
-    
+
     zf - the output of construct_zernike_polynomials which is I x J x K
          where K is the number of zernike polynomials computed
     radii - a vector of the radius of each of N labeled objects
     labels - a label matrix
-    
+
     outputs a N x K matrix of the scores of each of the Zernikes for
     each labeled object.
     """
@@ -144,7 +144,7 @@ def score_zernike(zf, radii, labels, indexes=None):
 
 def zernike(zernike_indexes, labels, indexes):
     """Compute the Zernike features for the labels with the label #s in indexes
-    
+
     returns the score per labels and an array of one image per zernike feature
     """
     #
@@ -198,9 +198,9 @@ def zernike(zernike_indexes, labels, indexes):
 
 def get_zernike_indexes(limit=10):
     """Return a list of all Zernike indexes up to the given limit
-    
+
     limit - return all Zernike indexes with N less than this limit
-    
+
     returns an array of 2-tuples. Each tuple is organized as (N,M).
     The Zernikes are stored as complex numbers with the real part
     being (N,M) and the imaginary being (N,-M)

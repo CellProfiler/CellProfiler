@@ -2,6 +2,7 @@ import numpy
 
 from ..functions.image_processing import rgb_to_greyscale, medial_axis
 
+
 def medialaxis(image, multichannel, volumetric):
     if multichannel:
         image = rgb_to_greyscale(image)

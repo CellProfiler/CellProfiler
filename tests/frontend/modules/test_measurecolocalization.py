@@ -12,11 +12,16 @@ import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
 import tests.frontend.modules
-from cellprofiler_library.opts.measurecolocalization import TemplateMeasurementFormat, Target, CostesMethod
+from cellprofiler_library.opts.measurecolocalization import (
+    TemplateMeasurementFormat,
+    Target,
+    CostesMethod,
+)
 
 IMAGE1_NAME = "image1"
 IMAGE2_NAME = "image2"
 OBJECTS_NAME = "objects"
+
 
 def make_workspace(image1, image2, objects=None, thresholds=None):
     """Make a workspace for testing Threshold"""
@@ -30,13 +35,9 @@ def make_workspace(image1, image2, objects=None, thresholds=None):
         image_set.add(name, image)
     object_set = cellprofiler_core.object.ObjectSet()
     if objects is None:
-        module.images_or_objects.value = (
-            Target.IMAGES.value
-        )
+        module.images_or_objects.value = Target.IMAGES.value
     else:
-        module.images_or_objects.value = (
-            Target.IMAGES_AND_OBJECTS.value
-        )
+        module.images_or_objects.value = Target.IMAGES_AND_OBJECTS.value
         module.objects_list.value = OBJECTS_NAME
         object_set.add_objects(objects, OBJECTS_NAME)
     if thresholds is not None:
@@ -45,10 +46,8 @@ def make_workspace(image1, image2, objects=None, thresholds=None):
             if threshold is None:
                 continue
             module.add_threshold()
-            module.thresholds_list[-1].image_name.value = f'image{idx+1}'
-            module.thresholds_list[-1].threshold_for_channel.value = (
-                threshold
-            )
+            module.thresholds_list[-1].image_name.value = f"image{idx + 1}"
+            module.thresholds_list[-1].threshold_for_channel.value = threshold
     pipeline = cellprofiler_core.pipeline.Pipeline()
     workspace = cellprofiler_core.workspace.Workspace(
         pipeline,
@@ -63,17 +62,15 @@ def make_workspace(image1, image2, objects=None, thresholds=None):
 
 def get_x_measurement(workspace, module, x, image_or_object="Image"):
     m = workspace.measurements
-    mi = module.get_measurement_images(
-        None, image_or_object, "Correlation", x
-    )
-    x = m.get_current_measurement(
-        image_or_object, f"Correlation_{x}_{mi[0]}"
-    )
+    mi = module.get_measurement_images(None, image_or_object, "Correlation", x)
+    x = m.get_current_measurement(image_or_object, f"Correlation_{x}_{mi[0]}")
     return x
 
 
 def test_load_v2():
-    file = tests.frontend.modules.get_test_resources_directory("measurecolocalization/v2.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "measurecolocalization/v2.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -87,10 +84,7 @@ def test_load_v2():
     pipeline.load(fd)
     assert len(pipeline.modules()) == 1
     module = pipeline.modules()[-1]
-    assert (
-        module.images_or_objects.value
-        == Target.IMAGES_AND_OBJECTS.value
-    )
+    assert module.images_or_objects.value == Target.IMAGES_AND_OBJECTS.value
     assert len(module.images_list.value) == 2
     assert module.threshold_percentage == 15.0
     for name in module.images_list.value:
@@ -102,7 +96,9 @@ def test_load_v2():
 
 
 def test_load_v3():
-    file = tests.frontend.modules.get_test_resources_directory("measurecolocalization/v3.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "measurecolocalization/v3.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -116,10 +112,7 @@ def test_load_v3():
     pipeline.load(fd)
     assert len(pipeline.modules()) == 1
     module = pipeline.modules()[-1]
-    assert (
-        module.images_or_objects.value
-        == Target.IMAGES_AND_OBJECTS.value
-    )
+    assert module.images_or_objects.value == Target.IMAGES_AND_OBJECTS.value
     assert len(module.images_list.value) == 2
     assert module.threshold_percentage == 25.0
     for name in module.images_list.value:
@@ -131,7 +124,9 @@ def test_load_v3():
 
 
 def test_load_v5():
-    file = tests.frontend.modules.get_test_resources_directory("measurecolocalization/v5.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "measurecolocalization/v5.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -145,10 +140,7 @@ def test_load_v5():
     pipeline.load(fd)
     assert len(pipeline.modules()) == 5
     module = pipeline.modules()[-1]
-    assert (
-        module.images_or_objects.value
-        == Target.IMAGES_AND_OBJECTS.value
-    )
+    assert module.images_or_objects.value == Target.IMAGES_AND_OBJECTS.value
     assert len(module.images_list.value) == 2
     assert module.threshold_percentage == 15.0
     for name in module.images_list.value:
@@ -160,7 +152,9 @@ def test_load_v5():
 
 
 def test_load_v6():
-    file = tests.frontend.modules.get_test_resources_directory("measurecolocalization/v6.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "measurecolocalization/v6.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -174,10 +168,7 @@ def test_load_v6():
     pipeline.load(fd)
     assert len(pipeline.modules()) == 5
     module = pipeline.modules()[-1]
-    assert (
-        module.images_or_objects.value
-        == Target.IMAGES.value
-    )
+    assert module.images_or_objects.value == Target.IMAGES.value
     assert len(module.images_list.value) == 2
     assert module.threshold_percentage == 15.0
     for name in module.images_list.value:
@@ -230,14 +221,10 @@ def test_get_categories():
 
     assert cat("Image")
     assert not cat(OBJECTS_NAME)
-    module.images_or_objects.value = (
-        Target.OBJECTS.value
-    )
+    module.images_or_objects.value = Target.OBJECTS.value
     assert not cat("Image")
     assert cat(OBJECTS_NAME)
-    module.images_or_objects.value = (
-        Target.IMAGES_AND_OBJECTS.value
-    )
+    module.images_or_objects.value = Target.IMAGES_AND_OBJECTS.value
     assert cat("Image")
     assert cat(OBJECTS_NAME)
 
@@ -261,14 +248,10 @@ def test_get_measurements():
 
     assert meas("Image")
     assert not meas(OBJECTS_NAME)
-    module.images_or_objects.value = (
-        Target.OBJECTS.value
-    )
+    module.images_or_objects.value = Target.OBJECTS.value
     assert not meas("Image")
     assert meas(OBJECTS_NAME)
-    module.images_or_objects.value = (
-        Target.IMAGES_AND_OBJECTS.value
-    )
+    module.images_or_objects.value = Target.IMAGES_AND_OBJECTS.value
     assert meas("Image")
     assert meas(OBJECTS_NAME)
 
@@ -342,9 +325,7 @@ def test_02_get_measurement_columns_objects():
     module = cellprofiler.modules.measurecolocalization.MeasureColocalization()
     module.images_list.value = ", ".join((IMAGE1_NAME, IMAGE2_NAME))
     module.objects_list.value = OBJECTS_NAME
-    module.images_or_objects.value = (
-        Target.OBJECTS.value
-    )
+    module.images_or_objects.value = Target.OBJECTS.value
     columns = module.get_measurement_columns(None)
     expected = [
         (
@@ -370,9 +351,7 @@ def test_03_get_measurement_columns_both():
     module = cellprofiler.modules.measurecolocalization.MeasureColocalization()
     module.images_list.value = ", ".join((IMAGE1_NAME, IMAGE2_NAME))
     module.objects_list.value = OBJECTS_NAME
-    module.images_or_objects.value = (
-        Target.IMAGES_AND_OBJECTS.value
-    )
+    module.images_or_objects.value = Target.IMAGES_AND_OBJECTS.value
     columns = module.get_measurement_columns(None)
     expected = (
         [
@@ -422,12 +401,8 @@ def test_correlated():
     workspace, module = make_workspace(i1, i2)
     module.run(workspace)
     m = workspace.measurements
-    mi = module.get_measurement_images(
-        None, "Image", "Correlation", "Correlation"
-    )
-    corr = m.get_current_measurement(
-        "Image", "Correlation_Correlation_%s" % mi[0]
-    )
+    mi = module.get_measurement_images(None, "Image", "Correlation", "Correlation")
+    corr = m.get_current_measurement("Image", "Correlation_Correlation_%s" % mi[0])
     assert round(abs(corr - 1), 7) == 0
 
     assert len(m.get_object_names()) == 1
@@ -452,12 +427,8 @@ def test_anticorrelated():
     workspace, module = make_workspace(i1, i2)
     module.run(workspace)
     m = workspace.measurements
-    mi = module.get_measurement_images(
-        None, "Image", "Correlation", "Correlation"
-    )
-    corr = m.get_current_measurement(
-        "Image", "Correlation_Correlation_%s" % mi[0]
-    )
+    mi = module.get_measurement_images(None, "Image", "Correlation", "Correlation")
+    corr = m.get_current_measurement("Image", "Correlation_Correlation_%s" % mi[0])
     assert round(abs(corr - -1), 7) == 0
 
 
@@ -469,12 +440,8 @@ def test_slope(uniform_random_image_20):
     workspace, module = make_workspace(i1, i2)
     module.run(workspace)
     m = workspace.measurements
-    mi = module.get_measurement_images(
-        None, "Image", "Correlation", "Slope"
-    )
-    slope = m.get_current_measurement(
-        "Image", "Correlation_Slope_%s" % mi[0]
-    )
+    mi = module.get_measurement_images(None, "Image", "Correlation", "Slope")
+    slope = m.get_current_measurement("Image", "Correlation_Slope_%s" % mi[0])
     if mi[0] == "%s_%s" % (IMAGE1_NAME, IMAGE2_NAME):
         assert round(abs(slope - 0.5), 5) == 0
     else:
@@ -489,13 +456,13 @@ def test_costes(image_pair_with_one_object_labeled_out_of_many):
     o = cellprofiler_core.object.Objects()
     o.segmented = labels
     workspace, module = make_workspace(i1, i2, o)
-    module.images_or_objects.value = (
-        Target.OBJECTS.value
-    )
+    module.images_or_objects.value = Target.OBJECTS.value
     module.fast_costes.value = CostesMethod.ACCURATE.value
     module.run(workspace)
     m = workspace.measurements
-    costes_coefficient = m.get_measurement(OBJECTS_NAME, "Correlation_Costes_image2_image1")
+    costes_coefficient = m.get_measurement(
+        OBJECTS_NAME, "Correlation_Costes_image2_image1"
+    )
     assert costes_coefficient != 1.0
 
 
@@ -505,6 +472,7 @@ def uniform_random_image_20():
     image1 = numpy.random.uniform(size=(20, 20))
     i1 = cellprofiler_core.image.Image(image1)
     return image1, i1
+
 
 @pytest.fixture(scope="function")
 def image_pair_with_one_object_labeled_out_of_many():
@@ -528,8 +496,8 @@ def image_pair_with_one_object_labeled_out_of_many():
 
     numpy.random.seed(0)
     im = numpy.random.uniform(size=(10, 10))
-    image1  = image1 * im + 1
-    image2  = image2 * im + 1
+    image1 = image1 * im + 1
+    image2 = image2 * im + 1
 
     return image1, image2, labels
 
@@ -543,12 +511,8 @@ def test_crop(uniform_random_image_20):
     workspace, module = make_workspace(i1, i2)
     module.run(workspace)
     m = workspace.measurements
-    mi = module.get_measurement_images(
-        None, "Image", "Correlation", "Correlation"
-    )
-    corr = m.get_current_measurement(
-        "Image", "Correlation_Correlation_%s" % mi[0]
-    )
+    mi = module.get_measurement_images(None, "Image", "Correlation", "Correlation")
+    corr = m.get_current_measurement("Image", "Correlation_Correlation_%s" % mi[0])
     assert round(abs(corr - 1), 7) == 0
 
 
@@ -571,12 +535,8 @@ def test_mask():
     workspace, module = make_workspace(i1, i2)
     module.run(workspace)
     m = workspace.measurements
-    mi = module.get_measurement_images(
-        None, "Image", "Correlation", "Correlation"
-    )
-    corr = m.get_current_measurement(
-        "Image", "Correlation_Correlation_%s" % mi[0]
-    )
+    mi = module.get_measurement_images(None, "Image", "Correlation", "Correlation")
+    corr = m.get_current_measurement("Image", "Correlation_Correlation_%s" % mi[0])
     assert round(abs(corr - 1), 7) == 0
 
 
@@ -810,8 +770,8 @@ def two_images_with_50_percent_overlap():
     return image1, image2
 
 
-@pytest.mark.parametrize('measure',['Manders','RWC'])
-@pytest.mark.parametrize('method',['Image','objects'])
+@pytest.mark.parametrize("measure", ["Manders", "RWC"])
+@pytest.mark.parametrize("method", ["Image", "objects"])
 @pytest.mark.parametrize(
     "inp, expected",
     [
@@ -823,13 +783,12 @@ def two_images_with_50_percent_overlap():
         (((20, 20), (20, 50)), False),
         (((20, 20), (50, 20)), False),
         (((20, 20), (20, 20)), True),
-        (((1, 1), (1, 10)), False)
-
-    ]
-    )
-
-
-def test_channel_specific_threshold_changes_manders(inp, expected, measure, method, two_images_with_50_percent_overlap):
+        (((1, 1), (1, 10)), False),
+    ],
+)
+def test_channel_specific_threshold_changes_manders(
+    inp, expected, measure, method, two_images_with_50_percent_overlap
+):
     image1, image2 = two_images_with_50_percent_overlap
 
     thr1a, thr1b = inp[0]
@@ -837,18 +796,12 @@ def test_channel_specific_threshold_changes_manders(inp, expected, measure, meth
     objects = cellprofiler_core.object.Objects()
     objects.segmented = numpy.ones_like(image1.pixel_data, dtype=numpy.uint8)
     workspace1, module1 = make_workspace(
-        image1,
-        image2,
-        objects=objects,
-        thresholds=[thr1a, thr1b]
+        image1, image2, objects=objects, thresholds=[thr1a, thr1b]
     )
     module1.run(workspace1)
 
     workspace2, module2 = make_workspace(
-        image1,
-        image2,
-        objects=objects,
-        thresholds=[thr2a, thr2b]
+        image1, image2, objects=objects, thresholds=[thr2a, thr2b]
     )
     module2.run(workspace2)
 

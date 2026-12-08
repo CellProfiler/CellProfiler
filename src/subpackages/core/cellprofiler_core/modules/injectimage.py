@@ -42,28 +42,26 @@ class InjectImage(Module):
         return [self.image_name]
 
     def get_help(self):
-        """Return help text for the module
-
-        """
+        """Return help text for the module"""
         raise NotImplementedError(
             "Please implement GetHelp in your derived module class"
         )
 
     def write_to_handles(self, handles):
-        """Write out the module's state to the handles
-
-        """
+        """Write out the module's state to the handles"""
 
     def write_to_text(self, file):
-        """Write the module's state, informally, to a text file
-        """
+        """Write the module's state, informally, to a text file"""
 
     def prepare_run(self, workspace):
         digest = hashlib.md5()
         digest.update(numpy.ascontiguousarray(self.__image).data)
 
         workspace.measurements.add_measurement(
-            "Image", "MD5Digest_%s" % self.__image_name, 1, image_set_number=1,
+            "Image",
+            "MD5Digest_%s" % self.__image_name,
+            1,
+            image_set_number=1,
         )
 
         return True
@@ -108,13 +106,11 @@ class InjectImage(Module):
         return []
 
     def get_measurement_images(self, pipeline, object_name, category, measurement):
-        """Return a list of image names used as a basis for a particular measure
-        """
+        """Return a list of image names used as a basis for a particular measure"""
         return []
 
     def get_measurement_scales(
         self, pipeline, object_name, category, measurement, image_name
     ):
-        """Return a list of scales (eg for texture) at which a measurement was taken
-        """
+        """Return a list of scales (eg for texture) at which a measurement was taken"""
         return []

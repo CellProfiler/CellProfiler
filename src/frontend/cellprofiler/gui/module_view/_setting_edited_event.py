@@ -1,7 +1,5 @@
 class SettingEditedEvent:
-    """Represents an attempt by the user to edit a setting
-
-    """
+    """Represents an attempt by the user to edit a setting"""
 
     def __init__(self, setting, module, proposed_value, event):
         self.__module = module
@@ -11,15 +9,11 @@ class SettingEditedEvent:
         self.__accept_change = True
 
     def get_setting(self):
-        """Return the setting being edited
-
-        """
+        """Return the setting being edited"""
         return self.__setting
 
     def get_proposed_value(self):
-        """Return the value proposed by the user
-
-        """
+        """Return the value proposed by the user"""
         return self.__proposed_value
 
     def get_module(self):
@@ -33,7 +27,5 @@ class SettingEditedEvent:
         return self.__accept_change
 
     def ui_event(self):
-        """The event from the UI that triggered the edit
-
-        """
+        """The event from the UI that triggered the edit"""
         return self.__event

@@ -1,9 +1,19 @@
 import collections
 import logging
 
-from cellprofiler_core.constants.measurement import RESERVED_METADATA_KEYS, \
-    C_MONOCHROME, C_RGB, C_TILE, C_URL, \
-    C_SERIES, C_C, C_Z, C_T, C_INDEX, C_SERIES_NAME
+from cellprofiler_core.constants.measurement import (
+    RESERVED_METADATA_KEYS,
+    C_MONOCHROME,
+    C_RGB,
+    C_TILE,
+    C_URL,
+    C_SERIES,
+    C_C,
+    C_Z,
+    C_T,
+    C_INDEX,
+    C_SERIES_NAME,
+)
 from cellprofiler_core.pipeline import ImageFile
 
 LOGGER = logging.getLogger(__name__)
@@ -31,8 +41,18 @@ class ImagePlane:
     as a dictionary of keys and values.
     """
 
-    def __init__(self, file: ImageFile, series=None, index=None, channel=None, z=None, t=None, xywh=None, color=None,
-                 name=None):
+    def __init__(
+        self,
+        file: ImageFile,
+        series=None,
+        index=None,
+        channel=None,
+        z=None,
+        t=None,
+        xywh=None,
+        color=None,
+        name=None,
+    ):
         self._file = file
         self._metadata_dict = collections.defaultdict(get_missing)
 
@@ -50,8 +70,15 @@ class ImagePlane:
         return f"ImagePlane object Series:{self.series}, C:{self.channel}, Z:{self.z}, T:{self.t} for {self.url}"
 
     def __eq__(self, other):
-        return all((self.url == other.url, self.series == other.series,
-                   self.channel == other.channel, self.z == other.z, self.t == other.t))
+        return all(
+            (
+                self.url == other.url,
+                self.series == other.series,
+                self.channel == other.channel,
+                self.z == other.z,
+                self.t == other.t,
+            )
+        )
 
     def __str__(self):
         plane_string = self.file.filename
@@ -73,17 +100,17 @@ class ImagePlane:
         # This is the object supplied to pickle.
         # We don't want to compress the parent file.
         # Let's also compress a record of the selected reader.
-        self._metadata_dict[':PREFERRED_READER:'] = self.file.preferred_reader
+        self._metadata_dict[":PREFERRED_READER:"] = self.file.preferred_reader
         return self._metadata_dict
 
     def __setstate__(self, state):
         # State should be a dictionary.
         self._metadata_dict = state
         # Rebuild the parent file from the URL.
-        self._file = ImageFile(self._metadata_dict['URL'])
-        if ':PREFERRED_READER:' in self._metadata_dict:
-            self._file.preferred_reader = self._metadata_dict[':PREFERRED_READER:']
-            del self._metadata_dict[':PREFERRED_READER:']
+        self._file = ImageFile(self._metadata_dict["URL"])
+        if ":PREFERRED_READER:" in self._metadata_dict:
+            self._file.preferred_reader = self._metadata_dict[":PREFERRED_READER:"]
+            del self._metadata_dict[":PREFERRED_READER:"]
 
     @property
     def file(self):
@@ -166,7 +193,9 @@ class ImagePlane:
             raise PermissionError(f"Cannot override protected metadata key '{key}'")
         else:
             if force:
-                LOGGER.warning(f"Overwriting protected key {key}. This may break functionality.")
+                LOGGER.warning(
+                    f"Overwriting protected key {key}. This may break functionality."
+                )
             self._metadata_dict[key] = value
 
 

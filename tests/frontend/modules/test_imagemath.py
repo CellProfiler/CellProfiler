@@ -71,7 +71,7 @@ class TestVolumes(object):
     def image_a():
         k, i, j = numpy.mgrid[-5:6, -5:6, -5:10]
         data_a = numpy.zeros((11, 11, 15))
-        data_a[k ** 2 + i ** 2 + j ** 2 <= 25] = 1
+        data_a[k**2 + i**2 + j**2 <= 25] = 1
 
         image_a = cellprofiler_core.image.Image()
         image_a.pixel_data = data_a
@@ -84,7 +84,7 @@ class TestVolumes(object):
     def image_b():
         k, i, j = numpy.mgrid[-5:6, -5:6, -10:5]
         data_b = numpy.zeros((11, 11, 15))
-        data_b[k ** 2 + i ** 2 + j ** 2 <= 25] = 0.5
+        data_b[k**2 + i**2 + j**2 <= 25] = 0.5
 
         image_b = cellprofiler_core.image.Image()
         image_b.pixel_data = data_b
@@ -143,7 +143,9 @@ class TestVolumes(object):
     @staticmethod
     def test_stdev(image_a, image_b, module, workspace):
         operation = "Standard Deviation"
-        expected = numpy.std(numpy.array([image_a.pixel_data, image_b.pixel_data]),axis=0)
+        expected = numpy.std(
+            numpy.array([image_a.pixel_data, image_b.pixel_data]), axis=0
+        )
         run_operation(operation, expected, module, workspace)
 
     @staticmethod
@@ -314,15 +316,10 @@ def test_load_v3():
     assert not module.truncate_high
     assert module.ignore_mask
     assert module.output_image_name == "LogTransformed"
-    assert (
-        module.images[0].image_or_measurement.value == Operand.IMAGE
-    )
+    assert module.images[0].image_or_measurement.value == Operand.IMAGE
     assert module.images[0].image_name == "DNA"
     assert module.images[0].factor == 1.2
-    assert (
-        module.images[1].image_or_measurement.value
-        == Operand.MEASUREMENT
-    )
+    assert module.images[1].image_or_measurement.value == Operand.MEASUREMENT
     assert module.images[1].measurement == "Count_Nuclei"
     assert module.images[1].factor == 1.5
 
@@ -349,15 +346,10 @@ def test_load_v4():
     assert not module.truncate_high
     assert module.ignore_mask
     assert module.output_image_name == "LogTransformed"
-    assert (
-        module.images[0].image_or_measurement.value == Operand.IMAGE
-    )
+    assert module.images[0].image_or_measurement.value == Operand.IMAGE
     assert module.images[0].image_name == "DNA"
     assert module.images[0].factor == 1.2
-    assert (
-        module.images[1].image_or_measurement.value
-        == Operand.MEASUREMENT
-    )
+    assert module.images[1].image_or_measurement.value == Operand.MEASUREMENT
     assert module.images[1].measurement == "Count_Nuclei"
     assert module.images[1].factor == 1.5
 
@@ -422,9 +414,7 @@ def check_expected(image, expected, mask=None, ignore=False):
         if not image.has_crop_mask:
             assert numpy.all(mask == image.mask)
 
-        numpy.testing.assert_array_almost_equal(
-            image.pixel_data, expected * mask
-        )
+        numpy.testing.assert_array_almost_equal(image.pixel_data, expected * mask)
 
 
 def test_exponent():
@@ -436,7 +426,7 @@ def test_exponent():
 
     numpy.random.seed(0)
     image = numpy.random.uniform(size=(10, 10)).astype(numpy.float32)
-    expected = image ** 2
+    expected = image**2
     output = run_imagemath([{"pixel_data": image}], fn)
     check_expected(output, expected)
 
@@ -726,6 +716,7 @@ def test_average():
         output = run_imagemath(images, fn)
         check_expected(output, expected)
 
+
 def test_stdev():
     def fn(module):
         module.operation.value = Operator.STDEV
@@ -737,8 +728,8 @@ def test_stdev():
             {"pixel_data": numpy.random.uniform(size=(10, 10)).astype(numpy.float32)}
             for i in range(n)
         ]
-        image_array=numpy.array([x['pixel_data'] for x in images])
-        expected = numpy.std(image_array,axis=0)
+        image_array = numpy.array([x["pixel_data"] for x in images])
+        expected = numpy.std(image_array, axis=0)
         output = run_imagemath(images, fn)
         check_expected(output, expected)
 
@@ -811,9 +802,7 @@ def test_with_measurement():
 
     def fn(module):
         module.operation.value = Operator.MULTIPLY
-        module.images[
-            1
-        ].image_or_measurement.value = Operand.MEASUREMENT
+        module.images[1].image_or_measurement.value = Operand.MEASUREMENT
         module.images[1].measurement.value = MEASUREMENT_NAME
 
     numpy.random.seed(101)
@@ -831,9 +820,7 @@ def test_with_measurement_and_mask():
 
     def fn(module):
         module.operation.value = Operator.MULTIPLY
-        module.images[
-            1
-        ].image_or_measurement.value = Operand.MEASUREMENT
+        module.images[1].image_or_measurement.value = Operand.MEASUREMENT
         module.images[1].measurement.value = MEASUREMENT_NAME
 
     numpy.random.seed(102)

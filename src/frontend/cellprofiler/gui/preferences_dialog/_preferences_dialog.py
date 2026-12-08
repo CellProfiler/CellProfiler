@@ -246,11 +246,15 @@ class PreferencesDialog(wx.Dialog):
                 button = wx.Button(scrollpanel, identifier, ui_info)
                 self.Bind(wx.EVT_BUTTON, on_press, button, identifier)
                 sizer.Add(button, (index, 2))
-            button = wx.Button(scrollpanel, -1, "?", (0, 0), (30, -1), style=wx.BU_EXACTFIT)
+            button = wx.Button(
+                scrollpanel, -1, "?", (0, 0), (30, -1), style=wx.BU_EXACTFIT
+            )
 
             def on_help(event, help_text=help_text):
                 dlg = HTMLDialog(
-                    self, "Preferences help", rst_to_html_fragment(help_text),
+                    self,
+                    "Preferences help",
+                    rst_to_html_fragment(help_text),
                 )
                 dlg.Show()
 
@@ -297,7 +301,7 @@ class PreferencesDialog(wx.Dialog):
             else:
                 value = control.Value
             if value != getter():
-                if 'Send Telemetry' in text:
+                if "Send Telemetry" in text:
                     if value:
                         init_telemetry()
                     else:
@@ -374,7 +378,13 @@ class PreferencesDialog(wx.Dialog):
                 cmaps,
                 DEFAULT_COLORMAP_HELP,
             ],
-            ["Error color", get_error_color, set_error_color, COLOR, ERROR_COLOR_HELP,],
+            [
+                "Error color",
+                get_error_color,
+                set_error_color,
+                COLOR,
+                ERROR_COLOR_HELP,
+            ],
             [
                 "Primary outline color",
                 get_primary_outline_color,
@@ -400,7 +410,11 @@ class PreferencesDialog(wx.Dialog):
                 "Interpolation mode",
                 get_interpolation_mode,
                 set_interpolation_mode,
-                [IM_NEAREST, IM_BILINEAR, IM_BICUBIC,],
+                [
+                    IM_NEAREST,
+                    IM_BILINEAR,
+                    IM_BICUBIC,
+                ],
                 INTERPOLATION_MODE_HELP,
             ],
             [
@@ -493,14 +507,14 @@ class PreferencesDialog(wx.Dialog):
                 SAVE_PIPELINE_WITH_PROJECT_HELP,
             ],
             [
-                'Conserve system memory',
+                "Conserve system memory",
                 get_conserve_memory,
                 set_conserve_memory,
                 CHOICE,
                 CONSERVE_MEMORY_HELP,
             ],
             [
-                'Always skip failing images',
+                "Always skip failing images",
                 get_always_continue,
                 set_always_continue,
                 CHOICE,
@@ -513,8 +527,13 @@ class PreferencesDialog(wx.Dialog):
                 CHOICE,
                 WIDGET_INSPECTOR_HELP,
             ],
-
-            ["Pony", get_wants_pony, set_wants_pony, CHOICE, "The end is neigh.",],
+            [
+                "Pony",
+                get_wants_pony,
+                set_wants_pony,
+                CHOICE,
+                "The end is neigh.",
+            ],
         ]
 
     def _set_widget_inspector(self, val):
@@ -525,7 +544,12 @@ class PreferencesDialog(wx.Dialog):
 
         # when setting true, inject menu item if not already present
         if val and not menu_item_exists:
-            frame.inject_menu_item_by_title("&Test", ID_FILE_WIDGET_INSPECTOR, "Widget Inspector", sibling_id=ID_DEBUG_HELP)
+            frame.inject_menu_item_by_title(
+                "&Test",
+                ID_FILE_WIDGET_INSPECTOR,
+                "Widget Inspector",
+                sibling_id=ID_DEBUG_HELP,
+            )
         # when setting false, remove menu item if present
         elif not val and menu_item_exists:
             frame.remove_menu_item(ID_FILE_WIDGET_INSPECTOR)
@@ -534,7 +558,10 @@ class PreferencesDialog(wx.Dialog):
 
     @staticmethod
     def get_title_font():
-        return "%s,%f" % (get_title_font_name(), get_title_font_size(),)
+        return "%s,%f" % (
+            get_title_font_name(),
+            get_title_font_size(),
+        )
 
     @staticmethod
     def set_title_font(font):
@@ -544,7 +571,10 @@ class PreferencesDialog(wx.Dialog):
 
     @staticmethod
     def get_table_font():
-        return "%s,%f" % (get_table_font_name(), get_table_font_size(),)
+        return "%s,%f" % (
+            get_table_font_name(),
+            get_table_font_size(),
+        )
 
     @staticmethod
     def set_table_font(font):

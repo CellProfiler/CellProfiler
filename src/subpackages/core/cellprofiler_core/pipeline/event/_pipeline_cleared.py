@@ -2,9 +2,7 @@ from ._event import Event
 
 
 class PipelineCleared(Event):
-    """Indicates that all modules have been removed from the pipeline
-
-    """
+    """Indicates that all modules have been removed from the pipeline"""
 
     def __init__(self):
         super(PipelineCleared, self).__init__(

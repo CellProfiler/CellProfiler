@@ -1,8 +1,10 @@
 from enum import Enum
 
+
 class OperationMethod(str, Enum):
     ENHANCE = "Enhance"
     SUPPRESS = "Suppress"
+
 
 class EnhanceMethod(str, Enum):
     SPECKLES = "Speckles"
@@ -12,9 +14,11 @@ class EnhanceMethod(str, Enum):
     TEXTURE = "Texture"
     DIC = "DIC"
 
+
 class SpeckleAccuracy(str, Enum):
     SLOW = "Slow"
     FAST = "Fast"
+
 
 class NeuriteMethod(str, Enum):
     GRADIENT = "Line structures"

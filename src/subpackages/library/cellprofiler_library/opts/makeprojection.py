@@ -1,5 +1,6 @@
 from enum import Enum
 
+
 class ProjectionType(str, Enum):
     AVERAGE = "Average"
     MAXIMUM = "Maximum"
@@ -9,6 +10,7 @@ class ProjectionType(str, Enum):
     POWER = "Power"
     BRIGHTFIELD = "Brightfield"
     MASK = "Mask"
+
 
 P_ALL = [
     ProjectionType.AVERAGE.value,

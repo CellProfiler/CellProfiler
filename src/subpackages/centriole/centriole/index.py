@@ -4,41 +4,41 @@ import numpy as np
 
 class Indexes(object):
     """The Indexes class stores indexes for manipulating subsets on behalf of a parent set
-    
+
     The idea here is that you have a parent set of "things", for instance
     some pixels or objects. Each of these might have, conceptually, an N-d
     array of sub-objects where each array might have different dimensions.
     This class holds indexes that help out.
-    
+
     For instance, create 300 random objects, each of which has
     an array of sub-objects of size 1x1 to 10x20. Create weights for each
     axis for the sub-objects, take the cross-product of the axis weights
     and then sum them (you'll do something more useful, I hope):
-    
+
     i_count = np.random.randint(1,10, size=300)
-    
+
     j_count = np.random.randint(1,20, size=300)
-    
+
     i_indexes = Indexes([i_count])
-    
+
     j_indexes = Indexes([j_count])
-    
+
     indexes = Indexes([i_count, j_count])
-    
+
     i_weights = np.random.uniform(size=i_indexes.length)
-    
+
     j_weights = np.random.uniform(size=j_indexes.length)
-    
+
     weights = (i_weights[i_indexes.fwd_idx[indexes.rev_idx] + indexes.idx[0]] *
-    
+
                j_weights[j_indexes.fwd_idx[indexes.rev_idx] + indexes.idx[1]])
-               
+
     sums_of_weights = np.bincount(indexes.rev_idx, weights)
     """
 
     def __init__(self, counts):
         """Constructor
-        
+
         counts - an NxM array of dimensions of sub-arrays
                  N is the number of dimensions of the sub-object array
                  M is the number of objects.
@@ -76,7 +76,7 @@ class Indexes(object):
     @property
     def length(self):
         """The number of elements in all sub-objects
-        
+
         Use this number to create an array that holds a value for each
         sub-object.
         """
@@ -85,7 +85,7 @@ class Indexes(object):
     @property
     def fwd_idx(self):
         """The index to the first sub object per super-object
-        
+
         Use the fwd_idx as part of the address of the sub-object.
         """
         return self.__fwd_idx
@@ -98,7 +98,7 @@ class Indexes(object):
     @property
     def idx(self):
         """For each sub-object, its indexes relative to the super-object array
-        
+
         This lets you find the axis coordinates of any place in a sub-object
         array. For instance, if you have 2-d arrays of sub-objects,
         index.idx[0],index.idx[1] gives the coordinates of each sub-object
@@ -109,7 +109,7 @@ class Indexes(object):
     @property
     def counts(self):
         """The dimensions for each object along each of the axes
-        
+
         The same values are stored here as are in the counts
         passed into the constructor.
         """
@@ -118,12 +118,12 @@ class Indexes(object):
 
 def all_pairs(n):
     """Return an (n*(n - 1)) x 2 array of all non-identity pairs of n things
-    
+
     n - # of things
-    
+
     The array is (cleverly) ordered so that the first m * (m - 1) elements
     can be used for m < n things:
-    
+
     n = 3
     [[0, 1], # n = 2
      [1, 0], # n = 2
@@ -131,7 +131,7 @@ def all_pairs(n):
      [1, 2],
      [2, 0],
      [2, 1]]
-     """
+    """
     # Get all against all
     i, j = [x.flatten() for x in np.mgrid[0:n, 0:n]]
     # Eliminate the diagonal of i == j

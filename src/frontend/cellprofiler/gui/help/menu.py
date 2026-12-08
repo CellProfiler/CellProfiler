@@ -108,21 +108,30 @@ class Menu(cellprofiler.gui.menu.Menu):
         wx.adv.AboutBox(info)
         if wx.GetKeyState(wx.WXK_SHIFT):
             from wx.py.shell import ShellFrame
+
             cpapp = wx.GetApp()
             if cpapp:
                 cpapp = cpapp.frame
-                locs = {'app': cpapp, 'pipeline': cpapp.pipeline, 'workspace': cpapp.workspace}
+                locs = {
+                    "app": cpapp,
+                    "pipeline": cpapp.pipeline,
+                    "workspace": cpapp.workspace,
+                }
             else:
                 locs = None
-            s = ShellFrame(self.frame,
-                           title="CellProfiler Shell",
-                           locals=locs,
-                           )
-            s.SetStatusText("CellProfiler Debug Interpeter - Use 'app', 'pipeline' and 'workspace' to inspect objects")
+            s = ShellFrame(
+                self.frame,
+                title="CellProfiler Shell",
+                locals=locs,
+            )
+            s.SetStatusText(
+                "CellProfiler Debug Interpeter - Use 'app', 'pipeline' and 'workspace' to inspect objects"
+            )
             s.Show()
 
     def find_update(self, event):
         from cellprofiler.gui.checkupdate import check_update
+
         check_update(self.frame, force=True)
 
     def __figure_menu(self):
@@ -220,7 +229,7 @@ class Menu(cellprofiler.gui.menu.Menu):
             contents=cellprofiler.gui.help.content.read_content("other_logging.rst"),
         )
 
-        #TODO: disabled until CellProfiler/CellProfiler#4684 is resolved
+        # TODO: disabled until CellProfiler/CellProfiler#4684 is resolved
         # other_menu.append(
         #     "Accessing Images From OMERO",
         #     contents=cellprofiler.gui.help.content.read_content("other_omero.rst"),
@@ -238,7 +247,9 @@ class Menu(cellprofiler.gui.menu.Menu):
 
         other_menu.append(
             "Widget Inspector",
-            contents=cellprofiler.gui.help.content.read_content("other_widget_inspector.rst"),
+            contents=cellprofiler.gui.help.content.read_content(
+                "other_widget_inspector.rst"
+            ),
         )
 
         return other_menu

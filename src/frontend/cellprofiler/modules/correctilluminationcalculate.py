@@ -53,7 +53,9 @@ from cellprofiler_core.setting.subscriber import ImageSubscriber
 from cellprofiler_core.setting.text import Float
 from cellprofiler_core.setting.text import ImageName
 from cellprofiler_core.setting.text import Integer
-from cellprofiler_library.opts.correctilluminationapply import Method as CorrectIlluminationApplyMethod
+from cellprofiler_library.opts.correctilluminationapply import (
+    Method as CorrectIlluminationApplyMethod,
+)
 from cellprofiler_library.opts.correctilluminationcalculate import (
     IntensityChoice,
     RescaleIlluminationFunction,
@@ -63,9 +65,12 @@ from cellprofiler_library.opts.correctilluminationcalculate import (
     SplineBackgroundMode,
 )
 from cellprofiler_library.functions.image_processing import get_smoothing_filter_size
-from cellprofiler_library.modules._correctilluminationcalculate import correctilluminationcalculate
+from cellprofiler_library.modules._correctilluminationcalculate import (
+    correctilluminationcalculate,
+)
 
 OUTPUT_IMAGE = "OutputImage"
+
 
 class CorrectIlluminationCalculate(Module):
     module_name = "CorrectIlluminationCalculate"
@@ -83,7 +88,10 @@ class CorrectIlluminationCalculate(Module):
             "Name the output image",
             "IllumBlue",
             doc="""Enter a name for the resultant illumination function.""",
-            provided_attributes={"aggregate_image": True, "available_on_last": False,},
+            provided_attributes={
+                "aggregate_image": True,
+                "available_on_last": False,
+            },
         )
 
         self.intensity_choice = Choice(
@@ -147,9 +155,7 @@ should be dilated with a Gaussian filter in the final averaged
 (projection) image. This is for a sophisticated method of illumination
 correction where model objects are produced. Select *Yes* to dilate
 objects for this approach.
-""".format(
-                **{"IC_REGULAR": IntensityChoice.REGULAR.value}
-),
+""".format(**{"IC_REGULAR": IntensityChoice.REGULAR.value}),
         )
 
         self.object_dilation_radius = Integer(
@@ -160,9 +166,7 @@ objects for this approach.
 *(Used only if the “{IC_REGULAR}” method and dilation is selected)*
 
 This value should be roughly equal to the original radius of the objects.
-""".format(
-                **{"IC_REGULAR": IntensityChoice.REGULAR.value}
-),
+""".format(**{"IC_REGULAR": IntensityChoice.REGULAR.value}),
         )
 
         self.block_size = Integer(
@@ -175,9 +179,7 @@ This value should be roughly equal to the original radius of the objects.
 The block size should be large enough that every square block of pixels
 is likely to contain some background pixels, where no objects are
 located.
-""".format(
-                **{"IC_BACKGROUND": IntensityChoice.BACKGROUND.value}
-),
+""".format(**{"IC_BACKGROUND": IntensityChoice.BACKGROUND.value}),
         )
 
         self.rescale_option = Choice(
@@ -202,13 +204,13 @@ are all equal to or greater than 1. You have the following options:
    to rescale so that division increases some values and decreases others.
 """.format(
                 **{
-                    "IC_REGULAR": IntensityChoice.REGULAR.value, 
+                    "IC_REGULAR": IntensityChoice.REGULAR.value,
                     "IC_BACKGROUND": IntensityChoice.BACKGROUND.value,
                     "DOS_SUBTRACT": CorrectIlluminationApplyMethod.SUBTRACT.value,
                     "DOS_DIVIDE": CorrectIlluminationApplyMethod.DIVIDE.value,
                     "RE_MEDIAN": RescaleIlluminationFunction.MEDIAN.value,
-                    }  
-),
+                }
+            ),
         )
 
         self.each_or_all = Choice(
@@ -233,10 +235,10 @@ illumination function can be calculated in one of the three ways:
    module.
 """.format(
                 **{
-                    "EA_EACH": CalculateFunctionTarget.EACH.value, 
-                    "EA_ALL": CalculateFunctionTarget.ALL.value
-                   }
-),
+                    "EA_EACH": CalculateFunctionTarget.EACH.value,
+                    "EA_ALL": CalculateFunctionTarget.ALL.value,
+                }
+            ),
         )
         self.smoothing_method = Choice(
             "Smoothing method",
@@ -331,12 +333,16 @@ stained cells.”, Proceedings of the 12th Scandinavian Conference on Image Anal
                     "SM_SPLINES": SmoothingMethod.SPLINES.value,
                     "SM_CONVEX_HULL": SmoothingMethod.CONVEX_HULL.value,
                 }
-),
+            ),
         )
 
         self.automatic_object_width = Choice(
             "Method to calculate smoothing filter size",
-            [SmoothingFilterSize.AUTOMATIC.value, SmoothingFilterSize.OBJECT_SIZE.value, SmoothingFilterSize.MANUALLY.value],
+            [
+                SmoothingFilterSize.AUTOMATIC.value,
+                SmoothingFilterSize.OBJECT_SIZE.value,
+                SmoothingFilterSize.MANUALLY.value,
+            ],
             doc="""\
 *(Used only if a smoothing method other than Fit Polynomial is selected)*
 
@@ -353,7 +359,7 @@ Calculate the smoothing filter size. There are three options:
                     "FI_OBJECT_SIZE": SmoothingFilterSize.OBJECT_SIZE.value,
                     "FI_MANUALLY": SmoothingFilterSize.MANUALLY.value,
                 }
-),
+            ),
         )
 
         self.object_width = Integer(
@@ -363,9 +369,7 @@ Calculate the smoothing filter size. There are three options:
 *(Used only if {FI_OBJECT_SIZE} is selected for smoothing filter size calculation)*
 
 Enter the approximate diameter of typical objects, in pixels.
-""".format(
-                **{"FI_OBJECT_SIZE": SmoothingFilterSize.OBJECT_SIZE.value}
-),
+""".format(**{"FI_OBJECT_SIZE": SmoothingFilterSize.OBJECT_SIZE.value}),
         )
 
         self.size_of_smoothing_filter = Integer(
@@ -375,9 +379,7 @@ Enter the approximate diameter of typical objects, in pixels.
 *(Used only if {FI_MANUALLY} is selected for smoothing filter size calculation)*
 
 Enter the size of the desired smoothing filter, in pixels.
-""".format(
-                **{"FI_MANUALLY": SmoothingFilterSize.MANUALLY.value}
-),
+""".format(**{"FI_MANUALLY": SmoothingFilterSize.MANUALLY.value}),
         )
 
         self.save_average_image = Binary(
@@ -439,8 +441,10 @@ fitting.
 Select *No* to specify the background mode, background threshold,
 scale, maximum number of iterations and convergence.
 """.format(
-                **{"SM_SPLINES": SmoothingMethod.SPLINES.value,}
-),
+                **{
+                    "SM_SPLINES": SmoothingMethod.SPLINES.value,
+                }
+            ),
         )
 
         self.spline_bg_mode = Choice(
@@ -475,12 +479,11 @@ foreground.
 """.format(
                 **{
                     "SM_SPLINES": SmoothingMethod.SPLINES.value,
-                    "MODE_AUTO": SplineBackgroundMode.AUTO.value, 
-                    "MODE_BRIGHT": SplineBackgroundMode.BRIGHT.value, 
-                    "MODE_DARK": SplineBackgroundMode.DARK.value, 
-                    "MODE_GRAY": SplineBackgroundMode.GRAY.value
-                    }
-                
+                    "MODE_AUTO": SplineBackgroundMode.AUTO.value,
+                    "MODE_BRIGHT": SplineBackgroundMode.BRIGHT.value,
+                    "MODE_DARK": SplineBackgroundMode.DARK.value,
+                    "MODE_GRAY": SplineBackgroundMode.GRAY.value,
+                }
             ),
         )
 
@@ -504,9 +507,7 @@ You should enter a higher number to converge stabily and slowly on a
 final background and a lower number to converge more rapidly, but with
 lower stability. The default for this parameter is two standard
 deviations; this will provide a fairly stable, smooth background estimate.
-""".format(
-            **{"SM_SPLINES": SmoothingMethod.SPLINES.value}
-    ),
+""".format(**{"SM_SPLINES": SmoothingMethod.SPLINES.value}),
         )
 
         self.spline_points = Integer(
@@ -522,9 +523,7 @@ results in a 5x5 grid of splines across the image and is the value
 suggested by the method’s authors. A lower value will give you a more
 stable background while a higher one will fit variations in the
 background more closely and take more time to compute.
-""".format(
-                **{"SM_SPLINES": SmoothingMethod.SPLINES.value}
-),
+""".format(**{"SM_SPLINES": SmoothingMethod.SPLINES.value}),
         )
 
         self.spline_rescale = Float(
@@ -541,9 +540,7 @@ if the resampling factor is larger than the diameter of foreground
 objects. The image will be downsampled by the factor you enter. For
 instance, a 500x600 image will be downsampled into a 250x300 image if a
 factor of 2 is entered.
-""".format(
-                **{"SM_SPLINES": SmoothingMethod.SPLINES.value}
-),
+""".format(**{"SM_SPLINES": SmoothingMethod.SPLINES.value}),
         )
 
         self.spline_maximum_iterations = Integer(
@@ -557,9 +554,7 @@ spline parameters are not calculated automatically)*
 This setting determines the maximum number of iterations of the
 algorithm to be performed. The algorithm will perform fewer iterations
 if it converges.
-""".format(
-                **{"SM_SPLINES": SmoothingMethod.SPLINES.value}
-),
+""".format(**{"SM_SPLINES": SmoothingMethod.SPLINES.value}),
         )
 
         self.spline_convergence = Float(
@@ -583,9 +578,7 @@ iteration is less than the convergence criterion.
 Enter a smaller number for the convergence to calculate a more accurate
 background. Enter a larger number to calculate the background using
 fewer iterations, but less accuracy.
-""".format(
-                **{"SM_SPLINES": SmoothingMethod.SPLINES.value}
-),
+""".format(**{"SM_SPLINES": SmoothingMethod.SPLINES.value}),
         )
 
     def settings(self):
@@ -616,9 +609,7 @@ fewer iterations, but less accuracy.
         ]
 
     def visible_settings(self):
-        """The settings as seen by the UI
-
-        """
+        """The settings as seen by the UI"""
         result = [self.image_name, self.illumination_image_name, self.intensity_choice]
         if self.intensity_choice == IntensityChoice.REGULAR.value:
             result += [self.dilate_objects]
@@ -628,7 +619,10 @@ fewer iterations, but less accuracy.
             result += [self.block_size]
 
         result += [self.rescale_option, self.each_or_all, self.smoothing_method]
-        if self.smoothing_method in (SmoothingMethod.GAUSSIAN_FILTER.value, SmoothingMethod.MEDIAN_FILTER.value):
+        if self.smoothing_method in (
+            SmoothingMethod.GAUSSIAN_FILTER.value,
+            SmoothingMethod.MEDIAN_FILTER.value,
+        ):
             result += [self.automatic_object_width]
             if self.automatic_object_width == SmoothingFilterSize.OBJECT_SIZE.value:
                 result += [self.object_width]
@@ -681,7 +675,10 @@ fewer iterations, but less accuracy.
         ]
 
     def prepare_group(self, workspace, grouping, image_numbers):
-        if self.each_or_all == CalculateFunctionTarget.EACH.value or len(image_numbers) == 0:
+        if (
+            self.each_or_all == CalculateFunctionTarget.EACH.value
+            or len(image_numbers) == 0
+        ):
             return True
 
         image_set_list = workspace.image_set_list
@@ -697,7 +694,9 @@ fewer iterations, but less accuracy.
         if self.each_or_all == CalculateFunctionTarget.ALL.value:
             orig_image = workspace.image_set.get_image(self.image_name.value)
             d = self.get_dictionary(workspace.image_set_list)[OUTPUT_IMAGE]
-            output_image_provider = CorrectIlluminationImageProvider.restore_from_state(d)
+            output_image_provider = CorrectIlluminationImageProvider.restore_from_state(
+                d
+            )
 
             if not output_image_provider.has_image:
                 output_image_provider.set_image(orig_image)
@@ -709,7 +708,7 @@ fewer iterations, but less accuracy.
                 output_image = output_image_provider.provide_image(workspace.image_set)
 
             workspace.image_set.add_provider(output_image_provider)
-        else: # CalculateFunctionTarget.EACH.value
+        else:  # CalculateFunctionTarget.EACH.value
             orig_image = workspace.image_set.get_image(self.image_name.value)
             output_image_provider = CorrectIlluminationImageProvider.create(
                 self.illumination_image_name.value, self
@@ -749,7 +748,9 @@ fewer iterations, but less accuracy.
         if self.each_or_all != CalculateFunctionTarget.EACH.value:
             image_set = workspace.image_set
             d = self.get_dictionary(workspace.image_set_list)[OUTPUT_IMAGE]
-            output_image_provider = CorrectIlluminationImageProvider.restore_from_state(d)
+            output_image_provider = CorrectIlluminationImageProvider.restore_from_state(
+                d
+            )
             assert isinstance(output_image_provider, CorrectIlluminationImageProvider)
             if self.illumination_image_name.value not in image_set.names:
                 workspace.image_set.add_provider(output_image_provider)
@@ -863,6 +864,7 @@ fewer iterations, but less accuracy.
 
         return setting_values, variable_revision_number
 
+
 class CorrectIlluminationImageProvider(AbstractImage):
     """Provider wrapping the single library entry point, correctilluminationcalculate().
 
@@ -950,7 +952,9 @@ class CorrectIlluminationImageProvider(AbstractImage):
             (output_image, dilated_image, avg_image).
         """
         if self._cached_images is None:
-            output_pixel_data, dilated_pixel_data, avg_pixel_data, mask = self.library_accumulator.finalize()
+            output_pixel_data, dilated_pixel_data, avg_pixel_data, mask = (
+                self.library_accumulator.finalize()
+            )
             self._cached_images = (
                 Image(output_pixel_data, mask),
                 Image(dilated_pixel_data, mask),
@@ -1109,7 +1113,9 @@ class CorrectIlluminationImageProvider(AbstractImage):
             image: A cellprofiler_core.image.Image instance.
         """
         mask = image.mask if image.has_mask else None
-        self.library_accumulator = self.library_accumulator.accumulate(image.pixel_data, mask)
+        self.library_accumulator = self.library_accumulator.accumulate(
+            image.pixel_data, mask
+        )
         self._invalidate_cache()
 
     # ------------------------------------------------------------------

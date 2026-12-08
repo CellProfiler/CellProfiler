@@ -1,6 +1,5 @@
 # -*- Encoding: utf-8 -*-
-""" CellProfiler.CellProfilerGUI.CPFrame - Cell Profiler's main window
-"""
+"""CellProfiler.CellProfilerGUI.CPFrame - Cell Profiler's main window"""
 
 import codecs
 import logging
@@ -166,9 +165,7 @@ ID_MODULE_ADD = -1
 
 class CPFrame(wx.Frame):
     def __init__(self, *args, **kwds):
-        """Initialize the frame and its layout
-
-        """
+        """Initialize the frame and its layout"""
         kwds["style"] = wx.DEFAULT_FRAME_STYLE
 
         self.__pipeline = Pipeline()
@@ -189,10 +186,14 @@ class CPFrame(wx.Frame):
         # them and beat them.
         self.__splitter.SetBackgroundStyle(0)
 
-        self.__right_win = wx.Panel(self.__splitter, style=wx.BORDER_NONE, name="right_win")
+        self.__right_win = wx.Panel(
+            self.__splitter, style=wx.BORDER_NONE, name="right_win"
+        )
         self.__right_win.SetAutoLayout(True)
 
-        self.__left_win = wx.Panel(self.__splitter, style=wx.BORDER_NONE, name="left_win")
+        self.__left_win = wx.Panel(
+            self.__splitter, style=wx.BORDER_NONE, name="left_win"
+        )
         # bottom left will be the file browser
 
         self.__module_list_panel = wx.Panel(self.__left_win)
@@ -237,7 +238,9 @@ class CPFrame(wx.Frame):
             self.__plugin_warning_panel, 0, wx.EXPAND | wx.LEFT | wx.RIGHT
         )
         self.__right_win.GetSizer().AddSpacer(4)
-        self.__path_module_imageset_panel = wx.Panel(self.__right_win, name="path_module_imageset_panel")
+        self.__path_module_imageset_panel = wx.Panel(
+            self.__right_win, name="path_module_imageset_panel"
+        )
         self.__right_win.GetSizer().Add(
             self.__path_module_imageset_panel, 1, wx.EXPAND | wx.ALL
         )
@@ -275,8 +278,14 @@ class CPFrame(wx.Frame):
         #
         # Path list control
         #
-        self.__path_list_ctrl = PathListCtrl(self.__path_list_sash, style=wx.TR_HIDE_ROOT | wx.TR_HAS_BUTTONS |
-                                             wx.TR_MULTIPLE | wx.TR_FULL_ROW_HIGHLIGHT | wx.TR_LINES_AT_ROOT)
+        self.__path_list_ctrl = PathListCtrl(
+            self.__path_list_sash,
+            style=wx.TR_HIDE_ROOT
+            | wx.TR_HAS_BUTTONS
+            | wx.TR_MULTIPLE
+            | wx.TR_FULL_ROW_HIGHLIGHT
+            | wx.TR_LINES_AT_ROOT,
+        )
         sizer.Add(self.__path_list_ctrl, 1, wx.EXPAND | wx.ALL)
         #
         # Path list tools horizontal sizer
@@ -495,6 +504,7 @@ class CPFrame(wx.Frame):
                 return
             else:
                 from ._welcome_frame import WelcomeFrame
+
                 self.startup_blurb_frame = WelcomeFrame(self)
                 # Put the welcome screen over the module settings.
                 r = self.__right_win.GetScreenRect()
@@ -556,11 +566,13 @@ class CPFrame(wx.Frame):
             )
         try:
             from cellprofiler_core.constants.reader import ALL_READERS
+
             for reader in ALL_READERS.values():
                 reader.clear_cached_readers()
         except:
             LOGGER.warning(
-                "Failed to clear reader cache during close", exc_info=True,
+                "Failed to clear reader cache during close",
+                exc_info=True,
             )
         try:
             self.__preferences_view.close()
@@ -607,9 +619,7 @@ class CPFrame(wx.Frame):
             self.menu_edit.Enable(k, v)
 
     def __add_menu(self):
-        """Add the menu to the frame
-
-        """
+        """Add the menu to the frame"""
         self.__menu_file = wx.Menu()
         self.__menu_file.Append(
             wx.ID_NEW, "New Project", helpString="Create an empty project"
@@ -839,7 +849,9 @@ class CPFrame(wx.Frame):
         )
 
         self.__menu_debug.Append(
-            ID_DEBUG_VIEW_WORKSPACE, "View workspace", "View the current workspace",
+            ID_DEBUG_VIEW_WORKSPACE,
+            "View workspace",
+            "View the current workspace",
         )
 
         if not hasattr(sys, "frozen") or os.getenv("CELLPROFILER_DEBUG"):
@@ -940,7 +952,7 @@ class CPFrame(wx.Frame):
         self.Bind(wx.EVT_BUTTON, self.__on_help_module, id=ID_HELP_MODULE)
 
         self.Bind(wx.EVT_MENU, self.__on_readers, id=ID_OPTIONS_READERS)
-        
+
         self.Bind(wx.EVT_MENU, self.__on_preferences, id=ID_OPTIONS_PREFERENCES)
         self.Bind(wx.EVT_MENU, self.__on_plugins, id=ID_FILE_PLUGINS)
         self.Bind(wx.EVT_MENU, self.__on_close_all, id=ID_WINDOW_CLOSE_ALL)
@@ -1119,7 +1131,9 @@ class CPFrame(wx.Frame):
         import cellprofiler.gui.htmldialog
 
         dlg = cellprofiler.gui.htmldialog.HTMLDialog(
-            self, "Help on file list", rst_to_html_fragment(HELP_ON_FILE_LIST),
+            self,
+            "Help on file list",
+            rst_to_html_fragment(HELP_ON_FILE_LIST),
         )
         dlg.Show()
 
@@ -1128,7 +1142,9 @@ class CPFrame(wx.Frame):
 
         contents = read_content("navigation_test_menu.rst")
         help_dialog = cellprofiler.gui.htmldialog.HTMLDialog(
-            self, "Test Mode Help", rst_to_html_fragment(contents),
+            self,
+            "Test Mode Help",
+            rst_to_html_fragment(contents),
         )
         help_dialog.Show()
 
@@ -1454,7 +1470,7 @@ class CPFrame(wx.Frame):
     def inject_menu_item_by_title(self, parent_title, child_id, title, sibling_id=None):
         parent_menu_idx = self.__menu_bar.FindMenu(parent_title)
         if parent_menu_idx == wx.NOT_FOUND:
-            LOGGER.error(f"Parent with title \"{parent_title}\" does not exist")
+            LOGGER.error(f'Parent with title "{parent_title}" does not exist')
             return
         parent_menu = self.__menu_bar.GetMenu(parent_menu_idx)
         self._inject_menu_item(parent_menu, child_id, title, sibling_id)

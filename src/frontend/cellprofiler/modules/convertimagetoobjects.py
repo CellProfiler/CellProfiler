@@ -34,9 +34,7 @@ Supports 2D? Supports 3D? Respects masks?
 YES          YES          NO
 ============ ============ ===============
 
-""".format(
-    **{"HELP_BINARY_IMAGE": HELP_BINARY_IMAGE}
-)
+""".format(**{"HELP_BINARY_IMAGE": HELP_BINARY_IMAGE})
 
 
 class ConvertImageToObjects(ImageSegmentation):
@@ -60,9 +58,7 @@ class ConvertImageToObjects(ImageSegmentation):
 By default, this module will re-label the input image.
 Setting this to *{YES}* will ensure that the original labels 
 (i.e. pixel values of the objects) are preserved.
-""".format(
-                **{"YES": "Yes"}
-            ),
+""".format(**{"YES": "Yes"}),
         )
 
         self.background_label = Integer(
@@ -114,8 +110,12 @@ If set to 0, a full connectivity of the input dimension is used.
                 raise TypeError("Input image should be grayscale")
 
         self.validate_image = _validate_image
-        self.function = lambda data, cast_to_bool, preserve_label, background, connectivity: convert_image_to_objects(
-            data, cast_to_bool, preserve_label, background, connectivity
+        self.function = (
+            lambda data, cast_to_bool, preserve_label, background, connectivity: (
+                convert_image_to_objects(
+                    data, cast_to_bool, preserve_label, background, connectivity
+                )
+            )
         )
 
         super(ConvertImageToObjects, self).run(workspace)

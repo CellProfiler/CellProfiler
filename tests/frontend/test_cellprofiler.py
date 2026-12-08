@@ -1,5 +1,4 @@
-"""test_cellprofiler - test the CellProfiler command-line interface
-"""
+"""test_cellprofiler - test the CellProfiler command-line interface"""
 
 import os
 import shutil
@@ -41,6 +40,7 @@ class TestCellProfiler(unittest.TestCase):
 
     def test_get_version(self):
         import cellprofiler
+
         output = self.run_cellprofiler("--version")
         version = output.decode().rstrip()
         assert version == cellprofiler.__version__

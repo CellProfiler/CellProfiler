@@ -6,8 +6,7 @@ This is only used for pipeline version < 3 files
 
 
 def utf16decode(x):
-    """Decode an escaped utf8-encoded string
-    """
+    """Decode an escaped utf8-encoded string"""
     y = ""
     state = -1
     for z in x:

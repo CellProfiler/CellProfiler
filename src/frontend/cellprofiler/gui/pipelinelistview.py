@@ -1,6 +1,5 @@
 # coding=utf-8
-"""PipelineListView.py
-"""
+"""PipelineListView.py"""
 
 import io
 import logging
@@ -380,9 +379,7 @@ class PipelineListView(object):
         self.request_validation()
 
     def attach_to_pipeline(self, pipeline, controller):
-        """Attach the viewer to the pipeline to allow it to listen for changes
-
-        """
+        """Attach the viewer to the pipeline to allow it to listen for changes"""
         self.__pipeline = pipeline
         self.__controller = controller
         pipeline.add_listener(self.notify)
@@ -436,9 +433,7 @@ class PipelineListView(object):
         module_view.add_listener(self.__on_setting_changed_event)
 
     def notify(self, pipeline, event):
-        """Pipeline event notifications come through here
-
-        """
+        """Pipeline event notifications come through here"""
         self.list_ctrl.show_io_trace = False
         if isinstance(event, PipelineLoaded):
             self.__on_pipeline_loaded(pipeline, event)
@@ -686,11 +681,15 @@ class PipelineListView(object):
                     )
                     menu.Append(
                         ID_EDIT_ENABLE_MODULE,
-                        "Disable {} (#{})".format(module.module_name, module.module_num),
+                        "Disable {} (#{})".format(
+                            module.module_name, module.module_num
+                        ),
                     )
                     menu.Append(
                         ID_EDIT_DISPLAY_MODULE,
-                        "Disable Display of {} (#{})".format(module.module_name, module.module_num),
+                        "Disable Display of {} (#{})".format(
+                            module.module_name, module.module_num
+                        ),
                     )
                     menu.Append(
                         ID_HELP_MODULE,
@@ -883,7 +882,7 @@ class PipelineListView(object):
                 self.__frame.Raise()
                 if (
                     wx.MessageBox(
-                        "Do you want to load the project, " "%s" "?" % filename,
+                        "Do you want to load the project, %s?" % filename,
                         caption="Load project",
                         style=wx.YES_NO | wx.ICON_QUESTION,
                         parent=self.__frame,
@@ -896,7 +895,7 @@ class PipelineListView(object):
                 self.__frame.Raise()
                 if (
                     wx.MessageBox(
-                        "Do you want to import the pipeline, " "%s" "?" % filename,
+                        "Do you want to import the pipeline, %s?" % filename,
                         caption="Load pipeline",
                         style=wx.YES_NO | wx.ICON_QUESTION,
                         parent=self.__frame,
@@ -926,9 +925,7 @@ class PipelineListView(object):
             wx.EndBusyCursor()
 
     def __on_pipeline_loaded(self, pipeline, event):
-        """Repopulate the list view after the pipeline loads
-
-        """
+        """Repopulate the list view after the pipeline loads"""
         self.resetItems(pipeline)
         self.request_validation()
         if len(self.__pipeline.modules()) > 0:
@@ -1118,7 +1115,9 @@ class PipelineListView(object):
             return
         else:
             tgt_module = tgt_module[0]
-        inputs, outputs, measures_in, measures_out = self._get_inputs_outputs(tgt_module)
+        inputs, outputs, measures_in, measures_out = self._get_inputs_outputs(
+            tgt_module
+        )
         need_measures_out = len(measures_in) > 0
         after_tgt = False
         for module in self.__pipeline.modules(exclude_disabled=False):
@@ -1129,8 +1128,14 @@ class PipelineListView(object):
                 after_tgt = True
                 module.io_status = "source"
                 continue
-            mod_inputs, mod_outputs, mod_m_in, mod_m_out = self._get_inputs_outputs(module, need_measures_out)
-            if not after_tgt and "Export" in tgt_module.module_name and "Measure" in module.module_name:
+            mod_inputs, mod_outputs, mod_m_in, mod_m_out = self._get_inputs_outputs(
+                module, need_measures_out
+            )
+            if (
+                not after_tgt
+                and "Export" in tgt_module.module_name
+                and "Measure" in module.module_name
+            ):
                 module.io_status = "output"
             elif after_tgt and "Export" in module.module_name and len(measures_out) > 0:
                 module.io_status = "input"
@@ -1159,7 +1164,12 @@ class PipelineListView(object):
             elif isinstance(setting, Measurement):
                 measures_in.append(setting.value)
         if need_measure_outputs:
-            measures_out = set([measure[1] for measure in module.get_measurement_columns(self.__pipeline)])
+            measures_out = set(
+                [
+                    measure[1]
+                    for measure in module.get_measurement_columns(self.__pipeline)
+                ]
+            )
         else:
             measures_out = set()
         return set(inputs), set(outputs), set(measures_in), measures_out
@@ -1435,7 +1445,9 @@ class PipelineListCtrl(wx.ScrolledWindow):
         elif x < x0:
             return None, wx.LIST_HITTEST_NOWHERE, None
         column = int((x - x0) / self.column_width)
-        if (not (self.show_go_pause and self.test_mode) and not self.show_io_trace) and column == PAUSE_COLUMN:
+        if (
+            not (self.show_go_pause and self.test_mode) and not self.show_io_trace
+        ) and column == PAUSE_COLUMN:
             return None, wx.LIST_HITTEST_NOWHERE, None
         if not self.show_show_frame_column and column == EYE_COLUMN:
             return None, wx.LIST_HITTEST_NOWHERE, None
@@ -1462,9 +1474,7 @@ class PipelineListCtrl(wx.ScrolledWindow):
     SelectedItemCount = property(GetSelectedItemCount)
 
     def GetItemCount(self):
-        """Return the total # of items
-
-        """
+        """Return the total # of items"""
         return len(self.items)
 
     ItemCount = property(GetItemCount)
@@ -1712,7 +1722,9 @@ class PipelineListCtrl(wx.ScrolledWindow):
         top = (
             self.line_height - self.bmp_slider.GetHeight()
         ) / 2 + self.line_height * self.running_item
-        return wx.Rect(1, int(top), self.bmp_slider.GetWidth(), self.bmp_slider.GetHeight())
+        return wx.Rect(
+            1, int(top), self.bmp_slider.GetWidth(), self.bmp_slider.GetHeight()
+        )
 
     def on_paint(self, event):
         assert isinstance(event, wx.PaintEvent)
@@ -1735,7 +1747,10 @@ class PipelineListCtrl(wx.ScrolledWindow):
             text = "Drop a pipeline file here (.cppipe or .cpproj)\n or double-click to add modules"
             dc.SetTextForeground(wx.SystemSettings.GetColour(wx.SYS_COLOUR_GRAYTEXT))
             dc.DrawLabel(
-                text, wx.Bitmap(), wx.Rect(self.GetSize()), alignment=wx.ALIGN_CENTER,
+                text,
+                wx.Bitmap(),
+                wx.Rect(self.GetSize()),
+                alignment=wx.ALIGN_CENTER,
             )
 
         for index, item in enumerate(self.items):
@@ -2009,11 +2024,15 @@ class PipelineListCtrl(wx.ScrolledWindow):
                     if self.show_io_trace:
                         status = item.get_io_status()
                         if status == "output":
-                            tooltip_text = f"This module produces images, objects or measurements needed by the " \
-                                           f"inspected module. "
+                            tooltip_text = (
+                                f"This module produces images, objects or measurements needed by the "
+                                f"inspected module. "
+                            )
                         elif status == "input":
-                            tooltip_text = f"This module uses images, objects or measurements produced by the " \
-                                           f"inspected module. "
+                            tooltip_text = (
+                                f"This module uses images, objects or measurements produced by the "
+                                f"inspected module. "
+                            )
                         elif status == "source":
                             tooltip_text = "This is the inspected module"
                     elif item.module.wants_pause:

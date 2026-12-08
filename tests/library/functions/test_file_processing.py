@@ -30,7 +30,9 @@ def test_save_tiff_imagej_channels(n_channels, tmp_path):
     "file_format, convert",
     [("tiff8", skimage.img_as_ubyte), ("tiff16", skimage.img_as_uint)],
 )
-def test_save_object_image_crops_channelstack(n_channels, file_format, convert, tmp_path):
+def test_save_object_image_crops_channelstack(
+    n_channels, file_format, convert, tmp_path
+):
     rng = numpy.random.default_rng(0)
     pixel_data = rng.random((40, 50, n_channels)).astype(numpy.float32)
 

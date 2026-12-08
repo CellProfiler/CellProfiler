@@ -297,7 +297,11 @@ def test_metadata_row_and_column():
         ]
     )
     m = pipeline.run()
-    features = module.get_measurements(pipeline, "Image", C_METADATA,)
+    features = module.get_measurements(
+        pipeline,
+        "Image",
+        C_METADATA,
+    )
     for feature, expected in (("Row", "C"), ("Column", "03"), ("Well", "C03")):
         assert feature in features
         value = m.get_current_image_measurement("_".join((C_METADATA, feature)))
@@ -329,7 +333,11 @@ def test_metadata_row_and_column_and_well():
         ]
     )
     m = pipeline.run()
-    features = module.get_measurements(pipeline, "Image", C_METADATA,)
+    features = module.get_measurements(
+        pipeline,
+        "Image",
+        C_METADATA,
+    )
     for feature, expected in (("Row", "C"), ("Column", "03"), ("Well", "B14")):
         assert feature in features
         value = m.get_current_image_measurement("_".join((C_METADATA, feature)))
@@ -546,7 +554,7 @@ def test_get_measurement_columns():
                 (column[0] == "Image" and column[1] == colname and column[2] == coltype)
                 for column in columns
             ]
-        ), ("Failed to find %s" % colname)
+        ), "Failed to find %s" % colname
     os.remove(filename)
 
 
@@ -606,7 +614,7 @@ def test_long_integer_column():
                 (column[0] == "Image" and column[1] == colname and column[2] == coltype)
                 for column in columns
             ]
-        ), ("Failed to find %s" % colname)
+        ), "Failed to find %s" % colname
     os.remove(filename)
 
 
@@ -622,10 +630,22 @@ Channel1-01-A-01.tif,/imaging/analysis/trunk/ExampleImages/ExampleSBSImages
     pipeline, module, filename = make_pipeline(csv_text)
     columns = module.get_measurement_columns(pipeline)
     expected_columns = (
-        ("Image", C_OBJECTS_URL + "_" + OBJECTS_NAME,),
-        ("Image", C_OBJECTS_FILE_NAME + "_" + OBJECTS_NAME,),
-        ("Image", C_OBJECTS_PATH_NAME + "_" + OBJECTS_NAME,),
-        ("Image", C_COUNT + "_" + OBJECTS_NAME,),
+        (
+            "Image",
+            C_OBJECTS_URL + "_" + OBJECTS_NAME,
+        ),
+        (
+            "Image",
+            C_OBJECTS_FILE_NAME + "_" + OBJECTS_NAME,
+        ),
+        (
+            "Image",
+            C_OBJECTS_PATH_NAME + "_" + OBJECTS_NAME,
+        ),
+        (
+            "Image",
+            C_COUNT + "_" + OBJECTS_NAME,
+        ),
         (OBJECTS_NAME, M_LOCATION_CENTER_X),
         (OBJECTS_NAME, M_LOCATION_CENTER_Y),
         (OBJECTS_NAME, M_NUMBER_OBJECT_NUMBER),
@@ -712,8 +732,8 @@ def test_scaling():
     folder = "loaddata"
     file_name = "1-162hrh2ax2.tif"
     path = tests.core.modules.make_12_bit_image(folder, file_name, (22, 18))
-    csv_text = (
-        "Image_PathName_MyFile,Image_FileName_MyFile\n" "%s,%s\n" % os.path.split(path)
+    csv_text = "Image_PathName_MyFile,Image_FileName_MyFile\n%s,%s\n" % os.path.split(
+        path
     )
     c0_image = []
     for rescale in (False, True):
@@ -992,7 +1012,9 @@ def test_extra_lines():
     #
     # Regression test of issue #1211 - extra line at end / blank lines
     #
-    dir = os.path.join(tests.core.modules.example_images_directory(), "ExampleSBSImages")
+    dir = os.path.join(
+        tests.core.modules.example_images_directory(), "ExampleSBSImages"
+    )
     file_name = "Channel2-01-A-01.tif"
 
     csv_text = """"Image_FileName_DNA","Image_PathName_DNA"
@@ -1028,7 +1050,9 @@ def test_extra_lines_skip_rows():
     # Regression test of issue #1211 - extra line at end / blank lines
     # Different code path from 13_04
     #
-    path = os.path.join(tests.core.modules.example_images_directory(), "ExampleSBSImages")
+    path = os.path.join(
+        tests.core.modules.example_images_directory(), "ExampleSBSImages"
+    )
     file_names = ["Channel2-01-A-01.tif", "Channel2-02-A-02.tif"]
 
     csv_text = """"Image_FileName_DNA","Image_PathName_DNA"

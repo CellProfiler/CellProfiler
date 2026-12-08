@@ -20,7 +20,12 @@ MEASUREMENT_NAME = "a_measurement"
 
 
 def make_workspace(
-    labels, operation, iterations=1, wants_outlines=False, wants_fill_holes=False, measurement=None
+    labels,
+    operation,
+    iterations=1,
+    wants_outlines=False,
+    wants_fill_holes=False,
+    measurement=None,
 ):
     object_set = cellprofiler_core.object.ObjectSet()
     objects = cellprofiler_core.object.Objects()
@@ -61,7 +66,7 @@ def test_expand():
     assert numpy.all(objects.segmented == expected)
     assert OUTLINES_NAME not in workspace.get_outline_names()
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     count = m.get_current_image_measurement("Count_" + OUTPUT_NAME)
     if not numpy.isscalar(count):
         count = count[0]
@@ -79,7 +84,7 @@ def test_expand_twice():
     labels = numpy.zeros((10, 10), int)
     labels[4, 4] = 1
     i, j = numpy.mgrid[0:10, 0:10] - 4
-    expected = (i ** 2 + j ** 2 <= 4).astype(int)
+    expected = (i**2 + j**2 <= 4).astype(int)
     workspace, module = make_workspace(
         labels, cellprofiler.modules.expandorshrinkobjects.O_EXPAND, 2
     )
@@ -202,18 +207,15 @@ def test_shrink_inf_fill_holes():
     objects = workspace.object_set.get_objects(OUTPUT_NAME)
     assert numpy.all(objects.segmented == expected)
 
+
 def test_shrink_from_measurement():
     """Shrink objects based on a measurement"""
     labels = numpy.zeros((10, 10), int)
     labels[1:9, 1:9] = 1
     measurement = [4]
-    expected = centriole.cpmorphology.binary_shrink(
-                    labels, 
-                    iterations=measurement[0]
-                )
+    expected = centriole.cpmorphology.binary_shrink(labels, iterations=measurement[0])
     workspace, module = make_workspace(
-        labels, 
-        cellprofiler.modules.expandorshrinkobjects.O_SHRINK_BY_MEASUREMENT
+        labels, cellprofiler.modules.expandorshrinkobjects.O_SHRINK_BY_MEASUREMENT
     )
     m = workspace.measurements
     m.add_image_measurement(MEASUREMENT_NAME, measurement)
@@ -231,9 +233,9 @@ def test_expand_from_measurement():
     expected[numpy.array([4, 3, 4, 5, 4], int), numpy.array([3, 4, 4, 4, 5], int)] = 1
     measurement = 1
     workspace, module = make_workspace(
-        labels, 
-        cellprofiler.modules.expandorshrinkobjects.O_EXPAND_BY_MEASUREMENT, 
-        measurement=measurement
+        labels,
+        cellprofiler.modules.expandorshrinkobjects.O_EXPAND_BY_MEASUREMENT,
+        measurement=measurement,
     )
     m = workspace.measurements
     m.add_image_measurement(MEASUREMENT_NAME, measurement)

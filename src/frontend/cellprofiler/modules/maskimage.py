@@ -48,9 +48,7 @@ class MaskImage(Module):
     variable_revision_number = 3
 
     def create_settings(self):
-        """Create the settings here and set the module name (initialization)
-
-        """
+        """Create the settings here and set the module name (initialization)"""
         self.source_choice = Choice(
             "Use objects or an image as a mask?",
             [IO_OBJECTS, IO_IMAGE],
@@ -185,7 +183,7 @@ This option reverses the foreground/background relationship of the mask.
             parent_image=orig_image,
             masking_objects=objects,
             dimensions=orig_image.dimensions,
-            convert=False
+            convert=False,
         )
 
         image_set.add(self.masked_image_name.value, masked_image)
@@ -230,9 +228,7 @@ This option reverses the foreground/background relationship of the mask.
             )
 
     def upgrade_settings(self, setting_values, variable_revision_number, module_name):
-        """Adjust the setting_values to upgrade from a previous version
-
-        """
+        """Adjust the setting_values to upgrade from a previous version"""
         if variable_revision_number == 1:
             #
             # Added ability to select an image

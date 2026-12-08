@@ -156,6 +156,7 @@ class Segmentation:
 
     def __convert_sparse_to_dense(self):
         dense, indices = convert_sparse_to_dense(
-            self.sparse, self.shape, validate=False)
+            self.sparse, self.shape, validate=False
+        )
 
         return self.__set_dense(dense, indices)

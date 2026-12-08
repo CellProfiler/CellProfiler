@@ -7,6 +7,7 @@ from cellprofiler_core.utilities.image import is_file_url
 
 LOGGER = logging.getLogger(__name__)
 
+
 def pathname2url(path):
     """Convert the unicode path to a file: url"""
     lower_path = path.lower()
@@ -19,6 +20,7 @@ def pathname2url(path):
     # Produces CellProfiler's interpretation of a relative path URI.
     return FILE_SCHEME + urllib.request.pathname2url(path)
 
+
 def url2pathname(url):
     lower_url = url.lower()
 
@@ -26,4 +28,4 @@ def url2pathname(url):
         return url
 
     if is_file_url(url):
-        return urllib.request.url2pathname(url[len(FILE_SCHEME):])
+        return urllib.request.url2pathname(url[len(FILE_SCHEME) :])

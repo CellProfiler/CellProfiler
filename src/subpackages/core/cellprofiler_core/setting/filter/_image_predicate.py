@@ -12,9 +12,7 @@ class ImagePredicate(FilterPredicate):
     IS_COLOR_PREDICATE = FilterPredicate(
         "iscolor",
         "Color",
-        lambda plane: (
-                plane.color_format == C_RGB
-        ),
+        lambda plane: plane.color_format == C_RGB,
         [],
         doc="The image is an interleaved color image (for example, a PNG image)",
     )
@@ -22,9 +20,7 @@ class ImagePredicate(FilterPredicate):
     IS_MONOCHROME_PREDICATE = FilterPredicate(
         "ismonochrome",
         "Monochrome",
-        lambda plane: (
-            plane.color_format == C_MONOCHROME
-        ),
+        lambda plane: plane.color_format == C_MONOCHROME,
         [],
         doc="The image is monochrome",
     )

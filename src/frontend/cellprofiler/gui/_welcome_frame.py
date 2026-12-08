@@ -16,6 +16,7 @@ import cellprofiler.gui.utilities.icon
 from cellprofiler.gui.help.content import image_resource_dataUrl
 from cellprofiler.gui._wx_compat import create_webview
 
+
 class WelcomeFrame(wx.Frame):
     def __init__(self, parent):
         super(WelcomeFrame, self).__init__(
@@ -137,18 +138,17 @@ class WelcomeFrame(wx.Frame):
                     STOP_BUTTON=image_resource_dataUrl(
                         cellprofiler.gui.help.content.STOP_ANALYSIS_BUTTON
                     ),
-                    IMAGE_OBJECT_DATAFLOW=image_resource_dataUrl("image_to_object_dataflow.png"),
+                    IMAGE_OBJECT_DATAFLOW=image_resource_dataUrl(
+                        "image_to_object_dataflow.png"
+                    ),
                 ),
                 baseUrl=html_path,
             )
 
     @staticmethod
     def __load_example_pipeline(example_name):
-        example_dir =  os.path.join(
-            importlib.resources.files("cellprofiler"),
-            "data",
-            "examples",
-            example_name
+        example_dir = os.path.join(
+            importlib.resources.files("cellprofiler"), "data", "examples", example_name
         )
 
         pipeline_pathname = os.path.join(

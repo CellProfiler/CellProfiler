@@ -106,9 +106,7 @@ is, each plate should have a metadata tag containing a specifier
 corresponding uniquely to that plate.
 
 {meta_help}
-""".format(
-                meta_help=USING_METADATA_HELP_REF
-            ),
+""".format(meta_help=USING_METADATA_HELP_REF),
         )
 
         self.plate_type = Choice(
@@ -180,9 +178,7 @@ format 96-well plate would span from column “01” to “12”, whereas a
 “24”.
 
 {meta_help}
-""".format(
-                meta_help=USING_METADATA_HELP_REF
-            ),
+""".format(meta_help=USING_METADATA_HELP_REF),
         )
 
         self.agg_method = Choice(
@@ -248,17 +244,28 @@ executed.
             m = workspace.get_measurements()
             # Get plates
             plates = list(
-                map(str, m.get_measurement(IMAGE, self.plate_name.value, m.get_image_numbers()),)
+                map(
+                    str,
+                    m.get_measurement(
+                        IMAGE, self.plate_name.value, m.get_image_numbers()
+                    ),
+                )
             )
             # Get wells
             if self.well_format == WF_NAME:
-                wells = m.get_measurement(IMAGE, self.well_name.value, m.get_image_numbers())
+                wells = m.get_measurement(
+                    IMAGE, self.well_name.value, m.get_image_numbers()
+                )
             elif self.well_format == WF_ROWCOL:
                 wells = [
                     "%s%s" % (x, y)
                     for x, y in zip(
-                        m.get_measurement(IMAGE, self.well_row.value, m.get_image_numbers()),
-                        m.get_measurement(IMAGE, self.well_col.value, m.get_image_numbers()),
+                        m.get_measurement(
+                            IMAGE, self.well_row.value, m.get_image_numbers()
+                        ),
+                        m.get_measurement(
+                            IMAGE, self.well_col.value, m.get_image_numbers()
+                        ),
                     )
                 ]
             # Get data to plot

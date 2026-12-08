@@ -1,5 +1,4 @@
-""" tools.py - cpfigure tools that do not depend on WX
-"""
+"""tools.py - cpfigure tools that do not depend on WX"""
 
 import io
 

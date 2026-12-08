@@ -6,8 +6,16 @@ from cellprofiler_core.setting.subscriber import (
     LabelListSubscriber,
 )
 from cellprofiler.modules import _help
-from cellprofiler_library.modules._measureobjectintensity import measure_object_intensity
-from cellprofiler_library.opts.measureobjectintensity import ALL_MEASUREMENTS, ALL_LOCATION_MEASUREMENTS, C_INTENSITY, TemplateMeasurementFormat, IntensityFeature
+from cellprofiler_library.modules._measureobjectintensity import (
+    measure_object_intensity,
+)
+from cellprofiler_library.opts.measureobjectintensity import (
+    ALL_MEASUREMENTS,
+    ALL_LOCATION_MEASUREMENTS,
+    C_INTENSITY,
+    TemplateMeasurementFormat,
+    IntensityFeature,
+)
 
 __doc__ = """
 MeasureObjectIntensity
@@ -76,9 +84,8 @@ Measurements made by this module
    (X,Y) coordinates of the pixel with the maximum intensity within the
    object.
 
-""".format(
-    **{"HELP_ON_MEASURING_INTENSITIES": _help.HELP_ON_MEASURING_INTENSITIES}
-)
+""".format(**{"HELP_ON_MEASURING_INTENSITIES": _help.HELP_ON_MEASURING_INTENSITIES})
+
 
 class MeasureObjectIntensity(Module):
     module_name = "MeasureObjectIntensity"
@@ -155,7 +162,10 @@ class MeasureObjectIntensity(Module):
             for object_name in self.objects_list.value:
                 for category, features in (
                     (C_INTENSITY, ALL_MEASUREMENTS),
-                    (C_LOCATION, ALL_LOCATION_MEASUREMENTS,),
+                    (
+                        C_LOCATION,
+                        ALL_LOCATION_MEASUREMENTS,
+                    ),
                 ):
                     for feature in features:
                         columns.append(
@@ -207,7 +217,7 @@ class MeasureObjectIntensity(Module):
             if object_set == object_name:
                 return self.images_list.value
         return []
-    
+
     def run(self, workspace):
         if self.show_window:
             workspace.display_data.col_labels = (
@@ -236,7 +246,7 @@ class MeasureObjectIntensity(Module):
 
                 objects = workspace.object_set.get_objects(object_name)
                 nobjects = objects.count
-                
+
                 lib_measurements, lib_display = measure_object_intensity(
                     img=img,
                     image_name=image_name,
@@ -251,8 +261,11 @@ class MeasureObjectIntensity(Module):
 
                 # Feature Name -> Template String
                 feature_template_map = {
-                    val[:-len('_%s')].split('_', 1)[1]: val
-                    for val in (getattr(TemplateMeasurementFormat, x.name) for x in IntensityFeature)
+                    val[: -len("_%s")].split("_", 1)[1]: val
+                    for val in (
+                        getattr(TemplateMeasurementFormat, x.name)
+                        for x in IntensityFeature
+                    )
                 }
 
                 if self.show_window:
@@ -267,7 +280,9 @@ class MeasureObjectIntensity(Module):
                     # Retrieve measurement from LibraryMeasurements
                     # Note: measure_object_intensity adds them with the same key format
                     if lib_measurements.has_feature(object_name, measurement_name):
-                        measurement = lib_measurements.get_measurement(object_name, measurement_name)
+                        measurement = lib_measurements.get_measurement(
+                            object_name, measurement_name
+                        )
                         m.add_measurement(object_name, measurement_name, measurement)
 
     def display(self, workspace, figure):

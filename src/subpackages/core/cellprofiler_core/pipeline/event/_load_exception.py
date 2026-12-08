@@ -2,9 +2,7 @@ from ._event import Event
 
 
 class LoadException(Event):
-    """An exception was caught during pipeline loading
-
-    """
+    """An exception was caught during pipeline loading"""
 
     def __init__(self, error, module, module_name=None, settings=None):
         self.error = error

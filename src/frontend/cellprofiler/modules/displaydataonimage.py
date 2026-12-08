@@ -62,7 +62,11 @@ CMS_USE_MEASUREMENT_RANGE = "Use this image's measurement range"
 CMS_MANUAL = "Manual"
 
 # Load fonts available to matplotlob in alphabetical order
-font_list = sorted(set([font.name for font in matplotlib.font_manager.fontManager.ttflist]))
+font_list = sorted(
+    set([font.name for font in matplotlib.font_manager.fontManager.ttflist])
+)
+
+
 class DisplayDataOnImage(Module):
     module_name = "DisplayDataOnImage"
     category = "Data Tools"
@@ -309,12 +313,11 @@ color map.
             self.color_map_scale,
             self.font_choice,
             self.sci_notation,
-            self.font_weight
+            self.font_weight,
         ]
 
     def visible_settings(self):
-        """The settings that are visible in the UI
-        """
+        """The settings that are visible in the UI"""
         result = [self.objects_or_image]
         if self.objects_or_image == OI_OBJECTS:
             result += [self.objects_name]
@@ -326,7 +329,15 @@ color map.
             if self.color_map_scale_choice == CMS_MANUAL:
                 result += [self.color_map_scale]
         else:
-            result += [self.font_choice, self.font_weight, self.sci_notation, self.text_color, self.font_size, self.decimals, self.offset]
+            result += [
+                self.font_choice,
+                self.font_weight,
+                self.sci_notation,
+                self.text_color,
+                self.font_size,
+                self.decimals,
+                self.offset,
+            ]
         result += [self.display_image, self.saved_image_contents]
         return result
 
@@ -369,7 +380,7 @@ color map.
             x_offset = numpy.random.uniform(high=1.0, low=-1.0)
             x[0] += x_offset
             y = [pixel_data.shape[0] / 2]
-            y_offset = numpy.sqrt(1 - x_offset ** 2)
+            y_offset = numpy.sqrt(1 - x_offset**2)
             y[0] += y_offset
         else:
             values = measurements.get_current_measurement(
@@ -393,7 +404,7 @@ color map.
                 self.objects_name.value, M_LOCATION_CENTER_X
             )
             x_offset = numpy.random.uniform(high=1.0, low=-1.0, size=x.shape)
-            y_offset = numpy.sqrt(1 - x_offset ** 2)
+            y_offset = numpy.sqrt(1 - x_offset**2)
             x += self.offset.value * x_offset
             y = measurements.get_current_measurement(
                 self.objects_name.value, M_LOCATION_CENTER_Y
@@ -401,7 +412,9 @@ color map.
             y += self.offset.value * y_offset
             if numpy.issubdtype(values.dtype, str):
                 if self.use_color_map():
-                    raise NotImplementedError("Cannot interpret a text measurement for display with a color scale")
+                    raise NotImplementedError(
+                        "Cannot interpret a text measurement for display with a color scale"
+                    )
                 mask = ~(numpy.isnan(x) | numpy.isnan(y))
             else:
                 mask = ~(numpy.isnan(values) | numpy.isnan(x) | numpy.isnan(y))

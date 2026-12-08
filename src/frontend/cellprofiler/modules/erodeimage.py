@@ -22,6 +22,7 @@ from cellprofiler_core.setting import StructuringElement
 from cellprofiler.modules._help import HELP_FOR_STREL
 from cellprofiler_library.modules._erodeimage import erode_image
 
+
 class ErodeImage(ImageProcessing):
     category = "Advanced"
 

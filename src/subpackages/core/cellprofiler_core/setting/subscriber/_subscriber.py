@@ -4,8 +4,7 @@ from ...constants.setting import get_name_provider_choices
 
 
 class Subscriber(Setting):
-    """A setting that takes its value from one made available by name providers
-    """
+    """A setting that takes its value from one made available by name providers"""
 
     def __init__(
         self,

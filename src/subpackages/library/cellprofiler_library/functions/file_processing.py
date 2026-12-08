@@ -30,16 +30,17 @@ def save_tiff(filename, pixels, check_contrast=True, **kwargs):
         kwargs.setdefault("photometric", "RGB")
     return tifffile.imwrite(filename, pixels, **kwargs)
 
+
 def save_object_image_crops(
     input_image,
     input_objects,
     save_dir,
     file_format="tiff8",
     nested_save=False,
-    save_names = {"input_filename": None, "input_objects_name": None},
+    save_names={"input_filename": None, "input_objects_name": None},
     volumetric=False,
     channelstack=False,
-    ):
+):
     """
     For a given input_objects array, save crops for each
     object of the provided input_image.
@@ -50,11 +51,15 @@ def save_object_image_crops(
     # Build save paths
     if nested_save:
         if not save_names["input_filename"] and not save_names["input_objects_name"]:
-            raise ValueError("Must provide a save_names['input_filename'] or save_names['input_objects_name'] for nested save.")
-        save_path = os.path.join(
-            save_dir, 
-            save_names["input_filename"] if save_names["input_filename"] else save_names["input_objects_name"],
+            raise ValueError(
+                "Must provide a save_names['input_filename'] or save_names['input_objects_name'] for nested save."
             )
+        save_path = os.path.join(
+            save_dir,
+            save_names["input_filename"]
+            if save_names["input_filename"]
+            else save_names["input_objects_name"],
+        )
     else:
         save_path = save_dir
 
@@ -74,26 +79,26 @@ def save_object_image_crops(
         )
 
     # Construct filename
-    save_filename = f"{save_names['input_filename']+'_' if save_names['input_filename'] else ''}{save_names['input_objects_name']+'_' if save_names['input_objects_name'] else ''}"
+    save_filename = f"{save_names['input_filename'] + '_' if save_names['input_filename'] else ''}{save_names['input_objects_name'] + '_' if save_names['input_objects_name'] else ''}"
 
     save_filenames = []
-    
+
     for label in unique_labels:
         file_extension = "tiff" if "tiff" in file_format else "png"
 
-        label_save_filename = os.path.join(save_path, save_filename + f"{label}.{file_extension}")
+        label_save_filename = os.path.join(
+            save_path, save_filename + f"{label}.{file_extension}"
+        )
         save_filenames.append(label_save_filename)
         mask_in = labels == label
         properties = skimage.measure.regionprops(
-                mask_in.astype(int), intensity_image=input_image
-            )
+            mask_in.astype(int), intensity_image=input_image
+        )
         mask = properties[0].image_intensity
-        
+
         if file_format.casefold() == "png":
             skimage.io.imsave(
-                label_save_filename,
-                skimage.img_as_ubyte(mask),
-                check_contrast=False
+                label_save_filename, skimage.img_as_ubyte(mask), check_contrast=False
             )
         elif file_format.casefold() in ("tiff8", "tiff16"):
             if file_format.casefold() == "tiff8":
@@ -117,24 +122,29 @@ def save_object_image_crops(
 
     return save_filenames
 
+
 def save_object_masks(
     input_objects,
     save_dir,
     file_format="tiff8",
     nested_save=False,
-    save_names = {"input_filename": None, "input_objects_name": None},
-    ):
+    save_names={"input_filename": None, "input_objects_name": None},
+):
     """
     For a given object array, save objects as individual masks
     """
     # Build save paths
     if nested_save:
         if not save_names["input_filename"] and not save_names["input_objects_name"]:
-            raise ValueError("Must provide a save_names['input_filename'] or save_names['input_objects_name'] for nested save.")
-        save_path = os.path.join(
-            save_dir, 
-            save_names["input_filename"] if save_names["input_filename"] else save_names["input_objects_name"],
+            raise ValueError(
+                "Must provide a save_names['input_filename'] or save_names['input_objects_name'] for nested save."
             )
+        save_path = os.path.join(
+            save_dir,
+            save_names["input_filename"]
+            if save_names["input_filename"]
+            else save_names["input_objects_name"],
+        )
     else:
         save_path = save_dir
 
@@ -149,25 +159,25 @@ def save_object_masks(
     labels = input_objects
 
     # Construct filename
-    save_filename = f"{save_names['input_filename']+'_' if save_names['input_filename'] else ''}{save_names['input_objects_name']+'_' if save_names['input_objects_name'] else ''}"
+    save_filename = f"{save_names['input_filename'] + '_' if save_names['input_filename'] else ''}{save_names['input_objects_name'] + '_' if save_names['input_objects_name'] else ''}"
 
     filenames = []
-    
+
     for label in unique_labels:
         file_extension = "tiff" if "tiff" in file_format else "png"
 
-        label_save_filename = os.path.join(save_path, save_filename + f"{label}.{file_extension}")
+        label_save_filename = os.path.join(
+            save_path, save_filename + f"{label}.{file_extension}"
+        )
 
         filenames.append(label_save_filename)
 
         mask = labels == label
-        
+
         if file_format.casefold() == "png":
-                skimage.io.imsave(
-                    label_save_filename, 
-                    skimage.img_as_ubyte(mask), 
-                    check_contrast=False
-                )
+            skimage.io.imsave(
+                label_save_filename, skimage.img_as_ubyte(mask), check_contrast=False
+            )
         elif file_format.casefold() == "tiff8":
             save_tiff(
                 label_save_filename,
@@ -186,5 +196,5 @@ def save_object_masks(
             )
         else:
             raise ValueError(f"{file_format} not in 'png', 'tiff8', or 'tiff16'")
-        
+
     return filenames

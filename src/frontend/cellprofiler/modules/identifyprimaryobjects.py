@@ -16,7 +16,13 @@ from cellprofiler.modules import _help, threshold
 
 from cellprofiler_library.modules import identifyprimaryobjects
 import cellprofiler_library.opts.threshold as ThresholdOpts
-from cellprofiler_library.opts.identifyprimaryobjects import UnclumpMethod, WatershedMethod, FillHolesMethod, LimitObjects, FH_ALL
+from cellprofiler_library.opts.identifyprimaryobjects import (
+    UnclumpMethod,
+    WatershedMethod,
+    FillHolesMethod,
+    LimitObjects,
+    FH_ALL,
+)
 
 __doc__ = """\
 IdentifyPrimaryObjects
@@ -278,8 +284,8 @@ OFF_N_SETTINGS = 16
 """The number of settings, exclusive of threshold settings"""
 N_SETTINGS = 16
 
-UN_LOG = "Laplacian of Gaussian" # Used to upgrade old versions
-LIMIT_TRUNCATE = "Truncate" # Used to upgrade old versions
+UN_LOG = "Laplacian of Gaussian"  # Used to upgrade old versions
+LIMIT_TRUNCATE = "Truncate"  # Used to upgrade old versions
 
 DEFAULT_MAXIMA_COLOR = "Blue"
 
@@ -301,6 +307,7 @@ INTENSITY_DECLUMPING_ICON = cellprofiler.gui.help.content.image_resource(
 SHAPE_DECLUMPING_ICON = cellprofiler.gui.help.content.image_resource(
     "IdentifyPrimaryObjects_ShapeDeclumping.png"
 )
+
 
 class IdentifyPrimaryObjects(
     cellprofiler_core.module.image_segmentation.ImageSegmentation
@@ -423,7 +430,11 @@ partial object would not be accurate.
 
         self.unclump_method = Choice(
             "Method to distinguish clumped objects",
-            [UnclumpMethod.INTENSITY.value, UnclumpMethod.SHAPE.value, UnclumpMethod.NONE.value],
+            [
+                UnclumpMethod.INTENSITY.value,
+                UnclumpMethod.SHAPE.value,
+                UnclumpMethod.NONE.value,
+            ],
             doc="""\
 This setting allows you to choose the method that is used to distinguish
 between individual objects that are touching each other (and not properly
@@ -515,7 +526,12 @@ see the results of each.
 
         self.watershed_method = Choice(
             "Method to draw dividing lines between clumped objects",
-            [WatershedMethod.INTENSITY.value, WatershedMethod.SHAPE.value, WatershedMethod.PROPAGATE.value, WatershedMethod.NONE.value],
+            [
+                WatershedMethod.INTENSITY.value,
+                WatershedMethod.SHAPE.value,
+                WatershedMethod.PROPAGATE.value,
+                WatershedMethod.NONE.value,
+            ],
             doc="""\
 This setting allows you to choose the method that is used to draw the
 line between segmented objects, provided that you have chosen to declump
@@ -696,9 +712,7 @@ Select "*{YES}*" to down-sample the image for declumping. This can be
 helpful for saving processing time on large images.
 
 Note that if you have entered a minimum object diameter of 10 or less,
-checking this box will have no effect.""".format(
-                **{"YES": "Yes"}
-            ),
+checking this box will have no effect.""".format(**{"YES": "Yes"}),
         )
 
         self.fill_holes = Choice(
@@ -743,7 +757,10 @@ ways:
    option is a good choice if a large number of objects indicates that
    the image should not be processed; it can save a lot of time in
    subsequent **Measure** modules.""".format(
-                **{"LIMIT_NONE": LimitObjects.NONE.value, "LIMIT_ERASE": LimitObjects.ERASE.value}
+                **{
+                    "LIMIT_NONE": LimitObjects.NONE.value,
+                    "LIMIT_ERASE": LimitObjects.ERASE.value,
+                }
             ),
         )
 
@@ -1008,7 +1025,10 @@ If "*{NO}*" is selected, the following settings are used:
 
             visible_settings += [self.unclump_method, self.watershed_method]
 
-            if self.unclump_method != UnclumpMethod.NONE.value and self.watershed_method != WatershedMethod.NONE.value:
+            if (
+                self.unclump_method != UnclumpMethod.NONE.value
+                and self.watershed_method != WatershedMethod.NONE.value
+            ):
                 visible_settings += [self.automatic_smoothing]
 
                 if not self.automatic_smoothing.value:
@@ -1067,7 +1087,8 @@ If "*{NO}*" is selected, the following settings are used:
         if self.threshold.threshold_scope == ThresholdOpts.Scope.GLOBAL:
             if (
                 self.threshold.global_operation == ThresholdOpts.Method.OTSU
-                and self.threshold.two_class_otsu == ThresholdOpts.OtsuMethod.THREE_CLASS
+                and self.threshold.two_class_otsu
+                == ThresholdOpts.OtsuMethod.THREE_CLASS
             ):
                 threshold_method = ThresholdOpts.Method.MULTI_OTSU
             else:
@@ -1075,13 +1096,16 @@ If "*{NO}*" is selected, the following settings are used:
         elif self.threshold.threshold_scope == ThresholdOpts.Scope.ADAPTIVE:
             if (
                 self.threshold.local_operation == ThresholdOpts.Method.OTSU
-                and self.threshold.two_class_otsu == ThresholdOpts.OtsuMethod.THREE_CLASS
+                and self.threshold.two_class_otsu
+                == ThresholdOpts.OtsuMethod.THREE_CLASS
             ):
                 threshold_method = ThresholdOpts.Method.MULTI_OTSU
             else:
                 threshold_method = self.threshold.local_operation.value
         else:
-            raise NotImplementedError(f"Unimplemented threshold scope {self.threshold.threshold_scope}")
+            raise NotImplementedError(
+                f"Unimplemented threshold scope {self.threshold.threshold_scope}"
+            )
         (
             labeled_image,
             unedited_labels,
@@ -1122,11 +1146,15 @@ If "*{NO}*" is selected, the following settings are used:
             unclump_method=self.unclump_method.value,
             watershed_method=self.watershed_method.value,
             fill_holes_method=self.fill_holes.value,
-            smoothing_filter_size=self.smoothing_filter_size.value if not self.automatic_smoothing else None,
+            smoothing_filter_size=self.smoothing_filter_size.value
+            if not self.automatic_smoothing
+            else None,
             low_res_maxima=self.low_res_maxima.value,
             maxima_suppression_size=self.maxima_suppression_size.value,
             automatic_suppression=self.automatic_suppression.value,
-            maximum_object_count=self.maximum_object_count.value if self.limit_choice != LimitObjects.NONE.value else None,
+            maximum_object_count=self.maximum_object_count.value
+            if self.limit_choice != LimitObjects.NONE.value
+            else None,
             predefined_threshold=predefined_threshold,
             return_cp_output=True,
         )

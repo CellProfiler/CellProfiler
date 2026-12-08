@@ -60,7 +60,7 @@ class OverlayObjects(ImageProcessing):
             pixel_data,
             workspace.object_set.get_objects(objects_name).segmented,
             opacity,
-            colormap=get_default_colormap()
+            colormap=get_default_colormap(),
         )
 
         super(OverlayObjects, self).run(workspace)

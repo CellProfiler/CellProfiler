@@ -320,9 +320,7 @@ measurements would be a nuisance.
 
 Alternatively, this option can be helpful for viewing spreadsheets in
 programs which limit the number of rows and columns.
-""".format(
-                **{"YES": "Yes"}
-            ),
+""".format(**{"YES": "Yes"}),
         )
 
         self.columns = MeasurementMultiChoice(
@@ -428,9 +426,7 @@ specified in one of two ways:
    filename can be used as a surrogate identifier.
 
 {meta_help}
-""".format(
-                meta_help=USING_METADATA_HELP_REF
-            ),
+""".format(meta_help=USING_METADATA_HELP_REF),
         )
 
         self.gene_name_column = Measurement(
@@ -550,9 +546,7 @@ desired.
 {tags}
 
 {help}
-""".format(
-                    tags=USING_METADATA_TAGS_REF, help=USING_METADATA_HELP_REF
-                )
+""".format(tags=USING_METADATA_TAGS_REF, help=USING_METADATA_HELP_REF)
                 % globals(),
             ),
         )
@@ -576,7 +570,7 @@ desired.
             self.add_object_group()
 
     def settings(self):
-        """Return the settings in the order used when storing """
+        """Return the settings in the order used when storing"""
         result = [
             self.delimiter,
             self.add_metadata,
@@ -677,23 +671,25 @@ desired.
                         % undefined_tags[0],
                         group.file_name,
                     )
-      
+
         """Check if image features are exported if GCTs are being made"""
         if self.wants_genepattern_file:
             measurement_columns = pipeline.get_measurement_columns()
-            image_features = self.filter_columns([x[1] for x in measurement_columns if x[0]==IMAGE],IMAGE)
+            image_features = self.filter_columns(
+                [x[1] for x in measurement_columns if x[0] == IMAGE], IMAGE
+            )
             name_feature, _ = self.validate_image_features_exist(
-                            image_features,
-                            )
+                image_features,
+            )
 
             if name_feature == []:
                 raise ValidationError(
                     "At least one path measurement plus the feature selected in 'Select source of sample row name' must be enabled for GCT file creation. Use 'Press button to select measurements' to enable these measurements, or set 'Select measurements to export' to No.",
-                    self.wants_genepattern_file
+                    self.wants_genepattern_file,
                 )
 
     def validate_module_warnings(self, pipeline):
-        """Warn user re: Test mode """
+        """Warn user re: Test mode"""
         if pipeline.test_mode:
             raise ValidationError(
                 "ExportToSpreadsheet will not produce output in Test Mode",
@@ -740,18 +736,25 @@ desired.
         maximum_image_sets = 500
 
         if workspace.measurements.has_groups():
-            group_numbers = workspace.measurements["Image", "Group_Number", workspace.measurements.get_image_numbers()]
+            group_numbers = workspace.measurements[
+                "Image", "Group_Number", workspace.measurements.get_image_numbers()
+            ]
             max_image_set_len = max(numpy.bincount(group_numbers))
         elif workspace.measurements.has_measurements("Image", "Group_Length", 1):
             num_images = workspace.measurements.image_set_count
-            max_image_set_len = max(workspace.measurements.get_measurement(
-                "Image", "Group_Length", range(1, num_images + 1)))
+            max_image_set_len = max(
+                workspace.measurements.get_measurement(
+                    "Image", "Group_Length", range(1, num_images + 1)
+                )
+            )
         else:
             max_image_set_len = workspace.measurements.image_set_count
         if max_image_set_len > maximum_image_sets:
             if get_headless():
-                LOGGER.warning("Given the large number of image sets, you may want to consider using "
-                                "ExportToDatabase as opposed to ExportToSpreadsheet.")
+                LOGGER.warning(
+                    "Given the large number of image sets, you may want to consider using "
+                    "ExportToDatabase as opposed to ExportToSpreadsheet."
+                )
             else:
                 msg = (
                     f"You are using ExportToSpreadsheet to export {workspace.measurements.image_set_count} image sets. "
@@ -759,6 +762,7 @@ desired.
                     " may fail on large image sets. Do you want to continue?"
                 )
                 import wx
+
                 result = wx.MessageBox(
                     msg,
                     caption="ExportToSpreadsheet: Large number of image sets",
@@ -1101,7 +1105,7 @@ desired.
                 if isinstance(v, numpy.ndarray) and v.dtype == numpy.uint8:
                     v = base64.b64encode(v.data)
                 elif isinstance(v, bytes):
-                    v = v.decode("unicode_escape", errors='ignore')
+                    v = v.decode("unicode_escape", errors="ignore")
                 else:
                     v = str(v)
                 writer.writerow((feature_name, v))
@@ -1147,7 +1151,6 @@ desired.
                     writer.writerow(image_features)
                 row = []
                 for feature_name in image_features:
-
                     if feature_name == IMAGE_NUMBER:
                         row.append(str(img_number))
                     else:
@@ -1177,7 +1180,7 @@ desired.
         finally:
             fd.close()
 
-    def validate_image_features_exist(self,image_features):
+    def validate_image_features_exist(self, image_features):
         # Place the one of the paths and desired info column up front in image feature list
         description_feature = [
             x for x in image_features if x.startswith(C_PATH_NAME + "_")
@@ -1200,8 +1203,8 @@ desired.
                 )
             ]
         if len(name_feature) == 0 or len(description_feature) == 0:
-            return [],[]
-        else: 
+            return [], []
+        else:
             return name_feature, description_feature
 
     def make_gct_file(self, image_set_numbers, workspace, settings_group):
@@ -1288,9 +1291,9 @@ desired.
                     ] + measurement_feature_names
                     writer.writerow(written_image_names)
 
-                    name_feature, description_feature = self.validate_image_features_exist(
-                        image_features
-                        )
+                    name_feature, description_feature = (
+                        self.validate_image_features_exist(image_features)
+                    )
 
                     if name_feature == []:
                         return
@@ -1415,7 +1418,11 @@ desired.
                         for name in object_names
                     ]
                 )
-                object_count = int(object_count) if object_count and not numpy.isnan(object_count) else 0
+                object_count = (
+                    int(object_count)
+                    if object_count and not numpy.isnan(object_count)
+                    else 0
+                )
                 columns = [
                     numpy.repeat(img_number, object_count)
                     if feature_name == IMAGE_NUMBER
@@ -1538,9 +1545,7 @@ desired.
         return True
 
     def upgrade_settings(self, setting_values, variable_revision_number, module_name):
-        """Adjust the setting values based on the version that saved them
-
-        """
+        """Adjust the setting values based on the version that saved them"""
 
         if variable_revision_number == 1:
             # Added aggregate questions
@@ -1668,9 +1673,7 @@ def is_object_group(group):
 
 
 class EEObjectNameSubscriber(LabelSubscriber):
-    """ExportToExcel needs to prepend "Image" and "Experiment" to the list of objects
-
-    """
+    """ExportToExcel needs to prepend "Image" and "Experiment" to the list of objects"""
 
     def get_choices(self, pipeline):
         choices = [(s, "", 0, False) for s in [IMAGE, EXPERIMENT, OBJECT_RELATIONSHIPS]]

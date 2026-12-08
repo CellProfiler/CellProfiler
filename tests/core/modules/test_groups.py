@@ -71,9 +71,10 @@ def make_image_sets(key_metadata, channel_metadata):
     returns a Groups module and a workspace with the image sets in its measurements
     """
 
-    channel_descriptors = {channel_name: image_type
-                           for channel_name, metadata_key, metadata_value, image_type in channel_metadata}
-
+    channel_descriptors = {
+        channel_name: image_type
+        for channel_name, metadata_key, metadata_value, image_type in channel_metadata
+    }
 
     # iscds = [
     #     cellprofiler_core.pipeline.ImageSetChannelDescriptor(channel_name, image_type)
@@ -135,7 +136,9 @@ def make_image_sets(key_metadata, channel_metadata):
     m.set_channel_descriptors(channel_descriptors)
     for i, ipds in enumerate(image_sets):
         image_number = i + 1
-        for (file_name, metadata), channel_name in zip(ipds, channel_descriptors.keys()):
+        for (file_name, metadata), channel_name in zip(
+            ipds, channel_descriptors.keys()
+        ):
             for feature, value in (
                 (cellprofiler_core.constants.measurement.C_FILE_NAME, file_name),
                 (

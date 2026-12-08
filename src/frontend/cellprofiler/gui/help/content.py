@@ -43,6 +43,7 @@ def image_resource(filename):
         return "/images/{}".format(quote(filename))
     return image_resource_path(filename).as_uri()
 
+
 # returns a base64 encoded dataURL of the image pointed to by filename
 # https://developer.mozilla.org/en-US/docs/Web/HTTP/Basics_of_HTTP/Data_URLs
 def image_resource_dataUrl(filename):
@@ -65,8 +66,10 @@ def image_resource_dataUrl(filename):
     return data_url
 
 
-MANUAL_URL = "http://cellprofiler-manual.s3.amazonaws.com/CellProfiler-{}/index.html".format(
-    Version(cellprofiler_version).base_version
+MANUAL_URL = (
+    "http://cellprofiler-manual.s3.amazonaws.com/CellProfiler-{}/index.html".format(
+        Version(cellprofiler_version).base_version
+    )
 )
 
 

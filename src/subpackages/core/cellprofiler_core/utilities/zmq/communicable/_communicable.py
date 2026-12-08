@@ -26,7 +26,8 @@ class Communicable:
             + [json_str]
         )
         socket.send_multipart(
-            message_parts + buffers, copy=False,
+            message_parts + buffers,
+            copy=False,
         )
 
     class MultipleReply(RuntimeError):

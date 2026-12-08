@@ -1,6 +1,5 @@
 # coding=utf-8
-"""namesubscriber.py - implements a combobox with extra information
-"""
+"""namesubscriber.py - implements a combobox with extra information"""
 
 import platform
 

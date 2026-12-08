@@ -1,7 +1,5 @@
 # coding=utf-8
-"""errordialog - dialog box for reporting error.
-"""
-
+"""errordialog - dialog box for reporting error."""
 
 import functools
 import io
@@ -151,9 +149,7 @@ def _display_error_dialog(
     if continue_only:
         qc_msg = "Encountered error while processing."
     else:
-        qc_msg = (
-            "Encountered error while processing. " "Do you want to stop processing?"
-        )
+        qc_msg = "Encountered error while processing. Do you want to stop processing?"
     question_control = wx.StaticText(dialog, -1, qc_msg)
     question_control.Font = wx.Font(
         int(dialog.GetFont().GetPointSize() * 5 / 4),

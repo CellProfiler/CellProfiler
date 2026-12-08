@@ -1,5 +1,4 @@
-"""PathList - the PathListCtrl displays folders and paths in a scalable way
-"""
+"""PathList - the PathListCtrl displays folders and paths in a scalable way"""
 
 import logging
 import os
@@ -31,7 +30,6 @@ PLANE_COLOR = ENABLED_COLOR.ChangeLightness(130)
 
 
 class PathListCtrl(wx.TreeCtrl):
-
     def __init__(self, *args, **kwargs):
         super(self.__class__, self).__init__(*args, **kwargs)
         self.font = wx.SystemSettings.GetFont(wx.SYS_DEFAULT_GUI_FONT)
@@ -79,9 +77,11 @@ class PathListCtrl(wx.TreeCtrl):
         if sys.platform == "win32":
             # Choose a slightly less ugly font.
             self._plane_details_font = wx.Font(
-                pointSize=11, family=wx.FONTFAMILY_TELETYPE,
-                style=wx.FONTSTYLE_NORMAL, weight=wx.FONTWEIGHT_NORMAL,
-                faceName="Consolas"
+                pointSize=11,
+                family=wx.FONTFAMILY_TELETYPE,
+                style=wx.FONTSTYLE_NORMAL,
+                weight=wx.FONTWEIGHT_NORMAL,
+                faceName="Consolas",
             )
             # Windows gets really confused by pointSize
             self._plane_details_font.SetPixelSize((0, 12))
@@ -119,7 +119,7 @@ class PathListCtrl(wx.TreeCtrl):
             )[:2]
         except:
             LOGGER.warning(
-                'Failed to get text extend for plane details font',
+                "Failed to get text extend for plane details font",
                 exc_info=True,
             )
             self.details_height = 11
@@ -149,7 +149,11 @@ class PathListCtrl(wx.TreeCtrl):
         if not success:
             # Couldn't read whatever was on the clipboard
             return False
-        contents = [s for s in text_buffer.GetText().splitlines() if self.validate_pasted_string(s)]
+        contents = [
+            s
+            for s in text_buffer.GetText().splitlines()
+            if self.validate_pasted_string(s)
+        ]
         if contents and self.fn_add_files is not None:
             # Send the proposed files to the file list
             # Original function expects x and y drop coords, but we don't need those.
@@ -160,7 +164,7 @@ class PathListCtrl(wx.TreeCtrl):
     def validate_pasted_string(s):
         # Require a URL or an absolute valid path to accept a text object
         parsed = urlparse(s)
-        if parsed.scheme in ('file', ''):  # Possibly a local file
+        if parsed.scheme in ("file", ""):  # Possibly a local file
             return os.path.exists(parsed.path)
         elif parsed.scheme:
             # Probably http or s3
@@ -556,7 +560,10 @@ class PathListCtrl(wx.TreeCtrl):
             )
             paint_dc.SetFont(font)
             paint_dc.DrawLabel(
-                text, wx.Bitmap(), wx.Rect(self.GetSize()), alignment=wx.ALIGN_CENTER,
+                text,
+                wx.Bitmap(),
+                wx.Rect(self.GetSize()),
+                alignment=wx.ALIGN_CENTER,
             )
             paint_dc.Destroy()
         else:
@@ -693,7 +700,9 @@ class PathListCtrl(wx.TreeCtrl):
             else:
                 fn_context_menu = self.fn_context_menu
                 fn_do_menu_command = self.fn_do_menu_command
-                arg = list(set(self.GetItemData(ident).url for ident in self.GetSelections()))
+                arg = list(
+                    set(self.GetItemData(ident).url for ident in self.GetSelections())
+                )
 
         if fn_context_menu is None or fn_do_menu_command is None:
             return

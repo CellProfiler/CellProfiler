@@ -1,7 +1,5 @@
 # coding=utf-8
-"""editobjectsdlg.py - a dialog box that lets the user edit objects
-
-"""
+"""editobjectsdlg.py - a dialog box that lets the user edit objects"""
 
 import logging
 import sys
@@ -315,7 +313,9 @@ class EditObjectsDialog(wx.Dialog):
         self.orig_axes.set_zorder(1)  # preferentially select on click.
         self.orig_axes._adjustable = "box"
         self.orig_axes.set_title(
-            self.title, fontname=get_title_font_name(), fontsize=get_title_font_size(),
+            self.title,
+            fontname=get_title_font_name(),
+            fontsize=get_title_font_size(),
         )
 
         ########################################
@@ -813,7 +813,7 @@ class EditObjectsDialog(wx.Dialog):
                         counts = numpy.bincount(lmap[self.ol[mask]])
                         indexer = centriole.index.Indexes((counts,))
                         e = 1 + 3 * (counts[indexer.rev_idx] >= 16)
-                        dash_mask = (indexer.idx[0] & (2 ** e - 1)) >= 2 ** (e - 1)
+                        dash_mask = (indexer.idx[0] & (2**e - 1)) >= 2 ** (e - 1)
                         color[self.oi[mask], self.oj[mask]] = (
                             self.oc[mask] * dash_mask[:, numpy.newaxis]
                         )
@@ -1524,7 +1524,9 @@ class EditObjectsDialog(wx.Dialog):
             title = self.title
 
         self.orig_axes.set_title(
-            title, fontname=get_title_font_name(), fontsize=get_title_font_size(),
+            title,
+            fontname=get_title_font_name(),
+            fontsize=get_title_font_size(),
         )
 
     def enter_split_mode(self, event):

@@ -1,4 +1,3 @@
-
 ASSIGN_ALL = "All images"
 ASSIGN_GUESS = "Try to guess image assignment"
 ASSIGN_RULES = "Images matching rules"
@@ -70,9 +69,7 @@ MANUAL_RESCALE_HELP_TEXT = """\
 
 **NamesAndTypes** divides the pixel value, as read from the image file,
 by this value to get the loaded image’s per-pixel intensity.
-""".format(
-    **{"INTENSITY_MANUAL": INTENSITY_MANUAL}
-)
+""".format(**{"INTENSITY_MANUAL": INTENSITY_MANUAL})
 
 LOAD_AS_CHOICE_HELP_TEXT = """\
 You can specify how these images should be treated:
@@ -196,4 +193,3 @@ M_IMAGE_SET = "ImageSet_ImageSet"
 E_WRONG_LENGTH = "missing images"
 E_MISSING = "no matches"
 E_TOO_MANY = "too many matches"
-

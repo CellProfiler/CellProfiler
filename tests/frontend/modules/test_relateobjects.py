@@ -39,8 +39,16 @@ def make_workspace(parents, children, fake_measurement=False):
         class FakeModule(cellprofiler_core.module.Module):
             def get_measurement_columns(self, pipeline):
                 return [
-                    (CHILD_OBJECTS, MEASUREMENT, COLTYPE_FLOAT,),
-                    (CHILD_OBJECTS, IGNORED_MEASUREMENT, COLTYPE_INTEGER,),
+                    (
+                        CHILD_OBJECTS,
+                        MEASUREMENT,
+                        COLTYPE_FLOAT,
+                    ),
+                    (
+                        CHILD_OBJECTS,
+                        IGNORED_MEASUREMENT,
+                        COLTYPE_INTEGER,
+                    ),
                 ]
 
         module = FakeModule()
@@ -49,9 +57,7 @@ def make_workspace(parents, children, fake_measurement=False):
     module = cellprofiler.modules.relateobjects.Relate()
     module.x_name.value = PARENT_OBJECTS
     module.y_name.value = CHILD_OBJECTS
-    module.find_parent_child_distances.value = (
-        DistanceMethod.NONE
-    )
+    module.find_parent_child_distances.value = DistanceMethod.NONE
     module.wants_child_objects_saved.value = False
     new_module_num = 2 if fake_measurement else 1
     module.set_module_num(new_module_num)
@@ -80,6 +86,7 @@ def make_workspace(parents, children, fake_measurement=False):
     object_set.add_objects(o, CHILD_OBJECTS)
     return workspace, module
 
+
 def features_and_columns_match(workspace):
     module = workspace.module
     pipeline = workspace.pipeline
@@ -93,13 +100,12 @@ def features_and_columns_match(workspace):
         ]
         for object_name in object_names
     ]
-    columns = [
-        x for x in module.get_measurement_columns(pipeline) if x[0] != "Image"
-    ]
-    assert(sum([len(f) for f in features]) == len(columns))
+    columns = [x for x in module.get_measurement_columns(pipeline) if x[0] != "Image"]
+    assert sum([len(f) for f in features]) == len(columns)
     for column in columns:
         index = object_names.index(column[0])
-        assert(column[1] in features[index])
+        assert column[1] in features[index]
+
 
 def test_02_01_relate_zeros():
     """Relate a field of empty parents to empty children"""
@@ -108,15 +114,14 @@ def test_02_01_relate_zeros():
     module.wants_per_parent_means.value = False
     module.run(workspace)
     m = workspace.measurements
-    parents_of = m.get_current_measurement(
-        CHILD_OBJECTS, "Parent_%s" % PARENT_OBJECTS
-    )
-    assert(numpy.prod(parents_of.shape) == 0)
+    parents_of = m.get_current_measurement(CHILD_OBJECTS, "Parent_%s" % PARENT_OBJECTS)
+    assert numpy.prod(parents_of.shape) == 0
     child_count = m.get_current_measurement(
         PARENT_OBJECTS, "Children_%s_Count" % CHILD_OBJECTS
     )
-    assert(numpy.prod(child_count.shape) == 0)
+    assert numpy.prod(child_count.shape) == 0
     features_and_columns_match(workspace)
+
 
 def test_02_01_relate_one():
     """Relate one parent to one child"""
@@ -127,17 +132,16 @@ def test_02_01_relate_one():
     module.wants_per_parent_means.value = False
     module.run(workspace)
     m = workspace.measurements
-    parents_of = m.get_current_measurement(
-        CHILD_OBJECTS, "Parent_%s" % PARENT_OBJECTS
-    )
-    assert(numpy.prod(parents_of.shape) == 1)
-    assert(parents_of[0] == 1)
+    parents_of = m.get_current_measurement(CHILD_OBJECTS, "Parent_%s" % PARENT_OBJECTS)
+    assert numpy.prod(parents_of.shape) == 1
+    assert parents_of[0] == 1
     child_count = m.get_current_measurement(
         PARENT_OBJECTS, "Children_%s_Count" % CHILD_OBJECTS
     )
-    assert(numpy.prod(child_count.shape) == 1)
-    assert(child_count[0] == 1)
+    assert numpy.prod(child_count.shape) == 1
+    assert child_count[0] == 1
     features_and_columns_match(workspace)
+
 
 def test_02_02_relate_wrong_size():
     """Regression test of IMG-961
@@ -153,17 +157,16 @@ def test_02_02_relate_wrong_size():
     module.wants_per_parent_means.value = False
     module.run(workspace)
     m = workspace.measurements
-    parents_of = m.get_current_measurement(
-        CHILD_OBJECTS, "Parent_%s" % PARENT_OBJECTS
-    )
-    assert(numpy.prod(parents_of.shape) == 1)
-    assert(parents_of[0] == 1)
+    parents_of = m.get_current_measurement(CHILD_OBJECTS, "Parent_%s" % PARENT_OBJECTS)
+    assert numpy.prod(parents_of.shape) == 1
+    assert parents_of[0] == 1
     child_count = m.get_current_measurement(
         PARENT_OBJECTS, "Children_%s_Count" % CHILD_OBJECTS
     )
-    assert(numpy.prod(child_count.shape) == 1)
-    assert(child_count[0] == 1)
+    assert numpy.prod(child_count.shape) == 1
+    assert child_count[0] == 1
     features_and_columns_match(workspace)
+
 
 def test_02_03_relate_ijv():
     """Regression test of IMG-1317: relating objects in ijv form"""
@@ -174,19 +177,18 @@ def test_02_03_relate_ijv():
     module.wants_per_parent_means.value = False
     module.run(workspace)
     m = workspace.measurements
-    parents_of = m.get_current_measurement(
-        CHILD_OBJECTS, "Parent_%s" % PARENT_OBJECTS
-    )
-    assert(numpy.prod(parents_of.shape) == 3)
-    assert(parents_of[0] == 1)
-    assert(parents_of[1] == 1)
-    assert(parents_of[2] == 2)
+    parents_of = m.get_current_measurement(CHILD_OBJECTS, "Parent_%s" % PARENT_OBJECTS)
+    assert numpy.prod(parents_of.shape) == 3
+    assert parents_of[0] == 1
+    assert parents_of[1] == 1
+    assert parents_of[2] == 2
     child_count = m.get_current_measurement(
         PARENT_OBJECTS, "Children_%s_Count" % CHILD_OBJECTS
     )
-    assert(numpy.prod(child_count.shape) == 2)
-    assert(child_count[0] == 2)
-    assert(child_count[1] == 1)
+    assert numpy.prod(child_count.shape) == 2
+    assert child_count[0] == 2
+    assert child_count[1] == 1
+
 
 def test_03_01_mean():
     """Compute the mean for two parents and four children"""
@@ -198,18 +200,19 @@ def test_03_01_mean():
     )
     module.wants_per_parent_means.value = True
     m = workspace.measurements
-    assert(isinstance(m,cellprofiler_core.measurement.Measurements))
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     m.add_measurement(CHILD_OBJECTS, MEASUREMENT, numpy.array([1.0, 2.0, 3.0, 4.0]))
     m.add_measurement(CHILD_OBJECTS, IGNORED_MEASUREMENT, numpy.array([1, 2, 3, 4]))
     expected = numpy.array([2.0, 3.0])
     module.run(workspace)
     name = "Mean_%s_%s" % (CHILD_OBJECTS, MEASUREMENT)
-    assert(name in m.get_feature_names(PARENT_OBJECTS))
+    assert name in m.get_feature_names(PARENT_OBJECTS)
     data = m.get_current_measurement(PARENT_OBJECTS, name)
-    assert(numpy.all(data == expected))
+    assert numpy.all(data == expected)
     features_and_columns_match(workspace)
     name = "Mean_%s_%s" % (CHILD_OBJECTS, IGNORED_MEASUREMENT)
-    assert(name not in m.get_feature_names(PARENT_OBJECTS))
+    assert name not in m.get_feature_names(PARENT_OBJECTS)
+
 
 def test_03_02_empty_mean():
     # Regression test - if there are no children, the per-parent means
@@ -222,17 +225,18 @@ def test_03_02_empty_mean():
     )
     module.wants_per_parent_means.value = True
     m = workspace.measurements
-    assert(isinstance(m,cellprofiler_core.measurement.Measurements))
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     m.add_measurement(CHILD_OBJECTS, MEASUREMENT, numpy.zeros(0))
     m.add_measurement(CHILD_OBJECTS, IGNORED_MEASUREMENT, numpy.zeros(0, int))
     module.run(workspace)
     name = "Mean_%s_%s" % (CHILD_OBJECTS, MEASUREMENT)
-    assert(name in m.get_feature_names(PARENT_OBJECTS))
+    assert name in m.get_feature_names(PARENT_OBJECTS)
     data = m.get_current_measurement(PARENT_OBJECTS, name)
-    assert(numpy.all(numpy.isnan(data)))
+    assert numpy.all(numpy.isnan(data))
     features_and_columns_match(workspace)
     name = "Mean_%s_%s" % (CHILD_OBJECTS, IGNORED_MEASUREMENT)
-    assert(name not in m.get_feature_names(PARENT_OBJECTS))
+    assert name not in m.get_feature_names(PARENT_OBJECTS)
+
 
 def test_04_00_distance_empty():
     """Make sure we can handle labels matrices that are all zero"""
@@ -246,12 +250,8 @@ def test_04_00_distance_empty():
         (empty_labels, some_labels, 2),
     ):
         workspace, module = make_workspace(parent_labels, child_labels)
-        assert(
-            isinstance(module, cellprofiler.modules.relateobjects.Relate)
-        )
-        module.find_parent_child_distances.value = (
-            DistanceMethod.BOTH
-        )
+        assert isinstance(module, cellprofiler.modules.relateobjects.Relate)
+        module.find_parent_child_distances.value = DistanceMethod.BOTH
         module.run(workspace)
         features_and_columns_match(workspace)
         meas = workspace.measurements
@@ -261,9 +261,10 @@ def test_04_00_distance_empty():
         ):
             m = feature % PARENT_OBJECTS
             v = meas.get_current_measurement(CHILD_OBJECTS, m)
-            assert(len(v) == n)
+            assert len(v) == n
             if n > 0:
-                assert(numpy.all(numpy.isnan(v)))
+                assert numpy.all(numpy.isnan(v))
+
 
 def test_04_01_distance_centroids():
     """Check centroid-centroid distance calculation"""
@@ -287,10 +288,8 @@ def test_04_01_distance_centroids():
     )
 
     workspace, module = make_workspace(parent_labels, child_labels)
-    assert(isinstance(module, cellprofiler.modules.relateobjects.Relate))
-    module.find_parent_child_distances.value = (
-        DistanceMethod.BOTH
-    )
+    assert isinstance(module, cellprofiler.modules.relateobjects.Relate)
+    module.find_parent_child_distances.value = DistanceMethod.BOTH
     module.run(workspace)
     features_and_columns_match(workspace)
     meas = workspace.measurements
@@ -300,6 +299,7 @@ def test_04_01_distance_centroids():
     )
     assert v.shape[0] == 12
     assert numpy.all(numpy.abs(v - expected) < 0.0001)
+
 
 def test_distance_minima():
     parents = numpy.zeros((11, 11), dtype=numpy.uint8)
@@ -314,9 +314,7 @@ def test_distance_minima():
 
     workspace, module = make_workspace(parents, children)
 
-    module.find_parent_child_distances.value = (
-        DistanceMethod.MINIMUM
-    )
+    module.find_parent_child_distances.value = DistanceMethod.MINIMUM
 
     module.run(workspace)
 
@@ -328,6 +326,7 @@ def test_distance_minima():
     )
 
     numpy.testing.assert_array_equal(actual, expected)
+
 
 def test_means_of_distances():
     #
@@ -359,9 +358,7 @@ def test_means_of_distances():
 
     workspace, module = make_workspace(parent_labels, child_labels)
     assert isinstance(module, cellprofiler.modules.relateobjects.Relate)
-    module.find_parent_child_distances.value = (
-        DistanceMethod.CENTROID
-    )
+    module.find_parent_child_distances.value = DistanceMethod.CENTROID
     module.wants_per_parent_means.value = True
     mnames = module.get_measurements(
         workspace.pipeline,
@@ -383,15 +380,16 @@ def test_means_of_distances():
     v = m[PARENT_OBJECTS, feat_mean, 1]
 
     plabel = m[
-        CHILD_OBJECTS, "_".join((C_PARENT, PARENT_OBJECTS)), 1,
+        CHILD_OBJECTS,
+        "_".join((C_PARENT, PARENT_OBJECTS)),
+        1,
     ]
 
     assert len(v) == 4
     for idx in range(4):
         if numpy.any(plabel == idx + 1):
-            assert (
-                round(abs(v[idx] - numpy.mean(expected[plabel == idx + 1])), 4) == 0
-            )
+            assert round(abs(v[idx] - numpy.mean(expected[plabel == idx + 1])), 4) == 0
+
 
 def test_calculate_centroid_distances_volume():
     parents = numpy.zeros((9, 11, 11), dtype=numpy.uint8)
@@ -408,9 +406,7 @@ def test_calculate_centroid_distances_volume():
 
     workspace, module = make_workspace(parents, children)
 
-    module.find_parent_child_distances.value = (
-        DistanceMethod.CENTROID
-    )
+    module.find_parent_child_distances.value = DistanceMethod.CENTROID
 
     module.run(workspace)
 
@@ -422,6 +418,7 @@ def test_calculate_centroid_distances_volume():
     )
 
     numpy.testing.assert_array_equal(actual, expected)
+
 
 def test_calculate_minimum_distances_volume():
     parents = numpy.zeros((9, 11, 11), dtype=numpy.uint8)
@@ -436,9 +433,7 @@ def test_calculate_minimum_distances_volume():
 
     workspace, module = make_workspace(parents, children)
 
-    module.find_parent_child_distances.value = (
-        DistanceMethod.MINIMUM
-    )
+    module.find_parent_child_distances.value = DistanceMethod.MINIMUM
 
     module.run(workspace)
 
@@ -450,6 +445,7 @@ def test_calculate_minimum_distances_volume():
     )
 
     numpy.testing.assert_array_equal(actual, expected)
+
 
 def test_relate_zeros_with_step_parent():
     # https://github.com/CellProfiler/CellProfiler/issues/2441
@@ -473,9 +469,7 @@ def test_relate_zeros_with_step_parent():
 
     module.wants_step_parent_distances.value = True
 
-    module.find_parent_child_distances.value = (
-        DistanceMethod.MINIMUM
-    )
+    module.find_parent_child_distances.value = DistanceMethod.MINIMUM
 
     module.run(workspace)
 
@@ -485,6 +479,7 @@ def test_relate_zeros_with_step_parent():
         CHILD_OBJECTS, TemplateMeasurementFormat.FF_MINIMUM % "Step"
     )
     numpy.testing.assert_array_equal(actual, expected)
+
 
 def test_relate_and_make_new_objects():
     """Relate one parent to one child, but save children as a new set"""
@@ -497,17 +492,16 @@ def test_relate_and_make_new_objects():
     module.wants_per_parent_means.value = False
     module.run(workspace)
     m = workspace.measurements
-    parents_of = m.get_current_measurement(
-        CHILD_OBJECTS, "Parent_%s" % PARENT_OBJECTS
-    )
-    assert(numpy.prod(parents_of.shape )== 1)
-    assert(parents_of[0] == 1)
+    parents_of = m.get_current_measurement(CHILD_OBJECTS, "Parent_%s" % PARENT_OBJECTS)
+    assert numpy.prod(parents_of.shape) == 1
+    assert parents_of[0] == 1
     child_count = m.get_current_measurement(
         PARENT_OBJECTS, "Children_%s_Count" % CHILD_OBJECTS
     )
-    assert(numpy.prod(child_count.shape) == 1)
-    assert(child_count[0] == 1)
+    assert numpy.prod(child_count.shape) == 1
+    assert child_count[0] == 1
     features_and_columns_match(workspace)
+
 
 @pytest.fixture(scope="function")
 def init_parent_and_child():
@@ -519,8 +513,8 @@ def init_parent_and_child():
 @pytest.fixture(scope="function")
 def parent_has_extra_objects_top(init_parent_and_child):
     parent, child = init_parent_and_child
-    parent = parent.copy() # needed to avoid mutating the fixture
-    child = child.copy() # needed to avoid mutating the fixture
+    parent = parent.copy()  # needed to avoid mutating the fixture
+    child = child.copy()  # needed to avoid mutating the fixture
     parent[1:5, 1:5] = 1
     parent[1:5, 6:10] = 2
     parent[1:5, 11:15] = 3
@@ -544,11 +538,12 @@ def parent_has_extra_objects_top(init_parent_and_child):
 
     return (parent, child), expected_child
 
+
 @pytest.fixture(scope="function")
 def parent_has_extra_objects_bottom(init_parent_and_child):
     parent, child = init_parent_and_child
-    parent = parent.copy() # needed to avoid mutating the fixture
-    child = child.copy() # needed to avoid mutating the fixture
+    parent = parent.copy()  # needed to avoid mutating the fixture
+    child = child.copy()  # needed to avoid mutating the fixture
     parent[1:5, 1:5] = 1
     parent[1:5, 6:10] = 2
     parent[1:5, 11:15] = 3
@@ -566,10 +561,11 @@ def parent_has_extra_objects_bottom(init_parent_and_child):
 
     return (parent, child), child
 
+
 @pytest.fixture(scope="function")
 def child_has_extra_objects_top(init_parent_and_child):
     parent, child = init_parent_and_child
-    parent = parent.copy() # needed to avoid mutating the fixture
+    parent = parent.copy()  # needed to avoid mutating the fixture
     child = child.copy()
 
     parent[6:10, 1:5] = 1
@@ -595,10 +591,11 @@ def child_has_extra_objects_top(init_parent_and_child):
 
     return (parent, child), expected_child
 
+
 @pytest.fixture(scope="function")
 def child_has_extra_objects_bottom(init_parent_and_child):
     parent, child = init_parent_and_child
-    parent = parent.copy() # needed to avoid mutating the fixture
+    parent = parent.copy()  # needed to avoid mutating the fixture
     child = child.copy()
 
     parent[1:5, 1:5] = 1
@@ -622,10 +619,11 @@ def child_has_extra_objects_bottom(init_parent_and_child):
 
     return (parent, child), expected_child
 
+
 @pytest.fixture(scope="function")
 def two_parents_overlap_one_child(init_parent_and_child):
     parent, child = init_parent_and_child
-    parent = parent.copy() # needed to avoid mutating the fixture
+    parent = parent.copy()  # needed to avoid mutating the fixture
     child = child.copy()
 
     parent[1:5, 1:5] = 1
@@ -638,10 +636,11 @@ def two_parents_overlap_one_child(init_parent_and_child):
 
     return (parent, child), expected_child
 
+
 @pytest.fixture(scope="function")
 def two_children_overlap_one_parent(init_parent_and_child):
     parent, child = init_parent_and_child
-    parent = parent.copy() # needed to avoid mutating the fixture
+    parent = parent.copy()  # needed to avoid mutating the fixture
     child = child.copy()
 
     parent[1:5, 1:10] = 1
@@ -663,29 +662,33 @@ def edge_case_fixtures(
     child_has_extra_objects_top,
     child_has_extra_objects_bottom,
     two_parents_overlap_one_child,
-    two_children_overlap_one_parent
-    ):
+    two_children_overlap_one_parent,
+):
     return {
-        'parent_has_extra_objects_top': parent_has_extra_objects_top,
-        'parent_has_extra_objects_bottom': parent_has_extra_objects_bottom,
-        'child_has_extra_objects_top': child_has_extra_objects_top,
-        'child_has_extra_objects_bottom': child_has_extra_objects_bottom,
-        'two_parents_overlap_one_child': two_parents_overlap_one_child,
-        'two_children_overlap_one_parent': two_children_overlap_one_parent
+        "parent_has_extra_objects_top": parent_has_extra_objects_top,
+        "parent_has_extra_objects_bottom": parent_has_extra_objects_bottom,
+        "child_has_extra_objects_top": child_has_extra_objects_top,
+        "child_has_extra_objects_bottom": child_has_extra_objects_bottom,
+        "two_parents_overlap_one_child": two_parents_overlap_one_child,
+        "two_children_overlap_one_parent": two_children_overlap_one_parent,
     }
 
+
 @pytest.mark.parametrize(
-        'fixture_name', 
-        [
-            'parent_has_extra_objects_top', 
-            'parent_has_extra_objects_bottom',
-            'child_has_extra_objects_top',
-            'child_has_extra_objects_bottom',
-            'two_parents_overlap_one_child',
-            'two_children_overlap_one_parent'
-            ])
+    "fixture_name",
+    [
+        "parent_has_extra_objects_top",
+        "parent_has_extra_objects_bottom",
+        "child_has_extra_objects_top",
+        "child_has_extra_objects_bottom",
+        "two_parents_overlap_one_child",
+        "two_children_overlap_one_parent",
+    ],
+)
 def test_run_missing_objects(edge_case_fixtures, fixture_name):
-    (edge_case_parent, edge_case_child), expected_child = edge_case_fixtures[fixture_name]
+    (edge_case_parent, edge_case_child), expected_child = edge_case_fixtures[
+        fixture_name
+    ]
     workspace, module = make_workspace(edge_case_parent, edge_case_child)
     module.wants_child_objects_saved.value = True
     module.output_child_objects_name.value = "outputobjects"
@@ -694,7 +697,4 @@ def test_run_missing_objects(edge_case_fixtures, fixture_name):
 
     output_child = workspace.object_set.get_objects("outputobjects")
 
-    assert(numpy.all(output_child.segmented == expected_child))
-
- 
-
+    assert numpy.all(output_child.segmented == expected_child)

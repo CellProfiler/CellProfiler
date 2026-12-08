@@ -62,7 +62,9 @@ class TestPlugins:
         assert (official_dir / "foo.py").read_text() == "X = 1\n"
         assert not (official_dir / "README.md").exists()
 
-    def test_download_official_plugins_repo_replaces_existing(self, tmp_path, monkeypatch):
+    def test_download_official_plugins_repo_replaces_existing(
+        self, tmp_path, monkeypatch
+    ):
         monkeypatch.setattr(plugins, "get_user_data_directory", lambda: str(tmp_path))
         official_dir = tmp_path / "official_plugins"
         official_dir.mkdir(parents=True)
@@ -131,14 +133,21 @@ class TestPlugins:
             # A second call should skip the already-loaded plugin rather than
             # re-registering it (which would log a "multiple definitions" warning).
             plugins.load_plugin("goodplugin", directory=str(tmp_path))
-            assert cellprofiler_core.constants.modules.all_modules["SomeTestModule"].__name__ == "SomeTestModule"
+            assert (
+                cellprofiler_core.constants.modules.all_modules[
+                    "SomeTestModule"
+                ].__name__
+                == "SomeTestModule"
+            )
         finally:
             for name in ("goodplugin", "badplugin"):
                 plugins.PLUGIN_STATUS.pop(name, None)
                 sys.modules.pop(name, None)
             cellprofiler_core.constants.modules.all_modules.pop("SomeTestModule", None)
 
-    def test_get_plugin_statuses_hides_shadowed_official_plugin(self, tmp_path, monkeypatch):
+    def test_get_plugin_statuses_hides_shadowed_official_plugin(
+        self, tmp_path, monkeypatch
+    ):
         user_dir = tmp_path / "user"
         official_dir = tmp_path / "official"
         user_dir.mkdir()
@@ -166,7 +175,9 @@ class TestPlugins:
         try:
             plugins.load_plugins()
 
-            statuses = [s for s in plugins.get_plugin_statuses() if s["name"] == "shared"]
+            statuses = [
+                s for s in plugins.get_plugin_statuses() if s["name"] == "shared"
+            ]
             assert len(statuses) == 1
             assert statuses[0]["loaded"] is True
             assert statuses[0]["directory"] == str(user_dir)
@@ -202,9 +213,13 @@ class TestPlugins:
         finally:
             plugins.PLUGIN_STATUS.pop("apposeplugin", None)
             sys.modules.pop("apposeplugin", None)
-            cellprofiler_core.constants.modules.all_modules.pop("ApposeTestModule", None)
+            cellprofiler_core.constants.modules.all_modules.pop(
+                "ApposeTestModule", None
+            )
 
-    def test_load_plugin_captures_appose_env_spec_for_reader(self, tmp_path, monkeypatch):
+    def test_load_plugin_captures_appose_env_spec_for_reader(
+        self, tmp_path, monkeypatch
+    ):
         source = (
             "from cellprofiler_core.reader import Reader\n\n"
             "class ApposeTestReader(Reader):\n"
@@ -225,7 +240,9 @@ class TestPlugins:
             plugins.PLUGIN_STATUS.pop("apposereader", None)
             sys.modules.pop("apposereader", None)
             cellprofiler_core.constants.reader.ALL_READERS.pop("ApposeTestReader", None)
-            cellprofiler_core.constants.reader.AVAILABLE_READERS.pop("ApposeTestReader", None)
+            cellprofiler_core.constants.reader.AVAILABLE_READERS.pop(
+                "ApposeTestReader", None
+            )
 
     def test_classify_plugin_directory(self, tmp_path, monkeypatch):
         user_dir = tmp_path / "user"

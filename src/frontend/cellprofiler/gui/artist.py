@@ -1,6 +1,5 @@
 # coding=utf-8
-"""artist.py - Specialized matplotlib artists for CellProfiler
-"""
+"""artist.py - Specialized matplotlib artists for CellProfiler"""
 
 import centriole.cpmorphology
 import centriole.outline
@@ -36,7 +35,11 @@ INTERPOLATION_NEAREST = "nearest"
 INTERPOLATION_BILINEAR = "bilinear"
 INTERPOLATION_BICUBIC = "bicubic"
 # Map MPL interpolation modes to skimage order values
-INTERPOLATION_MAP = {INTERPOLATION_NEAREST: 0, INTERPOLATION_BILINEAR: 1, INTERPOLATION_BICUBIC: 3}
+INTERPOLATION_MAP = {
+    INTERPOLATION_NEAREST: 0,
+    INTERPOLATION_BILINEAR: 1,
+    INTERPOLATION_BICUBIC: 3,
+}
 
 MODE_OUTLINES = "outlines"
 MODE_LINES = "lines"
@@ -45,8 +48,7 @@ MODE_INVERTED = "inverted"
 
 
 class ColorMixin(object):
-    """A mixin for burying the color, colormap and alpha in hidden attributes
-    """
+    """A mixin for burying the color, colormap and alpha in hidden attributes"""
 
     def __init__(self):
         self._alpha = 1
@@ -158,17 +160,17 @@ class ColorMixin(object):
 class ImageData(ColorMixin):
     """The data and metadata needed to display an image
 
-             name - the name of the channel
-             pixel_data - a 2D or 2D * n-channel array of values
-             mode - MODE_GRAYSCALE
-             color - if present, render this image using values between 0,0,0
-                     and this color. Default is white
-             colormap - if present, use this color map for scaling
-             alpha - when compositing an image on top of another, use this
-                     alpha value times the color.
-             normalization - one of the NORMALIZE_ constants
-             vmin - the floor of the image range in raw mode - default is 0
-             vmax - the ceiling of the image range in raw mode - default is 1
+    name - the name of the channel
+    pixel_data - a 2D or 2D * n-channel array of values
+    mode - MODE_GRAYSCALE
+    color - if present, render this image using values between 0,0,0
+            and this color. Default is white
+    colormap - if present, use this color map for scaling
+    alpha - when compositing an image on top of another, use this
+            alpha value times the color.
+    normalization - one of the NORMALIZE_ constants
+    vmin - the floor of the image range in raw mode - default is 0
+    vmax - the ceiling of the image range in raw mode - default is 1
     """
 
     def __init__(
@@ -344,8 +346,7 @@ class ObjectsData(OutlinesMixin):
 
     @property
     def overlay(self):
-        """Return a color image of the segmentation as an overlay
-        """
+        """Return a color image of the segmentation as an overlay"""
         if self.__overlay is not None:
             return self.__overlay
         sm = matplotlib.cm.ScalarMappable(cmap=self.colormap)
@@ -789,7 +790,9 @@ class CPImageArtist(matplotlib.artist.Artist):
             target, out_range=numpy.uint8
         )
 
-        image = skimage.transform.rescale(image, (sx, sy, 1), order=INTERPOLATION_MAP[self.mp_interpolation])
+        image = skimage.transform.rescale(
+            image, (sx, sy, 1), order=INTERPOLATION_MAP[self.mp_interpolation]
+        )
 
         image = skimage.img_as_ubyte(image)
 
@@ -974,8 +977,8 @@ class CPImageArtist(matplotlib.artist.Artist):
             window.Bind(
                 wx.EVT_UPDATE_UI,
                 (
-                    lambda event, data=data, target=target: self.__on_update_normalization(
-                        event, data, target
+                    lambda event, data=data, target=target: (
+                        self.__on_update_normalization(event, data, target)
                     )
                 ),
                 id=my_id,

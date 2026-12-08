@@ -1,6 +1,6 @@
 #!/usr/bin/env python
-""" test_haralick -- tests for centriole.haralick
-"""
+"""test_haralick -- tests for centriole.haralick"""
+
 import unittest
 
 import centriole.haralick as haralick

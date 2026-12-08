@@ -52,9 +52,19 @@ from cellprofiler_core.setting.subscriber import (
     ImageListSubscriber,
     LabelListSubscriber,
 )
-from cellprofiler_core.utilities.core.workspace import add_library_measurements_to_workspace_measurements
-from cellprofiler_library.modules._measureimageareaoccupied import measure_image_area_perimeter, measure_objects_area_perimeter
-from cellprofiler_library.opts.measureimageareaoccupied import MeasurementType, Target, C_AREA_OCCUPIED
+from cellprofiler_core.utilities.core.workspace import (
+    add_library_measurements_to_workspace_measurements,
+)
+from cellprofiler_library.modules._measureimageareaoccupied import (
+    measure_image_area_perimeter,
+    measure_objects_area_perimeter,
+)
+from cellprofiler_library.opts.measureimageareaoccupied import (
+    MeasurementType,
+    Target,
+    C_AREA_OCCUPIED,
+)
+
 # The number of settings per image or object group
 IMAGE_SETTING_COUNT = 1
 
@@ -76,7 +86,10 @@ Area occupied can be measured in two ways:
 -  *{O_BINARY_IMAGE}:* The area occupied by the foreground in a binary (black and white) image.
 -  *{O_OBJECTS}:* The area occupied by previously-identified objects.
                     """.format(
-                **{"O_BINARY_IMAGE": Target.BINARY_IMAGE.value, "O_OBJECTS": Target.OBJECTS.value}
+                **{
+                    "O_BINARY_IMAGE": Target.BINARY_IMAGE.value,
+                    "O_OBJECTS": Target.OBJECTS.value,
+                }
             ),
         )
 
@@ -89,9 +102,7 @@ Area occupied can be measured in two ways:
 
 These should be binary images created earlier in the pipeline, where you would
 like to measure the area occupied by the foreground in the image.
-                    """.format(
-                **{"O_BINARY_IMAGE": Target.BINARY_IMAGE.value}
-            ),
+                    """.format(**{"O_BINARY_IMAGE": Target.BINARY_IMAGE.value}),
         )
 
         self.objects_list = LabelListSubscriber(
@@ -146,18 +157,22 @@ Select the previously identified objects you would like to measure.""".format(
             if len(self.images_list.value) == 0:
                 raise ValueError("No images were selected for analysis.")
             for binary_image_name in self.images_list.value:
-                binary_image = workspace.image_set.get_image(binary_image_name, must_be_binary=True)
+                binary_image = workspace.image_set.get_image(
+                    binary_image_name, must_be_binary=True
+                )
                 pipeline_volumetric = workspace.pipeline.volumetric()
                 _lib_measurements, _lib_display = measure_image_area_perimeter(
-                    binary_image.pixel_data, 
+                    binary_image.pixel_data,
                     binary_image_name,
-                    binary_image.volumetric, 
+                    binary_image.volumetric,
                     binary_image.spacing,
-                    pipeline_volumetric, 
+                    pipeline_volumetric,
                     return_visualization_data=True,
-                    )
+                )
                 add_library_measurements_to_workspace_measurements(
-                    workspace.measurements, _lib_measurements, module_num=self.module_num,
+                    workspace.measurements,
+                    _lib_measurements,
+                    module_num=self.module_num,
                 )
                 statistics += _lib_display.statistics
         if self.operand_choice.value in (Target.BOTH, Target.OBJECTS):
@@ -167,20 +182,26 @@ Select the previously identified objects you would like to measure.""".format(
                 objects = workspace.get_objects(object_set)
                 label_image = objects.segmented
                 mask = objects.parent_image.mask if objects.has_parent_image else None
-                spacing = objects.parent_image.spacing if (objects.volumetric and objects.has_parent_image) else None
+                spacing = (
+                    objects.parent_image.spacing
+                    if (objects.volumetric and objects.has_parent_image)
+                    else None
+                )
                 pipeline_volumetric = workspace.pipeline.volumetric()
                 object_name = object_set
                 _lib_measurements, _lib_display = measure_objects_area_perimeter(
-                    label_image, 
+                    label_image,
                     object_name,
-                    mask, 
-                    objects.volumetric, 
-                    spacing, 
-                    pipeline_volumetric, 
+                    mask,
+                    objects.volumetric,
+                    spacing,
+                    pipeline_volumetric,
                     return_visualization_data=True,
                 )
                 add_library_measurements_to_workspace_measurements(
-                    workspace.measurements, _lib_measurements, module_num=self.module_num,
+                    workspace.measurements,
+                    _lib_measurements,
+                    module_num=self.module_num,
                 )
                 statistics += _lib_display.statistics
 
@@ -210,13 +231,19 @@ Select the previously identified objects you would like to measure.""".format(
             numpy.array([features], dtype=float),
         )
 
-
-
     def _get_feature_names(self, pipeline):
         if pipeline.volumetric():
-            return [MeasurementType.VOLUME_OCCUPIED.value, MeasurementType.SURFACE_AREA.value, MeasurementType.TOTAL_VOLUME.value]
+            return [
+                MeasurementType.VOLUME_OCCUPIED.value,
+                MeasurementType.SURFACE_AREA.value,
+                MeasurementType.TOTAL_VOLUME.value,
+            ]
 
-        return [MeasurementType.AREA_OCCUPIED.value, MeasurementType.PERIMETER.value, MeasurementType.TOTAL_AREA.value]
+        return [
+            MeasurementType.AREA_OCCUPIED.value,
+            MeasurementType.PERIMETER.value,
+            MeasurementType.TOTAL_AREA.value,
+        ]
 
     def get_measurement_columns(self, pipeline):
         """Return column definitions for measurements made by this module"""
@@ -229,7 +256,9 @@ Select the previously identified objects you would like to measure.""".format(
                         (
                             "Image",
                             "{:s}_{:s}_{:s}".format(
-                                C_AREA_OCCUPIED, feature, object_set,
+                                C_AREA_OCCUPIED,
+                                feature,
+                                object_set,
                             ),
                             COLTYPE_FLOAT,
                         )
@@ -241,7 +270,9 @@ Select the previously identified objects you would like to measure.""".format(
                         (
                             "Image",
                             "{:s}_{:s}_{:s}".format(
-                                C_AREA_OCCUPIED, feature, image_set,
+                                C_AREA_OCCUPIED,
+                                feature,
+                                image_set,
                             ),
                             COLTYPE_FLOAT,
                         )

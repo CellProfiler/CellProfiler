@@ -10,7 +10,15 @@ from ..constants.image import C_HEIGHT
 from ..constants.image import C_MD5_DIGEST
 from ..constants.image import C_SCALING
 from ..constants.image import C_WIDTH
-from ..constants.measurement import C_CHANNEL, C_C, C_Z, C_T, C_OBJECTS_CHANNEL, C_OBJECTS_Z, C_OBJECTS_T
+from ..constants.measurement import (
+    C_CHANNEL,
+    C_C,
+    C_Z,
+    C_T,
+    C_OBJECTS_CHANNEL,
+    C_OBJECTS_Z,
+    C_OBJECTS_T,
+)
 from ..constants.measurement import COLTYPE_FLOAT
 from ..constants.measurement import COLTYPE_INTEGER
 from ..constants.measurement import COLTYPE_VARCHAR
@@ -294,9 +302,7 @@ class LoadData(Module):
             support_urls=True,
             doc="""\
 Select the folder containing the CSV file to be loaded. {IO_FOLDER_CHOICE_HELP_TEXT}
-""".format(
-                **{"IO_FOLDER_CHOICE_HELP_TEXT": IO_FOLDER_CHOICE_HELP_TEXT}
-            ),
+""".format(**{"IO_FOLDER_CHOICE_HELP_TEXT": IO_FOLDER_CHOICE_HELP_TEXT}),
         )
 
         def get_directory_fn():
@@ -327,9 +333,7 @@ Select the folder containing the CSV file to be loaded. {IO_FOLDER_CHOICE_HELP_T
             doc="""\
 Select *{YES}* to have **LoadData** load images based on the
 *Image\\_FileName* column and the *Image\\_PathName* column (if specified).
-""".format(
-                **{"YES": "Yes"}
-            ),
+""".format(**{"YES": "Yes"}),
         )
 
         self.rescale = Binary(
@@ -351,9 +355,7 @@ image metadata, if available, else by the datatype of the image).
 Select *{NO}* to ignore the image metadata and rescale the image to a
 maximum of 1.0 by dividing by max possible intensity value of the
 image datatype (e.g. 255 or 65535).
-""".format(
-                **{"YES": "Yes", "NO": "No"}
-            ),
+""".format(**{"YES": "Yes", "NO": "No"}),
         )
 
         self.image_directory = Directory(
@@ -383,9 +385,7 @@ Each set of files that share your selected metadata tags will be processed
 together. For example, see **CreateBatchFiles** for details on submitting a
 CellProfiler pipeline to a computing cluster for processing groups
 separately, and see the **Groups** module for other examples.
-""".format(
-                **{"YES": "Yes"}
-            ),
+""".format(**{"YES": "Yes"}),
         )
 
         self.metadata_fields = MultiChoice(
@@ -410,9 +410,7 @@ file. In the boxes below, enter the number of the row you want to begin processi
 with in the box on the left. Then, enter the number of the row you want to
 end processing with in the box on the right. Rows are numbered starting at 1
 (but do not count the header line). **LoadData** will process up to and including the end row.
-""".format(
-                **{"YES": "Yes"}
-            ),
+""".format(**{"YES": "Yes"}),
         )
 
         self.row_range = IntegerRange(
@@ -763,7 +761,7 @@ safe to press it.""",
         for i, row in enumerate(rows):
             if len(row) < n_fields:
                 text = (
-                    "Error on line %d of %s.\n" '\n"%s"\n' "%d rows found, expected %d"
+                    'Error on line %d of %s.\n\n"%s"\n%d rows found, expected %d'
                 ) % (i + 2, self.csv_file_name.value, ",".join(row), len(row), n_fields)
                 raise ValueError(text)
             elif len(row) > n_fields:
@@ -818,7 +816,12 @@ safe to press it.""",
             else:
                 path_base = self.image_path
             for d, url_category, file_name_category, path_name_category in (
-                (image_columns, C_URL, C_FILE_NAME, C_PATH_NAME,),
+                (
+                    image_columns,
+                    C_URL,
+                    C_FILE_NAME,
+                    C_PATH_NAME,
+                ),
                 (
                     object_columns,
                     C_OBJECTS_URL,
@@ -956,12 +959,16 @@ safe to press it.""",
             for eachval in groupvals:
                 group_lengths += [len(eachval[1])] * len(eachval[1])
             m.add_all_measurements(
-                "Image", GROUP_LENGTH, group_lengths,
+                "Image",
+                GROUP_LENGTH,
+                group_lengths,
             )
         else:
             group_lengths = [len(rows)] * len(rows)
             m.add_all_measurements(
-                "Image", GROUP_LENGTH, group_lengths,
+                "Image",
+                GROUP_LENGTH,
+                group_lengths,
             )
 
         return True
@@ -989,7 +996,12 @@ safe to press it.""",
             image_numbers = m.get_image_numbers()
             all_image_features = m.get_feature_names("Image")
             for url_category, file_category, path_category, names in (
-                (C_URL, C_FILE_NAME, C_PATH_NAME, self.get_image_names(),),
+                (
+                    C_URL,
+                    C_FILE_NAME,
+                    C_PATH_NAME,
+                    self.get_image_names(),
+                ),
                 (
                     C_OBJECTS_URL,
                     C_OBJECTS_FILE_NAME,
@@ -1006,7 +1018,9 @@ safe to press it.""",
                     if file_feature not in all_image_features:
                         file_feature = None
                     urls = m.get_measurement(
-                        "Image", url_feature, image_set_number=image_numbers,
+                        "Image",
+                        url_feature,
+                        image_set_number=image_numbers,
                     )
                     for image_number, url in zip(image_numbers, urls):
                         url = url
@@ -1059,8 +1073,13 @@ safe to press it.""",
         full_filename = url2pathname(url)
         path, filename = os.path.split(full_filename)
         keyword_args = {}
-        for feature in (series_feature, frame_feature, channel_feature,
-                        plane_feature, timepoint_feature):
+        for feature in (
+            series_feature,
+            frame_feature,
+            channel_feature,
+            plane_feature,
+            timepoint_feature,
+        ):
             if measurements.has_feature("Image", feature) or (
                 is_image_name
                 and feature == C_CHANNEL
@@ -1109,16 +1128,20 @@ safe to press it.""",
                 image = image_set.get_image(image_name)
                 pixel_data = image.pixel_data
                 m.add_image_measurement(
-                    "_".join((C_MD5_DIGEST, image_name)), provider.get_md5_hash(m),
+                    "_".join((C_MD5_DIGEST, image_name)),
+                    provider.get_md5_hash(m),
                 )
                 m.add_image_measurement(
-                    "_".join((C_SCALING, image_name)), image.scale,
+                    "_".join((C_SCALING, image_name)),
+                    image.scale,
                 )
                 m.add_image_measurement(
-                    "_".join((C_HEIGHT, image_name)), int(pixel_data.shape[0]),
+                    "_".join((C_HEIGHT, image_name)),
+                    int(pixel_data.shape[0]),
                 )
                 m.add_image_measurement(
-                    "_".join((C_WIDTH, image_name)), int(pixel_data.shape[1]),
+                    "_".join((C_WIDTH, image_name)),
+                    int(pixel_data.shape[1]),
                 )
                 if image_size is None:
                     image_size = tuple(pixel_data.shape[:2])
@@ -1259,12 +1282,18 @@ safe to press it.""",
                     if key_is_path_or_url[index]:
                         # Account for possible rewrite of the pathname
                         # in batch data
-                        len_field = max(PATH_NAME_LENGTH, len_field + PATH_PADDING,)
+                        len_field = max(
+                            PATH_NAME_LENGTH,
+                            len_field + PATH_PADDING,
+                        )
                     if coltypes[index] != COLTYPE_VARCHAR:
                         ldtype = get_loaddata_type(field)
                         if coltypes[index] == COLTYPE_INTEGER:
                             coltypes[index] = ldtype
-                        elif coltypes[index] == COLTYPE_FLOAT and ldtype != COLTYPE_INTEGER:
+                        elif (
+                            coltypes[index] == COLTYPE_FLOAT
+                            and ldtype != COLTYPE_INTEGER
+                        ):
                             coltypes[index] = ldtype
 
                     if collen[index] < len(field):
@@ -1282,27 +1311,63 @@ safe to press it.""",
             ]
             if self.wants_images:
                 for feature, coltype in (
-                    (C_URL, COLTYPE_VARCHAR_PATH_NAME,),
-                    (C_PATH_NAME, COLTYPE_VARCHAR_PATH_NAME,),
-                    (C_FILE_NAME, COLTYPE_VARCHAR_FILE_NAME,),
-                    (C_MD5_DIGEST, COLTYPE_VARCHAR_FORMAT % 32,),
-                    (C_SCALING, COLTYPE_FLOAT,),
-                    (C_HEIGHT, COLTYPE_INTEGER,),
-                    (C_WIDTH, COLTYPE_INTEGER,),
+                    (
+                        C_URL,
+                        COLTYPE_VARCHAR_PATH_NAME,
+                    ),
+                    (
+                        C_PATH_NAME,
+                        COLTYPE_VARCHAR_PATH_NAME,
+                    ),
+                    (
+                        C_FILE_NAME,
+                        COLTYPE_VARCHAR_FILE_NAME,
+                    ),
+                    (
+                        C_MD5_DIGEST,
+                        COLTYPE_VARCHAR_FORMAT % 32,
+                    ),
+                    (
+                        C_SCALING,
+                        COLTYPE_FLOAT,
+                    ),
+                    (
+                        C_HEIGHT,
+                        COLTYPE_INTEGER,
+                    ),
+                    (
+                        C_WIDTH,
+                        COLTYPE_INTEGER,
+                    ),
                 ):
                     for image_name in image_names:
                         measurement = feature + "_" + image_name
                         if not any([measurement == c[1] for c in result]):
-                            result.append(("Image", measurement, coltype,))
+                            result.append(
+                                (
+                                    "Image",
+                                    measurement,
+                                    coltype,
+                                )
+                            )
                 #
                 # Add the object features
                 #
                 for object_name in self.get_object_names():
                     result += get_object_measurement_columns(object_name)
                     for feature, coltype in (
-                        (C_OBJECTS_URL, COLTYPE_VARCHAR_PATH_NAME,),
-                        (C_OBJECTS_PATH_NAME, COLTYPE_VARCHAR_PATH_NAME,),
-                        (C_OBJECTS_FILE_NAME, COLTYPE_VARCHAR_FILE_NAME,),
+                        (
+                            C_OBJECTS_URL,
+                            COLTYPE_VARCHAR_PATH_NAME,
+                        ),
+                        (
+                            C_OBJECTS_PATH_NAME,
+                            COLTYPE_VARCHAR_PATH_NAME,
+                        ),
+                        (
+                            C_OBJECTS_FILE_NAME,
+                            COLTYPE_VARCHAR_FILE_NAME,
+                        ),
                     ):
                         mname = C_OBJECTS_URL + "_" + object_name
                         result.append(("Image", mname, coltype))
@@ -1332,7 +1397,12 @@ safe to press it.""",
                 result += [
                     (
                         "Image",
-                        "_".join((C_METADATA, FTR_WELL,)),
+                        "_".join(
+                            (
+                                C_METADATA,
+                                FTR_WELL,
+                            )
+                        ),
                         COLTYPE_VARCHAR_FORMAT % length,
                     )
                 ]
@@ -1340,9 +1410,7 @@ safe to press it.""",
             return result
 
     def has_synthetic_well_metadata(self):
-        """Determine if we should synthesize a well metadata feature
-
-        """
+        """Determine if we should synthesize a well metadata feature"""
         fields = self.get_header()
         has_well_col = False
         has_well_row = False
@@ -1471,7 +1539,10 @@ safe to press it.""",
                 wants_image_groupings,
                 metadata_fields,
             ) = setting_values
-            (dir_choice, custom_dir,) = Directory.split_string(csv_directory)
+            (
+                dir_choice,
+                custom_dir,
+            ) = Directory.split_string(csv_directory)
             if dir_choice == URL_FOLDER_NAME:
                 csv_file_name = custom_dir + "/" + csv_file_name
                 csv_directory = Directory.static_join_string(dir_choice, "")

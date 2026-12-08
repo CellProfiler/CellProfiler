@@ -221,7 +221,9 @@ def validation_queue_handler():
             start = time.perf_counter()
             try:
                 validate_module(
-                    request.pipeline, request.module_num, request.callback,
+                    request.pipeline,
+                    request.module_num,
+                    request.callback,
                 )
             except:
                 pass
@@ -234,14 +236,12 @@ def validation_queue_handler():
 
 
 def request_module_validation(validation_request):
-    """Request that a module be validated
-
-    """
+    """Request that a module be validated"""
     if mv_constants.pipeline_queue_thread is None:
         mv_constants.pipeline_queue_thread = threading.Thread(
             target=validation_queue_handler,
             name="Pipeline validation thread",
-            daemon=True
+            daemon=True,
         )
         mv_constants.pipeline_queue_thread.start()
     mv_constants.validation_queue.put(validation_request)

@@ -277,17 +277,17 @@ FUNCTION_SETTING_COUNT_V2 = 4
 FUNCTION_SETTING_COUNT_V3 = 11
 FUNCTION_SETTING_COUNT = 4
 
+
 class RepeatMethod(str, Enum):
     """Options for how many times to repeat morphological operations."""
+
     ONCE = "Once"
     FOREVER = "Forever"
     CUSTOM = "Custom"
 
-R_ALL = [
-    RepeatMethod.ONCE.value, 
-    RepeatMethod.FOREVER.value, 
-    RepeatMethod.CUSTOM.value
-]
+
+R_ALL = [RepeatMethod.ONCE.value, RepeatMethod.FOREVER.value, RepeatMethod.CUSTOM.value]
+
 
 class Morph(Module):
     module_name = "Morph"
@@ -359,12 +359,12 @@ applied successively to the image.
    iterations yield the same image.
 -  *{R_CUSTOM}:* Perform the operation a custom number of times.
 """.format(
-    **{
-        "R_ONCE": RepeatMethod.ONCE.value, 
-        "R_FOREVER": RepeatMethod.FOREVER.value, 
-        "R_CUSTOM": RepeatMethod.CUSTOM.value
-      }
-),
+                    **{
+                        "R_ONCE": RepeatMethod.ONCE.value,
+                        "R_FOREVER": RepeatMethod.FOREVER.value,
+                        "R_CUSTOM": RepeatMethod.CUSTOM.value,
+                    }
+                ),
             ),
         )
 
@@ -455,7 +455,7 @@ input for a measurement module.
         else:
             mask = None
         pixel_data = image.pixel_data
-        
+
         # Handle color images
         if pixel_data.ndim == 3:
             if any(
@@ -466,20 +466,22 @@ input for a measurement module.
             ):
                 LOGGER.warning("Image is color, converting to grayscale")
             pixel_data = numpy.sum(pixel_data, 2) / pixel_data.shape[2]
-        
+
         # Prepare operations list for dispatcher
         operations_list = []
         for function in self.functions:
-            operations_list.append({
-                "function_name": function.function.value,
-                "repeat_count": function.repeat_count,
-                "custom_repeats": function.custom_repeats.value,
-                "rescale_values": function.rescale_values.value
-            })
-        
+            operations_list.append(
+                {
+                    "function_name": function.function.value,
+                    "repeat_count": function.repeat_count,
+                    "custom_repeats": function.custom_repeats.value,
+                    "rescale_values": function.rescale_values.value,
+                }
+            )
+
         # Single dispatcher call
         pixel_data = apply_morphological_operations(pixel_data, mask, operations_list)
-        
+
         # Handle result
         new_image = Image(pixel_data, parent_image=image)
         workspace.image_set.add(self.output_image_name.value, new_image)
@@ -513,8 +515,6 @@ input for a measurement module.
                 self.output_image_name.value,
                 sharexy=figure.subplot(0, 0),
             )
-
-
 
     def upgrade_settings(self, setting_values, variable_revision_number, module_name):
         """Adjust the setting_values of previous revisions to match this one"""
@@ -588,5 +588,3 @@ class MorphSettingsGroup(SettingsGroup):
 
         """The thresholding algorithm to run"""
         return self.threshold_method.value.split(" ")[0]
-
-

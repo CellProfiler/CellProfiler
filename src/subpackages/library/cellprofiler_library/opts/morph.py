@@ -3,6 +3,7 @@ from enum import Enum
 
 class MorphFunction(str, Enum):
     """Morphological operations available in the Morph module."""
+
     BRANCHPOINTS = "branchpoints"
     BRIDGE = "bridge"
     CLEAN = "clean"
@@ -21,6 +22,7 @@ class MorphFunction(str, Enum):
     THICKEN = "thicken"
     THIN = "thin"
     VBREAK = "vbreak"
+
 
 MorphFunctions_All = [
     MorphFunction.BRANCHPOINTS.value,

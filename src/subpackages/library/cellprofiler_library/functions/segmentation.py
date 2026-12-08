@@ -7,6 +7,7 @@ from typing import Tuple
 from numpy.typing import NDArray
 from ..types import ObjectLabel, ObjectSegmentation
 
+
 class SPARSE_FIELD(Enum):
     label = "label"
     c = "c"
@@ -14,7 +15,8 @@ class SPARSE_FIELD(Enum):
     z = "z"
     y = "y"
     x = "x"
-    
+
+
 class DENSE_AXIS(Enum):
     label_idx = 0
     c = 1
@@ -23,12 +25,14 @@ class DENSE_AXIS(Enum):
     y = 4
     x = 5
 
+
 SPARSE_FIELDS = tuple([mem.value for mem in SPARSE_FIELD])
 SPARSE_AXES_FIELDS = SPARSE_FIELDS[1:]
 DENSE_AXIS_NAMES = tuple([mem.name for mem in DENSE_AXIS])
 DENSE_SHAPE_NAMES = DENSE_AXIS_NAMES[1:]
 
 # ------ Functions for validating segmentation formats ------
+
 
 def _validate_dense(dense):
     """
@@ -48,8 +52,8 @@ def _validate_dense(dense):
     """
     ndim = len(DENSE_AXIS_NAMES)
     assert type(dense) == np.ndarray, "dense must be ndarray"
-    assert dense.ndim == ndim, \
-    f"dense must be {ndim}-dimensional - f{DENSE_AXIS_NAMES}"
+    assert dense.ndim == ndim, f"dense must be {ndim}-dimensional - f{DENSE_AXIS_NAMES}"
+
 
 def _validate_dense_shape(dense_shape):
     """
@@ -58,9 +62,10 @@ def _validate_dense_shape(dense_shape):
     (c, t, z, y, z)
     """
     ndim = len(DENSE_SHAPE_NAMES)
-    assert (dense_shape is None or
-            len(dense_shape) == ndim
-    ), f"dense_shape must be length {ndim}, omitting '{DENSE_AXIS.label_idx.name}' dim"
+    assert dense_shape is None or len(dense_shape) == ndim, (
+        f"dense_shape must be length {ndim}, omitting '{DENSE_AXIS.label_idx.name}' dim"
+    )
+
 
 def _validate_labels(labels):
     """
@@ -76,10 +81,8 @@ def _validate_labels(labels):
     constructed (see 'convert_dense_to_label_set' for more details)
     """
     assert type(labels) == np.ndarray, "labels must be ndarray"
-    assert (
-        labels.ndim == 2 or
-        labels.ndim == 3
-    ), "labels must be 2- or 3-dimensional"
+    assert labels.ndim == 2 or labels.ndim == 3, "labels must be 2- or 3-dimensional"
+
 
 def _validate_sparse(sparse):
     """
@@ -106,10 +109,9 @@ def _validate_sparse(sparse):
     and including any '0' values at all would be including a non-label
     (i.e. background)
     """
-    assert (
-        type(sparse) == np.ndarray or
-        type(sparse) == np.recarray
-    ), "sparse must be ndarray or recarray"
+    assert type(sparse) == np.ndarray or type(sparse) == np.recarray, (
+        "sparse must be ndarray or recarray"
+    )
 
     assert sparse.ndim == 1, "sparse mut be 1-dimensional"
 
@@ -122,6 +124,7 @@ def _validate_sparse(sparse):
 
     assert len(axes) == len(axes_set), "duplicate dtype fields in sparse"
     assert axes_set.issubset(full_set), "sparse has unknown dtype fields"
+
 
 def _validate_ijv(ijv):
     """
@@ -150,7 +153,9 @@ def _validate_ijv(ijv):
     assert ijv.ndim == 2, "ijv must be 2-dimensional"
     assert ijv.shape[1] == 3, "ijv must have 3 columns"
 
+
 # ------ Functions converting between segmentation formats ------
+
 
 def indices_from_dense(dense, validate=True):
     """
@@ -179,16 +184,18 @@ def indices_from_dense(dense, validate=True):
     indices = [idx[1:] if idx[0] == 0 else idx for idx in indices]
     return indices
 
+
 def dense_shape_from_sparse(sparse, validate=True):
     if validate:
         _validate_sparse(sparse)
 
-    return tuple([
-        np.max(sparse[axis]) + 2
-        if axis in list(sparse.dtype.fields.keys())
-        else 1
-        for axis in SPARSE_AXES_FIELDS
-    ])
+    return tuple(
+        [
+            np.max(sparse[axis]) + 2 if axis in list(sparse.dtype.fields.keys()) else 1
+            for axis in SPARSE_AXES_FIELDS
+        ]
+    )
+
 
 def indices_from_ijv(ijv, validate=True):
     """
@@ -205,6 +212,7 @@ def indices_from_ijv(ijv, validate=True):
 
     return np.arange(max_label).astype(np.int32) + 1
 
+
 def count_from_ijv(ijv, indices=None, validate=True):
     """
     The number of labels in an 'ijv' formatted label matrix
@@ -216,6 +224,7 @@ def count_from_ijv(ijv, indices=None, validate=True):
         indices = indices_from_ijv(ijv, validate=False)
 
     return len(indices)
+
 
 def areas_from_ijv(ijv, indices=None, validate=True):
     """
@@ -235,6 +244,7 @@ def areas_from_ijv(ijv, indices=None, validate=True):
 
     return np.bincount(ijv[:, 2])[indices]
 
+
 def downsample_labels(labels, validate=True):
     """
     Convert a 'labels' matrix to the smallest possible integer format
@@ -249,6 +259,7 @@ def downsample_labels(labels, validate=True):
         return labels.astype(np.int16)
     return labels.astype(np.int32)
 
+
 def convert_dense_to_label_set(dense, indices=None, validate=True):
     """
     Convert a 'dense' matrix into a list of 2-tuples,
@@ -261,10 +272,12 @@ def convert_dense_to_label_set(dense, indices=None, validate=True):
     """
     if validate:
         _validate_dense(dense)
-        assert(
-            dense.shape[DENSE_AXIS.c.value] == 1 and 
-            dense.shape[DENSE_AXIS.t.value] == 1
-        ), f"dense must have shape where f{DENSE_AXIS.c.name} = 1 and f{DENSE_AXIS.t.name} = 1"
+        assert (
+            dense.shape[DENSE_AXIS.c.value] == 1
+            and dense.shape[DENSE_AXIS.t.value] == 1
+        ), (
+            f"dense must have shape where f{DENSE_AXIS.c.name} = 1 and f{DENSE_AXIS.t.name} = 1"
+        )
 
     if indices is None:
         indices = indices_from_dense(dense, validate=False)
@@ -274,14 +287,16 @@ def convert_dense_to_label_set(dense, indices=None, validate=True):
 
     if label_set_len == 1:
         return [(squeezed_dense, indices[0])]
-    
+
     return [(squeezed_dense[i], indices[i]) for i in range(label_set_len)]
+
 
 def indices_from_labels(labels, validate=True):
     if validate:
         _validate_labels(labels)
 
     return np.unique(labels[labels != 0])
+
 
 def cast_labels_to_label_set(labels, validate=True):
     """
@@ -291,6 +306,7 @@ def cast_labels_to_label_set(labels, validate=True):
         _validate_labels(labels)
 
     return [(labels, indices_from_labels(labels, validate=False))]
+
 
 def convert_labels_to_dense(labels, validate=True):
     """
@@ -305,17 +321,18 @@ def convert_labels_to_dense(labels, validate=True):
         expand_axes = (
             DENSE_AXIS.label_idx.value,
             DENSE_AXIS.c.value,
-            DENSE_AXIS.t.value
+            DENSE_AXIS.t.value,
         )
     else:
         expand_axes = (
             DENSE_AXIS.label_idx.value,
             DENSE_AXIS.c.value,
             DENSE_AXIS.t.value,
-            DENSE_AXIS.z.value
+            DENSE_AXIS.z.value,
         )
 
     return np.expand_dims(typed_labels, axis=expand_axes)
+
 
 def convert_dense_to_sparse(dense, validate=True):
     if validate:
@@ -323,9 +340,7 @@ def convert_dense_to_sparse(dense, validate=True):
 
     full_shape = dense.shape
     label_dim = full_shape[DENSE_AXIS.label_idx.value]
-    dense_shape = tuple(
-        [full_shape[DENSE_AXIS[n].value] for n in DENSE_SHAPE_NAMES]
-    )
+    dense_shape = tuple([full_shape[DENSE_AXIS[n].value] for n in DENSE_SHAPE_NAMES])
 
     axes_labels = np.array(SPARSE_AXES_FIELDS)
     axes = axes_labels[np.where(np.array(dense_shape) > 1)]
@@ -339,16 +354,16 @@ def convert_dense_to_sparse(dense, validate=True):
     # no longer need the labels dim
     coords = coords[1:]
 
-    if np.max(compact.shape) < 2 ** 16:
+    if np.max(compact.shape) < 2**16:
         coords_dtype = np.uint16
     else:
         coords_dtype = np.uint32
 
     if len(labels) > 0:
         max_label = np.max(labels)
-        if max_label < 2 ** 8:
+        if max_label < 2**8:
             labels_dtype = np.uint8
-        elif max_label < 2 ** 16:
+        elif max_label < 2**16:
             labels_dtype = np.uint16
         else:
             labels_dtype = np.uint32
@@ -361,6 +376,7 @@ def convert_dense_to_sparse(dense, validate=True):
 
     return sparse
 
+
 def convert_ijv_to_sparse(ijv, validate=True):
     if validate:
         _validate_ijv(ijv)
@@ -370,17 +386,26 @@ def convert_ijv_to_sparse(ijv, validate=True):
         [
             (SPARSE_FIELD.y.value, ijv.dtype),
             (SPARSE_FIELD.x.value, ijv.dtype),
-            (SPARSE_FIELD.label.value, ijv.dtype)
+            (SPARSE_FIELD.label.value, ijv.dtype),
         ],
     )
+
 
 def convert_sparse_to_ijv(sparse, validate=True):
     if validate:
         _validate_sparse(sparse)
 
-    return np.column_stack([sparse[axis] for axis in (
-        SPARSE_FIELD.y.value, SPARSE_FIELD.x.value, SPARSE_FIELD.label.value)
-    ])
+    return np.column_stack(
+        [
+            sparse[axis]
+            for axis in (
+                SPARSE_FIELD.y.value,
+                SPARSE_FIELD.x.value,
+                SPARSE_FIELD.label.value,
+            )
+        ]
+    )
+
 
 def convert_labels_to_ijv(labels, validate=True):
     if validate:
@@ -392,6 +417,7 @@ def convert_labels_to_ijv(labels, validate=True):
 
     return ijv
 
+
 def convert_ijv_to_label_set(ijv, dense_shape=None, validate=True):
     if validate:
         _validate_ijv(ijv)
@@ -402,26 +428,21 @@ def convert_ijv_to_label_set(ijv, dense_shape=None, validate=True):
         dense_shape = dense_shape_from_sparse(sparse)
 
     dense, indices = convert_sparse_to_dense(
-        sparse,
-        dense_shape=dense_shape,
-        validate=False
+        sparse, dense_shape=dense_shape, validate=False
     )
 
-    label_set = convert_dense_to_label_set(
-        dense,
-        indices=indices,
-        validate=False
-    )
+    label_set = convert_dense_to_label_set(dense, indices=indices, validate=False)
 
     return label_set
 
+
 def convert_label_set_to_ijv(label_set, validate=True):
     if label_set[0][0].shape == ():
-        return np.empty_like([], shape=(0,3), dtype=np.int64)
+        return np.empty_like([], shape=(0, 3), dtype=np.int64)
     return np.concatenate(
-        [convert_labels_to_ijv(l[0], validate) for l in label_set],
-        axis=0
+        [convert_labels_to_ijv(l[0], validate) for l in label_set], axis=0
     )
+
 
 def convert_sparse_to_dense(sparse, dense_shape=None, validate=True):
     """
@@ -438,8 +459,7 @@ def convert_sparse_to_dense(sparse, dense_shape=None, validate=True):
             dense_shape = tuple([1 for _ in range(len(DENSE_SHAPE_NAMES))])
 
         dense = np.expand_dims(
-            np.zeros(dense_shape, np.uint8),
-            axis=DENSE_AXIS.label_idx.value
+            np.zeros(dense_shape, np.uint8), axis=DENSE_AXIS.label_idx.value
         )
 
         return dense, indices_from_dense(dense, validate=False)
@@ -469,10 +489,7 @@ def convert_sparse_to_dense(sparse, dense_shape=None, validate=True):
     #
     # Find the first of a run that's different from the rest
     #
-    mask = (
-        available_columns[0][sort_order[:-1]]
-        != available_columns[0][sort_order[1:]]
-    )
+    mask = available_columns[0][sort_order[:-1]] != available_columns[0][sort_order[1:]]
     for column in available_columns[1:]:
         mask = mask | (column[sort_order[:-1]] != column[sort_order[1:]])
     breaks = np.hstack(([0], np.where(mask)[0] + 1, [len(labels)]))
@@ -583,7 +600,9 @@ def convert_sparse_to_dense(sparse, dense_shape=None, validate=True):
 
     return dense, indices
 
+
 # ------ Functions for operating on segmentation formats ------
+
 
 def make_rgb_outlines(label_set, colors, random_seed=None, validate=True):
     """
@@ -603,22 +622,21 @@ def make_rgb_outlines(label_set, colors, random_seed=None, validate=True):
     """
     if validate:
         assert type(colors) == np.ndarray, "'colors' must be ndarray"
-        assert (
-            colors.ndim == 2 and
-            colors.shape[1] == 3
-        ), "'colors' must be of shape (N, 3)"
+        assert colors.ndim == 2 and colors.shape[1] == 3, (
+            "'colors' must be of shape (N, 3)"
+        )
         indices = [i for _, idxs in label_set for i in idxs]
         # >= because technically you can have superflous colors (but don't)
-        assert colors.shape[0] >= len(indices), \
+        assert colors.shape[0] >= len(indices), (
             "axis 1 of 'colors' must be equal to the number of unique labels in 'label_set'"
+        )
     #
     # Get planes of non-overlapping objects. The idea here is to use
     # the most similar colors in the color space for objects that
     # don't overlap.
     #
     label_outline_set = [
-        (centriole.outline.outline(label), indexes)
-        for label, indexes in label_set
+        (centriole.outline.outline(label), indexes) for label, indexes in label_set
     ]
     rgb_image = np.zeros(list(label_outline_set[0][0].shape) + [3], np.float32)
     #
@@ -654,6 +672,7 @@ def make_rgb_outlines(label_set, colors, random_seed=None, validate=True):
     rgb_image[alpha > 0, :] /= alpha[alpha > 0][:, np.newaxis]
 
     return rgb_image
+
 
 # needs library tests
 def find_label_overlaps(parent_labels, child_labels, validate=True):
@@ -707,6 +726,7 @@ def find_label_overlaps(parent_labels, child_labels, validate=True):
         shape=(parent_count + 1, child_count + 1),
     )
 
+
 # TODO: library - needs library tests
 def find_ijv_overlaps(parent_ijv, child_ijv, validate=True):
     """
@@ -749,21 +769,23 @@ def find_ijv_overlaps(parent_ijv, child_ijv, validate=True):
     # c.csc?
     return parent_matrix.tocsc() * child_matrix.tocsc()
 
+
 def center_of_labels_mass(labels, validate=True):
     if validate:
         _validate_labels(labels)
 
     indices = indices_from_labels(labels)
-    return np.array(
-        scipy.ndimage.center_of_mass(np.ones_like(labels), labels, indices)
-    )
+    return np.array(scipy.ndimage.center_of_mass(np.ones_like(labels), labels, indices))
 
 
 ###############################################################################
 # MeasureObjectNeighbors
 ###############################################################################
 
-def relate_labels(parent_labels: ObjectSegmentation, child_labels: ObjectSegmentation) -> Tuple[NDArray[ObjectLabel], NDArray[ObjectLabel]]:
+
+def relate_labels(
+    parent_labels: ObjectSegmentation, child_labels: ObjectSegmentation
+) -> Tuple[NDArray[ObjectLabel], NDArray[ObjectLabel]]:
     """relate the object numbers in one label to those in another
 
     parent_labels - 2d label matrix of parent labels
@@ -777,7 +799,10 @@ def relate_labels(parent_labels: ObjectSegmentation, child_labels: ObjectSegment
     histogram = histogram_from_labels(parent_labels, child_labels)
     return relate_histogram(histogram)
 
-def histogram_from_labels(parent_labels: ObjectSegmentation, child_labels: ObjectSegmentation) -> scipy.sparse.coo_matrix:
+
+def histogram_from_labels(
+    parent_labels: ObjectSegmentation, child_labels: ObjectSegmentation
+) -> scipy.sparse.coo_matrix:
     """Find per pixel overlap of parent labels and child labels
 
     parent_labels - the parents which contain the children
@@ -789,7 +814,10 @@ def histogram_from_labels(parent_labels: ObjectSegmentation, child_labels: Objec
     """
     return find_label_overlaps(parent_labels, child_labels, validate=True)
 
-def relate_histogram(histogram: scipy.sparse.coo_matrix) -> Tuple[NDArray[ObjectLabel], NDArray[ObjectLabel]]:
+
+def relate_histogram(
+    histogram: scipy.sparse.coo_matrix,
+) -> Tuple[NDArray[ObjectLabel], NDArray[ObjectLabel]]:
     """Return child counts and parents of children given a histogram
 
     histogram - histogram from histogram_from_ijv or histogram_from_labels
@@ -810,13 +838,10 @@ def relate_histogram(histogram: scipy.sparse.coo_matrix) -> Tuple[NDArray[Object
     #
     return children_per_parent, parents_of_children[1:]
 
+
 def relate_children(
-        parent_segmentations, 
-        child_segmentations, 
-        parent_ijv, 
-        child_ijv, 
-        volumetric=False
-    ):
+    parent_segmentations, child_segmentations, parent_ijv, child_ijv, volumetric=False
+):
     """Relate the object numbers in one label to the object numbers in another
 
     children - another "objects" instance: the labels of children within
@@ -833,10 +858,8 @@ def relate_children(
 
     return relate_histogram(histogram)
 
-def histogram_from_ijv(
-        parent_ijv, 
-        child_ijv
-    ):
+
+def histogram_from_ijv(parent_ijv, child_ijv):
     """Find per pixel overlap of parent labels and child labels,
     stored in ijv format.
 
@@ -849,9 +872,11 @@ def histogram_from_ijv(
     """
     return find_ijv_overlaps(parent_ijv, child_ijv, validate=True)
 
+
 ###############################################################################
 # SplitOrMergeObjects
 ###############################################################################
+
 
 def copy_labels(labels, segmented):
     """Carry differences between orig_segmented and new_segmented into "labels"
@@ -864,4 +889,3 @@ def copy_labels(labels, segmented):
     labels_new = labels.copy()
     labels_new[segmented != 0] = seglabel[segmented[segmented != 0] - 1]
     return labels_new
-

@@ -4,7 +4,10 @@ from typing import Annotated, Optional
 from pydantic import Field, validate_call, ConfigDict
 
 from cellprofiler_library.types import ObjectSegmentation, ObjectSegmentationIJV
-from cellprofiler_library.functions.segmentation import center_of_labels_mass, relate_children
+from cellprofiler_library.functions.segmentation import (
+    center_of_labels_mass,
+    relate_children,
+)
 from cellprofiler_library.opts.measurement import (
     M_LOCATION_CENTER_X,
     M_LOCATION_CENTER_Y,
@@ -19,11 +22,17 @@ from cellprofiler_library.measurements.measurement_model import LibraryMeasureme
 
 @validate_call(config=ConfigDict(arbitrary_types_allowed=True))
 def wrap_object_location_measurements(
-    object_name: Annotated[str, Field(description="Name of the objects being measured")],
-    labels: Annotated[ObjectSegmentation, Field(description="Dense label matrix of the objects")],
+    object_name: Annotated[
+        str, Field(description="Name of the objects being measured")
+    ],
+    labels: Annotated[
+        ObjectSegmentation, Field(description="Dense label matrix of the objects")
+    ],
     object_count: Annotated[
         Optional[int],
-        Field(description="Number of objects in labels, if known. Otherwise taken as the max label value."),
+        Field(
+            description="Number of objects in labels, if known. Otherwise taken as the max label value."
+        ),
     ] = None,
 ) -> LibraryMeasurements:
     """Return the X/Y(/Z) centers of mass and object numbers for the given objects"""
@@ -53,18 +62,26 @@ def wrap_object_location_measurements(
         location_center_x = numpy.zeros((0,), dtype=float)
         number = numpy.zeros((0,), dtype=int)
     measurements.add_measurement(
-        object_name, M_LOCATION_CENTER_X, location_center_x,
+        object_name,
+        M_LOCATION_CENTER_X,
+        location_center_x,
     )
     measurements.add_measurement(
-        object_name, M_LOCATION_CENTER_Y, location_center_y,
+        object_name,
+        M_LOCATION_CENTER_Y,
+        location_center_y,
     )
     if len(labels.shape) > 2:
         measurements.add_measurement(
-            object_name, M_LOCATION_CENTER_Z, location_center_z,
+            object_name,
+            M_LOCATION_CENTER_Z,
+            location_center_z,
         )
 
     measurements.add_measurement(
-        object_name, M_NUMBER_OBJECT_NUMBER, number,
+        object_name,
+        M_NUMBER_OBJECT_NUMBER,
+        number,
     )
     return measurements
 
@@ -77,20 +94,34 @@ def wrap_object_count_measurements(
     """Return the image-level object count measurement"""
     lib_measurements = LibraryMeasurements()
     lib_measurements.add_image_measurement(
-        FF_COUNT % object_name, numpy.array([object_count], dtype=float),
+        FF_COUNT % object_name,
+        numpy.array([object_count], dtype=float),
     )
     return lib_measurements
 
 
 @validate_call(config=ConfigDict(arbitrary_types_allowed=True))
 def wrap_relate_object_measurements(
-    object_labels: Annotated[ObjectSegmentation, Field(description="Dense label matrix of the child objects")],
-    object_volumetric: Annotated[bool, Field(description="Whether the objects are volumetric (3D)")],
+    object_labels: Annotated[
+        ObjectSegmentation, Field(description="Dense label matrix of the child objects")
+    ],
+    object_volumetric: Annotated[
+        bool, Field(description="Whether the objects are volumetric (3D)")
+    ],
     object_name: Annotated[str, Field(description="Name of the child objects")],
-    object_ijv: Annotated[ObjectSegmentationIJV, Field(description="Child object segmentation in IJV format")],
+    object_ijv: Annotated[
+        ObjectSegmentationIJV,
+        Field(description="Child object segmentation in IJV format"),
+    ],
     parent_object_name: Annotated[str, Field(description="Name of the parent objects")],
-    parent_object_labels: Annotated[ObjectSegmentation, Field(description="Dense label matrix of the parent objects")],
-    parent_object_ijv: Annotated[ObjectSegmentationIJV, Field(description="Parent object segmentation in IJV format")],
+    parent_object_labels: Annotated[
+        ObjectSegmentation,
+        Field(description="Dense label matrix of the parent objects"),
+    ],
+    parent_object_ijv: Annotated[
+        ObjectSegmentationIJV,
+        Field(description="Parent object segmentation in IJV format"),
+    ],
 ) -> LibraryMeasurements:
     """Return parent/child relate measurements: children-per-parent count and parent-of-child"""
     lib_measurements = LibraryMeasurements()
@@ -108,17 +139,25 @@ def wrap_relate_object_measurements(
     )
 
     lib_measurements.add_measurement(
-        object_name, FF_PARENT % parent_object_name, parents_of_children,
+        object_name,
+        FF_PARENT % parent_object_name,
+        parents_of_children,
     )
     return lib_measurements
 
 
 @validate_call(config=ConfigDict(arbitrary_types_allowed=True))
 def wrap_image_segmentation_measurements(
-    object_labels: Annotated[ObjectSegmentation, Field(description="Dense label matrix of the objects")],
-    object_volumetric: Annotated[bool, Field(description="Whether the objects are volumetric (3D)")],
+    object_labels: Annotated[
+        ObjectSegmentation, Field(description="Dense label matrix of the objects")
+    ],
+    object_volumetric: Annotated[
+        bool, Field(description="Whether the objects are volumetric (3D)")
+    ],
     object_count: Annotated[int, Field(description="Number of objects")],
-    object_name: Annotated[str, Field(description="Name of the objects being measured")],
+    object_name: Annotated[
+        str, Field(description="Name of the objects being measured")
+    ],
 ) -> LibraryMeasurements:
     """Return the location and count measurements produced by ImageSegmentation.add_measurements"""
     lib_measurements = LibraryMeasurements()
@@ -135,19 +174,27 @@ def wrap_image_segmentation_measurements(
             center_y, center_x = centers.transpose()
 
     lib_measurements.add_measurement(
-        object_name, M_LOCATION_CENTER_X, center_x,
+        object_name,
+        M_LOCATION_CENTER_X,
+        center_x,
     )
 
     lib_measurements.add_measurement(
-        object_name, M_LOCATION_CENTER_Y, center_y,
+        object_name,
+        M_LOCATION_CENTER_Y,
+        center_y,
     )
 
     lib_measurements.add_measurement(
-        object_name, M_LOCATION_CENTER_Z, center_z,
+        object_name,
+        M_LOCATION_CENTER_Z,
+        center_z,
     )
 
     lib_measurements.add_measurement(
-        object_name, M_NUMBER_OBJECT_NUMBER, numpy.arange(1, object_count + 1),
+        object_name,
+        M_NUMBER_OBJECT_NUMBER,
+        numpy.arange(1, object_count + 1),
     )
 
     lib_measurements = lib_measurements.merge(
@@ -158,22 +205,42 @@ def wrap_image_segmentation_measurements(
 
 @validate_call(config=ConfigDict(arbitrary_types_allowed=True))
 def wrap_object_processing_measurements(
-    object_labels: Annotated[ObjectSegmentation, Field(description="Dense label matrix of the output objects")],
-    object_volumetric: Annotated[bool, Field(description="Whether the output objects are volumetric (3D)")],
+    object_labels: Annotated[
+        ObjectSegmentation,
+        Field(description="Dense label matrix of the output objects"),
+    ],
+    object_volumetric: Annotated[
+        bool, Field(description="Whether the output objects are volumetric (3D)")
+    ],
     object_count: Annotated[int, Field(description="Number of output objects")],
     object_name: Annotated[str, Field(description="Name of the output objects")],
-    object_ijv: Annotated[ObjectSegmentationIJV, Field(description="Output object segmentation in IJV format")],
-    parent_object_name: Annotated[str, Field(description="Name of the input (parent) objects")],
-    parent_object_labels: Annotated[ObjectSegmentation, Field(description="Dense label matrix of the input objects")],
-    parent_object_ijv: Annotated[ObjectSegmentationIJV, Field(description="Input object segmentation in IJV format")],
+    object_ijv: Annotated[
+        ObjectSegmentationIJV,
+        Field(description="Output object segmentation in IJV format"),
+    ],
+    parent_object_name: Annotated[
+        str, Field(description="Name of the input (parent) objects")
+    ],
+    parent_object_labels: Annotated[
+        ObjectSegmentation, Field(description="Dense label matrix of the input objects")
+    ],
+    parent_object_ijv: Annotated[
+        ObjectSegmentationIJV,
+        Field(description="Input object segmentation in IJV format"),
+    ],
 ) -> LibraryMeasurements:
     """Return the measurements produced by ObjectProcessing.add_measurements"""
     lib_measurements = wrap_image_segmentation_measurements(
         object_labels, object_volumetric, object_count, object_name
     )
     lib_measurements_relate = wrap_relate_object_measurements(
-        object_labels, object_volumetric, object_name, object_ijv,
-        parent_object_name, parent_object_labels, parent_object_ijv,
+        object_labels,
+        object_volumetric,
+        object_name,
+        object_ijv,
+        parent_object_name,
+        parent_object_labels,
+        parent_object_ijv,
     )
     lib_measurements = lib_measurements.merge(lib_measurements_relate)
 

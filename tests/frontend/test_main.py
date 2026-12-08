@@ -87,3 +87,19 @@ def test_print_groups(resources, capsys):
         assert i+1 == imnr
 
 
+@pytest.mark.parametrize(
+    "platform,environ,expected",
+    [
+        ("linux", {"WAYLAND_DISPLAY": "wayland-0"}, "x11,wayland"),
+        ("linux", {"WAYLAND_DISPLAY": "wayland-0", "DISPLAY": ":0"}, "x11,wayland"),
+        ("linux", {"WAYLAND_DISPLAY": "wayland-0", "GDK_BACKEND": "wayland"}, "wayland"),
+        ("linux", {"DISPLAY": ":0"}, None),
+        ("linux", {"WAYLAND_DISPLAY": ""}, None),
+        ("darwin", {"WAYLAND_DISPLAY": "wayland-0"}, None),
+        ("win32", {"WAYLAND_DISPLAY": "wayland-0"}, None),
+    ],
+)
+def test_prefer_xwayland(platform, environ, expected):
+    cellprofiler.__main__.prefer_xwayland(environ, platform)
+
+    assert environ.get("GDK_BACKEND") == expected

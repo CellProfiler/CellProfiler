@@ -10,6 +10,24 @@ import sys
 import tempfile
 import urllib.parse
 
+
+def prefer_xwayland(environ=os.environ, platform=sys.platform):
+    # GTK3's Wayland drag-and-drop segfaults when files are dropped on the
+    # Images tab (CellProfiler#5232). Unfixed as of GTK 3.24.52, and GTK3
+    # upstream is security-fix-only. XWayland's drag-and-drop is unaffected,
+    # so prefer it. The list form falls back to Wayland rather than failing
+    # to start when XWayland is unavailable. Must run before GTK is
+    # initialised, i.e. before anything imports wx.
+    if (
+        platform.startswith("linux")
+        and "GDK_BACKEND" not in environ
+        and environ.get("WAYLAND_DISPLAY")
+    ):
+        environ["GDK_BACKEND"] = "x11,wayland"
+
+
+prefer_xwayland()
+
 import h5py
 import matplotlib
 import numpy

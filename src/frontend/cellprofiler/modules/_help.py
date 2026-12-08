@@ -233,6 +233,9 @@ selected will determine what neighborhood around that pixel will be affected by
 that operation. See image below for an example of dilating a starting square of 11
 pixel diameter with various structuring elements.
 
+For a 3D image, a 2D structuring element acts separately on each plane.
+A 3D structuring element acts across neighboring planes in the volume.
+
 |StrelImage|
 
 .. |StrelImage| image:: {StrelImage}

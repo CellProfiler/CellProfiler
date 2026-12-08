@@ -1762,9 +1762,19 @@ requests an object selection.
             result += get_object_measurement_columns(object_name)
             if self.process_as_3d.value:
                 result += ((object_name, M_LOCATION_CENTER_Z, COLTYPE_FLOAT,),)
-        result += [
-            ("Image", ftr, COLTYPE_VARCHAR,) for ftr in self.get_metadata_features()
-        ]
+        matched_metadata = self.get_metadata_features()
+        if matched_metadata:
+            already_declared = {
+                column[1]
+                for column in pipeline.get_measurement_columns(self)
+                if column[0] == "Image"
+            }
+            already_declared.update(column[1] for column in result if column[0] == "Image")
+            result += [
+                ("Image", feature, COLTYPE_VARCHAR)
+                for feature in matched_metadata
+                if feature not in already_declared
+            ]
         return result
 
     def get_categories(self, pipeline, object_name):

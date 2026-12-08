@@ -2329,3 +2329,23 @@ def test_load_illumination_function():
     assert (0.3 / 0.7, 1.0, 1.0) == image.spacing
 
     assert image.pixel_data.dtype.kind == "f"
+
+
+def test_matched_metadata_columns_exclude_prior_declarations(monkeypatch):
+    pipeline = cellprofiler_core.pipeline.Pipeline()
+    pipeline.clear()
+    metadata = next(module for module in pipeline.modules() if module.module_name == "Metadata")
+    names = next(module for module in pipeline.modules() if module.module_name == "NamesAndTypes")
+    monkeypatch.setattr(
+        metadata,
+        "get_measurement_columns",
+        lambda _pipeline: [("Image", "Metadata_Well", "varchar")],
+    )
+    names.assignment_method.value = cellprofiler_core.modules.namesandtypes.ASSIGN_RULES
+    names.add_assignment()
+    names.matching_choice.value = cellprofiler_core.modules.namesandtypes.MATCH_BY_METADATA
+    names.join.value = repr([{"DNA": "Well"}, {"DNA": "Plate"}])
+
+    columns = [column[1] for column in pipeline.get_measurement_columns() if column[0] == "Image"]
+    assert columns.count("Metadata_Well") == 1
+    assert columns.count("Metadata_Plate") == 1

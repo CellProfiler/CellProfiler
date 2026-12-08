@@ -6,12 +6,10 @@ import os
 
 import h5py
 
-import cellprofiler_core.utilities.measurement
-from ._disposition_changed_event import DispositionChangedEvent
 from ..constants.measurement import EXPERIMENT
 from ..constants.workspace import DISPOSITION_CONTINUE
 from ..utilities.hdf5_dict import HDF5FileList
-
+from ._disposition_changed_event import DispositionChangedEvent
 
 LOGGER = logging.getLogger(__name__)
 
@@ -76,7 +74,7 @@ class Workspace:
         self.post_group_display_handler = None
         self.cancel_handler = None
 
-        class DisplayData(object):
+        class DisplayData:
             pass
 
         self.display_data = DisplayData()
@@ -334,13 +332,17 @@ class Workspace:
                         use the current pipeline.
         """
         import shutil
-        from ..constants.pipeline import M_DEFAULT_OUTPUT_FOLDER
-        from ..constants.pipeline import M_DEFAULT_INPUT_FOLDER
-        from ..constants.pipeline import M_PIPELINE
+
         import cellprofiler_core.measurement
         from cellprofiler_core.preferences import (
             set_default_image_directory,
             set_default_output_directory,
+        )
+
+        from ..constants.pipeline import (
+            M_DEFAULT_INPUT_FOLDER,
+            M_DEFAULT_OUTPUT_FOLDER,
+            M_PIPELINE,
         )
 
         image_set_and_measurements_are_same = False
@@ -426,8 +428,9 @@ class Workspace:
 
         filename - name of the workspace file
         """
-        from ..utilities.measurement import make_temporary_file
         from cellprofiler_core.measurement import Measurements
+
+        from ..utilities.measurement import make_temporary_file
 
         if isinstance(self.measurements, Measurements):
             self.close()
@@ -485,10 +488,12 @@ class Workspace:
         self.measurements.flush()
 
     def save_default_folders_to_measurements(self):
-        from ..constants.pipeline import M_DEFAULT_INPUT_FOLDER
-        from ..constants.pipeline import M_DEFAULT_OUTPUT_FOLDER
-        from cellprofiler_core.preferences import get_default_image_directory
-        from cellprofiler_core.preferences import get_default_output_directory
+        from cellprofiler_core.preferences import (
+            get_default_image_directory,
+            get_default_output_directory,
+        )
+
+        from ..constants.pipeline import M_DEFAULT_INPUT_FOLDER, M_DEFAULT_OUTPUT_FOLDER
 
         self.measurements.add_experiment_measurement(
             M_DEFAULT_INPUT_FOLDER, get_default_image_directory()
@@ -565,7 +570,7 @@ class Workspace:
     def __on_file_list_changed(self):
         self.notify(self.WorkspaceFileListNotification(self))
 
-    class WorkspaceEvent(object):
+    class WorkspaceEvent:
         """The base for any event sent to a workspace callback via Workspace.notify"""
 
         def __init__(self, workspace):

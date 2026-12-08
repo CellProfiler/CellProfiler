@@ -10,7 +10,7 @@ class MeasurementMultiChoice(MultiChoice):
         At initialization, the choices are empty because the measurements
         can't be fetched here. It's done (bit of a hack) in test_valid.
         """
-        super(MeasurementMultiChoice, self).__init__(text, [], value, *args, **kwargs)
+        super().__init__(text, [], value, *args, **kwargs)
 
     @staticmethod
     def encode_object_name(object_name):
@@ -51,7 +51,7 @@ class MeasurementMultiChoice(MultiChoice):
     def test_valid(self, pipeline):
         """Get the choices here and call the superclass validator"""
         self.populate_choices(pipeline)
-        super(MeasurementMultiChoice, self).test_valid(pipeline)
+        super().test_valid(pipeline)
 
     def populate_choices(self, pipeline):
         #

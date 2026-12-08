@@ -31,19 +31,19 @@ class Closing(ImageProcessing):
     variable_revision_number = 1
 
     def create_settings(self):
-        super(Closing, self).create_settings()
+        super().create_settings()
 
         self.structuring_element = StructuringElement(
             allow_planewise=True, doc=HELP_FOR_STREL
         )
 
     def settings(self):
-        __settings__ = super(Closing, self).settings()
+        __settings__ = super().settings()
 
         return __settings__ + [self.structuring_element]
 
     def visible_settings(self):
-        __settings__ = super(Closing, self).settings()
+        __settings__ = super().settings()
 
         return __settings__ + [self.structuring_element]
 
@@ -54,4 +54,4 @@ class Closing(ImageProcessing):
             structuring_element=structuring_element,
         )
 
-        super(Closing, self).run(workspace)
+        super().run(workspace)

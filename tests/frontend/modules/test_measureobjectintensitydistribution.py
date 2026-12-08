@@ -1,34 +1,31 @@
 import io
 
-import centriole.propagate
-import numpy
-import scipy.stats
-
+import cellprofiler.modules.measureobjectintensitydistribution
 import cellprofiler_core.image
 import cellprofiler_core.measurement
 import cellprofiler_core.module
-from cellprofiler_core.constants.measurement import COLTYPE_FLOAT
-
-
-import cellprofiler.modules.measureobjectintensitydistribution
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.setting
 import cellprofiler_core.workspace
-import tests.frontend.modules
-
-from cellprofiler_library.opts.measureobjectintensitydistribution import (
-    C_RADIAL_DISTRIBUTION,
-    CenterChoice,
-    ZernikeMode,
-    Feature,
-    F_ALL,
-    MeasurementChoice,
-    TemplateMeasurementFormat,
-)
+import centriole.propagate
+import numpy
+import scipy.stats
+from cellprofiler_core.constants.measurement import COLTYPE_FLOAT
 from cellprofiler_library.modules._measureobjectintensitydistribution import (
     get_zernike_magnitude_name,
 )
+from cellprofiler_library.opts.measureobjectintensitydistribution import (
+    C_RADIAL_DISTRIBUTION,
+    F_ALL,
+    CenterChoice,
+    Feature,
+    MeasurementChoice,
+    TemplateMeasurementFormat,
+    ZernikeMode,
+)
+
+import tests.frontend.modules
 
 OBJECT_NAME = "objectname"
 CENTER_NAME = "centername"

@@ -142,22 +142,20 @@ References
 .. |MT_image0| image:: {MEASURE_TEXTURE_3D_INFO}
 .. |MT_image1| image:: {MEASURE_TEXTURE_3D_INFO2}
 """.format(
-    **{
-        "MEASURE_TEXTURE_3D_INFO": cellprofiler.gui.help.content.image_resource(
-            "Measure_texture_3D_correspondences_1.png"
-        ),
-        "MEASURE_TEXTURE_3D_INFO2": cellprofiler.gui.help.content.image_resource(
-            "Measure_texture_3D_correspondences_2.png"
-        ),
-    }
+    MEASURE_TEXTURE_3D_INFO=cellprofiler.gui.help.content.image_resource(
+        "Measure_texture_3D_correspondences_1.png"
+    ),
+    MEASURE_TEXTURE_3D_INFO2=cellprofiler.gui.help.content.image_resource(
+        "Measure_texture_3D_correspondences_2.png"
+    ),
 )
 
 import numpy
 from cellprofiler_core.constants.measurement import COLTYPE_FLOAT
 from cellprofiler_core.module import Module
 from cellprofiler_core.setting import (
-    HiddenCount,
     Divider,
+    HiddenCount,
     SettingsGroup,
     ValidationError,
 )
@@ -169,15 +167,15 @@ from cellprofiler_core.setting.subscriber import (
 )
 from cellprofiler_core.setting.text import Integer
 from cellprofiler_core.utilities.core.object import size_similarly
-from cellprofiler_library.opts.measuretexture import (
-    MeasurementTarget,
-    TEXTURE,
-    F_HARALICK,
-)
 from cellprofiler_library.modules._measuretexture import (
     MeasureTextureStatistics,
     measure_image_texture,
     measure_object_texture,
+)
+from cellprofiler_library.opts.measuretexture import (
+    F_HARALICK,
+    TEXTURE,
+    MeasurementTarget,
 )
 
 
@@ -259,22 +257,16 @@ class MeasureTexture(Module):
                 MeasurementTarget.BOTH.value,
             ],
             value=MeasurementTarget.BOTH.value,
-            doc="""\
+            doc=f"""\
 This setting determines whether the module computes image-wide
 measurements, per-object measurements or both.
 
--  *{IO_IMAGES}:* Select if you only want to measure the texture
+-  *{MeasurementTarget.IMAGES.value}:* Select if you only want to measure the texture
    across entire images.
--  *{IO_OBJECTS}:* Select if you want to measure the texture
+-  *{MeasurementTarget.OBJECTS.value}:* Select if you want to measure the texture
    on a per-object basis only.
--  *{IO_BOTH}:* Select to make both image and object measurements.
-""".format(
-                **{
-                    "IO_IMAGES": MeasurementTarget.IMAGES.value,
-                    "IO_OBJECTS": MeasurementTarget.OBJECTS.value,
-                    "IO_BOTH": MeasurementTarget.BOTH.value,
-                }
-            ),
+-  *{MeasurementTarget.BOTH.value}:* Select to make both image and object measurements.
+""",
         )
 
     def settings(self):
@@ -287,7 +279,7 @@ measurements, per-object measurements or both.
         ]
 
         for group in self.scale_groups:
-            settings += [getattr(group, "scale")]
+            settings += [group.scale]
 
         return settings
 
@@ -399,7 +391,7 @@ measured and will result in a undefined value in the output file.
         for group in self.scale_groups:
             if group.scale.value in scales:
                 raise ValidationError(
-                    "{} has already been selected".format(group.scale.value),
+                    f"{group.scale.value} has already been selected",
                     group.scale,
                 )
 
@@ -438,9 +430,7 @@ measured and will result in a undefined value in the output file.
     ):
         def format_measurement(scale_group):
             return [
-                "{:d}_{:02d}_{:d}".format(
-                    scale_group.scale.value, angle, self.gray_levels.value
-                )
+                f"{scale_group.scale.value:d}_{angle:02d}_{self.gray_levels.value:d}"
                 for angle in range(13 if pipeline.volumetric() else 4)
             ]
 
@@ -471,14 +461,7 @@ measured and will result in a undefined value in the output file.
                             columns += [
                                 (
                                     "Image",
-                                    "{}_{}_{}_{:d}_{:02d}_{:d}".format(
-                                        TEXTURE,
-                                        feature,
-                                        image_name,
-                                        scale_group.scale.value,
-                                        angle,
-                                        self.gray_levels.value,
-                                    ),
+                                    f"{TEXTURE}_{feature}_{image_name}_{scale_group.scale.value:d}_{angle:02d}_{self.gray_levels.value:d}",
                                     COLTYPE_FLOAT,
                                 )
                             ]
@@ -492,14 +475,7 @@ measured and will result in a undefined value in the output file.
                                 columns += [
                                     (
                                         object_name,
-                                        "{}_{}_{}_{:d}_{:02d}_{:d}".format(
-                                            TEXTURE,
-                                            feature,
-                                            image_name,
-                                            scale_group.scale.value,
-                                            angle,
-                                            self.gray_levels.value,
-                                        ),
+                                        f"{TEXTURE}_{feature}_{image_name}_{scale_group.scale.value:d}_{angle:02d}_{self.gray_levels.value:d}",
                                         COLTYPE_FLOAT,
                                     )
                                 ]

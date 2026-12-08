@@ -1,10 +1,9 @@
+import cellprofiler.modules.removeholes
+import cellprofiler_core.image
+import cellprofiler_core.workspace
 import numpy
 import scipy.ndimage
 import skimage.morphology
-
-import cellprofiler_core.image
-import cellprofiler.modules.removeholes
-import cellprofiler_core.workspace
 
 instance = cellprofiler.modules.removeholes.RemoveHoles()
 

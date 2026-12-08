@@ -14,7 +14,7 @@ class FlexFrameImage(FileImage):
         rescale_range=None,
         metadata_rescale=False,
     ):
-        super(FlexFrameImage, self).__init__(
+        super().__init__(
             name,
             pathname,
             filename,

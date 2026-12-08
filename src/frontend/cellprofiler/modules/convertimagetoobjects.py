@@ -16,7 +16,7 @@ the input's full intensity range are assigned to the foreground (i.e., assigned 
 value 1).
 """
 
-__doc__ = """\
+__doc__ = f"""\
 ConvertImageToObjects
 =====================
 
@@ -34,7 +34,7 @@ Supports 2D? Supports 3D? Respects masks?
 YES          YES          NO
 ============ ============ ===============
 
-""".format(**{"HELP_BINARY_IMAGE": HELP_BINARY_IMAGE})
+"""
 
 
 class ConvertImageToObjects(ImageSegmentation):
@@ -45,7 +45,7 @@ class ConvertImageToObjects(ImageSegmentation):
     variable_revision_number = 1
 
     def create_settings(self):
-        super(ConvertImageToObjects, self).create_settings()
+        super().create_settings()
 
         self.cast_to_bool = Binary(
             text="Convert to boolean image", value=True, doc=HELP_BINARY_IMAGE
@@ -58,7 +58,7 @@ class ConvertImageToObjects(ImageSegmentation):
 By default, this module will re-label the input image.
 Setting this to *{YES}* will ensure that the original labels 
 (i.e. pixel values of the objects) are preserved.
-""".format(**{"YES": "Yes"}),
+""".format(YES="Yes"),
         )
 
         self.background_label = Integer(
@@ -82,7 +82,7 @@ If set to 0, a full connectivity of the input dimension is used.
         )
 
     def settings(self):
-        __settings__ = super(ConvertImageToObjects, self).settings()
+        __settings__ = super().settings()
 
         return __settings__ + [
             self.cast_to_bool,
@@ -92,7 +92,7 @@ If set to 0, a full connectivity of the input dimension is used.
         ]
 
     def visible_settings(self):
-        __settings__ = super(ConvertImageToObjects, self).visible_settings()
+        __settings__ = super().visible_settings()
 
         __settings__ += [self.cast_to_bool]
 
@@ -118,7 +118,7 @@ If set to 0, a full connectivity of the input dimension is used.
             )
         )
 
-        super(ConvertImageToObjects, self).run(workspace)
+        super().run(workspace)
 
     def display(self, workspace, figure):
         layout = (2, 1)

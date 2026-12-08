@@ -1,4 +1,3 @@
-# coding=utf-8
 """ImageSetCtrl.py - A control to display an imageset"""
 
 import functools
@@ -9,43 +8,45 @@ import numpy
 import wx
 import wx.adv
 import wx.grid
-from cellprofiler.gui._wx_compat import GridWithLabelRenderersMixin
 from cellprofiler_core.constants.image import (
     C_FRAME,
-    CT_GRAYSCALE,
+    C_SERIES,
     CT_COLOR,
+    CT_FUNCTION,
+    CT_GRAYSCALE,
     CT_MASK,
     CT_OBJECTS,
-    CT_FUNCTION,
 )
-from cellprofiler_core.constants.image import C_SERIES
 from cellprofiler_core.constants.measurement import (
-    C_FILE_NAME,
     C_C,
-    C_Z,
-    C_T,
+    C_FILE_NAME,
+    C_METADATA,
+    C_OBJECTS_FILE_NAME,
+    C_OBJECTS_PATH_NAME,
+    C_OBJECTS_URL,
+    C_PATH_NAME,
     C_SERIES_NAME,
+    C_T,
+    C_URL,
+    C_Z,
+    IMAGE,
 )
-from cellprofiler_core.constants.measurement import C_METADATA
-from cellprofiler_core.constants.measurement import C_OBJECTS_FILE_NAME
-from cellprofiler_core.constants.measurement import C_OBJECTS_PATH_NAME
-from cellprofiler_core.constants.measurement import C_OBJECTS_URL
-from cellprofiler_core.constants.measurement import C_PATH_NAME
-from cellprofiler_core.constants.measurement import C_URL
-from cellprofiler_core.constants.measurement import IMAGE
 from cellprofiler_core.measurement import Measurements
 from cellprofiler_core.preferences import report_progress
 from cellprofiler_core.setting import FileCollectionDisplay
-from cellprofiler_core.setting.filter import DirectoryPredicate
-from cellprofiler_core.setting.filter import ExtensionPredicate
-from cellprofiler_core.setting.filter import FilePredicate
-from cellprofiler_core.setting.filter import Filter
+from cellprofiler_core.setting.filter import (
+    DirectoryPredicate,
+    ExtensionPredicate,
+    FilePredicate,
+    Filter,
+)
 from cellprofiler_core.utilities.image import url_to_modpath
 from cellprofiler_core.utilities.legacy import cmp
 
 import cellprofiler.gui
-from cellprofiler.gui.help.content import CREATING_A_PROJECT_CAPTION
 import cellprofiler.gui.gridrenderers as cpglr
+from cellprofiler.gui._wx_compat import GridWithLabelRenderersMixin
+from cellprofiler.gui.help.content import CREATING_A_PROJECT_CAPTION
 from cellprofiler.icons import get_builtin_image
 
 """Table column displays metadata"""
@@ -80,7 +81,7 @@ class ImageSetGridTable(wx.grid.GridTableBase):
     ERROR_ATTR = wx.grid.GridCellAttr()
     ERROR_ATTR.SetTextColour(ERROR_COLOR)
 
-    class ImageSetColumn(object):
+    class ImageSetColumn:
         def __init__(
             self, name, channel, feature, column_type, channel_type, is_key=False
         ):
@@ -537,10 +538,8 @@ class ImageSetCtrl(wx.grid.Grid, GridWithLabelRenderersMixin):
             wx.MessageBox(
                 "Sorry, your pipeline doesn't produce any valid image sets "
                 "as currently configured. Check your Input module settings, "
-                "or see Help > {caption} for additional assistance "
-                "on using the Input modules.".format(
-                    caption=CREATING_A_PROJECT_CAPTION
-                ),
+                f"or see Help > {CREATING_A_PROJECT_CAPTION} for additional assistance "
+                "on using the Input modules.",
                 caption="No Image Sets Available",
                 style=wx.OK | wx.ICON_INFORMATION,
                 parent=self,
@@ -1034,7 +1033,6 @@ class ImageSetCtrl(wx.grid.Grid, GridWithLabelRenderersMixin):
         self.refresh_drop_location()
         row, col = self.drop_location
         self.drop_location = None
-        pass
 
     def refresh_drop_location(self):
         if self.drop_location is None:

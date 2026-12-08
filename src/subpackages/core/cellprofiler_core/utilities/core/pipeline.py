@@ -3,18 +3,20 @@ import re
 
 import numpy
 
-from ...constants.pipeline import make_cell_struct_dtype
-from ...constants.pipeline import PIPELINE
-from ...constants.pipeline import IMAGE_PLANE_DESCRIPTOR_VERSION
-from ...constants.pipeline import H_PLANE_COUNT
-from ...constants.pipeline import H_URL
-from ...constants.pipeline import H_SERIES
-from ...constants.pipeline import H_INDEX
-from ...constants.pipeline import H_CHANNEL
-from ...constants.pipeline import RF_STATE_PREQUOTE
-from ...constants.pipeline import RF_STATE_FIELD
-from ...constants.pipeline import RF_STATE_BACKSLASH_ESCAPE
-from ...constants.pipeline import RF_STATE_SEPARATOR
+from ...constants.pipeline import (
+    H_CHANNEL,
+    H_INDEX,
+    H_PLANE_COUNT,
+    H_SERIES,
+    H_URL,
+    IMAGE_PLANE_DESCRIPTOR_VERSION,
+    PIPELINE,
+    RF_STATE_BACKSLASH_ESCAPE,
+    RF_STATE_FIELD,
+    RF_STATE_PREQUOTE,
+    RF_STATE_SEPARATOR,
+    make_cell_struct_dtype,
+)
 from ..legacy import cmp
 
 
@@ -321,8 +323,8 @@ def new_string_cell_array(shape):
     for this sort of object.
     """
     result = numpy.ndarray(shape, dtype=numpy.dtype("object"))
-    for i in range(0, shape[0]):
-        for j in range(0, shape[1]):
+    for i in range(shape[0]):
+        for j in range(shape[1]):
             result[i, j] = numpy.empty((0, 0))
     return result
 
@@ -335,7 +337,7 @@ def encapsulate_strings_in_arrays(handles):
     if handles.dtype.kind == "O":
         # cells - descend recursively
         flat = handles.flat
-        for i in range(0, len(flat)):
+        for i in range(len(flat)):
             if isinstance(flat[i], str):
                 flat[i] = encapsulate_string(flat[i])
             elif isinstance(flat[i], numpy.ndarray):

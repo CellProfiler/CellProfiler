@@ -1,11 +1,12 @@
 import json
 import logging
+
 from packaging.version import Version
 
 from cellprofiler_core import __version__ as core_version
 from cellprofiler_core.constants.pipeline import (
-    IMAGE_PLANE_DESCRIPTOR_VERSION,
     H_PLANE_COUNT,
+    IMAGE_PLANE_DESCRIPTOR_VERSION,
 )
 
 LOGGER = logging.getLogger(__name__)

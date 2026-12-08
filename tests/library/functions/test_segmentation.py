@@ -1,7 +1,6 @@
-import numpy as np
-import centriole.outline
-
 import cellprofiler_library.functions.segmentation as lib_seg
+import centriole.outline
+import numpy as np
 from cellprofiler_library.functions.segmentation import SPARSE_FIELD
 
 

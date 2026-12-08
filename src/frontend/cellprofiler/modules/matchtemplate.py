@@ -29,7 +29,7 @@ import skimage.feature
 from cellprofiler_core.image import Image
 from cellprofiler_core.module import Module
 from cellprofiler_core.setting.subscriber import ImageSubscriber
-from cellprofiler_core.setting.text import Pathname, ImageName
+from cellprofiler_core.setting.text import ImageName, Pathname
 
 
 class MatchTemplate(Module):

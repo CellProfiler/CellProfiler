@@ -1,16 +1,15 @@
 import logging
 
 import wx
-from rapidfuzz.utils import default_process
-from rapidfuzz.process import extract
-from rapidfuzz.distance import DamerauLevenshtein
-
 from cellprofiler_core.utilities.core.modules import (
+    get_module_class,
     get_module_names,
     instantiate_module,
-    get_module_class,
 )
 from cellprofiler_core.utilities.core.plugins import get_module_display_name
+from rapidfuzz.distance import DamerauLevenshtein
+from rapidfuzz.process import extract
+from rapidfuzz.utils import default_process
 
 import cellprofiler.gui
 import cellprofiler.gui.cpframe
@@ -173,9 +172,7 @@ class AddModuleFrame(wx.Frame):
                         self.__module_files.insert(-2, category)
                         self.__module_dict[category] = {}
                     self.__module_dict[category][display_name] = loader
-            except Exception as e:
-                import traceback
-
+            except Exception:
                 LOGGER.error("Unable to instantiate module %s.\n\n", mn, exc_info=True)
 
     def __set_categories(self):
@@ -331,7 +328,7 @@ class AddModuleFrame(wx.Frame):
             listener(self, event)
 
 
-class AddToPipelineEvent(object):
+class AddToPipelineEvent:
     def __init__(self, module_name, module_loader):
         self.module_name = module_name
         self.__module_loader = module_loader

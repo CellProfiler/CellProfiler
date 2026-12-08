@@ -1,16 +1,14 @@
-import numpy
-import six
-
+import cellprofiler.modules.measureimageareaoccupied
 import cellprofiler_core.image
 import cellprofiler_core.measurement
-from cellprofiler_core.constants.measurement import COLTYPE_FLOAT
-from cellprofiler_library.opts.measureimageareaoccupied import MeasurementType, Target
-
-
-import cellprofiler.modules.measureimageareaoccupied
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
+import numpy
+import six
+from cellprofiler_core.constants.measurement import COLTYPE_FLOAT
+from cellprofiler_library.opts.measureimageareaoccupied import Target
+
 import tests.frontend.modules
 
 OBJECTS_NAME = "MyObjects"

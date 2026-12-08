@@ -1,17 +1,15 @@
+import warnings
+
+import cellprofiler.modules.displaydataonimage
+import cellprofiler_core.image
+import cellprofiler_core.measurement
+import cellprofiler_core.object
+import cellprofiler_core.pipeline
+import cellprofiler_core.workspace
 import centriole.cpmorphology
 import numpy
 import pytest
 import six.moves
-import warnings
-
-import cellprofiler_core.image
-import cellprofiler_core.measurement
-
-
-import cellprofiler.modules.displaydataonimage
-import cellprofiler_core.object
-import cellprofiler_core.pipeline
-import cellprofiler_core.workspace
 
 import tests.frontend.modules
 

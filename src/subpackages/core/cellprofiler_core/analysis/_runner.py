@@ -3,40 +3,40 @@ import io
 import logging
 import os
 import queue
+import re
 import subprocess
 import sys
 import tempfile
 import threading
-import re
 
 import numpy
 import psutil
 
-from .event import Finished
-from .event import Paused
-from .event import Progress
-from .event import Resumed
-from .event import Started
-from . import reply as anareply
-from . import request as anarequest
 from ..image import ImageSetList
 from ..measurement import Measurements
-from ..utilities.measurement import load_measurements_from_buffer
 from ..pipeline import dump
-from ..preferences import get_plugin_directory
-from ..preferences import get_conserve_memory
-from ..preferences import get_temporary_directory
-from ..preferences import get_always_continue
-from ..preferences import preferences_as_dict
-from ..utilities.analysis import close_all_on_exec, start_daemon_thread
-from ..utilities.analysis import find_analysis_worker_source
-from ..utilities.analysis import find_python
-from ..utilities.analysis import find_worker_env
+from ..preferences import (
+    get_always_continue,
+    get_conserve_memory,
+    get_plugin_directory,
+    get_temporary_directory,
+    preferences_as_dict,
+)
+from ..utilities.analysis import (
+    close_all_on_exec,
+    find_analysis_worker_source,
+    find_python,
+    find_worker_env,
+    start_daemon_thread,
+)
 from ..utilities.logging import get_cp_log_level, third_party_logging_enabled
-from ..utilities.zmq import start_boundary, Boundary
+from ..utilities.measurement import load_measurements_from_buffer
+from ..utilities.zmq import Boundary
 from ..utilities.zmq.communicable.reply import Reply
 from ..workspace import Workspace
-
+from . import reply as anareply
+from . import request as anarequest
+from .event import Finished, Paused, Progress, Resumed, Started
 
 LOGGER = logging.getLogger(__name__)
 

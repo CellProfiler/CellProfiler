@@ -1,7 +1,5 @@
 from weakref import WeakSet
 
-import zmq
-
 DEADMAN_START_ADDR = b"inproc://deadmanstart"
 DEADMAN_START_MSG = b"STARTED"
 NOTIFY_ADDR = b"inproc://notify"

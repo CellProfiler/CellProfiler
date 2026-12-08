@@ -3,6 +3,17 @@ from itertools import product
 import joblib
 import numpy as np
 import pytest
+from cellprofiler.modules.classifyobjects import BY_MODEL, M_CATEGORY, ClassifyObjects
+from cellprofiler.modules.filterobjects import FilterObjects
+from cellprofiler.modules.flagimage import S_CLASSIFIER, FlagImage
+from cellprofiler_core.constants.workspace import DISPOSITION_CONTINUE, DISPOSITION_SKIP
+from cellprofiler_core.image import ImageSetList
+from cellprofiler_core.measurement import Measurements
+from cellprofiler_core.object import Objects, ObjectSet
+from cellprofiler_core.pipeline import Pipeline
+from cellprofiler_core.preferences import ABSOLUTE_FOLDER_NAME
+from cellprofiler_core.workspace import Workspace
+from cellprofiler_library.opts.filterobjects import FilterMode
 from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.naive_bayes import GaussianNB
@@ -10,18 +21,6 @@ from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
-
-from cellprofiler.modules.classifyobjects import BY_MODEL, M_CATEGORY, ClassifyObjects
-from cellprofiler.modules.filterobjects import FilterObjects
-from cellprofiler.modules.flagimage import S_CLASSIFIER, FlagImage
-from cellprofiler_core.constants.workspace import DISPOSITION_CONTINUE, DISPOSITION_SKIP
-from cellprofiler_core.image import ImageSetList
-from cellprofiler_core.measurement import Measurements
-from cellprofiler_core.object import ObjectSet, Objects
-from cellprofiler_core.pipeline import Pipeline
-from cellprofiler_core.preferences import ABSOLUTE_FOLDER_NAME
-from cellprofiler_core.workspace import Workspace
-from cellprofiler_library.opts.filterobjects import FilterMode
 
 MODEL_NAMES = [
     "forest",

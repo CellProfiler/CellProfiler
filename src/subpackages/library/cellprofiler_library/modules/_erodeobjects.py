@@ -1,28 +1,28 @@
-# coding=utf-8
-
 """
 ErodeObjects module for the CellProfiler library.
 
 This module contains the core algorithms for object erosion operations.
 """
 
-from pydantic import validate_call, ConfigDict, Field
-from typing import Union, Tuple, Annotated
-from cellprofiler_library.types import StructuringElement, ObjectSegmentation
+from typing import Annotated
+
+from pydantic import ConfigDict, Field, validate_call
+
+from cellprofiler_library.functions.image_processing import get_structuring_element
 from cellprofiler_library.functions.object_processing import (
     erode_objects_with_structuring_element,
 )
-from cellprofiler_library.functions.image_processing import get_structuring_element
 from cellprofiler_library.opts.structuring_elements import (
     StructuringElementShape2D,
     StructuringElementShape3D,
 )
+from cellprofiler_library.types import ObjectSegmentation, StructuringElement
 
 StructuringElementSize = Annotated[
     int, Field(description="Size of structuring element", gt=0)
 ]
-StructuringElementParameters = Tuple[
-    Union[StructuringElementShape2D, StructuringElementShape3D], StructuringElementSize
+StructuringElementParameters = tuple[
+    StructuringElementShape2D | StructuringElementShape3D, StructuringElementSize
 ]
 
 
@@ -32,7 +32,7 @@ def erode_objects(
         ObjectSegmentation, Field(description="Input object segmentations")
     ],
     structuring_element: Annotated[
-        Union[StructuringElement, StructuringElementParameters],
+        StructuringElement | StructuringElementParameters,
         Field(
             description="Structuring element for erosion operation as either an NDArray or a tuple of (StructuringElement[N]D, size)"
         ),

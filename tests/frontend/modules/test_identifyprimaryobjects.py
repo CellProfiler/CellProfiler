@@ -1,59 +1,56 @@
 import io
 import os
 
-import centriole.threshold
-import numpy
-import pytest
-import scipy.ndimage
-
 import cellprofiler.modules.identifyprimaryobjects
 import cellprofiler.modules.threshold
-
 import cellprofiler_core.image
 import cellprofiler_core.measurement
-from cellprofiler_core.constants.measurement import (
-    FF_COUNT,
-    COLTYPE_INTEGER,
-    FF_FINAL_THRESHOLD,
-    COLTYPE_FLOAT,
-    FF_ORIG_THRESHOLD,
-    M_NUMBER_OBJECT_NUMBER,
-    M_LOCATION_CENTER_X,
-    M_LOCATION_CENTER_Y,
-    M_LOCATION_CENTER_Z,
-    FF_SUM_OF_ENTROPIES,
-    FF_WEIGHTED_VARIANCE,
-)
-from cellprofiler_core.constants.module._identify import (
-    TS_GLOBAL,
-    TS_ADAPTIVE,
-    O_TWO_CLASS,
-    O_FOREGROUND,
-    O_THREE_CLASS,
-    O_BACKGROUND,
-    RB_MODE,
-    RB_SD,
-    RB_MEAN,
-    RB_MEDIAN,
-    RB_MAD,
-    TS_MANUAL,
-    TS_MEASUREMENT,
-)
-from cellprofiler_core.image import VanillaImage
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.setting
 import cellprofiler_core.workspace
+import centriole.threshold
+import numpy
+import pytest
+import scipy.ndimage
+from cellprofiler_core.constants.measurement import (
+    COLTYPE_FLOAT,
+    COLTYPE_INTEGER,
+    FF_COUNT,
+    FF_FINAL_THRESHOLD,
+    FF_ORIG_THRESHOLD,
+    FF_SUM_OF_ENTROPIES,
+    FF_WEIGHTED_VARIANCE,
+    M_LOCATION_CENTER_X,
+    M_LOCATION_CENTER_Y,
+    M_LOCATION_CENTER_Z,
+    M_NUMBER_OBJECT_NUMBER,
+)
+from cellprofiler_core.constants.module._identify import (
+    O_BACKGROUND,
+    O_FOREGROUND,
+    O_THREE_CLASS,
+    O_TWO_CLASS,
+    RB_MAD,
+    RB_MEAN,
+    RB_MEDIAN,
+    RB_MODE,
+    RB_SD,
+    TS_ADAPTIVE,
+    TS_GLOBAL,
+    TS_MANUAL,
+    TS_MEASUREMENT,
+)
+from cellprofiler_core.image import VanillaImage
+from cellprofiler_library.opts.identifyprimaryobjects import (
+    FillHolesMethod,
+    LimitObjects,
+    UnclumpMethod,
+    WatershedMethod,
+)
 
 import tests.frontend
 import tests.frontend.modules
-
-from cellprofiler_library.opts.identifyprimaryobjects import (
-    WatershedMethod,
-    UnclumpMethod,
-    FillHolesMethod,
-    LimitObjects,
-)
 
 IMAGE_NAME = "my_image"
 OBJECTS_NAME = "my_objects"
@@ -1150,7 +1147,6 @@ def test_load_v10():
     assert module.fill_holes == FillHolesMethod.THRESHOLDING.value
     assert module.limit_choice == LimitObjects.NONE.value
     assert module.maximum_object_count == 499
-    #
     assert module.threshold.threshold_scope == TS_ADAPTIVE
     assert module.threshold.local_operation.value == centriole.threshold.TM_OTSU
     assert module.threshold.threshold_smoothing_scale == 1.3488

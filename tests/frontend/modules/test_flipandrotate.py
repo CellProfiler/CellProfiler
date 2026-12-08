@@ -1,15 +1,12 @@
-import centriole.cpmorphology
-import numpy
-
+import cellprofiler.modules.flipandrotate
 import cellprofiler_core.image
 import cellprofiler_core.measurement
-from cellprofiler_core.constants.measurement import COLTYPE_FLOAT
-
-
-import cellprofiler.modules.flipandrotate
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
+import centriole.cpmorphology
+import numpy
+from cellprofiler_core.constants.measurement import COLTYPE_FLOAT
 from cellprofiler_library.opts.flipandrotate import (
     FlipDirection,
     RotateMethod,

@@ -1,18 +1,16 @@
+import logging
 import os
 import sys
 import traceback
 
-from ._reader import Reader
 from ..constants.reader import (
     ALL_READERS,
-    builtin_readers,
-    BAD_READERS,
     AVAILABLE_READERS,
+    BAD_READERS,
+    builtin_readers,
 )
-
-import logging
-
 from ..preferences import config_read_typed
+from ._reader import Reader
 
 LOGGER = logging.getLogger(__name__)
 
@@ -27,7 +25,7 @@ def add_reader(reader_name, check_svn, class_name=None):
         else:
             cp_reader = find_cp_reader(rdr)
         name = cp_reader.reader_name
-    except Exception as e:
+    except Exception:
         reader_name = reader_name.replace("cellprofiler_core.readers.", "")
         LOGGER.warning(f"Could not load {reader_name}", exc_info=True)
         BAD_READERS[reader_name] = traceback.format_exc()
@@ -41,7 +39,7 @@ def add_reader(reader_name, check_svn, class_name=None):
                 rdr.__file__,
             )
         ALL_READERS[name] = cp_reader
-    except Exception as e:
+    except Exception:
         LOGGER.warning("Failed to load %s", name, exc_info=True)
         BAD_READERS[reader_name] = traceback.format_exc()
         if name in ALL_READERS:

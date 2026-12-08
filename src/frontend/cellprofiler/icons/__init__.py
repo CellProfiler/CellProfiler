@@ -1,7 +1,6 @@
+import importlib.resources
 import os.path
 import weakref
-
-import importlib.resources
 
 images = os.path.join("data", "images")
 

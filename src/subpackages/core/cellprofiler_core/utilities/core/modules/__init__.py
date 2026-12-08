@@ -3,22 +3,21 @@ import os
 import re
 import sys
 
-from ....module import Module
 from ....constants.modules import (
-    do_not_override,
-    should_override,
     all_modules,
-    svn_revisions,
-    pymodules,
     badmodules,
     builtin_modules,
-    renamed_modules,
-    unimplemented_modules,
     depricated_modules,
+    do_not_override,
+    pymodules,
+    renamed_modules,
     replaced_modules,
+    should_override,
+    svn_revisions,
+    unimplemented_modules,
 )
+from ....module import Module
 from ..plugins import load_plugins
-
 
 LOGGER = logging.getLogger(__name__)
 

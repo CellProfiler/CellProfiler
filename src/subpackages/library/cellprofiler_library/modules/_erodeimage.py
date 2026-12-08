@@ -1,28 +1,28 @@
-# coding=utf-8
-
 """
 ErodeImage module for the CellProfiler library.
 
 This module contains the core algorithms for morphological erosion operations.
 """
 
-from pydantic import validate_call, ConfigDict, Field
-from typing import Union, Tuple, Annotated
-from cellprofiler_library.types import ImageAny, StructuringElement
+from typing import Annotated
+
+from pydantic import ConfigDict, Field, validate_call
+
 from cellprofiler_library.functions.image_processing import (
-    morphology_erosion,
     get_structuring_element,
+    morphology_erosion,
 )
 from cellprofiler_library.opts.structuring_elements import (
     StructuringElementShape2D,
     StructuringElementShape3D,
 )
+from cellprofiler_library.types import ImageAny, StructuringElement
 
 StructuringElementSize = Annotated[
     int, Field(description="Size of structuring element", gt=0)
 ]
-StructuringElementParameters = Tuple[
-    Union[StructuringElementShape2D, StructuringElementShape3D], StructuringElementSize
+StructuringElementParameters = tuple[
+    StructuringElementShape2D | StructuringElementShape3D, StructuringElementSize
 ]
 
 
@@ -30,7 +30,7 @@ StructuringElementParameters = Tuple[
 def erode_image(
     image: Annotated[ImageAny, Field(description="Input image to perform erosion on")],
     structuring_element: Annotated[
-        Union[StructuringElement, StructuringElementParameters],
+        StructuringElement | StructuringElementParameters,
         Field(
             description="Structuring element for erosion operation as either an NDArray or a tuple of (StructuringElement[N]D, size)"
         ),

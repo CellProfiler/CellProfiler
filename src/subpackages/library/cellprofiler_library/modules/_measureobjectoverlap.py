@@ -1,20 +1,22 @@
+from typing import Annotated, Any
+
 import numpy
 from numpy.typing import NDArray
-from pydantic import Field, validate_call, ConfigDict, BaseModel
-from typing import Annotated, Tuple, Union, Optional, List, Any
-from cellprofiler_library.opts.measureobjectoverlap import (
-    DecimationMethod,
-    Feature,
-    C_IMAGE_OVERLAP,
-)
-from cellprofiler_library.types import ObjectLabelSet
+from pydantic import BaseModel, ConfigDict, Field, validate_call
+
 from cellprofiler_library.functions.measurement import (
     calculate_overlap_measurements,
     compute_earth_movers_distance_objects,
 )
 from cellprofiler_library.measurements.measurement_model import LibraryMeasurements
+from cellprofiler_library.opts.measureobjectoverlap import (
+    C_IMAGE_OVERLAP,
+    DecimationMethod,
+    Feature,
+)
+from cellprofiler_library.types import ObjectLabelSet
 
-ObjectOverlapStatistics = List[Tuple[str, float]]
+ObjectOverlapStatistics = list[tuple[str, float]]
 
 
 class ObjectOverlapDisplayData(BaseModel):
@@ -36,10 +38,10 @@ def measure_object_overlap(
         ObjectLabelSet, Field(description="Destination objects segmentation")
     ],
     objects_GT_shape: Annotated[
-        Tuple[int, int], Field(description="Shape of the ground truth segmentation")
+        tuple[int, int], Field(description="Shape of the ground truth segmentation")
     ],  # Shape cannot be inferred from ijv
     objects_ID_shape: Annotated[
-        Tuple[int, int], Field(description="Shape of the test segmentation")
+        tuple[int, int], Field(description="Shape of the test segmentation")
     ],  # Shape cannot be inferred from ijv
     object_name_GT: Annotated[
         str, Field(description="Name of the ground truth objects")
@@ -49,19 +51,17 @@ def measure_object_overlap(
         bool, Field(description="Calculate Earth Movers Distance")
     ] = False,
     decimation_method: Annotated[
-        Optional[DecimationMethod], Field(description="Decimation method")
+        DecimationMethod | None, Field(description="Decimation method")
     ] = DecimationMethod.KMEANS,
-    max_distance: Annotated[Optional[int], Field(description="Maximum distance")] = 250,
+    max_distance: Annotated[int | None, Field(description="Maximum distance")] = 250,
     penalize_missing: Annotated[
-        Optional[bool], Field(description="Penalize missing pixels")
+        bool | None, Field(description="Penalize missing pixels")
     ] = False,
-    max_points: Annotated[
-        Optional[int], Field(description="Maximum # of points")
-    ] = 250,
+    max_points: Annotated[int | None, Field(description="Maximum # of points")] = 250,
     return_visualization_data: Annotated[
         bool, Field(description="Return GT_pixels and ID_pixels for visualization")
     ] = False,
-) -> Union[LibraryMeasurements, Tuple[LibraryMeasurements, ObjectOverlapDisplayData]]:
+) -> LibraryMeasurements | tuple[LibraryMeasurements, ObjectOverlapDisplayData]:
 
     measurements = LibraryMeasurements()
     statistics: ObjectOverlapStatistics = []
@@ -149,7 +149,7 @@ def measure_object_overlap(
         FP_pixels = numpy.zeros((xGT, yGT))
         TN_pixels = numpy.zeros((xGT, yGT))
 
-        def maskimg(mask: List[Tuple[Any, Any]], img: NDArray[numpy.float64]):
+        def maskimg(mask: list[tuple[Any, Any]], img: NDArray[numpy.float64]):
             for ea in mask:
                 img[ea] = 1
             return img

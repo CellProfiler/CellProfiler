@@ -1,7 +1,10 @@
+from collections.abc import Callable
+from typing import Annotated
+
 import numpy
-from pydantic import Field, validate_call, ConfigDict
-from typing import Annotated, Optional, Tuple, Dict, Callable
 from numpy.typing import NDArray
+from pydantic import ConfigDict, Field, validate_call
+
 from cellprofiler_library.functions.image_processing import (
     flip_image_both,
     flip_image_left_to_right,
@@ -9,12 +12,12 @@ from cellprofiler_library.functions.image_processing import (
     rotate_image_angle,
     rotate_image_coordinates,
 )
-from cellprofiler_library.types import Image2D, Image2DMask
 from cellprofiler_library.opts.flipandrotate import (
     FlipDirection,
     RotateMethod,
     RotationCoordinateAlignmnet,
 )
+from cellprofiler_library.types import Image2D, Image2DMask
 
 
 @validate_call(config=ConfigDict(arbitrary_types_allowed=True))
@@ -30,24 +33,24 @@ def flip_and_rotate(
     ],
     rotate_choice: Annotated[RotateMethod, Field(description="Rotation method")],
     rotate_angle: Annotated[
-        Optional[float], Field(description="Angle to rotate the image")
+        float | None, Field(description="Angle to rotate the image")
     ],
     rotate_point_1: Annotated[
-        Optional[Tuple[float, float]],
+        tuple[float, float] | None,
         Field(description="Point to rotate the image around"),
     ],
     rotate_point_2: Annotated[
-        Optional[Tuple[float, float]],
+        tuple[float, float] | None,
         Field(description="Second point to rotate the image around"),
     ],
     rotate_coordinate_alignment: Annotated[
-        Optional[RotationCoordinateAlignmnet],
+        RotationCoordinateAlignmnet | None,
         Field(
             description="Alignment of the rotated points. The points you select will be aligned horizontally or vertically after the rotation is complete."
         ),
     ],
     wants_crop: Annotated[bool, Field(description="Whether to crop the image")],
-) -> Tuple[Image2D, Image2DMask, Optional[Image2DMask], float]:
+) -> tuple[Image2D, Image2DMask, Image2DMask | None, float]:
     #
     # Perform flip
     #
@@ -72,14 +75,14 @@ def flip_and_rotate(
 
 def flip_image(
     pixel_data: Image2D, mask: Image2DMask, flip_choice: FlipDirection
-) -> Tuple[Image2D, Image2DMask]:
-    flip_dispatch: Dict[FlipDirection, Callable[[Image2D], NDArray[numpy.int_]]] = {
+) -> tuple[Image2D, Image2DMask]:
+    flip_dispatch: dict[FlipDirection, Callable[[Image2D], NDArray[numpy.int_]]] = {
         FlipDirection.LEFT_TO_RIGHT: flip_image_left_to_right,
         FlipDirection.TOP_TO_BOTTOM: flip_image_top_to_bottom,
         FlipDirection.BOTH: flip_image_both,
     }
     if flip_choice != FlipDirection.NONE:
-        if flip_choice in flip_dispatch.keys():
+        if flip_choice in flip_dispatch:
             i, j = flip_dispatch[flip_choice](pixel_data)
         else:
             raise NotImplementedError(
@@ -97,12 +100,12 @@ def rotate_image(
     pixel_data: Image2D,
     mask: Image2DMask,
     rotate_choice: RotateMethod,
-    rotate_angle: Optional[float],
-    rotate_point_1: Optional[Tuple[float, float]],
-    rotate_point_2: Optional[Tuple[float, float]],
-    rotate_coordinate_alignment: Optional[RotationCoordinateAlignmnet],
+    rotate_angle: float | None,
+    rotate_point_1: tuple[float, float] | None,
+    rotate_point_2: tuple[float, float] | None,
+    rotate_coordinate_alignment: RotationCoordinateAlignmnet | None,
     wants_crop: bool,
-) -> Tuple[Image2D, Image2DMask, Optional[Image2DMask], float]:
+) -> tuple[Image2D, Image2DMask, Image2DMask | None, float]:
     if rotate_choice != RotateMethod.NONE:
         if rotate_choice == RotateMethod.ANGLE:
             assert rotate_angle is not None, (

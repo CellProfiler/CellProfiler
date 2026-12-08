@@ -1,43 +1,45 @@
+from typing import Any, Literal
+
+import centriole.cpmorphology
+import mahotas
+import matplotlib.cm
+import matplotlib.pyplot
 import numpy
-from numpy.typing import NDArray
 import scipy.ndimage
 import skimage.measure
 import skimage.morphology
+from numpy.typing import NDArray
+
+from cellprofiler_library.functions.image_processing import (
+    ObjectSegmentation,
+    StructuringElement,
+    crop_image_similarly,
+)
 from cellprofiler_library.functions.morphology import (
     binary_dilation,
     get_footprint,
     remove_small_holes,
 )
-import matplotlib.cm
-import matplotlib.pyplot
-import mahotas
-import centriole.cpmorphology
-from typing import Optional, Literal, Tuple, Union, List, Dict, Any
-from cellprofiler_library.types import (
-    ImageAnyMask,
-    ObjectLabel,
-    ImageColor,
-    ImageGrayscale,
-    Image2DGrayscale,
-    Image2DGrayscaleMask,
-    ImageBinary,
-    ImageAny,
-    Image2DBinary,
-)
-from cellprofiler_library.functions.image_processing import (
-    crop_image_similarly,
-    ObjectSegmentation,
-    StructuringElement,
-)
+from cellprofiler_library.opts.filterobjects import FilterMethod, OverlapAssignment
 from cellprofiler_library.opts.identifyprimaryobjects import (
+    FillHolesMethod,
     UnclumpMethod,
     WatershedMethod,
-    FillHolesMethod,
 )
-from cellprofiler_library.opts.filterobjects import FilterMethod, OverlapAssignment
 from cellprofiler_library.opts.splitormergeobjects import (
     MergingMethod,
     ObjectIntensityMethod,
+)
+from cellprofiler_library.types import (
+    Image2DBinary,
+    Image2DGrayscale,
+    Image2DGrayscaleMask,
+    ImageAny,
+    ImageAnyMask,
+    ImageBinary,
+    ImageColor,
+    ImageGrayscale,
+    ObjectLabel,
 )
 
 
@@ -298,7 +300,7 @@ def watershed(
         watershed_method.casefold() == "intensity"
         or declump_method.casefold() == "intensity"
     ) and intensity_image is None:
-        raise ValueError(f"Intensity-based methods require an intensity image")
+        raise ValueError("Intensity-based methods require an intensity image")
 
     if watershed_method.casefold() == "markers" and markers_image is None:
         raise ValueError("Markers watershed method require a markers image")
@@ -318,9 +320,7 @@ def watershed(
 
     if strel.ndim != input_image.ndim:
         raise ValueError(
-            "Structuring element does not match object dimensions: {} != {}".format(
-                strel.ndim, input_image.ndim
-            )
+            f"Structuring element does not match object dimensions: {strel.ndim} != {input_image.ndim}"
         )
 
     if input_image.ndim == 3:
@@ -502,8 +502,8 @@ def fill_convex_hulls(labels):
 # Rename to get_maxima_from_foreground?
 def get_maxima(
     image: Image2DGrayscale,
-    labeled_image: Optional[ObjectSegmentation] = None,
-    footprint: Optional[StructuringElement] = None,
+    labeled_image: ObjectSegmentation | None = None,
+    footprint: StructuringElement | None = None,
     image_resize_factor: float = 1.0,
 ) -> Image2DBinary:
     """_summary_
@@ -558,9 +558,9 @@ def get_maxima(
 
 def smooth_image(
     image: Image2DGrayscale,
-    mask: Optional[Image2DGrayscaleMask] = None,
-    filter_size: Optional[float] = None,
-    min_obj_size: Optional[int] = 10,
+    mask: Image2DGrayscaleMask | None = None,
+    filter_size: float | None = None,
+    min_obj_size: int | None = 10,
 ) -> Image2DGrayscale:
     """Apply the smoothing filter to the image"""
 
@@ -628,7 +628,7 @@ def filter_on_size(
         areas = scipy.ndimage.sum(
             numpy.ones(labeled_image.shape),
             labeled_image,
-            numpy.array(list(range(0, object_count + 1)), dtype=numpy.int32),
+            numpy.array(list(range(object_count + 1)), dtype=numpy.int32),
         )
         areas = numpy.array(areas, dtype=int)
         min_allowed_area = numpy.pi * (min_size * min_size) / 4
@@ -652,7 +652,7 @@ def filter_on_size(
 
 
 def filter_on_border(
-    labeled_image: ObjectSegmentation, mask: Optional[Image2DGrayscaleMask] = None
+    labeled_image: ObjectSegmentation, mask: Image2DGrayscaleMask | None = None
 ) -> ObjectSegmentation:
     """Filter out objects touching the border
 
@@ -710,18 +710,18 @@ def filter_on_border(
 def separate_neighboring_objects(
     image: Image2DGrayscale,
     labeled_image: ObjectSegmentation,
-    mask: Optional[Image2DGrayscaleMask] = None,
+    mask: Image2DGrayscaleMask | None = None,
     unclump_method: UnclumpMethod = UnclumpMethod.INTENSITY,
     watershed_method: WatershedMethod = WatershedMethod.INTENSITY,
     fill_holes_method: FillHolesMethod = FillHolesMethod.THRESHOLDING,
-    filter_size: Optional[float] = None,
+    filter_size: float | None = None,
     min_size: int = 10,
     max_size: int = 40,
     low_res_maxima: bool = False,
     maxima_suppression_size: float = 7,
     automatic_suppression: bool = False,
     return_cp_output: bool = False,
-) -> Union[ObjectSegmentation, Tuple[ObjectSegmentation, ObjectSegmentation, float]]:
+) -> ObjectSegmentation | tuple[ObjectSegmentation, ObjectSegmentation, float]:
 
     if unclump_method == UnclumpMethod.NONE or watershed_method == WatershedMethod.NONE:
         if return_cp_output:
@@ -845,7 +845,7 @@ def separate_neighboring_objects(
 def filter_labels(
     labels_out: ObjectSegmentation,
     objects: ObjectSegmentation,
-    mask: Optional[Image2DGrayscaleMask] = None,
+    mask: Image2DGrayscaleMask | None = None,
     discard_edge: bool = False,
 ) -> ObjectSegmentation:
     """Filter labels out of the output
@@ -934,7 +934,7 @@ def crop_labels_and_image(
 
 def size_similarly(
     labels: ObjectSegmentation,
-    secondary: Union[ObjectSegmentation, ImageAny],
+    secondary: ObjectSegmentation | ImageAny,
 ):
     """Size the secondary matrix similarly to the labels matrix
 
@@ -1020,9 +1020,9 @@ def image_mode_black_and_white(
     pixel_data: ImageBinary,
     mask: ImageAnyMask,
     alpha: NDArray[numpy.int32],
-    labels: Optional[NDArray[ObjectLabel]] = None,
-    colormap_value: Optional[str] = None,
-) -> Tuple[ImageBinary, NDArray[numpy.int32]]:
+    labels: NDArray[ObjectLabel] | None = None,
+    colormap_value: str | None = None,
+) -> tuple[ImageBinary, NDArray[numpy.int32]]:
     pixel_data[mask] = True
     alpha[mask] = 1
     return pixel_data.astype(numpy.bool_), alpha
@@ -1033,8 +1033,8 @@ def image_mode_grayscale(
     mask: ImageAnyMask,
     alpha: NDArray[numpy.int32],
     labels: NDArray[ObjectLabel],
-    colormap_value: Optional[str] = None,
-) -> Tuple[ImageGrayscale, NDArray[numpy.int32]]:
+    colormap_value: str | None = None,
+) -> tuple[ImageGrayscale, NDArray[numpy.int32]]:
     pixel_data[mask] = labels[mask].astype(float) / numpy.max(labels)
     alpha[mask] = 1
     return pixel_data.astype(numpy.float32), alpha
@@ -1046,7 +1046,7 @@ def image_mode_color(
     alpha: NDArray[numpy.int32],
     labels: NDArray[ObjectLabel],
     colormap_value: str,
-) -> Tuple[ImageColor, NDArray[numpy.int32]]:
+) -> tuple[ImageColor, NDArray[numpy.int32]]:
     if colormap_value == "colorcube":
         # Colorcube missing from matplotlib
         cm_name = "gist_rainbow"
@@ -1086,8 +1086,8 @@ def image_mode_uint16(
     mask: ImageAnyMask,
     alpha: NDArray[numpy.int32],
     labels: NDArray[ObjectLabel],
-    colormap_value: Optional[str] = None,
-) -> Tuple[NDArray[numpy.int32], NDArray[numpy.int32]]:
+    colormap_value: str | None = None,
+) -> tuple[NDArray[numpy.int32], NDArray[numpy.int32]]:
     pixel_data[mask] = labels[mask]
     alpha[mask] = 1
     return pixel_data, alpha
@@ -1265,7 +1265,7 @@ def find_centroids(label_image: ObjectSegmentation) -> ObjectSegmentation:
 
 def object_crop_image_similarly(
     obj_segmented: ObjectSegmentation,
-    other_image: Union[ImageAny, ImageAnyMask],
+    other_image: ImageAny | ImageAnyMask,
     obj_parent_image: ImageAny,
     obj_parent_crop_mask: ImageAnyMask,
 ):
@@ -1308,7 +1308,7 @@ def keep_per_object(
     per_object_assignment: OverlapAssignment,
     filter_choice: FilterMethod,
     values: NDArray[numpy.float64],
-) -> Union[NDArray[numpy.int_], List[int]]:
+) -> NDArray[numpy.int_] | list[int]:
     """
     Return an array containing the best object per enclosing object
 
@@ -1424,7 +1424,7 @@ def keep_per_object(
         return indexes[1:] if len(indexes) > 0 and indexes[0] == 0 else indexes
 
 
-def keep_within_limits(limit_groups: List[Dict[str, Any]]) -> NDArray[numpy.int_]:
+def keep_within_limits(limit_groups: list[dict[str, Any]]) -> NDArray[numpy.int_]:
     """Return an array containing the indices of objects to keep
 
     limit_groups - a list of {"values": ndarray, "min_limit": float or None, "max_limit": float or None}
@@ -1484,8 +1484,8 @@ def keep_by_hits(hits: NDArray[numpy.bool_]) -> NDArray[numpy.int_]:
 
 
 def discard_border_objects(
-    labels: ObjectSegmentation, parent_image_mask: Optional[NDArray[numpy.bool_]]
-) -> List[int]:
+    labels: ObjectSegmentation, parent_image_mask: NDArray[numpy.bool_] | None
+) -> list[int]:
     """
     Return an array containing the object numbers to keep
 
@@ -1521,10 +1521,10 @@ def discard_border_objects(
 
 def get_filtered_object(
     src_objects_segmented: ObjectSegmentation,
-    indexes: Union[NDArray[numpy.int_], List[int]],
-    label_indexes: Optional[NDArray[numpy.int_]],
+    indexes: NDArray[numpy.int_] | list[int],
+    label_indexes: NDArray[numpy.int_] | None,
     max_label: int,
-    parent_objects: Optional[NDArray[numpy.int_]],
+    parent_objects: NDArray[numpy.int_] | None,
     keep_unassociated_objects: bool,
 ) -> ObjectSegmentation:
     """
@@ -1560,7 +1560,7 @@ def reindex_labels(
     src_objects_segmented: ObjectSegmentation,
     max_label: int,
     label_indexes: NDArray[numpy.int_],
-    parent_objects: Optional[NDArray[numpy.int_]],
+    parent_objects: NDArray[numpy.int_] | None,
     keep_unassociated_objects: bool,
 ) -> ObjectSegmentation:
     """
@@ -1613,7 +1613,7 @@ def reindex_labels(
 
 
 def get_removed_objects(
-    indexes: Union[NDArray[numpy.int_], List[int]],
+    indexes: NDArray[numpy.int_] | list[int],
     max_label: int,
     src_objects_segmented: ObjectSegmentation,
 ) -> ObjectSegmentation:
@@ -1784,9 +1784,9 @@ def split_objects(labels: ObjectSegmentation) -> ObjectSegmentation:
 def merge_unify_distance(
     labels: ObjectSegmentation,
     distance_threshold: float,
-    image: Optional[Image2DGrayscale],
-    merge_condition: Optional[ObjectIntensityMethod],
-    minimum_intensity_fraction: Optional[float],
+    image: Image2DGrayscale | None,
+    merge_condition: ObjectIntensityMethod | None,
+    minimum_intensity_fraction: float | None,
 ) -> ObjectSegmentation:
     mask = labels > 0
     if distance_threshold > 0:

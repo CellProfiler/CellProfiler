@@ -4,27 +4,6 @@ import os
 import re
 import tempfile
 
-import numpy
-import pytest
-import skimage.io
-
-from cellprofiler_core.constants.measurement import COLTYPE_FLOAT
-from cellprofiler_core.constants.measurement import COLTYPE_INTEGER
-from cellprofiler_core.constants.measurement import COLTYPE_VARCHAR_FORMAT
-from cellprofiler_core.constants.measurement import C_COUNT
-from cellprofiler_core.constants.measurement import C_FILE_NAME
-from cellprofiler_core.constants.measurement import C_FRAME
-from cellprofiler_core.constants.measurement import C_METADATA
-from cellprofiler_core.constants.measurement import C_OBJECTS_FILE_NAME
-from cellprofiler_core.constants.measurement import C_OBJECTS_PATH_NAME
-from cellprofiler_core.constants.measurement import C_OBJECTS_URL
-from cellprofiler_core.constants.measurement import C_PATH_NAME
-from cellprofiler_core.constants.measurement import C_SERIES
-from cellprofiler_core.constants.measurement import C_URL
-from cellprofiler_core.constants.measurement import FF_COUNT
-from cellprofiler_core.constants.measurement import M_LOCATION_CENTER_X
-from cellprofiler_core.constants.measurement import M_LOCATION_CENTER_Y
-from cellprofiler_core.constants.measurement import M_NUMBER_OBJECT_NUMBER
 import cellprofiler_core.image
 import cellprofiler_core.measurement
 import cellprofiler_core.module
@@ -36,7 +15,28 @@ import cellprofiler_core.setting
 import cellprofiler_core.utilities.image
 import cellprofiler_core.utilities.pathname
 import cellprofiler_core.workspace
-from cellprofiler_core.utilities.java import start_java
+import numpy
+import pytest
+import skimage.io
+from cellprofiler_core.constants.measurement import (
+    C_COUNT,
+    C_FILE_NAME,
+    C_FRAME,
+    C_METADATA,
+    C_OBJECTS_FILE_NAME,
+    C_OBJECTS_PATH_NAME,
+    C_OBJECTS_URL,
+    C_PATH_NAME,
+    C_SERIES,
+    C_URL,
+    COLTYPE_FLOAT,
+    COLTYPE_INTEGER,
+    COLTYPE_VARCHAR_FORMAT,
+    FF_COUNT,
+    M_LOCATION_CENTER_X,
+    M_LOCATION_CENTER_Y,
+    M_NUMBER_OBJECT_NUMBER,
+)
 
 import tests.core
 import tests.core.modules
@@ -605,9 +605,9 @@ def test_long_integer_column():
     pipeline, module, filename = make_pipeline(csv_text)
     columns = module.get_measurement_columns(pipeline)
     fmt = "%15s %30s %20s"
-    print((fmt % ("Object", "Feature", "Type")))
+    print(fmt % ("Object", "Feature", "Type"))
     for object_name, feature, coltype in columns:
-        print((fmt % (object_name, feature, coltype)))
+        print(fmt % (object_name, feature, coltype))
     for colname, coltype in zip(colnames, coltypes):
         assert any(
             [
@@ -926,16 +926,11 @@ def test_load_url():
     #
     # Load, only specifying URL
     #
-    csv_text = """"Image_URL_DNA"
-"{cp_logo_url}"
-"http:{cp_logo_url_filename}"
+    csv_text = f""""Image_URL_DNA"
+"{tests.core.modules.cp_logo_url}"
+"http:{tests.core.modules.cp_logo_url_filename}"
 "bogusurl.png"
-""".format(
-        **{
-            "cp_logo_url": tests.core.modules.cp_logo_url,
-            "cp_logo_url_filename": tests.core.modules.cp_logo_url_filename,
-        }
-    )
+"""
     pipeline, module, filename = make_pipeline(csv_text)
     assert isinstance(module, cellprofiler_core.modules.loaddata.LoadData)
     m = cellprofiler_core.measurement.Measurements()
@@ -969,16 +964,11 @@ def test_extra_fields():
     #
     # Regression test of issue #853, extra fields
     #
-    csv_text = """"Image_URL_DNA"
-"{cp_logo_url}", "foo"
-"http:{cp_logo_url_filename}"
+    csv_text = f""""Image_URL_DNA"
+"{tests.core.modules.cp_logo_url}", "foo"
+"http:{tests.core.modules.cp_logo_url_filename}"
 "bogusurl.png"
-""".format(
-        **{
-            "cp_logo_url": tests.core.modules.cp_logo_url,
-            "cp_logo_url_filename": tests.core.modules.cp_logo_url_filename,
-        }
-    )
+"""
     pipeline, module, filename = make_pipeline(csv_text)
     assert isinstance(module, cellprofiler_core.modules.loaddata.LoadData)
     m = cellprofiler_core.measurement.Measurements()

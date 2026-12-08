@@ -1,7 +1,6 @@
 import logging
 
 import pytest
-
 from cellprofiler_core.utilities.logging import (
     CP_LOGGER_PREFIXES,
     LOGGING_DISABLED,

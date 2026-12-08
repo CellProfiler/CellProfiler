@@ -2,13 +2,11 @@ import importlib
 import sys
 
 import pytest
-
 from cellprofiler_core.module import _plugin_importer
 
 
 @pytest.fixture
 def plugin_directory(tmp_path, monkeypatch):
-    import cellprofiler.modules.plugins
 
     monkeypatch.setattr(_plugin_importer, "get_plugin_directory", lambda: str(tmp_path))
     before = set(sys.modules)

@@ -1,22 +1,25 @@
+from collections.abc import Sequence
+from typing import Annotated, Any, Union
+
 import numpy
 from numpy.typing import NDArray
-from typing import Optional, List, Sequence, Annotated, Union, Tuple, Any
-from pydantic import BaseModel, Field, validate_call, ConfigDict
-from cellprofiler_library.types import ImageGrayscale, ImageGrayscaleMask
+from pydantic import BaseModel, ConfigDict, Field, validate_call
+
+from cellprofiler_library.functions.measurement import (
+    calculate_threshold_for_threshold_group,
+    get_correlation_for_scale_group,
+    get_focus_score_for_scale_group,
+    get_intensity_measurement_values,
+    get_power_spectrum_measurement_values,
+    get_saturation_value,
+)
 from cellprofiler_library.measurements.measurement_model import LibraryMeasurements
 from cellprofiler_library.opts.measureimagequality import (
     Feature,
     ScaledThresholdMethod,
     TemplateMeasurementFormat,
 )
-from cellprofiler_library.functions.measurement import (
-    get_focus_score_for_scale_group,
-    get_correlation_for_scale_group,
-    get_saturation_value,
-    get_intensity_measurement_values,
-    get_power_spectrum_measurement_values,
-    calculate_threshold_for_threshold_group,
-)
+from cellprofiler_library.types import ImageGrayscale, ImageGrayscaleMask
 
 ImageQualityMesVal = Union[
     # image scaling, blur powerslope, saturation percent_minimal|percent_maximal, threshold global_threshold
@@ -32,7 +35,7 @@ ImageQualityMesVal = Union[
     # converted stat vals
     str,
 ]
-ImageQualityStatistics = List[Tuple[str, ImageQualityMesVal]]
+ImageQualityStatistics = list[tuple[str, ImageQualityMesVal]]
 
 
 class ImageQualityDisplayData(BaseModel):
@@ -48,7 +51,7 @@ class ThresholdConfig(BaseModel):
     use_weighted_variance: bool = True
     assign_middle_to_foreground: bool = True
 
-    def get_scale_string(self) -> Optional[str]:
+    def get_scale_string(self) -> str | None:
         if self.algorithm == ScaledThresholdMethod.OTSU.value:
             scale = "2" if self.two_class_otsu else "3"
             if not self.two_class_otsu:
@@ -65,7 +68,7 @@ def measure_image_quality(
     image: Annotated[ImageGrayscale, Field(description="The image to measure.")],
     image_name: Annotated[str, Field(description="The name of the image.")],
     image_mask: Annotated[
-        Optional[ImageGrayscaleMask], Field(description="The mask for the image.")
+        ImageGrayscaleMask | None, Field(description="The mask for the image.")
     ] = None,
     volumetric: Annotated[
         bool, Field(description="Whether the image is volumetric (3D).")
@@ -81,7 +84,7 @@ def measure_image_quality(
         bool, Field(description="Whether to calculate blur metrics.")
     ] = False,
     blur_scales: Annotated[
-        Optional[Sequence[int]],
+        Sequence[int] | None,
         Field(description="List of scales (window sizes) for blur metrics."),
     ] = None,
     check_saturation: Annotated[
@@ -94,13 +97,13 @@ def measure_image_quality(
         bool, Field(description="Whether to calculate threshold metrics.")
     ] = False,
     threshold_groups: Annotated[
-        Optional[List[ThresholdConfig]],
+        list[ThresholdConfig] | None,
         Field(description="List of threshold configurations."),
     ] = None,
     return_visualization_data: Annotated[
         bool, Field(description="Return data for display")
     ] = False,
-) -> Union[LibraryMeasurements, Tuple[LibraryMeasurements, ImageQualityDisplayData]]:
+) -> LibraryMeasurements | tuple[LibraryMeasurements, ImageQualityDisplayData]:
     """
     Measure image quality metrics.
 
@@ -151,8 +154,8 @@ def measure_image_quality(
         feature_template: str,
         template_val: str,
         feat_val: ImageQualityMesVal,
-        stat_template_val: Optional[Any] = None,
-        feat_val_template: Optional[str] = None,
+        stat_template_val: Any | None = None,
+        feat_val_template: str | None = None,
     ):
         feature = feature_template % template_val
         measurements.add_image_measurement(feature, feat_val)

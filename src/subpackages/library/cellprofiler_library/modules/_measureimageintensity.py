@@ -1,17 +1,19 @@
+from typing import Annotated
+
 import numpy as np
 from numpy.typing import NDArray
-from typing import List, Annotated, Optional, Tuple, Union
-from pydantic import Field, validate_call, ConfigDict, BaseModel
+from pydantic import BaseModel, ConfigDict, Field, validate_call
+
 from cellprofiler_library.functions.measurement import measure_image_intensities
+from cellprofiler_library.measurements.measurement_model import LibraryMeasurements
 from cellprofiler_library.opts.measureimageintensity import (
-    TemplateMeasurementFormat,
-    Feature,
     FORMATED_FEATURE_NAMES,
     FORMATED_PERCENTILE_TEMPLATE,
+    Feature,
+    TemplateMeasurementFormat,
 )
-from cellprofiler_library.measurements.measurement_model import LibraryMeasurements
 
-ImageIntensityStatistics = List[Union[List[str], Tuple[str, float]]]
+ImageIntensityStatistics = list[list[str] | tuple[str, float]]
 
 
 class ImageIntensityDisplayData(BaseModel):
@@ -25,15 +27,15 @@ def measure_image_intensity(
     pixels: Annotated[NDArray[np.float32], Field(description="Image pixel data")],
     image_name: Annotated[str, Field(description="Name of the image")],
     object_name: Annotated[
-        Optional[str], Field(description="Name of the object set (if any)")
+        str | None, Field(description="Name of the object set (if any)")
     ] = None,
     percentiles: Annotated[
-        Optional[List[int]], Field(description="Percentiles to measure")
+        list[int] | None, Field(description="Percentiles to measure")
     ] = [],
     return_visualization_data: Annotated[
         bool, Field(description="Return data for display")
     ] = False,
-) -> Union[LibraryMeasurements, Tuple[LibraryMeasurements, ImageIntensityDisplayData]]:
+) -> LibraryMeasurements | tuple[LibraryMeasurements, ImageIntensityDisplayData]:
 
     if percentiles is None:
         percentiles = []
@@ -63,9 +65,7 @@ def measure_image_intensity(
     measurements = LibraryMeasurements()
     statistics: ImageIntensityStatistics = []
 
-    def add_measurement(
-        feature_name: str, fmt_template: str, feature_value: Union[int, float]
-    ):
+    def add_measurement(feature_name: str, fmt_template: str, feature_value: float):
         measurements.add_image_measurement(
             fmt_template % measurement_name, feature_value
         )
@@ -137,7 +137,7 @@ def measure_image_intensity(
         pixel_upper_qrt,
     )
 
-    percentile_stats: List[Tuple[int, float]] = []
+    percentile_stats: list[tuple[int, float]] = []
     for percentile, value in percentile_measures.items():
         key = TemplateMeasurementFormat.PERCENTILE % (percentile, measurement_name)
         measurements.add_image_measurement(key, value)

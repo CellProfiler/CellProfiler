@@ -10,17 +10,17 @@ class Coordinates(Setting):
         text  - helpful text to be displayed to the user
         value - initial default value, a two-tuple as x and y
         """
-        super(Coordinates, self).__init__(text, "%d,%d" % value, *args, **kwargs)
+        super().__init__(text, "%d,%d" % value, *args, **kwargs)
 
     def set_value(self, value):
         """Convert integer tuples to string"""
         try:
             if len(value) == 2:
-                super(Coordinates, self).set_value("%d,%d" % (value[0], value[1]))
+                super().set_value("%d,%d" % (value[0], value[1]))
                 return
         except:
             pass
-        super(Coordinates, self).set_value(value)
+        super().set_value(value)
 
     def get_value(self):
         """Convert the underlying string to a two-tuple"""

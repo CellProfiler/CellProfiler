@@ -1,8 +1,8 @@
 import os.path
 import re
-import pytest
 
 import cellprofiler.__main__
+import pytest
 
 import tests.frontend
 

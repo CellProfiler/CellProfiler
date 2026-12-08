@@ -1,5 +1,15 @@
 import io
 
+import cellprofiler.modules.threshold
+import cellprofiler_core.image
+import cellprofiler_core.measurement
+import cellprofiler_core.module
+import cellprofiler_core.object
+import cellprofiler_core.pipeline
+import cellprofiler_core.workspace
+import cellprofiler_library.functions
+import cellprofiler_library.modules
+import cellprofiler_library.opts.threshold as ThresholdOpts
 import centriole.filter
 import centriole.otsu
 import centriole.threshold
@@ -8,19 +18,9 @@ import numpy.testing
 import skimage.filters
 import skimage.filters.rank
 import skimage.morphology
-
-import cellprofiler.modules.threshold
-import cellprofiler_core.image
-import cellprofiler_core.measurement
-import cellprofiler_core.module
-import cellprofiler_core.object
-import cellprofiler_core.pipeline
-import cellprofiler_core.workspace
 from cellprofiler_core.constants.measurement import FF_ORIG_THRESHOLD
 from cellprofiler_core.constants.module._identify import TS_GLOBAL
-import cellprofiler_library.modules
-import cellprofiler_library.functions
-import cellprofiler_library.opts.threshold as ThresholdOpts
+
 import tests.frontend.modules
 
 INPUT_IMAGE_NAME = "inputimage"

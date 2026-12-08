@@ -1,9 +1,7 @@
 import logging
-import pickle
 
 from ._setting import Setting
 from ._validation_error import ValidationError
-
 
 LOGGER = logging.getLogger(__name__)
 
@@ -36,7 +34,7 @@ class ImagePlane(Setting):
 
         text - informative text to display to the left
         """
-        super(ImagePlane, self).__init__(text, ImagePlane.build(""), *args, **kwargs)
+        super().__init__(text, ImagePlane.build(""), *args, **kwargs)
 
     @staticmethod
     def build(plane):

@@ -8,6 +8,4 @@ class ImageNameSubscriberMultiChoice(SubscriberMultiChoice):
     """
 
     def __init__(self, text, value=None, *args, **kwargs):
-        super(ImageNameSubscriberMultiChoice, self).__init__(
-            text, "imagegroup", value, *args, **kwargs
-        )
+        super().__init__(text, "imagegroup", value, *args, **kwargs)

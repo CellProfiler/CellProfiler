@@ -5,7 +5,7 @@ class ModuleMoved(Event):
     """A module moved up or down"""
 
     def __init__(self, module_num, direction, is_image_set_modification):
-        super(ModuleMoved, self).__init__(
+        super().__init__(
             is_pipeline_modification=True,
             is_image_set_modification=is_image_set_modification,
         )

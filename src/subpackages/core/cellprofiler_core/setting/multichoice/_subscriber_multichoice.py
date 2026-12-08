@@ -1,5 +1,5 @@
-from ._multichoice import MultiChoice
 from ...constants.setting import get_name_provider_choices
+from ._multichoice import MultiChoice
 
 
 class SubscriberMultiChoice(MultiChoice):
@@ -17,7 +17,7 @@ class SubscriberMultiChoice(MultiChoice):
             self.__required_attributes.update(kwargs["required_attributes"])
             kwargs = kwargs.copy()
             del kwargs["required_attributes"]
-        super(SubscriberMultiChoice, self).__init__(text, [], value, *args, **kwargs)
+        super().__init__(text, [], value, *args, **kwargs)
 
     def load_choices(self, pipeline):
         """Get the choice list from name providers"""
@@ -47,4 +47,4 @@ class SubscriberMultiChoice(MultiChoice):
 
     def test_valid(self, pipeline):
         self.load_choices(pipeline)
-        super(SubscriberMultiChoice, self).test_valid(pipeline)
+        super().test_valid(pipeline)

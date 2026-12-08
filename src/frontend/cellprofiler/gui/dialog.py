@@ -7,7 +7,7 @@ from cellprofiler.gui.utilities.icon import get_cp_icon
 
 class AboutDialogInfo(wx.adv.AboutDialogInfo):
     def __init__(self):
-        super(AboutDialogInfo, self).__init__()
+        super().__init__()
 
         self.SetCopyright(
             "Copyright © 2003 - 2026 Broad Institute, Inc.\nAll rights reserved."
@@ -20,7 +20,7 @@ class AboutDialogInfo(wx.adv.AboutDialogInfo):
 
 class Error(wx.MessageDialog):
     def __init__(self, message, extended_message=""):
-        super(Error, self).__init__(
+        super().__init__(
             parent=None, message=message, style=wx.CANCEL | wx.ICON_EXCLAMATION
         )
 
@@ -37,7 +37,7 @@ class Telemetry(wx.MessageDialog):
     def __init__(self):
         message = "Send diagnostic information to the CellProfiler Team"
 
-        super(Telemetry, self).__init__(
+        super().__init__(
             message=message, parent=None, style=wx.YES_NO | wx.ICON_QUESTION
         )
 

@@ -1,5 +1,3 @@
-from __future__ import absolute_import
-from __future__ import division
 import deprecation
 import numpy as np
 import scipy.ndimage as scind
@@ -12,10 +10,9 @@ from scipy.ndimage import (
     map_coordinates,
 )
 
+from centriole._np_compat import np_NaN, np_product
+
 from . import _filter
-from .rankorder import rank_order
-from .smooth import smooth_with_function_and_mask
-from .cpmorphology import fixup_scipy_ndimage_result as fix
 from .cpmorphology import (
     centers_of_labels,
     convex_hull_ijv,
@@ -24,7 +21,9 @@ from .cpmorphology import (
     grey_erosion,
     grey_reconstruction,
 )
-from centriole._np_compat import np_product, np_NaN
+from .cpmorphology import fixup_scipy_ndimage_result as fix
+from .rankorder import rank_order
+from .smooth import smooth_with_function_and_mask
 
 """# of points handled in the first pass of the convex hull code"""
 CONVEX_HULL_CHUNKSIZE = 250000
@@ -842,7 +841,7 @@ def circular_average_filter(image, radius, mask=None):
 #  time-lapse sequences", NATURE METHODS | VOL.5 NO.8 | AUGUST 2008
 #
 #######################################
-class KalmanState(object):
+class KalmanState:
     """A data structure representing the state at a frame
 
     The original method uses "feature" to mean the same thing as

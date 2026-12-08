@@ -7,4 +7,4 @@ class OutlineImageName(ImageName):
     """
 
     def __init__(self, text, value="Do not use", *args, **kwargs):
-        super(OutlineImageName, self).__init__(text, value, *args, **kwargs)
+        super().__init__(text, value, *args, **kwargs)

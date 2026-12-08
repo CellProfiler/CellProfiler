@@ -72,8 +72,8 @@ for pyxfile in glob.glob(os.path.join("centriole", "*.pyx")):
 
     __extensions += [
         setuptools.Extension(
-            name="centriole.{}".format(name),
-            sources=["centriole/{}.{}".format(name, __suffix)],
+            name=f"centriole.{name}",
+            sources=[f"centriole/{name}.{__suffix}"],
             include_dirs=["centriole/include", numpy.get_include()],
             **__extkwargs,
         )

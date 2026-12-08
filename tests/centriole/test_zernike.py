@@ -1,11 +1,10 @@
-from __future__ import absolute_import
-from __future__ import division
+import unittest
+
+import centriole.zernike as z
 import numpy as np
 import scipy.ndimage as scind
-import unittest
-import centriole.zernike as z
-from centriole.cpmorphology import fill_labeled_holes, draw_line
 from centriole._np_compat import np_product
+from centriole.cpmorphology import draw_line, fill_labeled_holes
 
 
 class TestZernike(unittest.TestCase):
@@ -39,7 +38,7 @@ class TestZernike(unittest.TestCase):
         y[anti_mask] = 0
         min_pixels = 100000
         max_pixels = 0
-        for i in range(0, n):
+        for i in range(n):
             angle = 360 * i // n  # believe it or not, in degrees!
             off_x = labels.shape[0] * i
             off_y = 0

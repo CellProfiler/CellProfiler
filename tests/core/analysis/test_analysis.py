@@ -1,36 +1,34 @@
 """test_analysis.py - test the analysis server framework"""
 
-import logging
-import queue
 import inspect
-import numpy
+import logging
 import os
+import queue
 import tempfile
 import threading
 import traceback
 import unittest
 import uuid
-import zmq
-import queue
-from io import StringIO
 from importlib.util import find_spec
+from io import StringIO
 
+import cellprofiler_core.analysis
+import cellprofiler_core.analysis.event
+import cellprofiler_core.analysis.reply as anareply
+import cellprofiler_core.analysis.request as anarequest
 import cellprofiler_core.constants.measurement
+import cellprofiler_core.measurement
+import cellprofiler_core.module
+import cellprofiler_core.pipeline
+import cellprofiler_core.preferences
 import cellprofiler_core.utilities.measurement
+import cellprofiler_core.utilities.zmq
+import cellprofiler_core.utilities.zmq.communicable.reply.upstream_exit
+import numpy
+import zmq
 from cellprofiler_core.analysis._analysis import Analysis
 from cellprofiler_core.analysis._runner import Runner
 from cellprofiler_core.analysis.reply import ImageSetSuccess
-import cellprofiler_core.analysis
-import cellprofiler_core.analysis.request as anarequest
-import cellprofiler_core.analysis.reply as anareply
-import cellprofiler_core.analysis.event
-import cellprofiler_core.pipeline
-import cellprofiler_core.module
-import cellprofiler_core.preferences
-import cellprofiler_core.measurement
-import cellprofiler_core.utilities.zmq
-import cellprofiler_core.utilities.zmq.communicable.reply.upstream_exit
-
 
 LOGGER = logging.getLogger(__name__)
 

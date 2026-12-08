@@ -12,7 +12,7 @@ class STKFrameImage(FileImage):
         filename - name of the file
         frame - # of the frame to provide
         """
-        super(STKFrameImage, self).__init__(
+        super().__init__(
             name,
             pathname,
             filename,

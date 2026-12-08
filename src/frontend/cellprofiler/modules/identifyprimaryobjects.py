@@ -2,29 +2,28 @@ import math
 
 import cellprofiler_core.module.image_segmentation
 import cellprofiler_core.object
+import cellprofiler_library.opts.threshold as ThresholdOpts
 import numpy
 import scipy.ndimage
 import skimage
 from cellprofiler_core.setting import Binary, Color
 from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.range import IntegerRange
-from cellprofiler_core.setting.text import Integer, Float
+from cellprofiler_core.setting.text import Float, Integer
+from cellprofiler_library.modules import identifyprimaryobjects
+from cellprofiler_library.opts.identifyprimaryobjects import (
+    FH_ALL,
+    FillHolesMethod,
+    LimitObjects,
+    UnclumpMethod,
+    WatershedMethod,
+)
 
 import cellprofiler.gui.help
 import cellprofiler.gui.help.content
 from cellprofiler.modules import _help, threshold
 
-from cellprofiler_library.modules import identifyprimaryobjects
-import cellprofiler_library.opts.threshold as ThresholdOpts
-from cellprofiler_library.opts.identifyprimaryobjects import (
-    UnclumpMethod,
-    WatershedMethod,
-    FillHolesMethod,
-    LimitObjects,
-    FH_ALL,
-)
-
-__doc__ = """\
+__doc__ = f"""\
 IdentifyPrimaryObjects
 ======================
 
@@ -50,7 +49,7 @@ See also **IdentifySecondaryObjects**, **IdentifyTertiaryObjects**,
 What is a primary object?
 ^^^^^^^^^^^^^^^^^^^^^^^^^
 
-{DEFINITION_OBJECT}
+{_help.DEFINITION_OBJECT}
 
 We define an object as *primary* when it can be found in an image without needing the
 assistance of another cellular feature as a reference. For example:
@@ -146,7 +145,7 @@ following panels:
    in order to produce the objects shown. Some of these are as you
    specified in settings; others are calculated by the module itself.
 
-{HELP_ON_SAVING_OBJECTS}
+{_help.HELP_ON_SAVING_OBJECTS}
 
 Measurements made by this module
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -223,12 +222,7 @@ References
 .. _link: https://doi.org/10.1002/(SICI)1097-0320(19970801)28:4%3C289::AID-CYTO3%3E3.0.CO;2-7
 .. _tutorial: http://blog.cellprofiler.org/2017/01/19/cellprofiler-ilastik-superpowered-segmentation/
 
-""".format(
-    **{
-        "DEFINITION_OBJECT": _help.DEFINITION_OBJECT,
-        "HELP_ON_SAVING_OBJECTS": _help.HELP_ON_SAVING_OBJECTS,
-    }
-)
+"""
 
 
 #################################################
@@ -321,13 +315,13 @@ class IdentifyPrimaryObjects(
     def __init__(self):
         self.threshold = threshold.Threshold()
 
-        super(IdentifyPrimaryObjects, self).__init__()
+        super().__init__()
 
     def volumetric(self):
         return False
 
     def create_settings(self):
-        super(IdentifyPrimaryObjects, self).create_settings()
+        super().create_settings()
 
         self.x_name.text = "Select the input image"
         self.x_name.doc = "Select the image that you want to use to identify objects."
@@ -339,7 +333,7 @@ class IdentifyPrimaryObjects(
             SIZE_RANGE_SETTING_TEXT,
             (10, 40),
             minval=1,
-            doc="""\
+            doc=f"""\
 This setting is crucial for two reasons: first, the module uses it to
 calculate certain automatic settings in order to identify your objects
 of interest properly (see below). Second, when used in conjunction with the
@@ -347,7 +341,7 @@ of interest properly (see below). Second, when used in conjunction with the
 objects outside the size range you provide here.
 
 |image0| The units used here are pixels so that it is easy to zoom in
-on objects and determine typical diameters. {HELP_ON_MEASURING_DISTANCES}
+on objects and determine typical diameters. {_help.HELP_ON_MEASURING_DISTANCES}
 
 A few important notes:
 
@@ -362,16 +356,8 @@ A few important notes:
    the “equivalent diameter”, i.e., the diameter of a circle with the
    same area as the object.
 
-.. |image0| image:: {PROTIP_RECOMMEND_ICON}
-            """.format(
-                **{
-                    "EXCLUDE_SIZE_SETTING_TEXT": EXCLUDE_SIZE_SETTING_TEXT,
-                    "PROTIP_RECOMMEND_ICON": _help.PROTIP_RECOMMEND_ICON,
-                    "HELP_ON_MEASURING_DISTANCES": _help.HELP_ON_MEASURING_DISTANCES,
-                    "AUTOMATIC_SMOOTHING_SETTING_TEXT": AUTOMATIC_SMOOTHING_SETTING_TEXT,
-                    "AUTOMATIC_MAXIMA_SUPPRESSION_SETTING_TEXT": AUTOMATIC_MAXIMA_SUPPRESSION_SETTING_TEXT,
-                }
-            ),
+.. |image0| image:: {_help.PROTIP_RECOMMEND_ICON}
+            """,
         )
 
         self.exclude_size = Binary(
@@ -392,12 +378,10 @@ desired.
 
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
             """.format(
-                **{
-                    "YES": "Yes",
-                    "SIZE_RANGE_SETTING_TEXT": SIZE_RANGE_SETTING_TEXT,
-                    "NO": "No",
-                    "PROTIP_RECOMMEND_ICON": _help.PROTIP_RECOMMEND_ICON,
-                }
+                YES="Yes",
+                SIZE_RANGE_SETTING_TEXT=SIZE_RANGE_SETTING_TEXT,
+                NO="No",
+                PROTIP_RECOMMEND_ICON=_help.PROTIP_RECOMMEND_ICON,
             ),
         )
 
@@ -420,11 +404,7 @@ partial object would not be accurate.
 
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
             """.format(
-                **{
-                    "YES": "Yes",
-                    "NO": "No",
-                    "PROTIP_RECOMMEND_ICON": _help.PROTIP_RECOMMEND_ICON,
-                }
+                YES="Yes", NO="No", PROTIP_RECOMMEND_ICON=_help.PROTIP_RECOMMEND_ICON
             ),
         )
 
@@ -435,7 +415,7 @@ partial object would not be accurate.
                 UnclumpMethod.SHAPE.value,
                 UnclumpMethod.NONE.value,
             ],
-            doc="""\
+            doc=f"""\
 This setting allows you to choose the method that is used to distinguish
 between individual objects that are touching each other (and not properly
 delineated as two objects by thresholding alone). In other words, this
@@ -444,7 +424,7 @@ of interest. To decide between these methods, you can run Test mode to
 see the results of each.
 
    +--------------------------------------+--------------------------------------+
-   | *{UN_INTENSITY}:* For objects that   | |image1|                             |
+   | *{UnclumpMethod.INTENSITY.value}:* For objects that   | |image1|                             |
    | tend to have only a single peak of   |                                      |
    | brightness (e.g., objects that are   |                                      |
    | brighter towards their interiors and |                                      |
@@ -453,7 +433,7 @@ see the results of each.
    | a separate object. The objects can   |                                      |
    | be any shape, so they need not be    |                                      |
    | round and uniform in size as would   |                                      |
-   | be required for the *{UN_SHAPE}*     |                                      |
+   | be required for the *{UnclumpMethod.SHAPE.value}*     |                                      |
    | option.                              |                                      |
    |                                      |                                      |
    | |image0|  This choice is more        |                                      |
@@ -470,7 +450,7 @@ see the results of each.
    | defined as local intensity maxima in |                                      |
    | the smoothed image.                  |                                      |
    +--------------------------------------+--------------------------------------+
-   | *{UN_SHAPE}:* For cases when there   | |image4|                             |
+   | *{UnclumpMethod.SHAPE.value}:* For cases when there   | |image4|                             |
    | are definite indentations separating |                                      |
    | objects. The image is converted to   |                                      |
    | black and white (binary) and the     |                                      |
@@ -488,7 +468,7 @@ see the results of each.
    | irrelevant. Therefore, the cells     |                                      |
    | need not be brighter towards the     |                                      |
    | interior as is required for the      |                                      |
-   | *{UN_INTENSITY}* option.             |                                      |
+   | *{UnclumpMethod.INTENSITY.value}* option.             |                                      |
    |                                      |                                      |
    | |image5|  The binary thresholded     |                                      |
    | image is distance-transformed and    |                                      |
@@ -497,31 +477,21 @@ see the results of each.
    | gives each pixel a value equal to    |                                      |
    | the nearest pixel below a certain    |                                      |
    | threshold, so it indicates the       |                                      |
-   | *{UN_SHAPE}* of the object.          |                                      |
+   | *{UnclumpMethod.SHAPE.value}* of the object.          |                                      |
    +--------------------------------------+--------------------------------------+
-   | *{UN_NONE}:* If objects are well separated and bright relative to the       |
+   | *{UnclumpMethod.NONE.value}:* If objects are well separated and bright relative to the       |
    | background, it may be unnecessary to attempt to separate clumped objects.   |
-   | Using the very fast *{UN_NONE}* option, a simple threshold will be used to  |
+   | Using the very fast *{UnclumpMethod.NONE.value}* option, a simple threshold will be used to  |
    | identify objects.                                                           |
    +--------------------------------------+--------------------------------------+
 
-.. |image0| image:: {PROTIP_RECOMMEND_ICON}
+.. |image0| image:: {_help.PROTIP_RECOMMEND_ICON}
 .. |image1| image:: {INTENSITY_DECLUMPING_ICON}
-.. |image2| image:: {TECH_NOTE_ICON}
-.. |image3| image:: {PROTIP_RECOMMEND_ICON}
+.. |image2| image:: {_help.TECH_NOTE_ICON}
+.. |image3| image:: {_help.PROTIP_RECOMMEND_ICON}
 .. |image4| image:: {SHAPE_DECLUMPING_ICON}
-.. |image5| image:: {TECH_NOTE_ICON}
-            """.format(
-                **{
-                    "UN_INTENSITY": UnclumpMethod.INTENSITY.value,
-                    "UN_SHAPE": UnclumpMethod.SHAPE.value,
-                    "PROTIP_RECOMMEND_ICON": _help.PROTIP_RECOMMEND_ICON,
-                    "INTENSITY_DECLUMPING_ICON": INTENSITY_DECLUMPING_ICON,
-                    "TECH_NOTE_ICON": _help.TECH_NOTE_ICON,
-                    "SHAPE_DECLUMPING_ICON": SHAPE_DECLUMPING_ICON,
-                    "UN_NONE": UnclumpMethod.NONE.value,
-                }
-            ),
+.. |image5| image:: {_help.TECH_NOTE_ICON}
+            """,
         )
 
         self.watershed_method = Choice(
@@ -532,20 +502,20 @@ see the results of each.
                 WatershedMethod.PROPAGATE.value,
                 WatershedMethod.NONE.value,
             ],
-            doc="""\
+            doc=f"""\
 This setting allows you to choose the method that is used to draw the
 line between segmented objects, provided that you have chosen to declump
 the objects. To decide between these methods, you can run Test mode to
 see the results of each.
 
--  *{WA_INTENSITY}:* Works best where the dividing lines between
+-  *{WatershedMethod.INTENSITY.value}:* Works best where the dividing lines between
    clumped objects are dimmer than the remainder of the objects.
 
    **Technical description:** Using the previously identified local
    maxima as seeds, this method is a watershed (*Vincent and Soille,
    1991*) on the intensity image.
 
--  *{WA_SHAPE}:* Dividing lines between clumped objects are based on
+-  *{WatershedMethod.SHAPE.value}:* Dividing lines between clumped objects are based on
    the shape of the clump. For example, when a clump contains two
    objects, the dividing line will be placed where indentations occur
    between the two objects. The intensity patterns in the original image
@@ -553,7 +523,7 @@ see the results of each.
    between clumped objects. Technical description: Using the previously
    identified local maxima as seeds, this method is a watershed on the
    distance-transformed thresholded image.
--  *{WA_PROPAGATE}:* This method uses a propagation algorithm instead
+-  *{WatershedMethod.PROPAGATE.value}:* This method uses a propagation algorithm instead
    of a watershed. The image is ignored and the pixels are assigned to
    the objects by repeatedly adding unassigned pixels to the objects
    that are immediately adjacent to them. This method is suited in cases
@@ -562,18 +532,11 @@ see the results of each.
    branch, assigning pixels in the branch along the way. See the help
    for the **IdentifySecondaryObjects** module for more details on this
    method.
--  *{WA_NONE}*: If objects are well separated and bright relative to
+-  *{WatershedMethod.NONE.value}*: If objects are well separated and bright relative to
    the background, it may be unnecessary to attempt to separate clumped
-   objects. Using the very fast *{WA_NONE}* option, a simple threshold
+   objects. Using the very fast *{WatershedMethod.NONE.value}* option, a simple threshold
    will be used to identify objects.
-""".format(
-                **{
-                    "WA_INTENSITY": WatershedMethod.INTENSITY.value,
-                    "WA_SHAPE": WatershedMethod.SHAPE.value,
-                    "WA_PROPAGATE": WatershedMethod.PROPAGATE.value,
-                    "WA_NONE": WatershedMethod.NONE.value,
-                }
-            ),
+""",
         )
 
         self.automatic_smoothing = Binary(
@@ -600,18 +563,14 @@ the *{SIZE_RANGE_SETTING_TEXT}* setting above. If you see too many
 objects merged that ought to be separate or too many objects split up
 that ought to be merged, you may want to override the automatically
 calculated value.""".format(
-                **{
-                    "YES": "Yes",
-                    "NO": "No",
-                    "SIZE_RANGE_SETTING_TEXT": SIZE_RANGE_SETTING_TEXT,
-                }
+                YES="Yes", NO="No", SIZE_RANGE_SETTING_TEXT=SIZE_RANGE_SETTING_TEXT
             ),
         )
 
         self.smoothing_filter_size = Integer(
             SMOOTHING_FILTER_SIZE_SETTING_TEXT,
             10,
-            doc="""\
+            doc=f"""\
 *(Used only when distinguishing between clumped objects)*
 
 If you see too many objects merged that ought to be separated
@@ -633,11 +592,7 @@ smoothing filter increases the processing time exponentially.
 Enter 0 to prevent any image smoothing in certain cases; for example,
 for low resolution images with small objects ( < ~5 pixels in
 diameter).
-""".format(
-                **{
-                    "AUTOMATIC_MAXIMA_SUPPRESSION_SETTING_TEXT": AUTOMATIC_MAXIMA_SUPPRESSION_SETTING_TEXT
-                }
-            ),
+""",
         )
 
         self.automatic_suppression = Binary(
@@ -663,12 +618,10 @@ minimum entered for the *{SIZE_RANGE_SETTING_TEXT}* setting above,
 but if you see too many objects merged that ought to be separate, or too
 many objects split up that ought to be merged, you may want to override
 the automatically calculated value.""".format(
-                **{
-                    "YES": "Yes",
-                    "NO": "No",
-                    "SMOOTHING_FILTER_SIZE_SETTING_TEXT": SMOOTHING_FILTER_SIZE_SETTING_TEXT,
-                    "SIZE_RANGE_SETTING_TEXT": SIZE_RANGE_SETTING_TEXT,
-                }
+                YES="Yes",
+                NO="No",
+                SMOOTHING_FILTER_SIZE_SETTING_TEXT=SMOOTHING_FILTER_SIZE_SETTING_TEXT,
+                SIZE_RANGE_SETTING_TEXT=SIZE_RANGE_SETTING_TEXT,
             ),
         )
 
@@ -676,7 +629,7 @@ the automatically calculated value.""".format(
             "Suppress local maxima that are closer than this minimum allowed distance",
             7,
             minval=0,
-            doc="""\
+            doc=f"""\
 *(Used only when distinguishing between clumped objects)*
 
 Enter a positive integer, in pixel units. If you see too many objects
@@ -695,11 +648,7 @@ Note that splitting and merging is also
 affected by your choice of settings for the setting,
 *{SMOOTHING_FILTER_SIZE_SETTING_TEXT}* It is an art to balance
 these two settings; read the help carefully for both.
-""".format(
-                **{
-                    "SMOOTHING_FILTER_SIZE_SETTING_TEXT": SMOOTHING_FILTER_SIZE_SETTING_TEXT
-                }
-            ),
+""",
         )
 
         self.low_res_maxima = Binary(
@@ -712,56 +661,45 @@ Select "*{YES}*" to down-sample the image for declumping. This can be
 helpful for saving processing time on large images.
 
 Note that if you have entered a minimum object diameter of 10 or less,
-checking this box will have no effect.""".format(**{"YES": "Yes"}),
+checking this box will have no effect.""".format(YES="Yes"),
         )
 
         self.fill_holes = Choice(
             "Fill holes in identified objects?",
             FH_ALL,
             value=FillHolesMethod.THRESHOLDING.value,
-            doc="""\
+            doc=f"""\
 This option controls how holes (regions of background surrounded by one
 or more objects) are filled in:
 
--  *{FH_THRESHOLDING}:* Fill in holes that are smaller than
+-  *{FillHolesMethod.THRESHOLDING.value}:* Fill in holes that are smaller than
    the maximum object size prior to declumping and to fill in any holes
    after declumping.
--  *{FH_DECLUMP}:* Fill in holes located within identified
+-  *{FillHolesMethod.DECLUMP.value}:* Fill in holes located within identified
    objects after declumping.
--  *{FH_NEVER}:* Leave holes within objects.
+-  *{FillHolesMethod.NEVER.value}:* Leave holes within objects.
    Please note that if an object is located within a hole and
    this option is enabled, the object will be lost when the hole is
-   filled in.""".format(
-                **{
-                    "FH_THRESHOLDING": FillHolesMethod.THRESHOLDING.value,
-                    "FH_DECLUMP": FillHolesMethod.DECLUMP.value,
-                    "FH_NEVER": FillHolesMethod.NEVER.value,
-                }
-            ),
+   filled in.""",
         )
 
         self.limit_choice = Choice(
             "Handling of objects if excessive number of objects identified",
             [LimitObjects.NONE.value, LimitObjects.ERASE.value],
-            doc="""\
+            doc=f"""\
 This setting deals with images that are segmented into an unreasonable
 number of objects. This might happen if the module calculates a low
 threshold or if the image has unusual artifacts.
 **IdentifyPrimaryObjects** can handle this condition in one of three
 ways:
 
--  *{LIMIT_NONE}*: Continue processing regardless if large numbers of
+-  *{LimitObjects.NONE.value}*: Continue processing regardless if large numbers of
    objects are found.
--  *{LIMIT_ERASE}*: Erase all objects if the number of objects exceeds
+-  *{LimitObjects.ERASE.value}*: Erase all objects if the number of objects exceeds
    the maximum. This results in an image with no primary objects. This
    option is a good choice if a large number of objects indicates that
    the image should not be processed; it can save a lot of time in
-   subsequent **Measure** modules.""".format(
-                **{
-                    "LIMIT_NONE": LimitObjects.NONE.value,
-                    "LIMIT_ERASE": LimitObjects.ERASE.value,
-                }
-            ),
+   subsequent **Measure** modules.""",
         )
 
         self.maximum_object_count = Integer(
@@ -792,7 +730,7 @@ Each object in a declumped segmentation will have a single maxima.
 
 For example, for intensity-based declumping, maxima should appear at the brightest points in an object.
 If obvious intensity peaks are missing they were probably removed by the filters set above.""".format(
-                **{"YES": "Yes"}
+                YES="Yes"
             ),
         )
 
@@ -832,32 +770,30 @@ If "*{NO}*" is selected, the following settings are used:
 -  *{LOW_RES_MAXIMA_TEXT}*: *{YES}*
 -  *{FILL_HOLES_TEXT}*: {FILL_HOLES_VALUE}
 -  *{LIMIT_CHOICE_TEXT}*: {LIMIT_CHOICE_VALUE}""".format(
-                **{
-                    "AUTOMATIC_SMOOTHING_TEXT": self.automatic_smoothing.get_text(),
-                    "AUTOMATIC_SUPPRESSION_TEXT": self.automatic_suppression.get_text(),
-                    "FILL_HOLES_TEXT": self.fill_holes.get_text(),
-                    "FILL_HOLES_VALUE": FillHolesMethod.THRESHOLDING.value,
-                    "LIMIT_CHOICE_TEXT": self.limit_choice.get_text(),
-                    "LIMIT_CHOICE_VALUE": LimitObjects.NONE.value,
-                    "LOW_RES_MAXIMA_TEXT": self.low_res_maxima.get_text(),
-                    "NO": "No",
-                    "THRESHOLD_CORRECTION_FACTOR_TEXT": self.threshold.threshold_correction_factor.get_text(),
-                    "THRESHOLD_CORRECTION_FACTOR_VALUE": 1.0,
-                    "THRESHOLD_METHOD_TEXT": self.threshold.global_operation.get_text(),
-                    "THRESHOLD_METHOD_VALUE": threshold.TM_LI,
-                    "THRESHOLD_RANGE_MAX": 1.0,
-                    "THRESHOLD_RANGE_MIN": 0.0,
-                    "THRESHOLD_RANGE_TEXT": self.threshold.threshold_range.get_text(),
-                    "THRESHOLD_SCOPE_TEXT": self.threshold.threshold_scope.get_text(),
-                    "THRESHOLD_SCOPE_VALUE": threshold.TS_GLOBAL,
-                    "THRESHOLD_SMOOTHING_SCALE_TEXT": self.threshold.threshold_smoothing_scale.get_text(),
-                    "THRESHOLD_SMOOTHING_SCALE_VALUE": 1.3488,
-                    "UNCLUMP_METHOD_TEXT": self.unclump_method.get_text(),
-                    "UNCLUMP_METHOD_VALUE": UnclumpMethod.INTENSITY.value,
-                    "WATERSHED_METHOD_TEXT": self.watershed_method.get_text(),
-                    "WATERSHED_METHOD_VALUE": WatershedMethod.INTENSITY.value,
-                    "YES": "Yes",
-                }
+                AUTOMATIC_SMOOTHING_TEXT=self.automatic_smoothing.get_text(),
+                AUTOMATIC_SUPPRESSION_TEXT=self.automatic_suppression.get_text(),
+                FILL_HOLES_TEXT=self.fill_holes.get_text(),
+                FILL_HOLES_VALUE=FillHolesMethod.THRESHOLDING.value,
+                LIMIT_CHOICE_TEXT=self.limit_choice.get_text(),
+                LIMIT_CHOICE_VALUE=LimitObjects.NONE.value,
+                LOW_RES_MAXIMA_TEXT=self.low_res_maxima.get_text(),
+                NO="No",
+                THRESHOLD_CORRECTION_FACTOR_TEXT=self.threshold.threshold_correction_factor.get_text(),
+                THRESHOLD_CORRECTION_FACTOR_VALUE=1.0,
+                THRESHOLD_METHOD_TEXT=self.threshold.global_operation.get_text(),
+                THRESHOLD_METHOD_VALUE=threshold.TM_LI,
+                THRESHOLD_RANGE_MAX=1.0,
+                THRESHOLD_RANGE_MIN=0.0,
+                THRESHOLD_RANGE_TEXT=self.threshold.threshold_range.get_text(),
+                THRESHOLD_SCOPE_TEXT=self.threshold.threshold_scope.get_text(),
+                THRESHOLD_SCOPE_VALUE=threshold.TS_GLOBAL,
+                THRESHOLD_SMOOTHING_SCALE_TEXT=self.threshold.threshold_smoothing_scale.get_text(),
+                THRESHOLD_SMOOTHING_SCALE_VALUE=1.3488,
+                UNCLUMP_METHOD_TEXT=self.unclump_method.get_text(),
+                UNCLUMP_METHOD_VALUE=UnclumpMethod.INTENSITY.value,
+                WATERSHED_METHOD_TEXT=self.watershed_method.get_text(),
+                WATERSHED_METHOD_VALUE=WatershedMethod.INTENSITY.value,
+                YES="Yes",
             ),
         )
 
@@ -870,7 +806,7 @@ If "*{NO}*" is selected, the following settings are used:
         self.threshold.threshold_smoothing_scale.value = 1.3488  # sigma = 1
 
     def settings(self):
-        settings = super(IdentifyPrimaryObjects, self).settings()
+        settings = super().settings()
 
         settings += [
             self.size_range,
@@ -1012,7 +948,7 @@ If "*{NO}*" is selected, the following settings are used:
     def visible_settings(self):
         visible_settings = [self.use_advanced]
 
-        visible_settings += super(IdentifyPrimaryObjects, self).visible_settings()
+        visible_settings += super().visible_settings()
 
         visible_settings += [
             self.size_range,
@@ -1316,7 +1252,7 @@ If "*{NO}*" is selected, the following settings are used:
         return True
 
     def get_measurement_columns(self, pipeline):
-        columns = super(IdentifyPrimaryObjects, self).get_measurement_columns(pipeline)
+        columns = super().get_measurement_columns(pipeline)
 
         columns += self.threshold.get_measurement_columns(
             pipeline, object_name=self.y_name.value
@@ -1327,18 +1263,14 @@ If "*{NO}*" is selected, the following settings are used:
     def get_categories(self, pipeline, object_name):
         categories = self.threshold.get_categories(pipeline, object_name)
 
-        categories += super(IdentifyPrimaryObjects, self).get_categories(
-            pipeline, object_name
-        )
+        categories += super().get_categories(pipeline, object_name)
 
         return categories
 
     def get_measurements(self, pipeline, object_name, category):
         measurements = self.threshold.get_measurements(pipeline, object_name, category)
 
-        measurements += super(IdentifyPrimaryObjects, self).get_measurements(
-            pipeline, object_name, category
-        )
+        measurements += super().get_measurements(pipeline, object_name, category)
 
         return measurements
 

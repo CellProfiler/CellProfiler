@@ -29,7 +29,7 @@ class TreeChoice(Setting):
                      returns True if that node is a leaf (a node might
                      have subnodes, but also be a leaf)
         """
-        super(TreeChoice, self).__init__(text, value, **kwargs)
+        super().__init__(text, value, **kwargs)
         self.__tree = tree
         self.fn_is_leaf = fn_is_leaf or self.default_fn_is_leaf
 

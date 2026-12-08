@@ -10,7 +10,7 @@ class MetadataGroup(dict):
     """
 
     def __init__(self, tag_dictionary, image_numbers):
-        super(MetadataGroup, self).__init__(tag_dictionary)
+        super().__init__(tag_dictionary)
         self.__image_numbers = image_numbers
 
     @property

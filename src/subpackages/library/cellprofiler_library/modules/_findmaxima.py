@@ -1,13 +1,14 @@
-import scipy.ndimage
-from typing import Optional, Annotated, Union
-from pydantic import validate_call, ConfigDict, Field
-from cellprofiler_library.types import ImageAny, ObjectSegmentation, ImageBinary
-from cellprofiler_library.opts.findmaxima import BackgroundExclusionMode
+from typing import Annotated
+
+from pydantic import ConfigDict, Field, validate_call
+
 from cellprofiler_library.functions.image_processing import (
+    apply_target_mask,
     find_maxima_in_data,
     find_maxima_threshold,
-    apply_target_mask,
 )
+from cellprofiler_library.opts.findmaxima import BackgroundExclusionMode
+from cellprofiler_library.types import ImageAny, ImageBinary, ObjectSegmentation
 
 
 @validate_call(config=ConfigDict(arbitrary_types_allowed=True))
@@ -21,13 +22,13 @@ def find_maxima(
     ],  # Minimum distance between maxima
     label_maxima: Annotated[bool, Field(description="Individually label maxima?")],
     min_intensity_value: Annotated[
-        Optional[float], Field(description="Specify the minimum intensity of a peak")
+        float | None, Field(description="Specify the minimum intensity of a peak")
     ],
     target_mask: Annotated[
-        Optional[Union[ImageAny, ObjectSegmentation]],
+        ImageAny | ObjectSegmentation | None,
         Field(description="The image or objects to search within"),
     ],
-) -> Union[ImageBinary, ObjectSegmentation]:
+) -> ImageBinary | ObjectSegmentation:
     th_abs = min_intensity_value
 
     if exclude_mode.value == BackgroundExclusionMode.THRESHOLD.value:

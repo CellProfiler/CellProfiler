@@ -1,11 +1,10 @@
-from __future__ import absolute_import
 import hashlib
-import numpy as np
-from scipy.ndimage import convolve1d
-import scipy.stats
 import unittest
 
 import centriole.threshold as T
+import numpy as np
+import scipy.stats
+from scipy.ndimage import convolve1d
 
 
 class TestThreshold(unittest.TestCase):

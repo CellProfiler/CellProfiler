@@ -1,13 +1,14 @@
-from typing import Annotated, Optional, Tuple, List
-from pydantic import Field, validate_call, ConfigDict
+from typing import Annotated
 
-from ..types import ImageAny, ObjectLabelSet, ImageColor
-from ..opts.overlayoutlines import BrightnessMode, LineMode
+from pydantic import ConfigDict, Field, validate_call
+
 from ..functions.image_processing import (
     create_overlay_base_image,
-    overlay_outlines_grayscale,
     overlay_outlines_color,
+    overlay_outlines_grayscale,
 )
+from ..opts.overlayoutlines import BrightnessMode, LineMode
+from ..types import ImageAny, ImageColor, ObjectLabelSet
 
 
 @validate_call(config=ConfigDict(arbitrary_types_allowed=True))
@@ -26,21 +27,21 @@ def overlay_outlines(
         ),
     ],
     obj_shape: Annotated[
-        Optional[Tuple[int, ...]],
+        tuple[int, ...] | None,
         Field(
             description="Object dimensions for creating blank base image when no input image provided",
             default=None,
         ),
     ],
     obj_dimensions: Annotated[
-        Optional[int],
+        int | None,
         Field(
             description="Number of dimensions for objects (2D or 3D) when creating blank image",
             default=None,
         ),
     ],
     im_pixel_data: Annotated[
-        Optional[ImageAny],
+        ImageAny | None,
         Field(
             description="Input image pixel data to overlay outlines on (None to create blank image)",
             default=None,
@@ -54,21 +55,21 @@ def overlay_outlines(
         ),
     ],
     im_dimensions: Annotated[
-        Optional[int],
+        int | None,
         Field(
             description="Number of spatial dimensions in input image (2D or 3D), None if overlaying on blank image",
             default=None,
         ),
     ],
     object_labels_list: Annotated[
-        List[ObjectLabelSet],
+        list[ObjectLabelSet],
         Field(
             description="List of object label sets containing segmented object data for outline generation",
             default_factory=list,
         ),
     ],
     colors_list: Annotated[
-        Optional[List[Tuple[int, int, int]]],
+        list[tuple[int, int, int]] | None,
         Field(
             description="List of RGB color tuples (0-255) for colored outline mode (None for grayscale)",
             default=None,
@@ -81,7 +82,7 @@ def overlay_outlines(
             default=False,
         ),
     ],
-) -> Tuple[ImageAny, ImageColor, Optional[int]]:
+) -> tuple[ImageAny, ImageColor, int | None]:
     """Dispatcher function that centralizes all overlay outlines business logic.
 
     This function orchestrates the overlay outlines workflow by creating a base image

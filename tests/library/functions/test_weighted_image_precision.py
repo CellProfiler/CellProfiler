@@ -1,6 +1,5 @@
 import numpy
 import pytest
-
 from cellprofiler_library.functions.image_processing import (
     combine_colortogray,
     imagemath_apply_binary_operation,

@@ -1,31 +1,30 @@
-import six.moves
-
-from cellprofiler_core.constants.measurement import (
-    FF_COUNT,
-    COLTYPE_INTEGER,
-    M_NUMBER_OBJECT_NUMBER,
-    M_LOCATION_CENTER_X,
-    COLTYPE_FLOAT,
-    M_LOCATION_CENTER_Y,
-    FF_PARENT,
-    FF_CHILDREN_COUNT,
-    C_COUNT,
-    C_CHILDREN,
-    C_LOCATION,
-    FTR_CENTER_X,
-    FTR_CENTER_Y,
-    C_PARENT,
-    C_NUMBER,
-    FTR_OBJECT_NUMBER,
-)
-
-import tests.frontend.modules
+import cellprofiler.modules.editobjectsmanually
+import cellprofiler_core.measurement
 
 # Need to import modules before a manual identify module
 import cellprofiler_core.modules
-import cellprofiler_core.measurement
-import cellprofiler.modules.editobjectsmanually
 import cellprofiler_core.pipeline
+import six.moves
+from cellprofiler_core.constants.measurement import (
+    C_CHILDREN,
+    C_COUNT,
+    C_LOCATION,
+    C_NUMBER,
+    C_PARENT,
+    COLTYPE_FLOAT,
+    COLTYPE_INTEGER,
+    FF_CHILDREN_COUNT,
+    FF_COUNT,
+    FF_PARENT,
+    FTR_CENTER_X,
+    FTR_CENTER_Y,
+    FTR_OBJECT_NUMBER,
+    M_LOCATION_CENTER_X,
+    M_LOCATION_CENTER_Y,
+    M_NUMBER_OBJECT_NUMBER,
+)
+
+import tests.frontend.modules
 
 INPUT_OBJECTS_NAME = "inputobjects"
 OUTPUT_OBJECTS_NAME = "outputobjects"

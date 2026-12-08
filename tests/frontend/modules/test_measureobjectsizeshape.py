@@ -1,22 +1,21 @@
 import io
 import os
-import numpy
-import skimage.io
 
+import cellprofiler.modules.measureobjectsizeshape
 import cellprofiler_core.image
 import cellprofiler_core.measurement
 import cellprofiler_core.modules.injectimage
-import cellprofiler.modules.measureobjectsizeshape
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
+import numpy
+import skimage.io
 from cellprofiler_core.constants.measurement import COLTYPE_FLOAT
 from cellprofiler_library.opts.objectsizeshapefeatures import (
-    ObjectSizeShapeFeatures,
-    F_STD_2D,
     F_ADV_2D,
-    F_ADV_3D,
     F_STANDARD,
+    F_STD_2D,
+    ObjectSizeShapeFeatures,
 )
 
 import tests.frontend

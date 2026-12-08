@@ -16,4 +16,4 @@ class URL(Pathname):
 
     def test_valid(self, pipeline):
         if not self.is_url():
-            super(URL, self).test_valid(pipeline)
+            super().test_valid(pipeline)

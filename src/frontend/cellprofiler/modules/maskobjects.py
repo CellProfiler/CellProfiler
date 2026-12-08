@@ -1,18 +1,19 @@
-import matplotlib.cm
 import numpy
 import scipy.ndimage
 from cellprofiler_core.constants.measurement import (
     COLTYPE_INTEGER,
-    FF_PARENT,
     FF_CHILDREN_COUNT,
+    FF_PARENT,
 )
 from cellprofiler_core.module import Identify
 from cellprofiler_core.object import Objects
-from cellprofiler_core.preferences import get_primary_outline_color
-from cellprofiler_core.preferences import get_secondary_outline_color
+from cellprofiler_core.preferences import (
+    get_primary_outline_color,
+    get_secondary_outline_color,
+)
 from cellprofiler_core.setting import Binary
 from cellprofiler_core.setting.choice import Choice
-from cellprofiler_core.setting.subscriber import LabelSubscriber, ImageSubscriber
+from cellprofiler_core.setting.subscriber import ImageSubscriber, LabelSubscriber
 from cellprofiler_core.setting.text import Float, LabelName
 from cellprofiler_core.utilities.core.module.identify import (
     add_object_count_measurements,
@@ -25,7 +26,7 @@ from centriole.outline import outline
 
 from cellprofiler.modules import _help
 
-__doc__ = """\
+__doc__ = f"""\
 MaskObjects
 ===========
 
@@ -56,7 +57,7 @@ YES          NO           YES
 See also
 ^^^^^^^^
 
-{HELP_ON_SAVING_OBJECTS}
+{_help.HELP_ON_SAVING_OBJECTS}
 
 Measurements made by this module
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -71,7 +72,7 @@ Measurements made by this module
 -  *Parent:* The label number of the parent object.
 -  *Location_X, Location_Y:* The pixel (X,Y) coordinates of the center
    of mass of the masked objects.
-""".format(**{"HELP_ON_SAVING_OBJECTS": _help.HELP_ON_SAVING_OBJECTS})
+"""
 
 MC_OBJECTS = "Objects"
 MC_IMAGE = "Image"
@@ -520,7 +521,6 @@ controls how remaining objects are associated with their predecessors:
 
     def validate_module(self, pipeline):
         """Bypass Identify.validate_module"""
-        pass
 
     def upgrade_settings(self, setting_values, variable_revision_number, module_name):
         if variable_revision_number == 1:

@@ -4,35 +4,33 @@ import os
 import pickle
 import tempfile
 
-import numpy
-import pytest
-
+import cellprofiler.modules.filterobjects
 import cellprofiler_core.image
 import cellprofiler_core.measurement
 import cellprofiler_core.modules
+import cellprofiler_core.object
+import cellprofiler_core.pipeline
+import cellprofiler_core.preferences
+import cellprofiler_core.workspace
+import numpy
+import pytest
 from cellprofiler_core.constants.measurement import (
-    FF_PARENT,
-    FF_COUNT,
     FF_CHILDREN_COUNT,
+    FF_COUNT,
+    FF_PARENT,
     M_LOCATION_CENTER_X,
     M_LOCATION_CENTER_Y,
     M_LOCATION_CENTER_Z,
     M_NUMBER_OBJECT_NUMBER,
 )
-
-
-import cellprofiler.modules.filterobjects
-import cellprofiler_core.object
-import cellprofiler_core.pipeline
-import cellprofiler_core.preferences
-import cellprofiler_core.workspace
-import tests.frontend.modules
 from cellprofiler_library.opts.filterobjects import (
     FilterMethod,
     FilterMode,
     OverlapAssignment,
 )
 from cellprofiler_library.opts.relateobjects import DistanceMethod
+
+import tests.frontend.modules
 
 INPUT_IMAGE = "input_image"
 INPUT_OBJECTS = "input_objects"
@@ -1477,7 +1475,7 @@ def test_keep_removed_volume():
     assert numpy.all(removed_labels.segmented == expected_removed)
 
 
-class FakeClassifier(object):
+class FakeClassifier:
     def __init__(self, answers, classes):
         """initializer
 

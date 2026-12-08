@@ -1,20 +1,19 @@
 import io
 
+import cellprofiler.modules.smooth
+import cellprofiler_core.image
+import cellprofiler_core.measurement
+import cellprofiler_core.object
+import cellprofiler_core.pipeline
+import cellprofiler_core.workspace
 import centriole.filter
 import centriole.smooth
 import numpy
 import scipy.ndimage
 import skimage.restoration
-
-import cellprofiler_core.image
-import cellprofiler_core.measurement
-import cellprofiler.modules.smooth
-import cellprofiler_core.object
-import cellprofiler_core.pipeline
-import cellprofiler_core.workspace
-import tests.frontend.modules
-
 from cellprofiler_library.opts.smooth import SmoothingMethod
+
+import tests.frontend.modules
 
 INPUT_IMAGE_NAME = "myimage"
 OUTPUT_IMAGE_NAME = "myfilteredimage"

@@ -1,11 +1,11 @@
-import pytest
 import numpy
-import skimage.io as io
+import pytest
 import tifffile
-from cellprofiler_core.reader import fill_readers, filter_active_readers
 from cellprofiler_core.constants.reader import ALL_READERS, AVAILABLE_READERS
 from cellprofiler_core.image import MonochromeImage
+from cellprofiler_core.reader import fill_readers, filter_active_readers
 from cellprofiler_core.utilities.pathname import pathname2url
+from skimage import io
 
 
 def readers():

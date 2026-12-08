@@ -1,4 +1,3 @@
-# coding=utf-8
 """regexp_editor - give a user feedback on their regular expression"""
 
 import re
@@ -71,7 +70,7 @@ def edit_regexp(parent, regexp, test_text, guesses=None):
 class RegexpDialog(wx.Dialog):
     def __init__(self, *args, **varargs):
         varargs["title"] = "Regular expression editor"
-        super(RegexpDialog, self).__init__(*args, **varargs)
+        super().__init__(*args, **varargs)
         self.__value = "Not initialized"
         self.__test_text = "Not initialized"
         self.__guesses = RE_FILENAME_GUESSES
@@ -370,7 +369,7 @@ OTHER_SPECIAL_CHARACTERS = set(".|")
 IGNORABLE_GROUPS = (r"\(\?[iLmsux]+\)", r"\(\?#.*\)")
 
 
-class RegexpState(object):
+class RegexpState:
     def __init__(self):
         self.__group_count = 0
         self.__group_names = []

@@ -1,7 +1,7 @@
 from ..functions.object_processing import (
+    discard_objects,
     merge_objects,
     preserve_objects,
-    discard_objects,
     segment_objects,
 )
 

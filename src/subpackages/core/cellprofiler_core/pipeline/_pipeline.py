@@ -1,5 +1,5 @@
-import contextlib
 import bisect
+import contextlib
 import datetime
 import gc
 import hashlib
@@ -13,96 +13,102 @@ import tempfile
 import timeit
 import urllib.parse
 import urllib.request
-import requests
-
 import uuid
 import weakref
 from ast import literal_eval
-from packaging.version import Version
 
 import numpy
-
-from . import ImageFile
-from .io import dump as dumpit
-from ..constants.reader import ALL_READERS
-from ..setting.multichoice import ImageNameSubscriberMultiChoice
-from ..setting.subscriber import ImageSubscriber
-from ..setting.subscriber import ImageListSubscriber
-from ..utilities.core.modules import instantiate_module, reload_modules
-from ..utilities.core.pipeline import read_file_list
-from ._listener import Listener
-from .dependency import ImageDependency
-from .dependency import MeasurementDependency
-from .dependency import ObjectDependency
-from .event import CancelledException
-from .event import EndRun
-from .event import FileWalkEnded
-from .event import IPDLoadException
-from .event import LoadException
-from .event import ModuleAdded
-from .event import ModuleDisabled
-from .event import ModuleEdited
-from .event import ModuleEnabled
-from .event import ModuleMoved
-from .event import ModuleRemoved
-from .event import ModuleShowWindow
-from .event import PipelineCleared
-from .event import PipelineLoaded
-from .event import PostRunException
-from .event import PrepareRunError
-from .event import PrepareRunException
-from .event import RunException
-from .event import URLsAdded
-from .event import URLsCleared
-from .event import URLsRemoved
-from ..constants.measurement import COLTYPE_FLOAT
-from ..constants.measurement import COLTYPE_INTEGER
-from ..constants.measurement import COLTYPE_LONGBLOB
-from ..constants.measurement import COLTYPE_VARCHAR
-from ..constants.measurement import C_FRAME
-from ..constants.measurement import C_METADATA
-from ..constants.measurement import C_SERIES
-from ..constants.measurement import EXPERIMENT
-from ..constants.measurement import IMAGE
-from ..constants.measurement import IMAGE_NUMBER
-from ..constants.measurement import MCA_AVAILABLE_POST_RUN
-from ..constants.pipeline import DIRECTION_DOWN
-from ..constants.pipeline import DIRECTION_UP
-from ..constants.pipeline import EXIT_STATUS
-from ..constants.pipeline import GROUP_INDEX
-from ..constants.pipeline import GROUP_NUMBER
-from ..constants.pipeline import GROUP_LENGTH
-from ..constants.pipeline import H_DATE_REVISION
-from ..constants.pipeline import H_GIT_HASH
-from ..constants.pipeline import H_HAS_IMAGE_PLANE_DETAILS
-from ..constants.pipeline import H_MESSAGE_FOR_USER
-from ..constants.pipeline import H_MODULE_COUNT
-from ..constants.pipeline import H_SVN_REVISION
-from ..constants.pipeline import M_MODIFICATION_TIMESTAMP
-from ..constants.pipeline import M_PIPELINE
-from ..constants.pipeline import M_TIMESTAMP
-from ..constants.pipeline import M_USER_PIPELINE
-from ..constants.pipeline import M_VERSION
-from ..constants.pipeline import NATIVE_VERSION
-from ..constants.pipeline import SAD_PROOFPOINT_COOKIE
-from ..constants.workspace import DISPOSITION_CANCEL
-from ..constants.workspace import DISPOSITION_PAUSE
-from ..constants.workspace import DISPOSITION_SKIP
-from ..constants.image import PASSTHROUGH_SCHEMES
-from ..constants.modules.metadata import X_AUTOMATIC_EXTRACTION
-from ..image import ImageSetList
-from ..measurement import Measurements
-from ..object import ObjectSet
-from ..preferences import get_always_continue, get_headless
-from ..preferences import get_conserve_memory
-from ..preferences import report_progress
-from ..setting import Measurement
-from ..setting.text import Name
-from ..utilities.measurement import load_measurements
-from ..workspace import Workspace
+import requests
+from packaging.version import Version
 
 from cellprofiler_core import __version__ as core_version
 
+from ..constants.image import PASSTHROUGH_SCHEMES
+from ..constants.measurement import (
+    C_FRAME,
+    C_METADATA,
+    C_SERIES,
+    COLTYPE_FLOAT,
+    COLTYPE_INTEGER,
+    COLTYPE_LONGBLOB,
+    COLTYPE_VARCHAR,
+    EXPERIMENT,
+    IMAGE,
+    IMAGE_NUMBER,
+    MCA_AVAILABLE_POST_RUN,
+)
+from ..constants.modules.metadata import X_AUTOMATIC_EXTRACTION
+from ..constants.pipeline import (
+    DIRECTION_DOWN,
+    DIRECTION_UP,
+    EXIT_STATUS,
+    GROUP_INDEX,
+    GROUP_LENGTH,
+    GROUP_NUMBER,
+    H_DATE_REVISION,
+    H_GIT_HASH,
+    H_HAS_IMAGE_PLANE_DETAILS,
+    H_MESSAGE_FOR_USER,
+    H_MODULE_COUNT,
+    H_SVN_REVISION,
+    M_MODIFICATION_TIMESTAMP,
+    M_PIPELINE,
+    M_TIMESTAMP,
+    M_USER_PIPELINE,
+    M_VERSION,
+    NATIVE_VERSION,
+    SAD_PROOFPOINT_COOKIE,
+)
+from ..constants.reader import ALL_READERS
+from ..constants.workspace import (
+    DISPOSITION_CANCEL,
+    DISPOSITION_PAUSE,
+    DISPOSITION_SKIP,
+)
+from ..image import ImageSetList
+from ..measurement import Measurements
+from ..object import ObjectSet
+from ..preferences import (
+    get_always_continue,
+    get_conserve_memory,
+    get_headless,
+    report_progress,
+)
+from ..setting import Measurement
+from ..setting.multichoice import ImageNameSubscriberMultiChoice
+from ..setting.subscriber import ImageListSubscriber, ImageSubscriber
+from ..setting.text import Name
+from ..utilities.core.modules import instantiate_module, reload_modules
+from ..utilities.core.pipeline import read_file_list
+from ..utilities.measurement import load_measurements
+from ..workspace import Workspace
+from . import ImageFile
+from ._listener import Listener
+from .dependency import ImageDependency, MeasurementDependency, ObjectDependency
+from .event import (
+    CancelledException,
+    EndRun,
+    FileWalkEnded,
+    IPDLoadException,
+    LoadException,
+    ModuleAdded,
+    ModuleDisabled,
+    ModuleEdited,
+    ModuleEnabled,
+    ModuleMoved,
+    ModuleRemoved,
+    ModuleShowWindow,
+    PipelineCleared,
+    PipelineLoaded,
+    PostRunException,
+    PrepareRunError,
+    PrepareRunException,
+    RunException,
+    URLsAdded,
+    URLsCleared,
+    URLsRemoved,
+)
+from .io import dump as dumpit
 
 LOGGER = logging.getLogger(__name__)
 
@@ -223,7 +229,6 @@ class Pipeline:
     @staticmethod
     def instantiate_module(module_name):
         # Needed to populate modules list in workers
-        import cellprofiler_core.modules
 
         return instantiate_module(module_name)
 
@@ -233,7 +238,6 @@ class Pipeline:
 
         """
         # clear previously seen errors on reload
-        import cellprofiler_core.modules
 
         reload_modules()
         # attempt to reinstantiate pipeline with new modules
@@ -244,7 +248,7 @@ class Pipeline:
             fd.seek(0)
             self.loadtxt(fd, raise_on_error=True)
             return True
-        except Exception as e:
+        except Exception:
             LOGGER.warning(
                 "Modules reloaded, but could not reinstantiate pipeline with new versions.",
                 exc_info=True,
@@ -317,7 +321,7 @@ class Pipeline:
                 # Assume is string URL
                 parsed_path = urllib.parse.urlparse(fd_or_filename)
                 if len(parsed_path.scheme) < 2:
-                    raise IOError("Could not find file, " + fd_or_filename)
+                    raise OSError("Could not find file, " + fd_or_filename)
                 fd = stack.enter_context(urllib.request.urlopen(fd_or_filename))
                 return self.load(fd)
 
@@ -436,9 +440,7 @@ class Pipeline:
                 version = int(value)
                 if version > NATIVE_VERSION:
                     raise ValueError(
-                        "Pipeline file version is {}.\nCellProfiler can only read version {} or less.\nPlease upgrade to the latest version of CellProfiler.".format(
-                            version, NATIVE_VERSION
-                        )
+                        f"Pipeline file version is {version}.\nCellProfiler can only read version {NATIVE_VERSION} or less.\nPlease upgrade to the latest version of CellProfiler."
                     )
             elif kwd in (
                 H_SVN_REVISION,
@@ -478,9 +480,7 @@ class Pipeline:
         else:
             pipeline_date = ""
         if pipeline_version > current_version:
-            message = "Your pipeline version is {} but you are running CellProfiler version {}. Loading this pipeline may fail or have unpredictable results.".format(
-                pipeline_version, current_version
-            )
+            message = f"Your pipeline version is {pipeline_version} but you are running CellProfiler version {current_version}. Loading this pipeline may fail or have unpredictable results."
 
             self.respond_to_version_mismatch_error(message)
         else:
@@ -488,7 +488,7 @@ class Pipeline:
                 if git_hash is not None:
                     message = (
                         "\n\tYour pipeline was saved using an old version\n"
-                        "\tof CellProfiler (rev {}{}).\n"
+                        f"\tof CellProfiler (rev {git_hash}{pipeline_date}).\n"
                         "\tThe current version of CellProfiler can load\n"
                         "\tand run this pipeline, but if you make changes\n"
                         "\tto it and save, the older version of CellProfiler\n"
@@ -497,7 +497,7 @@ class Pipeline:
                         "\tYou can ignore this warning if you do not plan to save\n"
                         "\tthis pipeline or if you will only use it with this or\n"
                         "\tlater versions of CellProfiler."
-                    ).format(git_hash, pipeline_date)
+                    )
                     LOGGER.warning(message)
                 else:
                     # pipeline versions pre-3.0.0 have unpredictable formatting
@@ -510,7 +510,7 @@ class Pipeline:
 
                     message = (
                         "Your pipeline was saved using an old version\n"
-                        "of CellProfiler (version {}). The current version\n"
+                        f"of CellProfiler (version {pipeline_version}). The current version\n"
                         "of CellProfiler can load and run this pipeline, but\n"
                         "if you make changes to it and save, the older version\n"
                         "of CellProfiler (perhaps the version your collaborator\n"
@@ -518,14 +518,14 @@ class Pipeline:
                         "You can ignore this warning if you do not plan to save\n"
                         "this pipeline or if you will only use it with this or\n"
                         "later versions of CellProfiler."
-                    ).format(pipeline_version)
+                    )
                     LOGGER.warning(message)
 
         return pipeline_version
 
     def setup_modules(self, fd, module_count, raise_on_error):
-        from cellprofiler_core.modules.metadata import Metadata
         from cellprofiler_core.modules.images import Images
+        from cellprofiler_core.modules.metadata import Metadata
 
         #
         # The module section
@@ -569,7 +569,7 @@ class Pipeline:
                     if "\\x" in setting:
                         try:
                             setting = setting.encode("utf-8").decode("unicode_escape")
-                        except UnicodeDecodeError as e:
+                        except UnicodeDecodeError:
                             setting = setting.encode("utf-8").decode("utf-8")
                     if len(setting) > 1:
                         setting = setting.replace("\x00", "").strip("ÿþ")
@@ -650,7 +650,7 @@ class Pipeline:
             if attribute == "notes":
                 try:
                     value = literal_eval(value)
-                except SyntaxError as e:
+                except SyntaxError:
                     value = value[1:-1].replace('"', "").replace("'", "").split(",")
                 if any([chr(226) in line for line in value]):
                     # There were some unusual UTF-8 characters present, let's try to fix them.
@@ -1728,7 +1728,7 @@ class Pipeline:
             ):
                 try:
                     workspace.post_run_display(module)
-                except Exception as instance:
+                except Exception:
                     # Warn about display failure but keep going.
                     LOGGER.warning(
                         "Caught exception during post_run_display for module %s."
@@ -1953,10 +1953,10 @@ class Pipeline:
 
         Initialize the modules list to contain the four file modules.
         """
+        from cellprofiler_core.modules.groups import Groups
         from cellprofiler_core.modules.images import Images
         from cellprofiler_core.modules.metadata import Metadata
         from cellprofiler_core.modules.namesandtypes import NamesAndTypes
-        from cellprofiler_core.modules.groups import Groups
 
         for i, module in enumerate((Images(), Metadata(), NamesAndTypes(), Groups())):
             module.set_module_num(i + 1)
@@ -2186,8 +2186,9 @@ class Pipeline:
         path - a path to a file or a URL
         """
         if isinstance(path_or_fd, str):
-            from ..constants.image import FILE_SCHEME
             from cellprofiler_core.utilities.pathname import url2pathname
+
+            from ..constants.image import FILE_SCHEME
 
             pathname = path_or_fd
 

@@ -3,8 +3,8 @@
 
 import unittest
 
-import centriole.haralick as haralick
 import numpy as np
+from centriole import haralick
 
 gray4 = np.array([[0, 0, 1, 1], [0, 0, 1, 1], [0, 2, 2, 2], [2, 2, 3, 3]])
 gray = gray4 / (1.0 * gray4.max())

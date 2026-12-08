@@ -13,6 +13,6 @@ class ImageSubscriber(Subscriber):
         *args,
         **kwargs,
     ):
-        super(ImageSubscriber, self).__init__(
+        super().__init__(
             text, "imagegroup", value, can_be_blank, blank_text, *args, **kwargs
         )

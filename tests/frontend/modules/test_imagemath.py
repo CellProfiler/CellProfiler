@@ -1,22 +1,20 @@
 import functools
 
+import cellprofiler.modules.imagemath
+import cellprofiler_core.image
+import cellprofiler_core.measurement
+import cellprofiler_core.module
+import cellprofiler_core.object
+import cellprofiler_core.pipeline
+import cellprofiler_core.workspace
 import numpy
 import numpy.testing
 import pytest
 import six.moves
 import skimage.util
-
+from cellprofiler_library.opts.imagemath import Operand, Operator
 
 import tests.frontend.modules
-
-import cellprofiler_core.image
-import cellprofiler_core.measurement
-import cellprofiler_core.module
-import cellprofiler.modules.imagemath
-import cellprofiler_core.object
-import cellprofiler_core.pipeline
-import cellprofiler_core.workspace
-from cellprofiler_library.opts.imagemath import Operator, Operand
 
 MEASUREMENT_NAME = "mymeasurement"
 
@@ -65,7 +63,7 @@ def run_operation(operation, expected, module, workspace):
     numpy.testing.assert_array_equal(actual, expected)
 
 
-class TestVolumes(object):
+class TestVolumes:
     @pytest.fixture(scope="function")
     @staticmethod
     def image_a():
@@ -185,7 +183,7 @@ class TestVolumes(object):
         run_operation(operation, expected, module, workspace)
 
 
-class TestBinaryImages(object):
+class TestBinaryImages:
     @pytest.fixture()
     @staticmethod
     def image_a():

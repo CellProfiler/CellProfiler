@@ -1,23 +1,24 @@
+from typing import Annotated
+
 import numpy
 from numpy.typing import NDArray
-from typing import List, Union, Optional, Annotated, Tuple
+from pydantic import BaseModel, ConfigDict, Field, validate_call
+
+from cellprofiler_library.functions.measurement import (
+    measure_haralick_features_image,
+    measure_haralick_features_objects,
+)
+from cellprofiler_library.measurements.measurement_model import LibraryMeasurements
+from cellprofiler_library.opts.measuretexture import F_HARALICK, TEXTURE
 from cellprofiler_library.types import (
     ImageGrayscale,
     ImageGrayscaleMask,
     ObjectLabel,
     ObjectSegmentation,
 )
-from pydantic import validate_call, Field, ConfigDict, BaseModel
-from cellprofiler_library.functions.measurement import (
-    measure_haralick_features_image,
-    measure_haralick_features_objects,
-)
-from cellprofiler_library.opts.measuretexture import F_HARALICK, TEXTURE
-from cellprofiler_library.measurements.measurement_model import LibraryMeasurements
 
-
-MeasureTextureStatistics = List[
-    Tuple[
+MeasureTextureStatistics = list[
+    tuple[
         str,  # iamge name
         str,  # object name
         str,  # feature name
@@ -57,15 +58,15 @@ def measure_image_texture(
     return_visualization_data: Annotated[
         bool, Field(description="Return data for display")
     ] = False,
-) -> Union[LibraryMeasurements, Tuple[LibraryMeasurements, MeasureTextureDisplayData]]:
+) -> LibraryMeasurements | tuple[LibraryMeasurements, MeasureTextureDisplayData]:
 
     haralick_feats = measure_haralick_features_image(pixel_data, gray_levels, scale)
     measurements = LibraryMeasurements()
     statistics: MeasureTextureStatistics = []
 
     for direction in range(haralick_feats.shape[0]):
-        scale_str = "{:d}_{:02d}".format(scale, direction)
-        gray_str = "{:d}".format(gray_levels)
+        scale_str = f"{scale:d}_{direction:02d}"
+        gray_str = f"{gray_levels:d}"
 
         for feature_idx, feature_enum in enumerate(F_HARALICK):
             feature_name = feature_enum.value
@@ -82,7 +83,7 @@ def measure_image_texture(
                         "-",
                         f"{feature_name}",
                         scale_str,
-                        "{:.2f}".format(float(val)),
+                        f"{float(val):.2f}",
                     )
                 )
 
@@ -106,9 +107,7 @@ def measure_object_texture(
     pixel_data: Annotated[
         ImageGrayscale, Field(description="Image pixel data to measure texture on")
     ],
-    mask: Annotated[
-        Optional[ImageGrayscaleMask], Field(description="Image mask if any")
-    ],
+    mask: Annotated[ImageGrayscaleMask | None, Field(description="Image mask if any")],
     gray_levels: Annotated[
         int,
         Field(
@@ -131,7 +130,7 @@ def measure_object_texture(
     return_visualization_data: Annotated[
         bool, Field(description="Return data for display")
     ] = False,
-) -> Union[LibraryMeasurements, Tuple[LibraryMeasurements, MeasureTextureDisplayData]]:
+) -> LibraryMeasurements | tuple[LibraryMeasurements, MeasureTextureDisplayData]:
 
     max_label = 0
     if len(unique_labels) > 0:
@@ -146,8 +145,8 @@ def measure_object_texture(
 
     if haralick_feats.size > 0:
         for direction in range(haralick_feats.shape[1]):
-            scale_str = "{:d}_{:02d}".format(scale, direction)
-            gray_str = "{:d}".format(gray_levels)
+            scale_str = f"{scale:d}_{direction:02d}"
+            gray_str = f"{gray_levels:d}"
 
             for feature_idx, feature_enum in enumerate(F_HARALICK):
                 feature_name = feature_enum.value
@@ -203,8 +202,8 @@ def measure_object_texture(
         n_directions = 13 if volumetric else 4
 
         for direction in range(n_directions):
-            scale_str = "{:d}_{:02d}".format(scale, direction)
-            gray_str = "{:d}".format(gray_levels)
+            scale_str = f"{scale:d}_{direction:02d}"
+            gray_str = f"{gray_levels:d}"
 
             for feature_enum in F_HARALICK:
                 feature_name = feature_enum.value

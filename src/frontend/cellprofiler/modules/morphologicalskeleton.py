@@ -14,7 +14,6 @@ YES          YES          NO
 
 """
 
-import skimage.morphology
 from cellprofiler_core.image import Image
 from cellprofiler_core.module import ImageProcessing
 from cellprofiler_library.modules import morphologicalskeleton

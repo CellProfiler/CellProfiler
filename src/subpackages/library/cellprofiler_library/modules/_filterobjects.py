@@ -1,25 +1,25 @@
-import numpy
-from typing import Annotated, Any, Dict, List, Optional, Tuple
+from typing import Annotated, Any
 
+import numpy
 from numpy.typing import NDArray
 from pydantic import ConfigDict, Field, validate_call
 
+from cellprofiler_library.functions.object_processing import (
+    discard_border_objects,
+    get_filtered_object,
+    get_removed_objects,
+    keep_by_hits,
+    keep_by_rules,
+    keep_one,
+    keep_per_object,
+    keep_within_limits,
+)
 from cellprofiler_library.opts.filterobjects import (
     FilterMethod,
     FilterMode,
     OverlapAssignment,
 )
 from cellprofiler_library.types import ObjectSegmentation
-from cellprofiler_library.functions.object_processing import (
-    keep_one,
-    keep_per_object,
-    keep_within_limits,
-    discard_border_objects,
-    keep_by_rules,
-    keep_by_hits,
-    get_filtered_object,
-    get_removed_objects,
-)
 
 
 @validate_call(config=ConfigDict(arbitrary_types_allowed=True))
@@ -34,71 +34,71 @@ def filter_objects(
         Field(description="Also compute and return the objects removed by the filter"),
     ] = False,
     additional_objects: Annotated[
-        List[Tuple[ObjectSegmentation, Optional[NDArray[numpy.int_]], bool]],
+        list[tuple[ObjectSegmentation, NDArray[numpy.int_] | None, bool]],
         Field(
             description="Additional objects to relabel to match the filtered object, as (labels, parent_objects, keep_unassociated_objects) tuples"
         ),
     ] = [],
     # mode == Measurements
     filter_choice: Annotated[
-        Optional[FilterMethod],
+        FilterMethod | None,
         Field(
             description="Used only if mode is Measurements: which measurement-filtering method"
         ),
     ] = None,
     values: Annotated[
-        Optional[NDArray[numpy.float64]],
+        NDArray[numpy.float64] | None,
         Field(
             description="Used only for Minimal/Maximal or per-object filtering: measurement value per object"
         ),
     ] = None,
     limit_groups: Annotated[
-        Optional[List[Dict[str, Any]]],
+        list[dict[str, Any]] | None,
         Field(
             description="Used only for Limits filtering: list of {'values', 'min_limit', 'max_limit'}"
         ),
     ] = None,
     enclosing_labels: Annotated[
-        Optional[ObjectSegmentation],
+        ObjectSegmentation | None,
         Field(
             description="Used only for per-object filtering: enclosing/parent object segmentation"
         ),
     ] = None,
     enclosing_count: Annotated[
-        Optional[int],
+        int | None,
         Field(
             description="Used only for per-object filtering: number of enclosing objects"
         ),
     ] = None,
     per_object_assignment: Annotated[
-        Optional[OverlapAssignment],
+        OverlapAssignment | None,
         Field(description="Used only for per-object filtering"),
     ] = None,
     # mode == Border
     parent_image_mask: Annotated[
-        Optional[NDArray[numpy.bool_]],
+        NDArray[numpy.bool_] | None,
         Field(description="Used only if mode is Border: parent image mask"),
     ] = None,
     # mode in (Rules, Classifiers)
     scores: Annotated[
-        Optional[NDArray[numpy.float64]],
+        NDArray[numpy.float64] | None,
         Field(
             description="Used only for rules-based filtering: per-object x per-class scores from Rules.score()"
         ),
     ] = None,
     rules_class: Annotated[
-        Optional[int],
+        int | None,
         Field(
             description="Used only for rules-based filtering: 0-based class index to keep"
         ),
     ] = None,
     hits: Annotated[
-        Optional[NDArray[numpy.bool_]],
+        NDArray[numpy.bool_] | None,
         Field(
             description="Used only for classifier-prediction filtering: precomputed pass/fail per object"
         ),
     ] = None,
-) -> Tuple[ObjectSegmentation, List[ObjectSegmentation], Optional[ObjectSegmentation]]:
+) -> tuple[ObjectSegmentation, list[ObjectSegmentation], ObjectSegmentation | None]:
     max_label = int(numpy.max(src_labels))
 
     if mode == FilterMode.MEASUREMENTS.value:

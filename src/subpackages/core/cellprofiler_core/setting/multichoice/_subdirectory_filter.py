@@ -1,8 +1,8 @@
 import os
 
-from ._multichoice import MultiChoice
 from .._validation_error import ValidationError
 from ..text import Directory
+from ._multichoice import MultiChoice
 
 
 class SubdirectoryFilter(MultiChoice):
@@ -23,7 +23,7 @@ class SubdirectoryFilter(MultiChoice):
         directory_path - an optional DirectoryPath setting that can be used
                          to find the root of the subdirectory tree.
         """
-        super(SubdirectoryFilter, self).__init__(text, value, **kwargs)
+        super().__init__(text, value, **kwargs)
         assert (directory_path is None) or isinstance(directory_path, Directory)
         self.directory_path = directory_path
 

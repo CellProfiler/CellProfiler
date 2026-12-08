@@ -1,11 +1,13 @@
-from functools import partial
 from collections.abc import Callable
-from typing import Any, Tuple, Optional, Annotated, Union, cast
-from typing_extensions import TypeAlias
-from numpy.typing import NDArray
-from pydantic import validate_call, ConfigDict, Field, BaseModel
+from functools import partial
+from typing import Annotated, Any, TypeAlias, cast
+
 import numpy as np
+from numpy.typing import NDArray
+from pydantic import BaseModel, ConfigDict, Field, validate_call
+
 from cellprofiler_library.types import Image2D, Image2DMask
+
 from ..opts.makeprojection import ProjectionType
 
 STATE_NOT_INITIALIZED = "Invalid state key. Please initialize the state dictionary with a call to set_projection before calling this function"
@@ -29,11 +31,11 @@ T_PROJECTION_METHOD_INVALID = "Unknown projection method: %s"
 ProjectionAccumulator: TypeAlias = Callable[
     [
         Image2D,  # image
-        Optional[Image2DMask],  # mask
+        Image2DMask | None,  # mask
     ],
     "MakeProjectionAccumulator",
 ]
-ProjectionFinalizer: TypeAlias = Callable[[], Tuple[Image2D, Image2DMask]]
+ProjectionFinalizer: TypeAlias = Callable[[], tuple[Image2D, Image2DMask]]
 
 
 class MakeProjectionAccumulator(BaseModel):
@@ -52,7 +54,7 @@ def makeprojection(
         Image2D, Field(description="The pixel data of the image to accumulate")
     ],
     mask: Annotated[
-        Optional[Image2DMask],
+        Image2DMask | None,
         Field(
             description="The mask of the image (True = valid). If None, all pixels are valid"
         ),
@@ -150,7 +152,7 @@ def accumulate_projection(
         Image2D, Field(description="The pixel data of the image to accumulate")
     ],
     mask: Annotated[
-        Optional[Image2DMask],
+        Image2DMask | None,
         Field(
             description="The mask of the image (True = valid). If None, all pixels are valid"
         ),
@@ -161,48 +163,48 @@ def accumulate_projection(
         NDArray[np.int_], Field(description="Aggregation of image count")
     ],
     agg_vsum: Annotated[
-        Optional[Image2D],
+        Image2D | None,
         Field(description="Aggregation of variance (for methods variance, power)"),
     ],
     agg_vsquared: Annotated[
-        Optional[NDArray[np.float64]],
+        NDArray[np.float64] | None,
         Field(description="Aggregation of squared variance (for method variance)"),
     ],
     agg_power_mask: Annotated[
-        Optional[NDArray[np.complex128]],
+        NDArray[np.complex128] | None,
         Field(description="Aggregation of power mask (for method power)"),
     ],
     agg_power_image: Annotated[
-        Optional[NDArray[np.complex128]],
+        NDArray[np.complex128] | None,
         Field(description="Aggregation of power image (for method power)"),
     ],
     frequency: Annotated[
         float, Field(description="Frequency parameter for Power projection")
     ],
     agg_stack_number: Annotated[
-        Optional[NDArray[np.float64]],
+        NDArray[np.float64] | None,
         Field(
             description="Aggregation of stack number (for method power; zero dimensional)"
         ),
     ],
     agg_bright_max: Annotated[
-        Optional[Image2D],
+        Image2D | None,
         Field(
             description="Aggregation of max brightfield vals (for method brightfield)"
         ),
     ],
     agg_bright_min: Annotated[
-        Optional[Image2D],
+        Image2D | None,
         Field(
             description="Aggregation of min brightfield vals (for method brightfield)"
         ),
     ],
     norm0: Annotated[
-        Optional[np.floating[Any]],
+        np.floating[Any] | None,
         Field(description="Normalization val (for method brightfield)"),
     ],
     agg_image: Annotated[
-        Optional[Union[Image2DMask, Image2D]],
+        Image2DMask | Image2D | None,
         Field(
             description="Aggregation of image or mask (for methods mask, average, sum, maximum, minimum)"
         ),
@@ -310,40 +312,40 @@ def calculate_final_projection(
         NDArray[np.int_], Field(description="Aggregation of image count")
     ],
     agg_vsum: Annotated[
-        Optional[Image2D],
+        Image2D | None,
         Field(description="Aggregation of variance (for methods variance, power)"),
     ],
     agg_vsquared: Annotated[
-        Optional[NDArray[np.float64]],
+        NDArray[np.float64] | None,
         Field(description="Aggregation of squared variance (for method variance)"),
     ],
     agg_power_image: Annotated[
-        Optional[NDArray[np.complex128]],
+        NDArray[np.complex128] | None,
         Field(description="Aggregation of power image (for method power)"),
     ],
     agg_power_mask: Annotated[
-        Optional[NDArray[np.complex128]],
+        NDArray[np.complex128] | None,
         Field(description="Aggregation of power mask (for method power)"),
     ],
     agg_bright_max: Annotated[
-        Optional[Image2D],
+        Image2D | None,
         Field(
             description="Aggregation of max brightfield vals (for method brightfield)"
         ),
     ],
     agg_bright_min: Annotated[
-        Optional[Image2D],
+        Image2D | None,
         Field(
             description="Aggregation of min brightfield vals (for method brightfield)"
         ),
     ],
     agg_image: Annotated[
-        Optional[Union[Image2DMask, Image2D]],
+        Image2DMask | Image2D | None,
         Field(
             description="Aggregation of image or mask (for methods mask, average, sum, maximum, minimum)"
         ),
     ],
-) -> Tuple[Image2D, Image2DMask]:
+) -> tuple[Image2D, Image2DMask]:
     """
     Calculate the final projection image from the state.
 
@@ -400,14 +402,14 @@ def calculate_final_projection(
 
 
 def _mut_accumulate_sum(
-    image: Image2D, mask: Image2DMask, agg_image: Union[Image2DMask, Image2D]
+    image: Image2D, mask: Image2DMask, agg_image: Image2DMask | Image2D
 ):
     """This function is called by both sum and average projection methods"""
     agg_image[mask] += image[mask]
 
 
 def _finalize_sum(
-    agg_image: Union[Image2DMask, Image2D], agg_image_count: NDArray[np.int_]
+    agg_image: Image2DMask | Image2D, agg_image_count: NDArray[np.int_]
 ) -> Image2D:
     mask = agg_image_count > 0
 
@@ -421,7 +423,7 @@ def _finalize_sum(
 
 
 def _finalize_average(
-    agg_image: Union[Image2DMask, Image2D], agg_image_count: NDArray[np.int_]
+    agg_image: Image2DMask | Image2D, agg_image_count: NDArray[np.int_]
 ) -> Image2D:
     # Handle multi-channel image count broadcasting
     if agg_image.ndim == 3 and agg_image_count.ndim == 2:
@@ -443,26 +445,26 @@ def _finalize_average(
 
 
 def _mut_accumulate_maximum(
-    image: Image2D, mask: Image2DMask, agg_image: Union[Image2DMask, Image2D]
+    image: Image2D, mask: Image2DMask, agg_image: Image2DMask | Image2D
 ):
     agg_image[mask] = np.maximum(agg_image[mask], image[mask])
 
 
 def _finalize_maximum(
-    agg_image: Union[Image2DMask, Image2D], agg_image_count: NDArray[np.int_]
+    agg_image: Image2DMask | Image2D, agg_image_count: NDArray[np.int_]
 ) -> Image2D:
     # Same finalization logic as SumProvider except it uses the max accumulated image
     return _finalize_sum(agg_image, agg_image_count)
 
 
 def _mut_accumulate_minimum(
-    image: Image2D, mask: Image2DMask, agg_image: Union[Image2DMask, Image2D]
+    image: Image2D, mask: Image2DMask, agg_image: Image2DMask | Image2D
 ):
     agg_image[mask] = np.minimum(agg_image[mask], image[mask])
 
 
 def _finalize_minimum(
-    agg_image: Union[Image2DMask, Image2D], agg_image_count: NDArray[np.int_]
+    agg_image: Image2DMask | Image2D, agg_image_count: NDArray[np.int_]
 ) -> Image2D:
     return _finalize_sum(agg_image, agg_image_count)
 
@@ -577,5 +579,5 @@ def _mut_accumulate_mask(mask: Image2DMask, agg_image: Image2DMask):
     agg_image &= mask
 
 
-def _finalize_mask(agg_image: Union[Image2DMask, Image2D]) -> Image2D:
+def _finalize_mask(agg_image: Image2DMask | Image2D) -> Image2D:
     return agg_image

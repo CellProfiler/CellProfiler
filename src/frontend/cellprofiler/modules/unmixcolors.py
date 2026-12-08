@@ -61,9 +61,7 @@ import scipy.linalg
 from cellprofiler_core.image import Image
 from cellprofiler_core.module import Module
 from cellprofiler_core.preferences import get_default_image_directory
-from cellprofiler_core.setting import Divider
-from cellprofiler_core.setting import HiddenCount
-from cellprofiler_core.setting import SettingsGroup
+from cellprofiler_core.setting import Divider, HiddenCount, SettingsGroup
 from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.do_something import DoSomething, RemoveSettingButton
 from cellprofiler_core.setting.subscriber import ImageSubscriber
@@ -223,7 +221,7 @@ subsequent modules in the pipeline.
             ),
         )
 
-        choices = list(sorted(STAIN_DICTIONARY.keys())) + [CHOICE_CUSTOM]
+        choices = sorted(STAIN_DICTIONARY.keys()) + [CHOICE_CUSTOM]
 
         group.append(
             "stain_choice",
@@ -248,12 +246,10 @@ images).
 .. |Unmix_image0| image:: {UNMIX_COLOR_CHART}
 
 """.format(
-                    **{
-                        "UNMIX_COLOR_CHART": cellprofiler.gui.help.content.image_resource(
-                            "UnmixColors.png"
-                        ),
-                        "CHOICE_CUSTOM": CHOICE_CUSTOM,
-                    }
+                    UNMIX_COLOR_CHART=cellprofiler.gui.help.content.image_resource(
+                        "UnmixColors.png"
+                    ),
+                    CHOICE_CUSTOM=CHOICE_CUSTOM,
                 ),
             ),
         )
@@ -486,8 +482,8 @@ blue absorbance values from the image.
 
         Returns a 3-tuple of the R/G/B absorbances
         """
-        from cellprofiler_core.image import FileImage
         import wx
+        from cellprofiler_core.image import FileImage
 
         dlg = wx.FileDialog(
             None, "Choose reference image", get_default_image_directory()

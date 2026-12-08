@@ -10,4 +10,4 @@ class Colormap(Choice):
         names = matplotlib.pyplot.colormaps()
         names.sort()
         choices = ["Default"] + names
-        super(Colormap, self).__init__(text, choices, value, *args, **kwargs)
+        super().__init__(text, choices, value, *args, **kwargs)

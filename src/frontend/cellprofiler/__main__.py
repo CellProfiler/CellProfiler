@@ -1,9 +1,8 @@
+import argparse
 import io
 import json
 import logging
 import logging.config
-import argparse
-from argparse import RawTextHelpFormatter
 import os
 import os.path
 import sys
@@ -31,58 +30,57 @@ prefer_xwayland()
 import h5py
 import matplotlib
 import numpy
-
-from cellprofiler import __version__ as cellprofiler_version
-
-from cellprofiler_core.constants.measurement import EXPERIMENT
-from cellprofiler_core.constants.measurement import GROUP_INDEX
-from cellprofiler_core.constants.measurement import GROUP_NUMBER
-from cellprofiler_core.constants.measurement import IMAGE
-from cellprofiler_core.constants.pipeline import M_PIPELINE, EXIT_STATUS
+from cellprofiler_core.constants.measurement import (
+    EXPERIMENT,
+    GROUP_INDEX,
+    GROUP_NUMBER,
+    IMAGE,
+)
+from cellprofiler_core.constants.pipeline import EXIT_STATUS, M_PIPELINE
 from cellprofiler_core.measurement import Measurements
 from cellprofiler_core.object import ObjectSet
-from cellprofiler_core.pipeline import LoadException
-from cellprofiler_core.pipeline import Pipeline
-from cellprofiler_core.preferences import get_image_set_file
-from cellprofiler_core.preferences import get_temporary_directory
-from cellprofiler_core.preferences import set_conserve_memory
+from cellprofiler_core.pipeline import LoadException, Pipeline
 
 # TODO: disabled until CellProfiler/CellProfiler#4684 is resolved
 # from cellprofiler_core.preferences import get_omero_port
 # from cellprofiler_core.preferences import get_omero_server
 # from cellprofiler_core.preferences import get_omero_session_id
 # from cellprofiler_core.preferences import get_omero_user
-from cellprofiler_core.preferences import set_allow_schema_write
-from cellprofiler_core.preferences import set_always_continue
-from cellprofiler_core.preferences import set_awt_headless
-from cellprofiler_core.preferences import set_data_file
-from cellprofiler_core.preferences import set_default_image_directory
-from cellprofiler_core.preferences import set_default_output_directory
-from cellprofiler_core.preferences import set_headless
-from cellprofiler_core.preferences import set_image_set_file
-
 # TODO: disabled until CellProfiler/CellProfiler#4684 is resolved
 # from cellprofiler_core.preferences import set_omero_port
 # from cellprofiler_core.preferences import set_omero_server
 # from cellprofiler_core.preferences import set_omero_user
-from cellprofiler_core.preferences import set_plugin_directory
-from cellprofiler_core.preferences import set_temporary_directory
-from cellprofiler_core.preferences import set_widget_inspector
+from cellprofiler_core.preferences import (
+    get_image_set_file,
+    get_temporary_directory,
+    set_allow_schema_write,
+    set_always_continue,
+    set_awt_headless,
+    set_conserve_memory,
+    set_data_file,
+    set_default_image_directory,
+    set_default_output_directory,
+    set_headless,
+    set_image_set_file,
+    set_plugin_directory,
+    set_temporary_directory,
+    set_widget_inspector,
+)
+from cellprofiler_core.reader import (
+    builtin_readers,
+    fill_readers,
+    filter_active_readers,
+)
 from cellprofiler_core.utilities.core.workspace import is_workspace_file
 from cellprofiler_core.utilities.hdf5_dict import HDF5FileList
-from cellprofiler_core.utilities.java import start_java, stop_java
-from cellprofiler_core.utilities.measurement import load_measurements
-from cellprofiler_core.utilities.zmq import join_to_the_boundary
+from cellprofiler_core.utilities.java import stop_java
 from cellprofiler_core.utilities.logging import set_log_level
+from cellprofiler_core.utilities.measurement import load_measurements
 from cellprofiler_core.worker import aw_parse_args
 from cellprofiler_core.worker import main as worker_main
 from cellprofiler_core.workspace import Workspace
-from cellprofiler_core.reader import (
-    fill_readers,
-    builtin_readers,
-    filter_active_readers,
-    AVAILABLE_READERS,
-)
+
+from cellprofiler import __version__ as cellprofiler_version
 
 LOGGER = logging.getLogger(__name__)
 
@@ -845,7 +843,6 @@ def get_batch_commands(filename, n_per_job=1):
                 )
 
                 print("CellProfiler -c -r -p %s -g %s" % (filename, group_string))
-    return
 
 
 def get_batch_commands_new(filename, n_per_job=1):
@@ -887,8 +884,6 @@ def get_batch_commands_new(filename, n_per_job=1):
             )
 
             print("CellProfiler -c -r -p %s -g %s" % (filename, group_string))
-
-    return
 
 
 def write_schema(pipeline_filename):

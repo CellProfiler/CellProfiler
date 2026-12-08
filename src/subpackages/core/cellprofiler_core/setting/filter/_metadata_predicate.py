@@ -1,10 +1,10 @@
+from ...pipeline import ImageFile
+from ...pipeline import ImagePlane as ImagePlane
+from .._file_collection_display import FileCollectionDisplay
 from ._does_not_predicate import DoesNotPredicate
 from ._does_predicate import DoesPredicate
 from ._filter import LITERAL_PREDICATE
 from ._filter_predicate import FilterPredicate
-from .._file_collection_display import FileCollectionDisplay
-from ...pipeline import ImageFile
-from ...pipeline import ImagePlane as ImagePlane
 
 
 class MetadataPredicate(FilterPredicate):
@@ -61,7 +61,7 @@ class MetadataPredicate(FilterPredicate):
     def test_valid(self, pipeline, *args):
         print("Testing validity of a metadata predicate using a fake image plane")
 
-        class FakeModpathResolver(object):
+        class FakeModpathResolver:
             """Resolve one modpath to one ipd"""
 
             def __init__(self, modpath, ipd):

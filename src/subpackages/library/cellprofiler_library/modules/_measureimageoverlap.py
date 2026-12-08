@@ -1,20 +1,22 @@
+from typing import Annotated
+
 import numpy
-from typing import Annotated, Optional, List, Tuple, Union
-from pydantic import Field, validate_call, ConfigDict, BaseModel
+from pydantic import BaseModel, ConfigDict, Field, validate_call
+
+from cellprofiler_library.functions.measurement import (
+    compute_earth_movers_distance,
+    measure_image_overlap_statistics,
+)
+from cellprofiler_library.measurements.measurement_model import LibraryMeasurements
 from cellprofiler_library.opts.measureimageoverlap import (
     ALL_FEATURES,
-    DM,
     C_IMAGE_OVERLAP,
+    DM,
     Feature,
 )
-from cellprofiler_library.functions.measurement import (
-    measure_image_overlap_statistics,
-    compute_earth_movers_distance,
-)
 from cellprofiler_library.types import ImageBinary, ImageBinaryMask
-from cellprofiler_library.measurements.measurement_model import LibraryMeasurements
 
-ImageOverlapStatistics = List[Tuple[str, Union[int, float, numpy.float64, numpy.int_]]]
+ImageOverlapStatistics = list[tuple[str, int | float | numpy.float64 | numpy.int_]]
 
 
 class ImageOverlapDisplayData(BaseModel):
@@ -30,7 +32,7 @@ def measureimageoverlap(
     ],
     test_image: Annotated[ImageBinary, Field(description="Test binary image")],
     test_image_name: Annotated[str, Field(description="Name of the test image")],
-    mask: Annotated[Optional[ImageBinaryMask], Field(description="Mask image")] = None,
+    mask: Annotated[ImageBinaryMask | None, Field(description="Mask image")] = None,
     calculate_emd: Annotated[
         bool, Field(description="Calculate Earth Movers Distance")
     ] = False,
@@ -45,7 +47,7 @@ def measureimageoverlap(
     return_visualization_data: Annotated[
         bool, Field(description="Return data for display")
     ] = False,
-) -> Union[LibraryMeasurements, Tuple[LibraryMeasurements, ImageOverlapDisplayData]]:
+) -> LibraryMeasurements | tuple[LibraryMeasurements, ImageOverlapDisplayData]:
 
     all_features = list(ALL_FEATURES)
 

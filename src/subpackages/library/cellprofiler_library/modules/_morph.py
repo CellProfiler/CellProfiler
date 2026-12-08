@@ -1,9 +1,10 @@
 import logging
-from typing import Annotated, Optional, List, Dict, Any
-from pydantic import validate_call, Field, ConfigDict
+from typing import Annotated, Any
 
-from ..opts.morph import MorphFunction
+from pydantic import ConfigDict, Field, validate_call
+
 from ..functions.image_processing import (
+    MorphImageT,
     apply_branchpoints,
     apply_bridge,
     apply_clean,
@@ -22,8 +23,8 @@ from ..functions.image_processing import (
     apply_thicken,
     apply_thin,
     apply_vbreak,
-    MorphImageT,
 )
+from ..opts.morph import MorphFunction
 from ..types import ImageGrayscaleMask
 
 LOGGER = logging.getLogger(__name__)
@@ -35,7 +36,7 @@ def morph_operation(
         Field(description="Image array supporting binary, integer, or float types"),
     ],
     mask: Annotated[
-        Optional[ImageGrayscaleMask], Field(description="Optional boolean mask array")
+        ImageGrayscaleMask | None, Field(description="Optional boolean mask array")
     ],
     function_name: Annotated[
         MorphFunction, Field(description="Morphological operation to perform")
@@ -110,10 +111,10 @@ def apply_morphological_operations(
         Field(description="Image array supporting binary, integer, or float types"),
     ],
     mask: Annotated[
-        Optional[ImageGrayscaleMask], Field(description="Optional boolean mask array")
+        ImageGrayscaleMask | None, Field(description="Optional boolean mask array")
     ] = None,
     operations_list: Annotated[
-        List[Dict[str, Any]],
+        list[dict[str, Any]],
         Field(description="List of morphological operations to apply sequentially"),
     ] = [],
 ) -> MorphImageT:

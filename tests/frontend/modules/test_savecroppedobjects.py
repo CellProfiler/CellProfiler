@@ -1,21 +1,20 @@
 import glob
 import os.path
 
-import numpy.testing
-import pytest
-import skimage
-import skimage.measure
-import skimage.morphology
-import tifffile
-
-import cellprofiler_core.image
 import cellprofiler.modules.savecroppedobjects
+import cellprofiler_core.image
 import cellprofiler_core.measurement
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.preferences
 import cellprofiler_core.setting
 import cellprofiler_core.workspace
+import numpy.testing
+import pytest
+import skimage
+import skimage.measure
+import skimage.morphology
+import tifffile
 
 instance = cellprofiler.modules.savecroppedobjects.SaveCroppedObjects()
 
@@ -41,8 +40,8 @@ def test_run_images(image, module, image_set, workspace, object_set, tmpdir):
 
     module.nested_save.value = False
 
-    module.directory.value = "{}|{}".format(
-        cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME, directory
+    module.directory.value = (
+        f"{cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME}|{directory}"
     )
 
     module.run(workspace)
@@ -63,9 +62,7 @@ def test_run_images(image, module, image_set, workspace, object_set, tmpdir):
 
         mask = properties[0].image_intensity
 
-        filename = glob.glob(os.path.join(directory, "example_{}.tiff".format(label)))[
-            0
-        ]
+        filename = glob.glob(os.path.join(directory, f"example_{label}.tiff"))[0]
 
         numpy.testing.assert_array_equal(
             skimage.io.imread(filename), skimage.img_as_ubyte(mask)
@@ -173,8 +170,8 @@ def test_run_masks(image, module, image_set, workspace, object_set, tmpdir):
 
     module.objects_name.value = "example"
 
-    module.directory.value = "{}|{}".format(
-        cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME, directory
+    module.directory.value = (
+        f"{cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME}|{directory}"
     )
 
     module.run(workspace)
@@ -191,9 +188,7 @@ def test_run_masks(image, module, image_set, workspace, object_set, tmpdir):
 
         mask = skimage.img_as_ubyte(mask)
 
-        filename = glob.glob(os.path.join(directory, "example_{}.tiff".format(label)))[
-            0
-        ]
+        filename = glob.glob(os.path.join(directory, f"example_{label}.tiff"))[0]
 
         numpy.testing.assert_array_equal(skimage.io.imread(filename), mask)
 
@@ -244,7 +239,7 @@ def test_create_subfolders(image, module, image_set, workspace, object_set, tmpd
         mask = skimage.img_as_ubyte(mask)
 
         filename = glob.glob(
-            os.path.join(directory, "subdirectory", "example_{}.tiff".format(label))
+            os.path.join(directory, "subdirectory", f"example_{label}.tiff")
         )[0]
 
         numpy.testing.assert_array_equal(skimage.io.imread(filename), mask)
@@ -302,7 +297,7 @@ def test_create_subfolders_from_metadata(
         mask = skimage.img_as_ubyte(mask)
 
         filename = glob.glob(
-            os.path.join(directory, "002", "D", "example_{}.tiff".format(label))
+            os.path.join(directory, "002", "D", f"example_{label}.tiff")
         )[0]
 
         numpy.testing.assert_array_equal(skimage.io.imread(filename), mask)
@@ -331,8 +326,8 @@ def test_run_images_add_image_name(
 
     module.file_image_name.value = "example"
 
-    module.directory.value = "{}|{}".format(
-        cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME, directory
+    module.directory.value = (
+        f"{cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME}|{directory}"
     )
 
     m = workspace.measurements
@@ -368,7 +363,7 @@ def test_run_images_add_image_name(
         mask = properties[0].image_intensity
 
         filename = glob.glob(
-            os.path.join(directory, "example_exampleObjects_{}.tiff".format(label))
+            os.path.join(directory, f"example_exampleObjects_{label}.tiff")
         )[0]
 
         numpy.testing.assert_array_equal(
@@ -399,8 +394,8 @@ def test_nested_folders(image, module, image_set, workspace, object_set, tmpdir)
 
     module.file_image_name.value = "example"
 
-    module.directory.value = "{}|{}".format(
-        cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME, directory
+    module.directory.value = (
+        f"{cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME}|{directory}"
     )
 
     m = workspace.measurements
@@ -436,9 +431,7 @@ def test_nested_folders(image, module, image_set, workspace, object_set, tmpdir)
         mask = properties[0].image_intensity
 
         filename = glob.glob(
-            os.path.join(
-                directory, "example", "example_exampleObjects_{}.tiff".format(label)
-            )
+            os.path.join(directory, "example", f"example_exampleObjects_{label}.tiff")
         )[0]
 
         numpy.testing.assert_array_equal(

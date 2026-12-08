@@ -1,17 +1,14 @@
-import numpy
-import six.moves
-
 import cellprofiler_core.image
 import cellprofiler_core.measurement
-
-
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
-import tests.frontend.modules
-
+import numpy
+import six.moves
 from cellprofiler.modules.makeprojection import MakeProjection
 from cellprofiler_library.opts.makeprojection import ProjectionType
+
+import tests.frontend.modules
 
 IMAGE_NAME = "image"
 PROJECTED_IMAGE_NAME = "projectedimage"

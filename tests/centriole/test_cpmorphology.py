@@ -1,16 +1,12 @@
-from __future__ import division
-from __future__ import absolute_import
 import base64
 import unittest
-import numpy as np
-import scipy.ndimage as scind
-import scipy.io.matlab
 
 import centriole.cpmorphology as morph
+import numpy as np
+import scipy.io.matlab
+import scipy.ndimage as scind
+from centriole._np_compat import np_product
 from centriole.cpmorphology import fixup_scipy_ndimage_result as fix
-from centriole.filter import permutations
-
-from centriole._np_compat import np_product, np_Inf, np_NaN
 
 
 class TestFillLabeledHoles(unittest.TestCase):
@@ -61,7 +57,7 @@ class TestFillLabeledHoles(unittest.TestCase):
 
     def test_05_lots_of_objects_with_holes(self):
         image = np.ones((1020, 1020), bool)
-        for i in range(0, 51):
+        for i in range(51):
             image[i * 20 : i * 20 + 10, :] = ~image[i * 20 : i * 20 + 10, :]
             image[:, i * 20 : i * 20 + 10] = ~image[:, i * 20 : i * 20 + 10]
         image = scind.binary_erosion(image, iterations=2)
@@ -18187,7 +18183,6 @@ class TestPairwisePermutations(unittest.TestCase):
             ]
         )
         i, j1, j2 = morph.pairwise_permutations(i, j)
-        pass
 
 
 class TestIsLocalMaximum(unittest.TestCase):

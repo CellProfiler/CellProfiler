@@ -1,36 +1,36 @@
-from functools import partial
 from collections.abc import Callable
-import centriole.smooth
+from functools import partial
+from typing import Annotated, TypeAlias, cast
+
 import centriole.cpmorphology
-import scipy.ndimage
+import centriole.smooth
 import numpy
+import scipy.ndimage
 from numpy.typing import NDArray
-from typing import Optional, Tuple, Annotated, cast
-from typing_extensions import TypeAlias
-from pydantic import Field, validate_call, ConfigDict, BaseModel
-from cellprofiler_library.types import Image2D, Image2DMask
-from cellprofiler_library.opts.correctilluminationcalculate import (
-    SmoothingFilterSize,
-    IntensityChoice,
-    SmoothingMethod,
-    SplineBackgroundMode,
-    RescaleIlluminationFunction,
-)
+from pydantic import BaseModel, ConfigDict, Field, validate_call
 
 from cellprofiler_library.functions.image_processing import smooth_plane
+from cellprofiler_library.opts.correctilluminationcalculate import (
+    IntensityChoice,
+    RescaleIlluminationFunction,
+    SmoothingFilterSize,
+    SmoothingMethod,
+    SplineBackgroundMode,
+)
+from cellprofiler_library.types import Image2D, Image2DMask
 
 ROBUST_FACTOR = 0.02  # For rescaling, take 2nd percentile value
 
 IlluminationAccumulate: TypeAlias = Callable[
     [
         Image2D,  # image
-        Optional[Image2DMask],  # mask
+        Image2DMask | None,  # mask
     ],
     "IlluminationAccumulator",
 ]
 IlluminationFinalize: TypeAlias = Callable[
     [],
-    Tuple[Image2D, Image2D, Image2D, Image2DMask],  # (output, dilated, averaged, mask)
+    tuple[Image2D, Image2D, Image2D, Image2DMask],  # (output, dilated, averaged, mask)
 ]
 
 
@@ -75,7 +75,7 @@ def correctilluminationcalculate(
         Image2D, Field(description="The pixel data of the first image to accumulate")
     ],
     mask: Annotated[
-        Optional[Image2DMask],
+        Image2DMask | None,
         Field(
             description="The mask of the image (True = valid). If None, all pixels are valid"
         ),
@@ -92,27 +92,25 @@ def correctilluminationcalculate(
         int, Field(description=_D_OBJECT_DILATION_RADIUS)
     ],
     automatic_object_width: Annotated[
-        Optional[SmoothingFilterSize], Field(description=_D_AUTOMATIC_OBJECT_WIDTH)
+        SmoothingFilterSize | None, Field(description=_D_AUTOMATIC_OBJECT_WIDTH)
     ],
     size_of_smoothing_filter: Annotated[
-        Optional[int], Field(description=_D_SIZE_OF_SMOOTHING_FILTER)
+        int | None, Field(description=_D_SIZE_OF_SMOOTHING_FILTER)
     ],
-    object_width: Annotated[Optional[int], Field(description=_D_OBJECT_WIDTH)],
+    object_width: Annotated[int | None, Field(description=_D_OBJECT_WIDTH)],
     automatic_splines: Annotated[bool, Field(description=_D_AUTOMATIC_SPLINES)],
     spline_bg_mode: Annotated[
-        Optional[SplineBackgroundMode], Field(description=_D_SPLINE_BG_MODE)
+        SplineBackgroundMode | None, Field(description=_D_SPLINE_BG_MODE)
     ],
-    spline_points: Annotated[Optional[int], Field(description=_D_SPLINE_POINTS)],
-    spline_threshold: Annotated[
-        Optional[float], Field(description=_D_SPLINE_THRESHOLD)
-    ],
+    spline_points: Annotated[int | None, Field(description=_D_SPLINE_POINTS)],
+    spline_threshold: Annotated[float | None, Field(description=_D_SPLINE_THRESHOLD)],
     spline_convergence: Annotated[
-        Optional[float], Field(description=_D_SPLINE_CONVERGENCE)
+        float | None, Field(description=_D_SPLINE_CONVERGENCE)
     ],
     spline_maximum_iterations: Annotated[
-        Optional[int], Field(description=_D_SPLINE_MAXIMUM_ITERATIONS)
+        int | None, Field(description=_D_SPLINE_MAXIMUM_ITERATIONS)
     ],
-    spline_rescale: Annotated[Optional[float], Field(description=_D_SPLINE_RESCALE)],
+    spline_rescale: Annotated[float | None, Field(description=_D_SPLINE_RESCALE)],
     rescale_option: Annotated[
         RescaleIlluminationFunction, Field(description=_D_RESCALE_OPTION)
     ],
@@ -196,7 +194,7 @@ def _accumulate_illumination_image(
         Image2D, Field(description="The pixel data of the image to accumulate")
     ],
     mask: Annotated[
-        Optional[Image2DMask],
+        Image2DMask | None,
         Field(
             description="The mask of the image (True = valid). If None, all pixels are valid"
         ),
@@ -224,27 +222,25 @@ def _accumulate_illumination_image(
         int, Field(description=_D_OBJECT_DILATION_RADIUS)
     ],
     automatic_object_width: Annotated[
-        Optional[SmoothingFilterSize], Field(description=_D_AUTOMATIC_OBJECT_WIDTH)
+        SmoothingFilterSize | None, Field(description=_D_AUTOMATIC_OBJECT_WIDTH)
     ],
     size_of_smoothing_filter: Annotated[
-        Optional[int], Field(description=_D_SIZE_OF_SMOOTHING_FILTER)
+        int | None, Field(description=_D_SIZE_OF_SMOOTHING_FILTER)
     ],
-    object_width: Annotated[Optional[int], Field(description=_D_OBJECT_WIDTH)],
+    object_width: Annotated[int | None, Field(description=_D_OBJECT_WIDTH)],
     automatic_splines: Annotated[bool, Field(description=_D_AUTOMATIC_SPLINES)],
     spline_bg_mode: Annotated[
-        Optional[SplineBackgroundMode], Field(description=_D_SPLINE_BG_MODE)
+        SplineBackgroundMode | None, Field(description=_D_SPLINE_BG_MODE)
     ],
-    spline_points: Annotated[Optional[int], Field(description=_D_SPLINE_POINTS)],
-    spline_threshold: Annotated[
-        Optional[float], Field(description=_D_SPLINE_THRESHOLD)
-    ],
+    spline_points: Annotated[int | None, Field(description=_D_SPLINE_POINTS)],
+    spline_threshold: Annotated[float | None, Field(description=_D_SPLINE_THRESHOLD)],
     spline_convergence: Annotated[
-        Optional[float], Field(description=_D_SPLINE_CONVERGENCE)
+        float | None, Field(description=_D_SPLINE_CONVERGENCE)
     ],
     spline_maximum_iterations: Annotated[
-        Optional[int], Field(description=_D_SPLINE_MAXIMUM_ITERATIONS)
+        int | None, Field(description=_D_SPLINE_MAXIMUM_ITERATIONS)
     ],
-    spline_rescale: Annotated[Optional[float], Field(description=_D_SPLINE_RESCALE)],
+    spline_rescale: Annotated[float | None, Field(description=_D_SPLINE_RESCALE)],
     rescale_option: Annotated[
         RescaleIlluminationFunction, Field(description=_D_RESCALE_OPTION)
     ],
@@ -327,31 +323,29 @@ def _calculate_illumination_images(
         SmoothingMethod, Field(description=_D_SMOOTHING_METHOD)
     ],
     automatic_object_width: Annotated[
-        Optional[SmoothingFilterSize], Field(description=_D_AUTOMATIC_OBJECT_WIDTH)
+        SmoothingFilterSize | None, Field(description=_D_AUTOMATIC_OBJECT_WIDTH)
     ],
     size_of_smoothing_filter: Annotated[
-        Optional[int], Field(description=_D_SIZE_OF_SMOOTHING_FILTER)
+        int | None, Field(description=_D_SIZE_OF_SMOOTHING_FILTER)
     ],
-    object_width: Annotated[Optional[int], Field(description=_D_OBJECT_WIDTH)],
+    object_width: Annotated[int | None, Field(description=_D_OBJECT_WIDTH)],
     automatic_splines: Annotated[bool, Field(description=_D_AUTOMATIC_SPLINES)],
     spline_bg_mode: Annotated[
-        Optional[SplineBackgroundMode], Field(description=_D_SPLINE_BG_MODE)
+        SplineBackgroundMode | None, Field(description=_D_SPLINE_BG_MODE)
     ],
-    spline_points: Annotated[Optional[int], Field(description=_D_SPLINE_POINTS)],
-    spline_threshold: Annotated[
-        Optional[float], Field(description=_D_SPLINE_THRESHOLD)
-    ],
+    spline_points: Annotated[int | None, Field(description=_D_SPLINE_POINTS)],
+    spline_threshold: Annotated[float | None, Field(description=_D_SPLINE_THRESHOLD)],
     spline_convergence: Annotated[
-        Optional[float], Field(description=_D_SPLINE_CONVERGENCE)
+        float | None, Field(description=_D_SPLINE_CONVERGENCE)
     ],
     spline_maximum_iterations: Annotated[
-        Optional[int], Field(description=_D_SPLINE_MAXIMUM_ITERATIONS)
+        int | None, Field(description=_D_SPLINE_MAXIMUM_ITERATIONS)
     ],
-    spline_rescale: Annotated[Optional[float], Field(description=_D_SPLINE_RESCALE)],
+    spline_rescale: Annotated[float | None, Field(description=_D_SPLINE_RESCALE)],
     rescale_option: Annotated[
         RescaleIlluminationFunction, Field(description=_D_RESCALE_OPTION)
     ],
-) -> Tuple[Image2D, Image2D, Image2D, Image2DMask]:
+) -> tuple[Image2D, Image2D, Image2D, Image2DMask]:
     """Run the full average -> dilate -> smooth -> rescale pipeline.
 
     Returns:
@@ -405,7 +399,7 @@ def _calculate_illumination_images(
 def _preprocess_image_for_averaging(
     pixel_data: Annotated[Image2D, Field(description="Input image for averaging")],
     mask: Annotated[
-        Optional[Image2DMask], Field(description="Input image mask, or None if no mask")
+        Image2DMask | None, Field(description="Input image mask, or None if no mask")
     ],
     intensity_choice: Annotated[
         IntensityChoice,
@@ -483,7 +477,7 @@ def _calculate_average_image(
         NDArray[numpy.int_],
         Field(description="Running per-pixel count of contributing images"),
     ],
-) -> Tuple[Image2D, Image2DMask]:
+) -> tuple[Image2D, Image2DMask]:
     """Compute the average illumination image from the accumulated sums.
 
     Returns:
@@ -506,7 +500,7 @@ def _apply_scaling(
         Image2D, Field(description="Pixel data of the illumination function to rescale")
     ],
     image_mask: Annotated[
-        Optional[Image2DMask], Field(description="Input image mask, or None if no mask")
+        Image2DMask | None, Field(description="Input image mask, or None if no mask")
     ],
     rescale_option: Annotated[
         RescaleIlluminationFunction,
@@ -578,49 +572,49 @@ def _apply_smoothing(
         SmoothingMethod, Field(description="Smoothing method to apply")
     ],
     automatic_object_width: Annotated[
-        Optional[SmoothingFilterSize],
+        SmoothingFilterSize | None,
         Field(
             description="Method to calculate smoothing filter size (Automatic, Object size, or Manually)"
         ),
     ],
     size_of_smoothing_filter: Annotated[
-        Optional[int], Field(description="Manual smoothing filter size in pixels")
+        int | None, Field(description="Manual smoothing filter size in pixels")
     ],
     object_width: Annotated[
-        Optional[int],
+        int | None,
         Field(
             description="Approximate object diameter in pixels for filter size calculation"
         ),
     ],
     image_shape: Annotated[
-        Optional[Tuple[int, ...]],
+        tuple[int, ...] | None,
         Field(description="Shape of the original image (H, W)"),
     ],
     automatic_splines: Annotated[
         bool, Field(description="Whether to automatically calculate spline parameters")
     ],
     spline_bg_mode: Annotated[
-        Optional[SplineBackgroundMode],
+        SplineBackgroundMode | None,
         Field(
             description="Background mode for spline fitting (auto, dark, bright, or gray)"
         ),
     ],
     spline_points: Annotated[
-        Optional[int], Field(description="Number of spline control points in the grid")
+        int | None, Field(description="Number of spline control points in the grid")
     ],
     spline_threshold: Annotated[
-        Optional[float],
+        float | None,
         Field(description="Std-dev cutoff for background pixel classification"),
     ],
     spline_convergence: Annotated[
-        Optional[float],
+        float | None,
         Field(description="Residual value fraction for convergence criterion"),
     ],
     spline_maximum_iterations: Annotated[
-        Optional[int], Field(description="Maximum number of spline fitting iterations")
+        int | None, Field(description="Maximum number of spline fitting iterations")
     ],
     spline_rescale: Annotated[
-        Optional[float],
+        float | None,
         Field(description="Image resampling factor for spline computation"),
     ],
 ) -> Image2D:
@@ -740,7 +734,7 @@ def _apply_dilation(
 # NOTE: _mut prefix means the function mutates input numpy arrays, rather than returning new arrays
 def _mut_accumulate(
     preprocessed_pixel_data: Image2D,
-    mask: Optional[Image2DMask],
+    mask: Image2DMask | None,
     image_sum: Image2D,  # mutated
     mask_count: NDArray[numpy.int_],  # mutated
 ):

@@ -1,4 +1,5 @@
 from enum import Enum
+
 from .._setting import Setting
 from .._validation_error import ValidationError
 
@@ -23,7 +24,7 @@ class Choice(Setting):
             self.__enum = choices
             choices = [member.value for member in self.__enum]
 
-        super(Choice, self).__init__(text, value or choices[0], *args, **kwargs)
+        super().__init__(text, value or choices[0], *args, **kwargs)
         self.__choices = choices
         self.__tooltips = tooltips
         self.__choices_fn = choices_fn

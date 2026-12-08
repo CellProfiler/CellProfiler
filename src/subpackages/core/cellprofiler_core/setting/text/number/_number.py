@@ -1,8 +1,7 @@
 import logging
 
-from .._text import Text
 from ..._validation_error import ValidationError
-
+from .._text import Text
 
 LOGGER = logging.getLogger(__name__)
 
@@ -22,7 +21,7 @@ class Number(Text):
                 "metadata=True is not a valid argument for a numeric setting."
             )
 
-        super(Number, self).__init__(text, text_value, *args, **kwargs)
+        super().__init__(text, text_value, *args, **kwargs)
         self.__default = self.str_to_value(text_value)
         self.__minval = minval
         self.__maxval = maxval
@@ -52,7 +51,7 @@ class Number(Text):
         return self.__default
 
     def set_value_text(self, value_text):
-        super(Number, self).set_value_text(value_text)
+        super().set_value_text(value_text)
         try:
             self.test_valid(None)
             self.__default = self.str_to_value(value_text)

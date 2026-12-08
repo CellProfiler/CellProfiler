@@ -1,21 +1,21 @@
 import io
 
+import cellprofiler.modules.morph
+import cellprofiler_core.image
+import cellprofiler_core.measurement
+import cellprofiler_core.object
+import cellprofiler_core.pipeline
+import cellprofiler_core.setting
+import cellprofiler_core.workspace
 import centriole.cpmorphology
 import centriole.filter
 import numpy
 import pytest
 import scipy.ndimage
-
-import cellprofiler_core.image
-import cellprofiler_core.measurement
-import cellprofiler.modules.morph
-import cellprofiler_core.object
-import cellprofiler_core.pipeline
-import cellprofiler_core.setting
-import cellprofiler_core.workspace
-import tests.frontend.modules
-from cellprofiler_library.opts.morph import MorphFunction
 from cellprofiler.modules.morph import RepeatMethod
+from cellprofiler_library.opts.morph import MorphFunction
+
+import tests.frontend.modules
 
 
 def test_load_v2():

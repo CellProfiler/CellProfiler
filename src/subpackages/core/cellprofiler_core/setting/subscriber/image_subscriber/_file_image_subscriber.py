@@ -17,6 +17,4 @@ class FileImageSubscriber(ImageSubscriber):
         if "required_attributes" not in kwargs:
             kwargs["required_attributes"] = {}
         kwargs["required_attributes"]["file_image"] = True
-        super(FileImageSubscriber, self).__init__(
-            text, value, can_be_blank, blank_text, *args, **kwargs
-        )
+        super().__init__(text, value, can_be_blank, blank_text, *args, **kwargs)

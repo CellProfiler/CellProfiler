@@ -22,28 +22,24 @@ YES          NO           YES
 
 import matplotlib.axes
 import matplotlib.cm
-import matplotlib.pyplot
 import matplotlib.figure
+import matplotlib.pyplot
 import matplotlib.text
 import numpy
-from cellprofiler_core.constants.measurement import C_FILE_NAME
-from cellprofiler_core.constants.measurement import C_PATH_NAME
-from cellprofiler_core.constants.measurement import M_LOCATION_CENTER_X
-from cellprofiler_core.constants.measurement import M_LOCATION_CENTER_Y
-from cellprofiler_core.image import FileImage
-from cellprofiler_core.image import Image
+from cellprofiler_core.constants.measurement import (
+    C_FILE_NAME,
+    C_PATH_NAME,
+    M_LOCATION_CENTER_X,
+    M_LOCATION_CENTER_Y,
+)
+from cellprofiler_core.image import FileImage, Image
 from cellprofiler_core.module import Module
 from cellprofiler_core.preferences import get_default_colormap
-from cellprofiler_core.setting import Binary
-from cellprofiler_core.setting import Color
-from cellprofiler_core.setting import Measurement
-from cellprofiler_core.setting.choice import Choice
-from cellprofiler_core.setting.choice import Colormap
+from cellprofiler_core.setting import Binary, Color, Measurement
+from cellprofiler_core.setting.choice import Choice, Colormap
 from cellprofiler_core.setting.range import FloatRange
-from cellprofiler_core.setting.subscriber import ImageSubscriber
-from cellprofiler_core.setting.subscriber import LabelSubscriber
-from cellprofiler_core.setting.text import ImageName
-from cellprofiler_core.setting.text import Integer
+from cellprofiler_core.setting.subscriber import ImageSubscriber, LabelSubscriber
+from cellprofiler_core.setting.text import ImageName, Integer
 
 OI_OBJECTS = "Object"
 OI_IMAGE = "Image"
@@ -347,9 +343,10 @@ color map.
 
     def run(self, workspace):
         import matplotlib
-        import matplotlib.cm
         import matplotlib.backends.backend_agg
+        import matplotlib.cm
         import matplotlib.transforms
+
         from cellprofiler.gui.tools import figure_to_image, only_display_image
 
         #
@@ -464,8 +461,9 @@ color map.
     def run_as_data_tool(self, workspace):
         # Note: workspace.measurements.image_set_number contains the image
         #    number that should be displayed.
-        import wx
         import os.path
+
+        import wx
 
         im_id = self.image_name.value
 

@@ -29,18 +29,15 @@ See also **CorrectIlluminationCalculate**.
 import numpy
 from cellprofiler_core.image import Image
 from cellprofiler_core.module import Module
-from cellprofiler_core.setting import Divider, Binary
-from cellprofiler_core.setting import SettingsGroup
-from cellprofiler_core.setting import ValidationError
+from cellprofiler_core.setting import Binary, Divider, SettingsGroup, ValidationError
 from cellprofiler_core.setting.choice import Choice
-from cellprofiler_core.setting.do_something import DoSomething
-from cellprofiler_core.setting.do_something import RemoveSettingButton
+from cellprofiler_core.setting.do_something import DoSomething, RemoveSettingButton
 from cellprofiler_core.setting.subscriber import ImageSubscriber
 from cellprofiler_core.setting.text import ImageName
-from cellprofiler_library.opts.correctilluminationapply import Method
 from cellprofiler_library.modules._correctilluminationapply import (
     correct_illumination_apply,
 )
+from cellprofiler_library.opts.correctilluminationapply import Method
 
 ######################################
 #

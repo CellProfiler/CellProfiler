@@ -1,17 +1,14 @@
-import numpy
-import six.moves
-import os
-
+import cellprofiler.modules.graytocolor
 import cellprofiler_core.image
 import cellprofiler_core.measurement
-
-
-import cellprofiler.modules.graytocolor
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
-import tests.frontend.modules
+import numpy
+import six.moves
 from cellprofiler_library.opts.graytocolor import Scheme
+
+import tests.frontend.modules
 
 OUTPUT_IMAGE_NAME = "outputimage"
 

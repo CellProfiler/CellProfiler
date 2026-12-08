@@ -25,7 +25,7 @@ class DataTypes(Setting):
 
         name_fn - a function that returns the current list of feature names
         """
-        super(DataTypes, self).__init__(text, value, *args, **kwargs)
+        super().__init__(text, value, *args, **kwargs)
 
         self.__name_fn = name_fn
 

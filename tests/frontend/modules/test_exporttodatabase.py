@@ -7,45 +7,43 @@ import traceback
 import unittest
 import uuid
 
-import PIL.Image
-import numpy
-import pytest
-import six.moves
-from cellprofiler_core.constants.measurement import (
-    COLTYPE_INTEGER,
-    COLTYPE_FLOAT,
-    COLTYPE_VARCHAR_FORMAT,
-    M_NUMBER_OBJECT_NUMBER,
-    C_NUMBER,
-    FTR_OBJECT_NUMBER,
-    GROUP_NUMBER,
-    GROUP_INDEX,
-    OBJECT,
-    EXPERIMENT,
-    COLTYPE_VARCHAR,
-    MCA_AVAILABLE_POST_RUN,
-    MCA_AVAILABLE_POST_GROUP,
-    MCA_AVAILABLE_EACH_CYCLE,
-    C_FILE_NAME,
-    C_PATH_NAME,
-)
-from cellprofiler_core.constants.pipeline import M_PIPELINE, M_VERSION, M_TIMESTAMP
-from cellprofiler_core.setting.text import ImageName, LabelName
-from cellprofiler_core.utilities.legacy import equals
-
-import tests.frontend.modules
+import cellprofiler.modules.exporttodatabase
 import cellprofiler_core.image
-import cellprofiler_core.measurement
-import cellprofiler_core.measurement
 import cellprofiler_core.measurement
 import cellprofiler_core.module
 import cellprofiler_core.modules
-import cellprofiler.modules.exporttodatabase
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.preferences
 import cellprofiler_core.setting
 import cellprofiler_core.workspace
+import numpy
+import PIL.Image
+import pytest
+import six.moves
+from cellprofiler_core.constants.measurement import (
+    C_FILE_NAME,
+    C_NUMBER,
+    C_PATH_NAME,
+    COLTYPE_FLOAT,
+    COLTYPE_INTEGER,
+    COLTYPE_VARCHAR,
+    COLTYPE_VARCHAR_FORMAT,
+    EXPERIMENT,
+    FTR_OBJECT_NUMBER,
+    GROUP_INDEX,
+    GROUP_NUMBER,
+    M_NUMBER_OBJECT_NUMBER,
+    MCA_AVAILABLE_EACH_CYCLE,
+    MCA_AVAILABLE_POST_GROUP,
+    MCA_AVAILABLE_POST_RUN,
+    OBJECT,
+)
+from cellprofiler_core.constants.pipeline import M_PIPELINE, M_TIMESTAMP, M_VERSION
+from cellprofiler_core.setting.text import ImageName, LabelName
+from cellprofiler_core.utilities.legacy import equals
+
+import tests.frontend.modules
 
 ogmc = cellprofiler.modules.exporttodatabase.ExportToDatabase.get_measurement_columns
 
@@ -147,9 +145,7 @@ class TestExportToDatabase(unittest.TestCase):
                     ("broadinstitute" in fqdn)
                     or fqdn.endswith("broad.mit.edu")
                     or fqdn.endswith("broad")
-                ):
-                    self.test_mysql = True
-                elif socket.gethostbyaddr(socket.gethostname())[-1][0].startswith(
+                ) or socket.gethostbyaddr(socket.gethostname())[-1][0].startswith(
                     "69.173"
                 ):
                     self.test_mysql = True
@@ -187,7 +183,6 @@ class TestExportToDatabase(unittest.TestCase):
         if not self.test_mysql:
             pytest.skip("Skipping actual DB work, database not configured.")
         if self.__cursor is None:
-            import MySQLdb
             from MySQLdb.cursors import SSCursor
 
             self.__cursor = SSCursor(self.connection)
@@ -1402,7 +1397,7 @@ class TestExportToDatabase(unittest.TestCase):
                         cursor.execute(statement)
                     except Exception:
                         traceback.print_exc()
-                        print(("Failed to drop table %s" % table_name))
+                        print("Failed to drop table %s" % table_name)
         except:
             traceback.print_exc()
             print("Failed to drop all tables")
@@ -5791,7 +5786,7 @@ class TestExportToDatabase(unittest.TestCase):
                     os.remove(os.path.join(output_dir, filename))
                 os.rmdir(output_dir)
             except:
-                print(("Failed to remove %s" % output_dir))
+                print("Failed to remove %s" % output_dir)
 
     def test_post_run_experiment_measurement_mysql(self):
         if not self.test_mysql:

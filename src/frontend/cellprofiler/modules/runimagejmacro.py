@@ -31,25 +31,23 @@ YES          NO           NO
 
 """
 
-import logging
-
 import itertools
+import logging
 import os
+import random
 import subprocess
 
-from cellprofiler_core.image import Image
-from cellprofiler.modules import _help
-from cellprofiler_core.module import Module
-from cellprofiler_core.setting.text import Filename, ImageName, Text, Directory
-from cellprofiler_core.setting.do_something import DoSomething, RemoveSettingButton
-from cellprofiler_core.setting._settings_group import SettingsGroup
-from cellprofiler_core.setting import Divider, HiddenCount, Binary
-from cellprofiler_core.setting.subscriber import ImageSubscriber
-from cellprofiler_core.preferences import get_default_output_directory, get_headless
-
-import random
 import skimage.io
+from cellprofiler_core.image import Image
+from cellprofiler_core.module import Module
+from cellprofiler_core.preferences import get_default_output_directory, get_headless
+from cellprofiler_core.setting import Binary, Divider, HiddenCount
+from cellprofiler_core.setting._settings_group import SettingsGroup
+from cellprofiler_core.setting.do_something import DoSomething, RemoveSettingButton
+from cellprofiler_core.setting.subscriber import ImageSubscriber
+from cellprofiler_core.setting.text import Directory, Filename, ImageName, Text
 
+from cellprofiler.modules import _help
 
 LOGGER = logging.getLogger(__name__)
 
@@ -67,12 +65,12 @@ class RunImageJMacro(Module):
         self.executable_directory = Directory(
             "Executable directory",
             allow_metadata=False,
-            doc="""\
+            doc=f"""\
 Select the folder containing the executable. MacOS users should select the directory where Fiji.app lives. Windows users 
 should select the directory containing ImageJ-win64.exe (usually corresponding to the Fiji.app folder).
 
-{IO_FOLDER_CHOICE_HELP_TEXT}
-""".format(**{"IO_FOLDER_CHOICE_HELP_TEXT": _help.IO_FOLDER_CHOICE_HELP_TEXT}),
+{_help.IO_FOLDER_CHOICE_HELP_TEXT}
+""",
         )
 
         def set_directory_fn_executable(path):

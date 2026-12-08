@@ -1,18 +1,18 @@
 import collections
-import numpy
+
 import imageio.v3
+import numpy
 
 from ..constants.image import (
-    MD_SIZE_S,
     MD_SIZE_C,
-    MD_SIZE_Z,
+    MD_SIZE_S,
     MD_SIZE_T,
-    MD_SIZE_Y,
     MD_SIZE_X,
+    MD_SIZE_Y,
+    MD_SIZE_Z,
 )
 from ..preferences import config_read_typed
 from ..reader import Reader
-
 
 SUPPORTED_EXTENSIONS = {".png", ".bmp", ".jpeg", ".jpg", ".gif"}
 # bioformats returns 2 for these, imageiov3 reader returns 3

@@ -1,13 +1,12 @@
 import h5py
-
-from ..hdf5_dict import HDF5FileList
-from ..hdf5_dict import HDF5Dict
+import numpy
 from cellprofiler_library.measurements.measurement_model import (
-    LibraryMeasurements,
     R_FIRST_OBJECT_NUMBER,
     R_SECOND_OBJECT_NUMBER,
+    LibraryMeasurements,
 )
-import numpy
+
+from ..hdf5_dict import HDF5Dict, HDF5FileList
 
 
 def is_workspace_file(path):

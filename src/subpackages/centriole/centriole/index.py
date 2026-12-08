@@ -1,8 +1,7 @@
-from __future__ import absolute_import
 import numpy as np
 
 
-class Indexes(object):
+class Indexes:
     """The Indexes class stores indexes for manipulating subsets on behalf of a parent set
 
     The idea here is that you have a parent set of "things", for instance

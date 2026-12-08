@@ -1,16 +1,17 @@
 import warnings
+from typing import Annotated
 
-import numpy
 import centriole
-from pydantic import Field, validate_call, ConfigDict
-from typing import Annotated, Optional
+import numpy
+from pydantic import ConfigDict, Field, validate_call
+
 from ..functions.image_processing import (
-    enhance_edges_sobel,
+    enhance_edges_canny,
     enhance_edges_log,
     enhance_edges_prewitt,
-    enhance_edges_canny,
+    enhance_edges_sobel,
 )
-from ..opts.enhanceedges import EdgeFindingMethod, EdgeDirection
+from ..opts.enhanceedges import EdgeDirection, EdgeFindingMethod
 from ..types import Image2DGrayscale, Image2DGrayscaleMask
 
 
@@ -18,7 +19,7 @@ from ..types import Image2DGrayscale, Image2DGrayscaleMask
 def enhanceedges(
     image: Annotated[Image2DGrayscale, Field(description="Input image")],
     mask: Annotated[
-        Optional[Image2DGrayscaleMask], Field(description="Mask of the input image")
+        Image2DGrayscaleMask | None, Field(description="Mask of the input image")
     ] = None,
     method: Annotated[
         EdgeFindingMethod, Field(description="Edge finding method")

@@ -3,10 +3,9 @@
 import unittest
 from io import StringIO
 
+import cellprofiler_core.measurement
 import numpy as np
 import pytest
-
-import cellprofiler_core.measurement
 from cellprofiler.utilities.rules import Rule, Rules, scores_from_measurements
 
 OBJECT_NAME = "MyObject"

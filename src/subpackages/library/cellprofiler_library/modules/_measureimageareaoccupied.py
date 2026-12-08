@@ -1,20 +1,22 @@
-import skimage.measure
+from typing import Annotated
+
 import numpy as np
-from typing import Annotated, Optional, Tuple, List, Union
-from pydantic import Field, validate_call, ConfigDict, BaseModel
-from cellprofiler_library.types import ImageBinary, ObjectSegmentation, ImageAnyMask
+import skimage.measure
+from pydantic import BaseModel, ConfigDict, Field, validate_call
+
 from cellprofiler_library.functions.measurement import (
     measure_area_occupied,
-    measure_total_area,
-    measure_perimeter,
     measure_object_perimeter,
     measure_objects_area_occupied,
     measure_objects_total_area,
+    measure_perimeter,
+    measure_total_area,
 )
 from cellprofiler_library.measurements.measurement_model import LibraryMeasurements
 from cellprofiler_library.opts.measureimageareaoccupied import TemplateMeasurementFormat
+from cellprofiler_library.types import ImageAnyMask, ImageBinary, ObjectSegmentation
 
-ImageAreaOccupiedStatistics = List[List[str]]
+ImageAreaOccupiedStatistics = list[list[str]]
 
 
 class ImageAreaOccupiedDisplayData(BaseModel):
@@ -29,7 +31,7 @@ def measure_image_area_perimeter(
     image_name: Annotated[str, Field(description="Name of the image")],
     im_volumetric: Annotated[bool, Field(description="Image is volumetric")],
     im_spacing: Annotated[
-        Optional[Tuple[float, ...]], Field(description="Image spacing")
+        tuple[float, ...] | None, Field(description="Image spacing")
     ] = None,
     pipeline_volumetric: Annotated[
         bool, Field(description="Pipeline is volumetric")
@@ -37,9 +39,7 @@ def measure_image_area_perimeter(
     return_visualization_data: Annotated[
         bool, Field(description="Return data for display")
     ] = False,
-) -> Union[
-    LibraryMeasurements, Tuple[LibraryMeasurements, ImageAreaOccupiedDisplayData]
-]:
+) -> LibraryMeasurements | tuple[LibraryMeasurements, ImageAreaOccupiedDisplayData]:
     area_occupied = measure_area_occupied(im_pixel_data)
     perimeter = (
         measure_perimeter(im_pixel_data, im_volumetric, im_spacing)
@@ -89,14 +89,12 @@ def measure_objects_area_perimeter(
         ObjectSegmentation, Field(description="Object labels to measure")
     ],
     object_name: Annotated[str, Field(description="Name of the objects")],
-    mask: Annotated[
-        Optional[ImageAnyMask], Field(description="Mask of the image")
-    ] = None,
+    mask: Annotated[ImageAnyMask | None, Field(description="Mask of the image")] = None,
     volumetric: Annotated[
         bool, Field(description="True if the objects are volumetric")
     ] = False,
     spacing: Annotated[
-        Optional[Tuple[float, ...]], Field(description="Image spacing")
+        tuple[float, ...] | None, Field(description="Image spacing")
     ] = None,
     pipeline_volumetric: Annotated[
         bool, Field(description="Pipeline is volumetric")
@@ -104,9 +102,7 @@ def measure_objects_area_perimeter(
     return_visualization_data: Annotated[
         bool, Field(description="Return data for display")
     ] = False,
-) -> Union[
-    LibraryMeasurements, Tuple[LibraryMeasurements, ImageAreaOccupiedDisplayData]
-]:
+) -> LibraryMeasurements | tuple[LibraryMeasurements, ImageAreaOccupiedDisplayData]:
     if mask is not None:
         label_image[~mask] = 0
     regionprops = skimage.measure.regionprops(label_image)

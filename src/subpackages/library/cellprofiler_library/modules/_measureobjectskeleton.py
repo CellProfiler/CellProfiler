@@ -1,31 +1,32 @@
+from typing import Annotated, Any
+
 import numpy
-from typing import Tuple, Optional, Any, Dict, Union, Annotated, List
 from numpy.typing import NDArray
+from pydantic import BaseModel, ConfigDict, Field, validate_call
+
+from cellprofiler_library.functions.measurement import calculate_object_skeleton
+from cellprofiler_library.measurements.measurement_model import LibraryMeasurements
+from cellprofiler_library.opts.measureobjectskeleton import (
+    C_OBJSKELETON,
+    SkeletonMeasurements,
+)
 from cellprofiler_library.types import (
     Image2DBinary,
-    ObjectSegmentation,
     Image2DColor,
     Image2DGrayscale,
+    ObjectSegmentation,
 )
-from pydantic import Field, validate_call, ConfigDict, BaseModel
-from cellprofiler_library.functions.measurement import calculate_object_skeleton
-from cellprofiler_library.opts.measureobjectskeleton import (
-    SkeletonMeasurements,
-    C_OBJSKELETON,
-)
-from cellprofiler_library.measurements.measurement_model import LibraryMeasurements
 
-
-ObjectSkeletonStatistics = List[None]
+ObjectSkeletonStatistics = list[None]
 
 
 class ObjectSkeletonDisplayData(BaseModel):
     model_config = ConfigDict(arbitrary_types_allowed=True, populate_by_name=True)
 
     statistics: ObjectSkeletonStatistics
-    edge_graph: Optional[Dict[str, NDArray[Union[numpy.float64, numpy.int_]]]]
-    vertex_graph: Optional[Dict[str, NDArray[Union[numpy.float64, numpy.int_]]]]
-    branchpoint_image: Optional[Image2DColor]
+    edge_graph: dict[str, NDArray[numpy.float64 | numpy.int_]] | None
+    vertex_graph: dict[str, NDArray[numpy.float64 | numpy.int_]] | None
+    branchpoint_image: Image2DColor | None
 
 
 @validate_call(config=ConfigDict(arbitrary_types_allowed=True))
@@ -42,7 +43,7 @@ def measure_object_skeleton(
     ],
     fill_small_holes: Annotated[bool, Field(description="Fill small holes?")],
     max_hole_size: Annotated[
-        Optional[int], Field(description="Maximum hole size", ge=1)
+        int | None, Field(description="Maximum hole size", ge=1)
     ] = None,
     wants_objskeleton_graph: Annotated[
         bool,
@@ -51,13 +52,13 @@ def measure_object_skeleton(
         ),
     ] = False,
     intensity_image_pixel_data: Annotated[
-        Optional[Image2DGrayscale],
+        Image2DGrayscale | None,
         Field(description="Intensity image used for graph relationships"),
     ] = None,
     wants_branchpoint_image: Annotated[
         bool, Field(description="Return the branchpoint image in display data?")
     ] = False,
-) -> Union[LibraryMeasurements, Tuple[LibraryMeasurements, ObjectSkeletonDisplayData]]:
+) -> LibraryMeasurements | tuple[LibraryMeasurements, ObjectSkeletonDisplayData]:
     (
         trunk_counts,
         branch_counts,

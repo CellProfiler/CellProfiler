@@ -1,20 +1,18 @@
-import six.moves
-
+import cellprofiler.modules.labelimages
 import cellprofiler_core.image
 import cellprofiler_core.measurement
-from cellprofiler_core.constants.measurement import (
-    M_SITE,
-    M_ROW,
-    M_COLUMN,
-    M_PLATE,
-    M_WELL,
-)
-
-
-import cellprofiler.modules.labelimages
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
+import six.moves
+from cellprofiler_core.constants.measurement import (
+    M_COLUMN,
+    M_PLATE,
+    M_ROW,
+    M_SITE,
+    M_WELL,
+)
+
 import tests.frontend.modules
 
 

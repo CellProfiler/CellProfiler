@@ -1,19 +1,16 @@
+import cellprofiler.modules.measureimageintensity
+import cellprofiler_core.image
+import cellprofiler_core.measurement
+import cellprofiler_core.module
+import cellprofiler_core.object
+import cellprofiler_core.pipeline
+import cellprofiler_core.workspace
 import numpy
 import numpy.testing
 import pytest
 import skimage.morphology
-
-import cellprofiler_core.image
-import cellprofiler_core.measurement
-import cellprofiler_core.module
 from cellprofiler_core.constants.measurement import COLTYPE_FLOAT, COLTYPE_INTEGER
 from cellprofiler_library.opts.measureimageintensity import TemplateMeasurementFormat
-
-
-import cellprofiler.modules.measureimageintensity
-import cellprofiler_core.object
-import cellprofiler_core.pipeline
-import cellprofiler_core.workspace
 
 
 @pytest.fixture(scope="function")
@@ -98,7 +95,7 @@ def test_volume_zeros(image, measurements, module, workspace):
     for feature, value in list(expected.items()):
         actual = measurements.get_current_measurement("Image", feature)
 
-        assert actual == value, "{} expected {}, got {}".format(feature, value, actual)
+        assert actual == value, f"{feature} expected {value}, got {actual}"
 
 
 def test_volume(image, measurements, module, workspace):
@@ -128,7 +125,7 @@ def test_volume(image, measurements, module, workspace):
     for feature, value in list(expected.items()):
         actual = measurements.get_current_measurement("Image", feature)
 
-        assert actual == value, "{} expected {}, got {}".format(feature, value, actual)
+        assert actual == value, f"{feature} expected {value}, got {actual}"
 
 
 def test_volume_and_mask(image, measurements, module, workspace):
@@ -162,7 +159,7 @@ def test_volume_and_mask(image, measurements, module, workspace):
     for feature, value in list(expected.items()):
         actual = measurements.get_current_measurement("Image", feature)
 
-        assert actual == value, "{} expected {}, got {}".format(feature, value, actual)
+        assert actual == value, f"{feature} expected {value}, got {actual}"
 
 
 def test_volume_and_objects(image, measurements, module, objects, workspace):
@@ -198,7 +195,7 @@ def test_volume_and_objects(image, measurements, module, objects, workspace):
     for feature, value in list(expected.items()):
         actual = measurements.get_current_measurement("Image", feature)
 
-        assert actual == value, "{} expected {}, got {}".format(feature, value, actual)
+        assert actual == value, f"{feature} expected {value}, got {actual}"
 
 
 def test_volume_and_objects_and_mask(image, measurements, module, objects, workspace):
@@ -238,7 +235,7 @@ def test_volume_and_objects_and_mask(image, measurements, module, objects, works
     for feature, value in list(expected.items()):
         actual = measurements.get_current_measurement("Image", feature)
 
-        assert actual == value, "{} expected {}, got {}".format(feature, value, actual)
+        assert actual == value, f"{feature} expected {value}, got {actual}"
 
 
 def test_zeros(image, measurements, module, workspace):

@@ -1,8 +1,8 @@
-from __future__ import absolute_import
 import unittest
+
+import centriole.smooth as cpms
 import numpy as np
 import scipy.ndimage
-import centriole.smooth as cpms
 
 
 class TestFitPolynomial(unittest.TestCase):

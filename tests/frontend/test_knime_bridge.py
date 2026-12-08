@@ -1,10 +1,7 @@
 """test_knime_bridge.py - test the Knime bridge"""
 
-import pytest
 import unittest
 import uuid
-
-import zmq
 
 import cellprofiler.knime_bridge
 import cellprofiler.modules.flagimage
@@ -13,6 +10,8 @@ import cellprofiler.modules.measureobjectsizeshape
 import cellprofiler.modules.saveimages
 import cellprofiler.modules.threshold
 import cellprofiler_core.worker
+import pytest
+import zmq
 
 
 @pytest.mark.skip("What is this even supposed to do")

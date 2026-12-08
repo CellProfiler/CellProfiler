@@ -1,10 +1,12 @@
-from cellprofiler_library.functions.segmentation import convert_dense_to_sparse
-from cellprofiler_library.functions.segmentation import convert_sparse_to_dense
-from cellprofiler_library.functions.segmentation import indices_from_dense
-from cellprofiler_library.functions.segmentation import dense_shape_from_sparse
-from cellprofiler_library.functions.segmentation import _validate_dense
-from cellprofiler_library.functions.segmentation import _validate_sparse
-from cellprofiler_library.functions.segmentation import _validate_dense_shape
+from cellprofiler_library.functions.segmentation import (
+    _validate_dense,
+    _validate_dense_shape,
+    _validate_sparse,
+    convert_dense_to_sparse,
+    convert_sparse_to_dense,
+    dense_shape_from_sparse,
+    indices_from_dense,
+)
 
 
 class Segmentation:

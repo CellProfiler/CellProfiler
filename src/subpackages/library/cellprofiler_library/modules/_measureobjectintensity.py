@@ -1,39 +1,39 @@
+from typing import Annotated, Any
+
 import numpy
 import skimage.segmentation
-
-from numpy.typing import NDArray
-from typing import Tuple, Annotated, Optional, List, Any, Union
-from pydantic import Field, validate_call, ConfigDict, BaseModel
 from cellprofiler_core.utilities.core.object import crop_labels_and_image
+from numpy.typing import NDArray
+from pydantic import BaseModel, ConfigDict, Field, validate_call
+
+from cellprofiler_library.functions.measurement import (
+    measure_center_of_mass_binary,
+    measure_center_of_mass_intensity,
+    measure_integrated_intensity,
+    measure_mad_intensity,
+    measure_mass_displacement,
+    measure_max_intensity,
+    measure_max_position,
+    measure_mean_intensity,
+    measure_min_intensity,
+    measure_object_area_occupied,
+    measure_quartile_intensity,
+    measure_std_intensity,
+)
+from cellprofiler_library.measurements.measurement_model import LibraryMeasurements
+from cellprofiler_library.opts.measureobjectintensity import (
+    IntensityFeature,
+    TemplateMeasurementFormat,
+)
 from cellprofiler_library.types import (
     ImageGrayscale,
     ImageGrayscaleMask,
+    ObjectLabel,
     ObjectLabelSet,
     Pixel,
-    ObjectLabel,
-)
-from cellprofiler_library.measurements.measurement_model import LibraryMeasurements
-from cellprofiler_library.functions.measurement import (
-    measure_object_area_occupied,
-    measure_integrated_intensity,
-    measure_mean_intensity,
-    measure_std_intensity,
-    measure_min_intensity,
-    measure_max_intensity,
-    measure_max_position,
-    measure_center_of_mass_binary,
-    measure_center_of_mass_intensity,
-    measure_mass_displacement,
-    measure_quartile_intensity,
-    measure_mad_intensity,
-)
-from cellprofiler_library.opts.measureobjectintensity import (
-    TemplateMeasurementFormat,
-    IntensityFeature,
 )
 
-
-ObjectIntensityStatistics = List[Tuple[str, str, str, Any, Any, Any]]
+ObjectIntensityStatistics = list[tuple[str, str, str, Any, Any, Any]]
 
 
 class ObjectIntensityDisplayData(BaseModel):
@@ -44,7 +44,7 @@ class ObjectIntensityDisplayData(BaseModel):
 
 @validate_call(config=ConfigDict(arbitrary_types_allowed=True))
 def get_location_measurements(
-    masked_image_shape: Tuple[int, ...],
+    masked_image_shape: tuple[int, ...],
     lmask: NDArray[numpy.bool_],
     limg: NDArray[Pixel],
     llabels: NDArray[ObjectLabel],
@@ -97,7 +97,7 @@ def get_location_measurements(
 
 def get_intensity_measurements(
     limg: NDArray[Pixel], llabels: NDArray[ObjectLabel], lindexes: NDArray[numpy.int_]
-) -> Tuple[NDArray[numpy.float64], ...]:
+) -> tuple[NDArray[numpy.float64], ...]:
     lcount = measure_object_area_occupied(limg, llabels, lindexes)
     _integrated_intensity = measure_integrated_intensity(limg, llabels, lindexes)
     _mean_intensity = measure_mean_intensity(_integrated_intensity, lcount)
@@ -119,7 +119,7 @@ def measure_object_intensity(
     image_name: Annotated[str, Field(description="Name of the image")],
     object_name: Annotated[str, Field(description="Name of the object set")],
     image_mask: Annotated[
-        Optional[ImageGrayscaleMask], Field(description="Mask of the image")
+        ImageGrayscaleMask | None, Field(description="Mask of the image")
     ],
     object_labels: Annotated[ObjectLabelSet, Field(description="Object labels")],
     nobjects: Annotated[int, Field(description="Number of objects in object_labels")],
@@ -129,7 +129,7 @@ def measure_object_intensity(
     return_visualization_data: Annotated[
         bool, Field(description="Return data for display")
     ] = False,
-) -> Union[LibraryMeasurements, Tuple[LibraryMeasurements, ObjectIntensityDisplayData]]:
+) -> LibraryMeasurements | tuple[LibraryMeasurements, ObjectIntensityDisplayData]:
     """
     Compute intensity measurements for objects in an image.
 

@@ -6,11 +6,13 @@ import sys
 import numpy
 import wx
 from cellprofiler_core.image import FileImage
-from cellprofiler_core.preferences import reset_cpfigure_position
-from cellprofiler_core.preferences import get_interpolation_mode
-from cellprofiler_core.preferences import IM_NEAREST
-from cellprofiler_core.preferences import IM_BILINEAR
-from cellprofiler_core.preferences import IM_BICUBIC
+from cellprofiler_core.preferences import (
+    IM_BICUBIC,
+    IM_BILINEAR,
+    IM_NEAREST,
+    get_interpolation_mode,
+    reset_cpfigure_position,
+)
 
 from .. import errordialog
 
@@ -146,14 +148,12 @@ def show_image(url, parent=None, needs_raise_after=True, dimensions=2, series=No
             series=series,
         )
         image = provider.provide_image(None).pixel_data
-    except IOError:
-        wx.MessageBox(
-            'Failed to open file, "{}"'.format(filename), caption="File open error"
-        )
+    except OSError:
+        wx.MessageBox(f'Failed to open file, "{filename}"', caption="File open error")
         return
     except Exception as e:
         errordialog.display_error_dialog(
-            None, e, None, "Failed to load {}".format(url), continue_only=True
+            None, e, None, f"Failed to load {url}", continue_only=True
         )
         return
 

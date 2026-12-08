@@ -13,9 +13,7 @@ class IntegerRange(Range):
         minval - the minimum acceptable value of either
         maxval - the maximum acceptable value of either
         """
-        super(IntegerRange, self).__init__(
-            text, "%d,%d" % value, minval, maxval, *args, **kwargs
-        )
+        super().__init__(text, "%d,%d" % value, minval, maxval, *args, **kwargs)
 
     def str_to_value(self, value_str):
         return int(value_str)

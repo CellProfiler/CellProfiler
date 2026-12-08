@@ -1,17 +1,18 @@
-from pydantic import validate_call, ConfigDict, Field, BaseModel
-from typing import Annotated, List, Tuple, Union
 from enum import Enum
-import numpy as np
+from typing import Annotated
 
-from cellprofiler_library.measurements.measurement_model import LibraryMeasurements
-from cellprofiler_library.functions.measurement import (
-    get_granularity_measurements,
-    ObjectRecord,
-)
+import numpy as np
+from pydantic import BaseModel, ConfigDict, Field, validate_call
+
 from cellprofiler_library.functions.image_processing import (
     apply_grayscale_tophat_filter,
     downsample_image_and_mask,
 )
+from cellprofiler_library.functions.measurement import (
+    ObjectRecord,
+    get_granularity_measurements,
+)
+from cellprofiler_library.measurements.measurement_model import LibraryMeasurements
 from cellprofiler_library.types import ImageGrayscale, ImageGrayscaleMask
 
 
@@ -19,7 +20,7 @@ class GranularityMeasurementFormat(str, Enum):
     GRANULARITY = "Granularity_%d_%s"
 
 
-GranularityStatistics = List[str]
+GranularityStatistics = list[str]
 
 
 class GranularityDisplayData(BaseModel):
@@ -45,7 +46,7 @@ def measure_granularity(
         float, Field(description="Subsampling factor for background reduction")
     ],
     element_size: Annotated[int, Field(description="Radius of structuring element")],
-    object_records: Annotated[List[ObjectRecord], Field(description="Object records")],
+    object_records: Annotated[list[ObjectRecord], Field(description="Object records")],
     granular_spectrum_length: Annotated[
         int, Field(description="Range of the granular spectrum")
     ],
@@ -53,7 +54,7 @@ def measure_granularity(
     return_visualization_data: Annotated[
         bool, Field(description="Return data for display")
     ] = False,
-) -> Union[LibraryMeasurements, Tuple[LibraryMeasurements, GranularityDisplayData]]:
+) -> LibraryMeasurements | tuple[LibraryMeasurements, GranularityDisplayData]:
     #
     # Downsample the image and mask
     #

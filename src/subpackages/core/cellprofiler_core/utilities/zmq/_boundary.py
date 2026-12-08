@@ -6,11 +6,11 @@ import zmq
 
 import cellprofiler_core.utilities.zmq
 from cellprofiler_core.utilities.zmq._analysis_context import AnalysisContext
+
+from ...constants.worker import NOTIFY_RUN, NOTIFY_STOP
 from .communicable import Communicable
 from .communicable.reply.upstream_exit import BoundaryExited
 from .communicable.request import AnalysisRequest, Request
-from ...constants.worker import NOTIFY_STOP, NOTIFY_RUN
-
 
 LOGGER = logging.getLogger(__name__)
 

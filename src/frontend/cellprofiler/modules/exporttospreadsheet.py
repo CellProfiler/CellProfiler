@@ -89,20 +89,20 @@ import logging
 import os
 
 import numpy
-from cellprofiler_core.constants.image import C_MD5_DIGEST, C_SCALING, C_HEIGHT, C_WIDTH
+from cellprofiler_core.constants.image import C_HEIGHT, C_MD5_DIGEST, C_SCALING, C_WIDTH
 from cellprofiler_core.constants.measurement import (
-    EXPERIMENT,
-    IMAGE,
     AGG_MEAN,
     AGG_MEDIAN,
     AGG_STD_DEV,
-    C_URL,
-    C_PATH_NAME,
     C_FILE_NAME,
+    C_PATH_NAME,
+    C_URL,
+    EXPERIMENT,
+    IMAGE,
     NEIGHBORS,
     R_FIRST_IMAGE_NUMBER,
-    R_SECOND_IMAGE_NUMBER,
     R_FIRST_OBJECT_NUMBER,
+    R_SECOND_IMAGE_NUMBER,
     R_SECOND_OBJECT_NUMBER,
 )
 from cellprofiler_core.constants.module import (
@@ -114,18 +114,22 @@ from cellprofiler_core.constants.module import (
 from cellprofiler_core.constants.pipeline import EXIT_STATUS
 from cellprofiler_core.measurement import Measurements
 from cellprofiler_core.module import Module
-from cellprofiler_core.preferences import ABSOLUTE_FOLDER_NAME
-from cellprofiler_core.preferences import DEFAULT_INPUT_FOLDER_NAME
-from cellprofiler_core.preferences import DEFAULT_INPUT_SUBFOLDER_NAME
-from cellprofiler_core.preferences import DEFAULT_OUTPUT_FOLDER_NAME
-from cellprofiler_core.preferences import DEFAULT_OUTPUT_SUBFOLDER_NAME
-from cellprofiler_core.preferences import get_headless
-from cellprofiler_core.setting import Binary
-from cellprofiler_core.setting import Divider
-from cellprofiler_core.setting import Measurement
-from cellprofiler_core.setting import SettingsGroup
-from cellprofiler_core.setting import ValidationError
-from cellprofiler_core.setting.choice import CustomChoice, Choice
+from cellprofiler_core.preferences import (
+    ABSOLUTE_FOLDER_NAME,
+    DEFAULT_INPUT_FOLDER_NAME,
+    DEFAULT_INPUT_SUBFOLDER_NAME,
+    DEFAULT_OUTPUT_FOLDER_NAME,
+    DEFAULT_OUTPUT_SUBFOLDER_NAME,
+    get_headless,
+)
+from cellprofiler_core.setting import (
+    Binary,
+    Divider,
+    Measurement,
+    SettingsGroup,
+    ValidationError,
+)
+from cellprofiler_core.setting.choice import Choice, CustomChoice
 from cellprofiler_core.setting.do_something import DoSomething, RemoveSettingButton
 from cellprofiler_core.setting.multichoice import MeasurementMultiChoice
 from cellprofiler_core.setting.subscriber import ImageSubscriber, LabelSubscriber
@@ -224,14 +228,11 @@ within your data (for example, in file names).""",
                 DEFAULT_INPUT_FOLDER_NAME,
                 DEFAULT_INPUT_SUBFOLDER_NAME,
             ],
-            doc="""\
-This setting lets you choose the folder for the output files. {folder_choice}
+            doc=f"""\
+This setting lets you choose the folder for the output files. {IO_FOLDER_CHOICE_HELP_TEXT}
 
-{metadata_help}
-""".format(
-                folder_choice=IO_FOLDER_CHOICE_HELP_TEXT,
-                metadata_help=IO_WITH_METADATA_HELP_TEXT,
-            ),
+{IO_WITH_METADATA_HELP_TEXT}
+""",
         )
         self.directory.dir_choice = DEFAULT_OUTPUT_FOLDER_NAME
 
@@ -320,7 +321,7 @@ measurements would be a nuisance.
 
 Alternatively, this option can be helpful for viewing spreadsheets in
 programs which limit the number of rows and columns.
-""".format(**{"YES": "Yes"}),
+""".format(YES="Yes"),
         )
 
         self.columns = MeasurementMultiChoice(
@@ -412,7 +413,7 @@ above, those measurements are included in the GCT file as well.
             "Select source of sample row name",
             GP_NAME_OPTIONS,
             GP_NAME_METADATA,
-            doc="""\
+            doc=f"""\
 *(Used only if a GenePattern file is requested)*
 
 The first column of the GCT file is the unique identifier for each
@@ -425,21 +426,19 @@ specified in one of two ways:
 -  *Image filename:* If the gene name is not available, the image
    filename can be used as a surrogate identifier.
 
-{meta_help}
-""".format(meta_help=USING_METADATA_HELP_REF),
+{USING_METADATA_HELP_REF}
+""",
         )
 
         self.gene_name_column = Measurement(
             "Select the metadata to use as the identifier",
             lambda: IMAGE,
-            doc="""\
+            doc=f"""\
 *(Used only if a GenePattern file is requested and metadata is used to
 name each row)*
 
 Choose the measurement that corresponds to the identifier, such as
-metadata from the **Metadata** module. {meta_help}""".format(
-                meta_help=USING_METADATA_HELP_REF
-            ),
+metadata from the **Metadata** module. {USING_METADATA_HELP_REF}""",
         )
 
         self.use_which_image_for_gene_name = ImageSubscriber(
@@ -455,11 +454,11 @@ Select which image whose filename will be used to identify each sample row.""",
         self.wants_everything = Binary(
             "Export all measurement types?",
             True,
-            doc="""\
+            doc=f"""\
 Select *"Yes"* to export every category of measurement.
 **ExportToSpreadsheet** will create one data file for each object
 produced in the pipeline, as well as per-image, per-experiment and
-object relationships, if relevant. See *{naming_help}*
+object relationships, if relevant. See *{MEASUREMENT_NAMING_HELP}*
 for more details on the various measurement types. The module will use
 the object name as the file name, optionally prepending the output file
 name if specified above.
@@ -467,9 +466,7 @@ name if specified above.
 Select *"No"* if you want to do either (or both) of two things:
 
 -  Specify which objects should be exported;
--  Override the automatic nomenclature of the exported files.""".format(
-                naming_help=MEASUREMENT_NAMING_HELP
-            ),
+-  Override the automatic nomenclature of the exported files.""",
         )
 
         self.object_groups = []
@@ -482,15 +479,13 @@ Select *"No"* if you want to do either (or both) of two things:
             "name",
             EEObjectNameSubscriber(
                 "Data to export",
-                doc="""\
+                doc=f"""\
 *(Used only when “Export all measurements?” is set to “No”)*
 
 Choose *Image*, *Experiment*, *Object relationships* or an object name
 from the list. **ExportToSpreadsheet** will write out a file of
-measurements for the given category. See *{naming_help}*
-for more details on the various measurement types.""".format(
-                    naming_help=MEASUREMENT_NAMING_HELP
-                ),
+measurements for the given category. See *{MEASUREMENT_NAMING_HELP}*
+for more details on the various measurement types.""",
             ),
         )
 
@@ -534,7 +529,7 @@ Select *"No"* to name the file yourself.""",
                 "File name",
                 "DATA.csv",
                 metadata=True,
-                doc="""\
+                doc=f"""\
 *(Used only when “Export all measurements?” is set to “No”)*
 
 Enter a file name for the named objects’ measurements.
@@ -543,10 +538,10 @@ to this if you asked to do so above. If you have metadata associated
 with your images, this setting will also substitute metadata tags if
 desired.
 
-{tags}
+{USING_METADATA_TAGS_REF}
 
-{help}
-""".format(tags=USING_METADATA_TAGS_REF, help=USING_METADATA_HELP_REF)
+{USING_METADATA_HELP_REF}
+"""
                 % globals(),
             ),
         )

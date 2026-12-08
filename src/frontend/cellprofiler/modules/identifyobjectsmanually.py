@@ -2,14 +2,14 @@ from cellprofiler_core.module import Identify
 from cellprofiler_core.setting.subscriber import ImageSubscriber
 from cellprofiler_core.setting.text import LabelName
 from cellprofiler_core.utilities.core.module.identify import (
-    add_object_location_measurements,
     add_object_count_measurements,
+    add_object_location_measurements,
     get_object_measurement_columns,
 )
 
 from cellprofiler.modules import _help
 
-__doc__ = """\
+__doc__ = f"""\
 IdentifyObjectsManually
 =======================
 
@@ -40,12 +40,11 @@ YES          NO           NO
 See also
 ^^^^^^^^
 
-{HELP_ON_SAVING_OBJECTS}
+{_help.HELP_ON_SAVING_OBJECTS}
 
-""".format(**{"HELP_ON_SAVING_OBJECTS": _help.HELP_ON_SAVING_OBJECTS})
+"""
 
 import numpy
-
 from cellprofiler_core.object import Objects
 
 TOOL_OUTLINE = "Outline"
@@ -137,8 +136,9 @@ refer to your objects in subsequent modules.""",
 
     def handle_interaction(self, pixel_data, image_set_number):
         """Display a UI for editing"""
-        from cellprofiler.gui.editobjectsdlg import EditObjectsDialog
         from wx import OK
+
+        from cellprofiler.gui.editobjectsdlg import EditObjectsDialog
 
         title = "%s #%d, image cycle #%d: " % (
             self.module_name,

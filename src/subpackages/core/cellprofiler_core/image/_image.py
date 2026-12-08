@@ -1,5 +1,4 @@
 import numpy
-
 from cellprofiler_library.functions.image_processing import (
     crop_image_similarly as _crop_image_similarly,
 )

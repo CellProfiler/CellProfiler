@@ -90,60 +90,60 @@ import io
 import logging
 import os
 import re
-import numpy
-
-from packaging.version import Version
 
 import cellprofiler_core.pipeline
 import cellprofiler_core.utilities.legacy
-from cellprofiler_core.constants.measurement import AGG_MEAN
-from cellprofiler_core.constants.measurement import AGG_MEDIAN
-from cellprofiler_core.constants.measurement import AGG_STD_DEV
-from cellprofiler_core.constants.measurement import COLTYPE_BLOB
-from cellprofiler_core.constants.measurement import COLTYPE_FLOAT
-from cellprofiler_core.constants.measurement import COLTYPE_LONGBLOB
-from cellprofiler_core.constants.measurement import COLTYPE_MEDIUMBLOB
-from cellprofiler_core.constants.measurement import COLTYPE_VARCHAR
-from cellprofiler_core.constants.measurement import C_FILE_NAME
-from cellprofiler_core.constants.measurement import C_METADATA
-from cellprofiler_core.constants.measurement import C_PARENT
-from cellprofiler_core.constants.measurement import C_PATH_NAME
-from cellprofiler_core.constants.measurement import EXPERIMENT
-from cellprofiler_core.constants.measurement import GROUP_INDEX
-from cellprofiler_core.constants.measurement import GROUP_NUMBER
-from cellprofiler_core.constants.measurement import MCA_AVAILABLE_POST_GROUP
-from cellprofiler_core.constants.measurement import MCA_AVAILABLE_POST_RUN
-from cellprofiler_core.constants.measurement import M_NUMBER_OBJECT_NUMBER
-from cellprofiler_core.constants.measurement import NEIGHBORS
-from cellprofiler_core.constants.measurement import OBJECT
+import numpy
+from cellprofiler_core.constants.measurement import (
+    AGG_MEAN,
+    AGG_MEDIAN,
+    AGG_STD_DEV,
+    C_FILE_NAME,
+    C_METADATA,
+    C_PARENT,
+    C_PATH_NAME,
+    COLTYPE_FLOAT,
+    COLTYPE_LONGBLOB,
+    COLTYPE_VARCHAR,
+    EXPERIMENT,
+    GROUP_INDEX,
+    GROUP_NUMBER,
+    M_NUMBER_OBJECT_NUMBER,
+    MCA_AVAILABLE_POST_GROUP,
+    MCA_AVAILABLE_POST_RUN,
+    NEIGHBORS,
+    OBJECT,
+)
 from cellprofiler_core.constants.pipeline import M_MODIFICATION_TIMESTAMP
 from cellprofiler_core.measurement import Measurements
 from cellprofiler_core.module import Module
-from cellprofiler_core.preferences import ABSOLUTE_FOLDER_NAME
-from cellprofiler_core.preferences import DEFAULT_INPUT_FOLDER_NAME
-from cellprofiler_core.preferences import DEFAULT_INPUT_SUBFOLDER_NAME
-from cellprofiler_core.preferences import DEFAULT_OUTPUT_FOLDER_NAME
-from cellprofiler_core.preferences import DEFAULT_OUTPUT_SUBFOLDER_NAME
-from cellprofiler_core.preferences import get_allow_schema_write
-from cellprofiler_core.preferences import get_headless
-from cellprofiler_core.setting import Binary
-from cellprofiler_core.setting import Divider
-from cellprofiler_core.setting import HiddenCount
-from cellprofiler_core.setting import Measurement
-from cellprofiler_core.setting import SettingsGroup
-from cellprofiler_core.setting import ValidationError
+from cellprofiler_core.preferences import (
+    ABSOLUTE_FOLDER_NAME,
+    DEFAULT_INPUT_FOLDER_NAME,
+    DEFAULT_INPUT_SUBFOLDER_NAME,
+    DEFAULT_OUTPUT_FOLDER_NAME,
+    DEFAULT_OUTPUT_SUBFOLDER_NAME,
+    get_allow_schema_write,
+    get_headless,
+)
+from cellprofiler_core.setting import (
+    Binary,
+    Divider,
+    HiddenCount,
+    Measurement,
+    SettingsGroup,
+    ValidationError,
+)
 from cellprofiler_core.setting.choice import Choice
-from cellprofiler_core.setting.do_something import DoSomething
-from cellprofiler_core.setting.do_something import RemoveSettingButton
+from cellprofiler_core.setting.do_something import DoSomething, RemoveSettingButton
 from cellprofiler_core.setting.multichoice import (
-    ObjectSubscriberMultiChoice,
     ImageNameSubscriberMultiChoice,
+    ObjectSubscriberMultiChoice,
 )
 from cellprofiler_core.setting.subscriber import LabelSubscriber
-from cellprofiler_core.setting.text import Directory
-from cellprofiler_core.setting.text import Integer
-from cellprofiler_core.setting.text import Text
+from cellprofiler_core.setting.text import Directory, Integer, Text
 from cellprofiler_core.utilities.measurement import agg_ignore_feature
+from packaging.version import Version
 
 from cellprofiler import __version__ as cellprofiler_version
 from cellprofiler.modules import _help
@@ -154,9 +154,10 @@ LOGGER = logging.getLogger(__name__)
 buffer = memoryview
 
 try:
+    import sqlite3
+
     import MySQLdb
     from MySQLdb.cursors import SSCursor
-    import sqlite3
 
     HAS_MYSQL_DB = True
 except Exception:
@@ -350,7 +351,7 @@ def get_next_result(cursor):
         return next(cursor)
     except MySQLdb.Error as e:
         raise Exception("Error retrieving next result from database: %s" % e)
-    except StopIteration as e:
+    except StopIteration:
         return None
 
 
@@ -418,7 +419,7 @@ def connect_sqlite(db_file):
     return connection, cursor
 
 
-class DBContext(object):
+class DBContext:
     """A database context suitable for the "with" statement
 
     Usage:
@@ -469,7 +470,7 @@ class ExportToDatabase(Module):
             "Database type",
             db_choices,
             DB_SQLITE,
-            doc="""\
+            doc=f"""\
 Specify the type of database you want to use:
 
 -  *{DB_SQLITE}:* Writes SQLite files directly. SQLite is simpler to
@@ -491,14 +492,8 @@ considerations to note:
 
 .. _here: http://www.sqlite.org/
 
-.. |image0| image:: {TECH_NOTE_ICON}
-                """.format(
-                **{
-                    "TECH_NOTE_ICON": _help.TECH_NOTE_ICON,
-                    "DB_MYSQL": DB_MYSQL,
-                    "DB_SQLITE": DB_SQLITE,
-                }
-            ),
+.. |image0| image:: {_help.TECH_NOTE_ICON}
+                """,
         )
 
         self.test_connection_button = DoSomething(
@@ -544,7 +539,7 @@ purposes.
 
 Whether you chose to use a prefix or not, CellProfiler will warn you if
 your choice entails overwriting an existing table.
-""".format(**{"YES": "Yes", "NO": "No"}),
+""".format(YES="Yes", NO="No"),
         )
 
         self.table_prefix = Text(
@@ -569,7 +564,7 @@ receive an error associated with this setting.""",
                 DEFAULT_OUTPUT_SUBFOLDER_NAME,
                 DEFAULT_INPUT_SUBFOLDER_NAME,
             ],
-            doc="""\
+            doc=f"""\
 *(Used only when using an SQLite database, and/or creating a
 properties or workspace file)*
 
@@ -581,13 +576,8 @@ location.
 
 {IO_FOLDER_CHOICE_HELP_TEXT}
 
-{IO_WITH_METADATA_HELP_TEXT}
-""".format(
-                **{
-                    "IO_FOLDER_CHOICE_HELP_TEXT": IO_FOLDER_CHOICE_HELP_TEXT,
-                    "IO_WITH_METADATA_HELP_TEXT": _help.IO_WITH_METADATA_HELP_TEXT,
-                }
-            ),
+{_help.IO_WITH_METADATA_HELP_TEXT}
+""",
         )
 
         self.directory.dir_choice = DEFAULT_OUTPUT_FOLDER_NAME
@@ -603,7 +593,7 @@ http://www.cellprofiler.org/). The module will attempt to fill in as
 many entries as possible based on the pipeline’s settings, including the
 server name, username, and password if MySQL is used. Keep in mind you
 should not share the resulting file because it contains your password.
-""".format(**{"YES": "Yes"}),
+""".format(YES="Yes"),
         )
 
         self.location_object = LabelSubscriber(
@@ -691,30 +681,30 @@ a plate or microarray, select *None*.""",
             "Select the plate metadata",
             ["None"],
             choices_fn=self.get_metadata_choices,
-            doc="""\
+            doc=f"""\
 *(Used only if creating a properties file)*
 
 If you are using a multi-well plate or microarray, you can select the
 metadata corresponding to the plate here. If there is no plate
 metadata associated with the image set, select *None*.
 
-{USING_METADATA_HELP_REF}
-""".format(**{"USING_METADATA_HELP_REF": _help.USING_METADATA_HELP_REF}),
+{_help.USING_METADATA_HELP_REF}
+""",
         )
 
         self.properties_well_metadata = Choice(
             "Select the well metadata",
             ["None"],
             choices_fn=self.get_metadata_choices,
-            doc="""\
+            doc=f"""\
 *(Used only if creating a properties file)*
 
 If you are using a multi-well plate or microarray, you can select the
 metadata corresponding to the well here. If there is no well metadata
 associated with the image set, select *None*.
 
-{USING_METADATA_HELP_REF}
-""".format(**{"USING_METADATA_HELP_REF": _help.USING_METADATA_HELP_REF}),
+{_help.USING_METADATA_HELP_REF}
+""",
         )
 
         self.properties_export_all_image_defaults = Binary(
@@ -734,7 +724,7 @@ images. This option will do the following:
    added as separate R, G and B channels.
 
 Select "*{NO}*" to specify which images should be included or to
-override the automatic values.""".format(**{"YES": "Yes", "NO": "No"}),
+override the automatic values.""".format(YES="Yes", NO="No"),
         )
 
         self.image_groups = []
@@ -776,7 +766,7 @@ per-well) instead of on a per-image basis when scoring with the
 Classifier function within CellProfiler Analyst.
 It will also provide new options in the Classifier fetch menu so you can
 fetch objects from images with specific values for the group columns.
-""".format(**{"YES": "Yes"}),
+""".format(YES="Yes"),
         )
 
         self.group_field_groups = []
@@ -798,7 +788,7 @@ Select "*{YES}*" to specify a subset of the images in your experiment by
 defining a *filter*. Filters are useful, for example, for fetching and
 scoring objects in Classifier within CellProfiler Analyst or making graphs using the plotting tools
 that satisfy a specific metadata constraint.
-""".format(**{"YES": "Yes"}),
+""".format(YES="Yes"),
         )
 
         self.create_filters_for_plates = Binary(
@@ -809,7 +799,7 @@ that satisfy a specific metadata constraint.
 
 If you have specified a plate metadata tag, select "*{YES}*" to
 create a set of filters in the properties file, one for each plate.
-""".format(**{"YES": "Yes"}),
+""".format(YES="Yes"),
         )
 
         self.filter_field_groups = []
@@ -841,7 +831,7 @@ Classifier or do not need the table written to the database.""",
         self.properties_classification_type = Choice(
             "Select the classification type",
             CLASSIFIER_TYPE,
-            doc="""\
+            doc=f"""\
 *(Used only if creating a properties file)*
 
 Choose the type of classification this properties file will be used
@@ -856,13 +846,13 @@ tool in CellProfiler Analyst, this setting will be ignored.
 
 You can manually change this choice in the properties file by editing
 the *classification\\_type* field.
-""".format(**{"CT_OBJECT": CT_OBJECT, "CT_IMAGE": CT_IMAGE}),
+""",
         )
 
         self.create_workspace_file = Binary(
             "Create a CellProfiler Analyst workspace file?",
             False,
-            doc="""\
+            doc=f"""\
 *(Used only if creating a properties file)*
 
 Choose the type of classification this properties file will be used
@@ -877,7 +867,7 @@ tool, this setting will be ignored.
 
 You can manually change this choice in the properties file by editing
 the *classification\\_type* field.
-""".format(**{"CT_OBJECT": CT_OBJECT, "CT_IMAGE": CT_IMAGE}),
+""",
         )
 
         self.divider = Divider(line=True)
@@ -955,7 +945,7 @@ Mean\\_Nuclei\\_AreaShape\\_Area column:
 ``ALTER TABLE Per_Image ADD (Mean_Nuclei_AreaShape_Area); UPDATE Per_Image SET
 Mean_Nuclei_AreaShape_Area = (SELECT AVG(Nuclei_AreaShape_Area) FROM Per_Object
 WHERE Per_Image.ImageNumber = Per_Object.ImageNumber);`` 
-""".format(**{"YES": "Yes"}),
+""".format(YES="Yes"),
         )
 
         self.wants_agg_median = Binary(
@@ -974,7 +964,7 @@ population statistics if your pipeline generates a large number of
 per-object measurements; doing so might exceed database column limits.
 However, unlike population means and standard deviations, there is no
 built in median operation in MySQL to create these values manually.
-""".format(**{"YES": "Yes"}),
+""".format(YES="Yes"),
         )
 
         self.wants_agg_std_dev = Binary(
@@ -998,7 +988,7 @@ StDev\\_Nuclei\\_AreaShape\\_Area column:
 ``ALTER TABLE Per_Image ADD (StDev_Nuclei_AreaShape_Area); UPDATE Per_Image SET
 StDev_Nuclei_AreaShape_Area = (SELECT STDDEV(Nuclei_AreaShape_Area) FROM Per_Object
 WHERE Per_Image.ImageNumber = Per_Object.ImageNumber);`` 
-""".format(**{"YES": "Yes"}),
+""".format(YES="Yes"),
         )
 
         self.wants_agg_mean_well = Binary(
@@ -1026,11 +1016,9 @@ modules. It will write out a .sql file with the statements necessary to
 create the Per\\_Well table, regardless of the option chosen above.
 {USING_METADATA_HELP_REF}
 """.format(
-                **{
-                    "DB_MYSQL": DB_MYSQL,
-                    "YES": "Yes",
-                    "USING_METADATA_HELP_REF": _help.USING_METADATA_HELP_REF,
-                }
+                DB_MYSQL=DB_MYSQL,
+                YES="Yes",
+                USING_METADATA_HELP_REF=_help.USING_METADATA_HELP_REF,
             ),
         )
 
@@ -1060,11 +1048,9 @@ modules. It will write out a .sql file with the statements necessary to
 create the Per\\_Well table, regardless of the option chosen above.
 {USING_METADATA_HELP_REF}
 """.format(
-                **{
-                    "DB_MYSQL": DB_MYSQL,
-                    "YES": "Yes",
-                    "USING_METADATA_HELP_REF": _help.USING_METADATA_HELP_REF,
-                }
+                DB_MYSQL=DB_MYSQL,
+                YES="Yes",
+                USING_METADATA_HELP_REF=_help.USING_METADATA_HELP_REF,
             ),
         )
 
@@ -1094,18 +1080,16 @@ modules. It will write out a .sql file with the statements necessary to
 create the Per\\_Well table, regardless of the option chosen above.
 {USING_METADATA_HELP_REF}
 """.format(
-                **{
-                    "DB_MYSQL": DB_MYSQL,
-                    "YES": "Yes",
-                    "USING_METADATA_HELP_REF": _help.USING_METADATA_HELP_REF,
-                }
+                DB_MYSQL=DB_MYSQL,
+                YES="Yes",
+                USING_METADATA_HELP_REF=_help.USING_METADATA_HELP_REF,
             ),
         )
 
         self.objects_choice = Choice(
             "Export measurements for all objects to the database?",
             [O_ALL, O_NONE, O_SELECT],
-            doc="""\
+            doc=f"""\
 This option lets you choose the objects whose measurements will be saved
 in the Per\\_Object and Per\\_Well(s) database tables.
 
@@ -1114,7 +1098,7 @@ in the Per\\_Object and Per\\_Well(s) database tables.
    Per\\_Image or Per\\_Well measurements (which nonetheless include
    population statistics from objects).
 -  *{O_SELECT}:* Select the objects you want to export from a list.
-""".format(**{"O_ALL": O_ALL, "O_NONE": O_NONE, "O_SELECT": O_SELECT}),
+""",
         )
 
         self.objects_list = ObjectSubscriberMultiChoice(
@@ -1155,17 +1139,15 @@ This view has the following columns:
 -  *{COL_IMAGE_NUMBER2}, {COL_OBJECT_NUMBER2}*: the image number
    and object number of the second object in the relationship
 """.format(
-                **{
-                    "YES": "Yes",
-                    "COL_MODULE_NUMBER": COL_MODULE_NUMBER,
-                    "COL_RELATIONSHIP": COL_RELATIONSHIP,
-                    "COL_OBJECT_NAME1": COL_OBJECT_NAME1,
-                    "COL_OBJECT_NAME2": COL_OBJECT_NAME2,
-                    "COL_IMAGE_NUMBER1": COL_IMAGE_NUMBER1,
-                    "COL_IMAGE_NUMBER2": COL_IMAGE_NUMBER2,
-                    "COL_OBJECT_NUMBER1": COL_OBJECT_NUMBER1,
-                    "COL_OBJECT_NUMBER2": COL_OBJECT_NUMBER2,
-                }
+                YES="Yes",
+                COL_MODULE_NUMBER=COL_MODULE_NUMBER,
+                COL_RELATIONSHIP=COL_RELATIONSHIP,
+                COL_OBJECT_NAME1=COL_OBJECT_NAME1,
+                COL_OBJECT_NAME2=COL_OBJECT_NAME2,
+                COL_IMAGE_NUMBER1=COL_IMAGE_NUMBER1,
+                COL_IMAGE_NUMBER2=COL_IMAGE_NUMBER2,
+                COL_OBJECT_NUMBER1=COL_OBJECT_NUMBER1,
+                COL_OBJECT_NUMBER2=COL_OBJECT_NUMBER2,
             ),
         )
 
@@ -1186,7 +1168,7 @@ no two columns have the same name.""",
         self.separate_object_tables = Choice(
             "Create one table per object, a single object table or a single object view?",
             [OT_COMBINE, OT_PER_OBJECT, OT_VIEW],
-            doc="""\
+            doc=f"""\
 **ExportToDatabase** can create either one table for each type of
 object exported or a single object table.
 
@@ -1220,13 +1202,7 @@ object exported or a single object table.
    view. This is because the view expects a one-to-one relationship
    between the combined objects. If you are selecting objects for the
    view, the module will warn you if they are not related in this way.
-""".format(
-                **{
-                    "OT_PER_OBJECT": OT_PER_OBJECT,
-                    "OT_COMBINE": OT_COMBINE,
-                    "OT_VIEW": OT_VIEW,
-                }
-            ),
+""",
         )
 
         self.want_image_thumbnails = Binary(
@@ -1239,13 +1215,7 @@ Select {YES} if you’d like to write image thumbnails directly into the
 database. This will slow down the writing step, but will enable new
 functionality in CellProfiler Analyst such as quickly viewing images in
 the Plate Viewer tool by selecting “thumbnail” from the “Well display”
-dropdown.""".format(
-                **{
-                    "DB_MYSQL": DB_MYSQL,
-                    "DB_SQLITE": DB_SQLITE,
-                    "YES": "Yes",
-                }
-            ),
+dropdown.""".format(DB_MYSQL=DB_MYSQL, DB_SQLITE=DB_SQLITE, YES="Yes"),
         )
 
         self.thumbnail_image_names = ImageNameSubscriberMultiChoice(
@@ -1257,13 +1227,7 @@ Select {YES} if you’d like to write image thumbnails directly into the
 database. This will slow down the writing step, but will enable new
 functionality in CellProfiler Analyst such as quickly viewing images in
 the Plate Viewer tool by selecting “thumbnail” from the “Well display”
-dropdown.""".format(
-                **{
-                    "DB_MYSQL": DB_MYSQL,
-                    "DB_SQLITE": DB_SQLITE,
-                    "YES": "Yes",
-                }
-            ),
+dropdown.""".format(DB_MYSQL=DB_MYSQL, DB_SQLITE=DB_SQLITE, YES="Yes"),
         )
 
         self.auto_scale_thumbnail_intensities = Binary(
@@ -1275,19 +1239,13 @@ type and writing thumbnails is selected)*
 
 Select "*{YES}*" if you’d like to automatically rescale the thumbnail
 pixel intensities to the range 0-1, where 0 is black/unsaturated, and 1
-is white/saturated. """.format(
-                **{
-                    "DB_MYSQL": DB_MYSQL,
-                    "DB_SQLITE": DB_SQLITE,
-                    "YES": "Yes",
-                }
-            ),
+is white/saturated. """.format(DB_MYSQL=DB_MYSQL, DB_SQLITE=DB_SQLITE, YES="Yes"),
         )
 
         self.allow_overwrite = Choice(
             "Overwrite without warning?",
             [OVERWRITE_NEVER, OVERWRITE_DATA, OVERWRITE_ALL],
-            doc="""\
+            doc=f"""\
 **ExportToDatabase** creates tables and databases at the start of a
 run when writing directly to a MySQL or SQLite database. It writes SQL
 scripts and CSVs when not writing directly. It also can write
@@ -1314,13 +1272,7 @@ You can choose from three options to control overwriting behavior:
    created by the run that creates the batch data file. The actual
    analysis runs that utilize the ``Batch_data`` file will use the
    existing tables without trying to recreate them.
-""".format(
-                **{
-                    "OVERWRITE_NEVER": OVERWRITE_NEVER,
-                    "OVERWRITE_DATA": OVERWRITE_DATA,
-                    "OVERWRITE_ALL": OVERWRITE_ALL,
-                }
-            ),
+""",
         )
 
     def add_image_group(self, can_remove=True):
@@ -1362,7 +1314,7 @@ Select "*{YES}*" to use the image name as given above for the
 displayed name.
 
 Select "*{NO}*" to name the image yourself.
-""".format(**{"YES": "Yes", "NO": "No"}),
+""".format(YES="Yes", NO="No"),
             ),
         )
 
@@ -1524,7 +1476,7 @@ here.""",
             Choice(
                 "Select the measurement display tool",
                 W_DISPLAY_ALL,
-                doc="""\
+                doc=f"""\
 *(Used only if creating a workspace file)*
 
 Select what display tool in CellProfiler Analyst you want to use to open the measurements.
@@ -1534,15 +1486,7 @@ Select what display tool in CellProfiler Analyst you want to use to open the mea
 -  {W_DENSITYPLOT}
 -  {W_PLATEVIEWER}
 -  {W_BOXPLOT}
-""".format(
-                    **{
-                        "W_SCATTERPLOT": W_SCATTERPLOT,
-                        "W_HISTOGRAM": W_HISTOGRAM,
-                        "W_DENSITYPLOT": W_DENSITYPLOT,
-                        "W_PLATEVIEWER": W_PLATEVIEWER,
-                        "W_BOXPLOT": W_BOXPLOT,
-                    }
-                ),
+""",
             ),
         )
 
@@ -1578,7 +1522,7 @@ an object created by a previous module such as
 Select the measurement to be plotted on the desired axis."""
 
         def index_name_help():
-            return """\
+            return f"""\
 *(Used only if creating a workspace file and an index is plotted)*
 
 Select the index to be plot on the selected axis. Two options are
@@ -1592,14 +1536,8 @@ available:
    is applied. Each image in a group is given an index indicating the
    order it was processed. Selecting this option allows you to plot a
    set of measurements grouped by a common index.
-   {USING_METADATA_GROUPING_HELP_REF}
-""".format(
-                **{
-                    "C_IMAGE_NUMBER": C_IMAGE_NUMBER,
-                    "GROUP_INDEX": GROUP_INDEX,
-                    "USING_METADATA_GROUPING_HELP_REF": _help.USING_METADATA_GROUPING_HELP_REF,
-                }
-            )
+   {_help.USING_METADATA_GROUPING_HELP_REF}
+"""
 
         group.append(
             "x_measurement_type",
@@ -2341,7 +2279,6 @@ available:
         needs_close = False
         try:
             # This is necessary to prevent python from thinking cellprofiler doesn't exist in this scope
-            import cellprofiler
 
             if self.db_type == DB_MYSQL:
                 self.connection, self.cursor = connect_mysql(
@@ -2459,7 +2396,7 @@ available:
                 )
             else:
                 # A different MySQL error has occurred, let the user know
-                message = "MySQL Error: {}".format(str(err))
+                message = f"MySQL Error: {err!s}"
             raise RuntimeError(message)
         finally:
             if needs_close:
@@ -2525,7 +2462,7 @@ available:
 
     def run(self, workspace):
         if self.want_image_thumbnails:
-            import PIL.Image as Image
+            from PIL import Image
 
             measurements = workspace.measurements
             image_set = workspace.image_set
@@ -2548,9 +2485,7 @@ available:
                         'ExportToDatabase cannot write image thumbnails from images of type "%s".'
                         % (str(pixels.dtype))
                     )
-                if pixels.ndim == 2:
-                    im = Image.fromarray((pixels * factor).astype("uint8"))
-                elif pixels.ndim == 3:
+                if pixels.ndim == 2 or pixels.ndim == 3:
                     im = Image.fromarray((pixels * factor).astype("uint8"))
                 else:
                     raise Exception(
@@ -4194,7 +4129,7 @@ CREATE TABLE %s (
         * properties - a key / value dictionary of the properties
         """
 
-        class Properties(object):
+        class Properties:
             def __init__(self, object_name, file_name, text):
                 self.object_name = object_name
                 self.file_name = file_name
@@ -4256,8 +4191,7 @@ CREATE TABLE %s (
             name = self.db_name.value
         tbl_prefix = self.get_table_prefix()
         if tbl_prefix != "":
-            if tbl_prefix.endswith("_"):
-                tbl_prefix = tbl_prefix[:-1]
+            tbl_prefix = tbl_prefix.removesuffix("_")
             name = "_".join((name, tbl_prefix))
 
         tblname = name
@@ -4877,8 +4811,7 @@ process_3D = {process_3D}
             name = self.db_name.value
         tbl_prefix = self.get_table_prefix()
         if tbl_prefix != "":
-            if tbl_prefix.endswith("_"):
-                tbl_prefix = tbl_prefix[:-1]
+            tbl_prefix = tbl_prefix.removesuffix("_")
             name = "_".join((name, tbl_prefix))
 
         filename = "%s.workspace" % name
@@ -5401,9 +5334,7 @@ class ColumnNameMapping:
         for key in sorted(self.__dictionary.keys()):
             value = self.__dictionary[key]
             reverse_dictionary[value] = key
-            if len(value) > self.__max_len:
-                problem_names.append(value)
-            elif not re.match(valid_name_regexp, value):
+            if len(value) > self.__max_len or not re.match(valid_name_regexp, value):
                 problem_names.append(value)
 
         for name in problem_names:
@@ -5520,7 +5451,7 @@ def random_number_generator(seed):
         yield digest[0] + 256 * digest[1]
 
 
-class SQLiteCommands(object):
+class SQLiteCommands:
     """This class ducktypes a connection and cursor to aggregate and bulk execute SQL"""
 
     def __init__(self):

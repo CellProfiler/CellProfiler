@@ -1,5 +1,3 @@
-# coding=utf-8
-
 """
 Align
 =====
@@ -49,6 +47,14 @@ References
 """
 
 import numpy as np
+from cellprofiler_library.modules._align import align_images
+from cellprofiler_library.opts.align import (
+    C_ALIGN,
+    M_ALL,
+    MEASUREMENT_FORMAT,
+    AdditionalAlignmentChoice,
+    CropMode,
+)
 
 from ..constants.measurement import COLTYPE_INTEGER
 from ..image import Image
@@ -58,16 +64,6 @@ from ..setting.choice import Choice
 from ..setting.do_something import DoSomething, RemoveSettingButton
 from ..setting.subscriber import ImageSubscriber
 from ..setting.text import ImageName
-
-from cellprofiler_library.opts.align import (
-    AlignmentMethod,
-    CropMode,
-    AdditionalAlignmentChoice,
-    MEASUREMENT_FORMAT,
-    M_ALL,
-    C_ALIGN,
-)
-from cellprofiler_library.modules._align import align_images
 
 
 class Align(Module):
@@ -134,12 +130,7 @@ Two options for the alignment method are available:
    relevant features in the images to be aligned all have varying
    degrees of brightness.
 
-""".format(
-                **{
-                    "M_MUTUAL_INFORMATION": AlignmentMethod.MUTUAL_INFORMATION.value,
-                    "M_CROSS_CORRELATION": AlignmentMethod.CROSS_CORRELATION.value,
-                }
-            ),
+""".format(),
         )
 
         self.crop_mode = Choice(
@@ -175,13 +166,7 @@ excluded from analysis. There are three choices for cropping:
    reference image could be loaded for all image sets in a group to
    align the entire group’s images similarly, then the aligned images
    could be combined in a module such as **MakeProjection**.
-   """.format(
-                **{
-                    "C_CROP": CropMode.CROP.value,
-                    "C_PAD": CropMode.PAD.value,
-                    "C_SAME_SIZE": CropMode.SAME_SIZE.value,
-                }
-            ),
+   """.format(),
         )
 
     def add_image(self, can_remove=True):
@@ -227,12 +212,7 @@ a separate alignment to the first image can be calculated:
 -  *%(A_SEPARATELY)s:* A new set of alignment measurements are
    calculated for this additional image using the alignment method
    specified with respect to the first input image.
-""".format(
-                    **{
-                        "A_SIMILARLY": AdditionalAlignmentChoice.SIMILARLY.value,
-                        "A_SEPARATELY": AdditionalAlignmentChoice.SEPARATELY.value,
-                    }
-                ),
+""".format(),
             ),
         )
 

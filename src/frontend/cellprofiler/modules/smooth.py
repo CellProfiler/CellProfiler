@@ -31,8 +31,7 @@ from cellprofiler_core.module import Module
 from cellprofiler_core.setting import Binary
 from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.subscriber import ImageSubscriber
-from cellprofiler_core.setting.text import ImageName, Float
-
+from cellprofiler_core.setting.text import Float, ImageName
 from cellprofiler_library.modules._smooth import smooth
 from cellprofiler_library.opts.smooth import SmoothingMethod
 
@@ -65,12 +64,12 @@ class Smooth(Module):
                 SmoothingMethod.CIRCULAR_AVERAGE_FILTER,
                 SmoothingMethod.SM_TO_AVERAGE,
             ],
-            doc="""\
+            doc=f"""\
 This module smooths images using one of several filters. Fitting a
 polynomial is fastest but does not allow a very tight fit compared to
 the other methods:
 
--  *{FIT_POLYNOMIAL}:* This method is fastest but does not allow
+-  *{SmoothingMethod.FIT_POLYNOMIAL.value}:* This method is fastest but does not allow
    a very tight “fit” compared to the other methods. Thus, it will usually be less
    accurate. The method treats the intensity of the image
    pixels as a polynomial function of the x and y position of each
@@ -82,110 +81,90 @@ the other methods:
    view), this method will produce an image with a bright central region
    and dimmer edges. But, in some cases the peak/trough of the
    polynomial may actually occur outside of the image itself.
--  *{GAUSSIAN_FILTER}:* This method convolves the image with a
+-  *{SmoothingMethod.GAUSSIAN_FILTER.value}:* This method convolves the image with a
    Gaussian whose full width at half maximum is the artifact diameter
    entered. Its effect is to blur and obscure features smaller than the
    specified diameter and spread bright or dim features larger than the
    specified diameter.
--  *{MEDIAN_FILTER}:* This method finds the median pixel value within
+-  *{SmoothingMethod.MEDIAN_FILTER.value}:* This method finds the median pixel value within
    the diameter you specify. It removes bright or dim features
    that are significantly smaller than the specified diameter.
--  *{SMOOTH_KEEPING_EDGES}:* This method uses a bilateral filter
+-  *{SmoothingMethod.SMOOTH_KEEPING_EDGES.value}:* This method uses a bilateral filter
    which limits Gaussian smoothing across an edge while applying
    smoothing perpendicular to an edge. The effect is to respect edges in
-   an image while smoothing other features. *{SMOOTH_KEEPING_EDGES}*
+   an image while smoothing other features. *{SmoothingMethod.SMOOTH_KEEPING_EDGES.value}*
    will filter an image with reasonable speed for artifact diameters
    greater than 10 and for intensity differences greater than 0.1. The
    algorithm will consume more memory and operate more slowly as you
    lower these numbers.
--  *{CIRCULAR_AVERAGE_FILTER}:* This method convolves the image with
+-  *{SmoothingMethod.CIRCULAR_AVERAGE_FILTER.value}:* This method convolves the image with
    a uniform circular averaging filter whose size is the artifact
    diameter entered. This filter is useful for re-creating an
    out-of-focus blur to an image.
--  *{SM_TO_AVERAGE}:* Creates a flat, smooth image where every pixel
+-  *{SmoothingMethod.SM_TO_AVERAGE.value}:* Creates a flat, smooth image where every pixel
    of the image equals the average value of the original image.
 
-*Note, when deciding between {MEDIAN_FILTER} and {GAUSSIAN_FILTER}
+*Note, when deciding between {SmoothingMethod.MEDIAN_FILTER.value} and {SmoothingMethod.GAUSSIAN_FILTER.value}
 we typically recommend
-{MEDIAN_FILTER} over {GAUSSIAN_FILTER} because the
+{SmoothingMethod.MEDIAN_FILTER.value} over {SmoothingMethod.GAUSSIAN_FILTER.value} because the
 median is less sensitive to outliers, although the results are also
 slightly less smooth and the fact that images are in the range of 0
 to 1 means that outliers typically will not dominate too strongly
 anyway.*
-""".format(
-                **{
-                    "FIT_POLYNOMIAL": SmoothingMethod.FIT_POLYNOMIAL.value,
-                    "GAUSSIAN_FILTER": SmoothingMethod.GAUSSIAN_FILTER.value,
-                    "MEDIAN_FILTER": SmoothingMethod.MEDIAN_FILTER.value,
-                    "SMOOTH_KEEPING_EDGES": SmoothingMethod.SMOOTH_KEEPING_EDGES.value,
-                    "CIRCULAR_AVERAGE_FILTER": SmoothingMethod.CIRCULAR_AVERAGE_FILTER.value,
-                    "SM_TO_AVERAGE": SmoothingMethod.SM_TO_AVERAGE.value,
-                }
-            ),
+""",
         )
 
         self.wants_automatic_object_size = Binary(
             "Calculate artifact diameter automatically?",
             True,
-            doc="""\
-*(Used only if “{GAUSSIAN_FILTER}”, “{MEDIAN_FILTER}”, “{SMOOTH_KEEPING_EDGES}” or “{CIRCULAR_AVERAGE_FILTER}” is selected)*
+            doc=f"""\
+*(Used only if “{SmoothingMethod.GAUSSIAN_FILTER.value}”, “{SmoothingMethod.MEDIAN_FILTER.value}”, “{SmoothingMethod.SMOOTH_KEEPING_EDGES.value}” or “{SmoothingMethod.CIRCULAR_AVERAGE_FILTER.value}” is selected)*
 
 Select *Yes* to choose an artifact diameter based on the size of
 the image. The minimum size it will choose is 30 pixels, otherwise the
 size is 1/40 of the size of the image.
 
 Select *No* to manually enter an artifact diameter.
-""".format(
-                **{
-                    "GAUSSIAN_FILTER": SmoothingMethod.GAUSSIAN_FILTER.value,
-                    "MEDIAN_FILTER": SmoothingMethod.MEDIAN_FILTER.value,
-                    "SMOOTH_KEEPING_EDGES": SmoothingMethod.SMOOTH_KEEPING_EDGES.value,
-                    "CIRCULAR_AVERAGE_FILTER": SmoothingMethod.CIRCULAR_AVERAGE_FILTER.value,
-                    "SM_TO_AVERAGE": SmoothingMethod.SM_TO_AVERAGE.value,
-                }
-            ),
+""",
         )
 
         self.object_size = Float(
             "Typical artifact diameter",
             16.0,
-            doc="""\
+            doc=f"""\
 *(Used only if choosing the artifact diameter automatically is set to
 “No”)*
 
 Enter the approximate diameter (in pixels) of the features to be blurred
 by the smoothing algorithm. This value is used to calculate the size of
-the spatial filter. {} For most
+the spatial filter. {HELP_ON_MEASURING_DISTANCES} For most
 smoothing methods, selecting a diameter over ~50 will take substantial
 amounts of time to process.
-""".format(HELP_ON_MEASURING_DISTANCES),
+""",
         )
 
         self.sigma_range = Float(
             "Edge intensity difference",
             0.1,
-            doc="""\
-*(Used only if “{smooth_help}” is selected)*
+            doc=f"""\
+*(Used only if “{SmoothingMethod.SMOOTH_KEEPING_EDGES.value}” is selected)*
 
 Enter the intensity step (which indicates an edge in an image) that you
 want to preserve. Edges are locations where the intensity changes
 precipitously, so this setting is used to adjust the rough magnitude of
 these changes. A lower number will preserve weaker edges. A higher
 number will preserve only stronger edges. Values should be between zero
-and one. {pixel_help}
-""".format(
-                smooth_help=SmoothingMethod.SMOOTH_KEEPING_EDGES.value,
-                pixel_help=HELP_ON_PIXEL_INTENSITIES,
-            ),
+and one. {HELP_ON_PIXEL_INTENSITIES}
+""",
         )
 
         self.clip = Binary(
             "Clip intensities to 0 and 1?",
             True,
-            doc="""\
-*(Used only if "{fit}" is selected)*
+            doc=f"""\
+*(Used only if "{SmoothingMethod.FIT_POLYNOMIAL.value}" is selected)*
 
-The *{fit}* method is the only smoothing option that can
+The *{SmoothingMethod.FIT_POLYNOMIAL.value}* method is the only smoothing option that can
 yield an output image whose values are outside of the values of the
 input image. This setting controls whether to limit the image
 intensity to the 0 - 1 range used by CellProfiler.
@@ -195,7 +174,7 @@ and all pixels greater than one to one.
 
 Select *No* to allow values less than zero and greater than one in
 the output image.
-""".format(fit=SmoothingMethod.FIT_POLYNOMIAL.value),
+""",
         )
 
     def settings(self):

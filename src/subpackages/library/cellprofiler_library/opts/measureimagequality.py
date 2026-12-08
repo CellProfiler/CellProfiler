@@ -1,9 +1,11 @@
 from enum import Enum
+
 from centriole.threshold import (
-    TM_OTSU,
-    TM_MOG,
     TM_METHODS,
+    TM_MOG,
+    TM_OTSU,
 )
+
 from .threshold import OtsuMethod as ThreshOtsuMethod
 
 """Root module measurement name"""

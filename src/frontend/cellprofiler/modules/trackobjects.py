@@ -2,29 +2,28 @@ import numpy.ma
 import scipy.ndimage
 import scipy.sparse
 from cellprofiler_core.constants.measurement import (
-    COLTYPE_INTEGER,
     COLTYPE_FLOAT,
+    COLTYPE_INTEGER,
+    EXPERIMENT,
     GROUP_INDEX,
     GROUP_NUMBER,
-    OBJECT_NUMBER,
+    IMAGE_NUMBER,
     M_LOCATION_CENTER_X,
     M_LOCATION_CENTER_Y,
-    MCA_AVAILABLE_POST_GROUP,
-    EXPERIMENT,
     MCA_AVAILABLE_EACH_CYCLE,
-    IMAGE_NUMBER,
+    MCA_AVAILABLE_POST_GROUP,
+    OBJECT_NUMBER,
 )
 from cellprofiler_core.constants.module import HELP_ON_MEASURING_DISTANCES
 from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.range import FloatRange
 from cellprofiler_core.setting.subscriber import LabelSubscriber
-from cellprofiler_core.setting.text import Integer, Float, ImageName
+from cellprofiler_core.setting.text import Float, ImageName, Integer
 
 from cellprofiler.modules import _help
 from cellprofiler.modules._help import PROTIP_RECOMMEND_ICON
 
-
-__doc__ = """\
+__doc__ = f"""\
 TrackObjects
 ============
 
@@ -69,7 +68,7 @@ See also
 
 See also: Any of the **Measure** modules, **IdentifyPrimaryObjects**, **Groups**.
 
-{HELP_ON_SAVING_OBJECTS}
+{_help.HELP_ON_SAVING_OBJECTS}
 
 Measurements made by this module
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -185,12 +184,7 @@ tracking method:
 .. |TO_image0| image:: {PROTIP_RECOMMEND_ICON}
 .. |TO_image1| image:: {PROTIP_RECOMMEND_ICON}
 .. |TO_image2| image:: {PROTIP_RECOMMEND_ICON}
-""".format(
-    **{
-        "PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON,
-        "HELP_ON_SAVING_OBJECTS": _help.HELP_ON_SAVING_OBJECTS,
-    }
-)
+"""
 
 TM_OVERLAP = "Overlap"
 TM_DISTANCE = "Distance"
@@ -219,30 +213,29 @@ M_BOTH = "Both"
 
 import logging
 
-
+import centriole.filter
 import numpy as np
-import numpy.ma
-from scipy.ndimage import distance_transform_edt
 import scipy.ndimage
 import scipy.sparse
-from cellprofiler_core.module import Module
 from cellprofiler_core.image import Image
+from cellprofiler_core.measurement import Measurements
+from cellprofiler_core.module import Module
+from cellprofiler_core.preferences import get_default_colormap
 from cellprofiler_core.setting import (
-    Measurement,
     Binary,
+    Measurement,
     ValidationError,
 )
-from cellprofiler_core.measurement import Measurements
-from cellprofiler_core.preferences import get_default_colormap
-from centriole.lapjv import lapjv
-import centriole.filter
 from centriole.cpmorphology import (
-    fixup_scipy_ndimage_result,
-    centers_of_labels,
-    associate_by_distance,
     all_connected_components,
+    associate_by_distance,
+    centers_of_labels,
+    fixup_scipy_ndimage_result,
 )
 from centriole.index import Indexes
+from centriole.lapjv import lapjv
+from scipy.ndimage import distance_transform_edt
+
 from cellprofiler.modules._help import PROTIP_RECOMMEND_ICON
 
 # if neighmovetrack is not available remove it from options
@@ -363,7 +356,7 @@ class TrackObjects(Module):
         self.tracking_method = Choice(
             "Choose a tracking method",
             TM_ALL,
-            doc="""\
+            doc=f"""\
 When trying to track an object in an image, **TrackObjects** will search
 within a maximum specified distance (see the *distance within which to
 search* setting) of the object's location in the previous image, looking
@@ -496,9 +489,7 @@ References
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
 .. |image1| image:: {PROTIP_RECOMMEND_ICON}
 .. |image2| image:: {PROTIP_RECOMMEND_ICON}
-.. |image3| image:: {PROTIP_RECOMMEND_ICON}""".format(
-                **{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}
-            ),
+.. |image3| image:: {PROTIP_RECOMMEND_ICON}""",
         )
 
         self.object_name = LabelSubscriber(
@@ -525,20 +516,20 @@ which the measurements originated or the measurement scale.""",
             "Maximum pixel distance to consider matches",
             50,
             minval=1,
-            doc="""\
+            doc=f"""\
 Objects in the subsequent frame will be considered potential matches if
 they are within this distance. To determine a suitable pixel distance,
 you can look at the axis increments on each image (shown in pixel units)
 or use the distance measurement tool.
-{}
-""".format(HELP_ON_MEASURING_DISTANCES),
+{HELP_ON_MEASURING_DISTANCES}
+""",
         )
 
         self.model = Choice(
             "Select the movement model",
             [M_RANDOM, M_VELOCITY, M_BOTH],
             value=M_BOTH,
-            doc="""\
+            doc=f"""\
 *(Used only if the "LAP" tracking method is applied)*
 
 This setting controls how to predict an object’s position in the next
@@ -569,14 +560,14 @@ variance in position that follows a Gaussian distribution.
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
 .. |image1| image:: {PROTIP_RECOMMEND_ICON}
 .. |image2| image:: {PROTIP_RECOMMEND_ICON}
-""".format(**{"M_RANDOM": M_RANDOM, "PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}),
+""",
         )
 
         self.radius_std = Float(
             "Number of standard deviations for search radius",
             3,
             minval=1,
-            doc="""\
+            doc=f"""\
 *(Used only if the "LAP" tracking method is applied)*
 
 **TrackObjects** derives a search radius from an error estimation
@@ -594,14 +585,14 @@ error times the number of standard deviations that you enter here.
    increase the search area and thereby make the frame-to-frame linkage.
 
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
-""".format(**{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}),
+""",
         )
 
         self.radius_limit = FloatRange(
             "Search radius limit, in pixel units (Min,Max)",
             (2, 10),
             minval=0,
-            doc="""\
+            doc=f"""\
 *(Used only if the "LAP" tracking method is applied)*
 
 **TrackObjects** derives a search radius from an error estimation
@@ -635,7 +626,7 @@ constrains the search radius to reasonable values.
    large displacement, this value may need to be increased.
 
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
-""".format(**{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}),
+""",
         )
 
         self.wants_second_phase = Binary(
@@ -668,7 +659,7 @@ edited afterward.
             "Gap closing cost",
             40,
             minval=1,
-            doc="""\
+            doc=f"""\
 *(Used only if the "LAP" tracking method is applied and the second phase is run)*
 
 This setting assigns a cost to keeping a gap caused when an object is
@@ -686,14 +677,14 @@ pixels, of the displacement of the object between frames.
    to gaps caused by mis-segmentation.
 
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
-""".format(**{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}),
+""",
         )
 
         self.split_cost = Integer(
             "Split alternative cost",
             40,
             minval=1,
-            doc="""\
+            doc=f"""\
 *(Used only if the "LAP" tracking method is applied and the second phase is run)*
 
 This setting is the cost of keeping two tracks distinct when the
@@ -720,14 +711,14 @@ is (conceptually) subtracted from the cost of making the split.
    data, the cost can be set to 1 (the minimum value possible)
 
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
-""".format(**{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}),
+""",
         )
 
         self.merge_cost = Integer(
             "Merge alternative cost",
             40,
             minval=1,
-            doc="""\
+            doc=f"""\
 *(Used only if the "LAP" tracking method is applied and the second phase is run)*
 
 This setting is the cost of keeping two tracks distinct when the
@@ -753,14 +744,14 @@ The merge cost is measured in pixels. The merge alternative cost is
    data, the cost can be set to 1 (the minimum value possible)
 
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
-""".format(**{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}),
+""",
         )
 
         self.mitosis_cost = Integer(
             "Mitosis alternative cost",
             80,
             minval=1,
-            doc="""\
+            doc=f"""\
 *(Used only if the "LAP" tracking method is applied and the second phase is run)*
 
 This setting is the cost of not linking a parent and two daughters via
@@ -782,7 +773,7 @@ Area(daughters) / Area(parent) and Area(parent) / Area(daughters)).
    decrease it to prevent more mitoses candidates from being accepted.
 
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
-""".format(**{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}),
+""",
         )
 
         self.mitosis_max_distance = Integer(
@@ -801,7 +792,7 @@ daughter candidate centroids after mitosis from the parent candidate."""
             "Maximum gap displacement, in pixel units",
             5,
             minval=1,
-            doc="""\
+            doc=f"""\
 *(Used only if the "LAP" tracking method is applied and the second phase is run)*
 
 This setting acts as a filter for unreasonably large displacements
@@ -823,14 +814,14 @@ during the second phase.
    fame-to-frame despite optimizing the LAP first-pass settings.
 
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
-""".format(**{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}),
+""",
         )
 
         self.max_merge_score = Integer(
             "Maximum merge score",
             50,
             minval=1,
-            doc="""\
+            doc=f"""\
 *(Used only if the "LAP" tracking method is applied and the second phase is run)*
 
 This setting acts as a filter for unreasonably large merge scores. The
@@ -849,14 +840,14 @@ merge score has two components:
    will not be considered for merging.
 
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
-""".format(**{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}),
+""",
         )
 
         self.max_split_score = Integer(
             "Maximum split score",
             50,
             minval=1,
-            doc="""\
+            doc=f"""\
 *(Used only if the "LAP" tracking method is applied and the second phase is run)*
 
 This setting acts as a filter for unreasonably large split scores. The
@@ -874,14 +865,14 @@ split score has two components:
    will not be considered for splitting.
 
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
-""".format(**{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}),
+""",
         )
 
         self.max_frame_distance = Integer(
             "Maximum temporal gap, in frames",
             5,
             minval=1,
-            doc="""\
+            doc=f"""\
 *(Used only if the "LAP" tracking method is applied and the second phase is run)*
 
 **Care must be taken to adjust this setting appropriate to the data.**
@@ -901,7 +892,7 @@ find an object in one or more frames.
    object (e.g., if the cell dies or moves off-screen).
 
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
-""".format(**{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}),
+""",
         )
 
         self.average_cell_diameter = Float(
@@ -933,7 +924,7 @@ cells of different sizes are falsely matched.""",
             15,
             minval=1,
             maxval=200,
-            doc="""\
+            doc=f"""\
 *(Used only if "Follow Neighbors" tracking method is applied)*
 
 The cost of considering cell (from frame t) not present in frame t+1.
@@ -948,7 +939,7 @@ cells (from t+1) rather then classified as missing.
    between the frames.
 
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
-""".format(**{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}),
+""",
         )
 
         self.area_weight = Float(
@@ -964,7 +955,7 @@ differences in area when identifying objects between frames.""",
         self.wants_lifetime_filtering = Binary(
             "Filter objects by lifetime?",
             False,
-            doc="""\
+            doc=f"""\
 Select "*Yes*" if you want objects to be filtered by their lifetime,
 i.e., total duration in frames. This is useful for marking objects
 which transiently appear and disappear, such as the results of a
@@ -987,7 +978,7 @@ Note that if you use lifetime filtering the output images generated by
 generated before filtering is done and not edited afterward.
 
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
-""".format(**{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}),
+""",
         )
 
         self.wants_minimum_lifetime = Binary(
@@ -997,7 +988,7 @@ generated before filtering is done and not edited afterward.
 *(Used only if objects are filtered by lifetime)*
 
 Select "*Yes*" to filter the object on the basis of a minimum number
-of frames.""".format(**{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}),
+of frames.""".format(),
         )
 
         self.min_lifetime = Integer(
@@ -1304,10 +1295,11 @@ Enter a name to give the color-coded image of tracked labels.""",
                 "Unimplemented tracking method: %s" % self.tracking_method.value
             )
         if self.wants_image.value:
-            import matplotlib.figure
             import matplotlib.axes
             import matplotlib.backends.backend_agg
+            import matplotlib.figure
             import matplotlib.transforms
+
             from cellprofiler.gui.tools import figure_to_image, only_display_image
 
             figure = matplotlib.figure.Figure()
@@ -1342,8 +1334,8 @@ Enter a name to give the color-coded image of tracked labels.""",
 
     def draw(self, labels, ax, object_numbers):
         import matplotlib.cm
-        import matplotlib.pyplot
         import matplotlib.colors
+        import matplotlib.pyplot
 
         indexer = np.zeros(len(object_numbers) + 1, int)
         indexer[1:] = object_numbers
@@ -1537,7 +1529,7 @@ Enter a name to give the color-coded image of tracked labels.""",
             #
             # Linear assignment setup
             #
-            t = np.argwhere((d < minDist))
+            t = np.argwhere(d < minDist)
             x = np.sqrt(
                 (old_i[t[0 : t.size, 0]] - new_i[t[0 : t.size, 1]]) ** 2
                 + (old_j[t[0 : t.size, 0]] - new_j[t[0 : t.size, 1]]) ** 2
@@ -3017,7 +3009,7 @@ Enter a name to give the color-coded image of tracked labels.""",
         def slyce(image_index):
             return slice(start(image_index), end(image_index))
 
-        class wrapped(object):
+        class wrapped:
             """make an indexable version of a measurement, with parent and ancestor fetching"""
 
             def __init__(self, feature_name):
@@ -3574,9 +3566,10 @@ Enter a name to give the color-coded image of tracked labels.""",
         return [(R_PARENT, object_name, object_name, when)]
 
     def get_categories(self, pipeline, object_name):
-        if object_name in (self.object_name.value, "Image"):
-            return [F_PREFIX]
-        elif object_name == EXPERIMENT:
+        if (
+            object_name in (self.object_name.value, "Image")
+            or object_name == EXPERIMENT
+        ):
             return [F_PREFIX]
         else:
             return []

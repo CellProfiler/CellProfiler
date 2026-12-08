@@ -1,6 +1,5 @@
 import numpy
 import pytest
-
 from cellprofiler_library.functions.image_processing import (
     get_adaptive_threshold,
     get_global_threshold,

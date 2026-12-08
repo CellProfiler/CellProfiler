@@ -49,21 +49,17 @@ import logging
 
 import centriole.cpmorphology
 import numpy
-from cellprofiler_core.constants.measurement import COLTYPE_FLOAT
-from cellprofiler_core.constants.measurement import COLTYPE_INTEGER
-from cellprofiler_core.constants.measurement import IMAGE
+from cellprofiler_core.constants.measurement import (
+    COLTYPE_FLOAT,
+    COLTYPE_INTEGER,
+    IMAGE,
+)
 from cellprofiler_core.image import Image
 from cellprofiler_core.module import Module
-from cellprofiler_core.setting import Binary
-from cellprofiler_core.setting import Coordinates
-from cellprofiler_core.setting import ValidationError
+from cellprofiler_core.setting import Binary, Coordinates, ValidationError
 from cellprofiler_core.setting.choice import Choice
-from cellprofiler_core.setting.subscriber import ImageSubscriber
-from cellprofiler_core.setting.subscriber import LabelSubscriber
-from cellprofiler_core.setting.text import GridName
-from cellprofiler_core.setting.text import ImageName
-from cellprofiler_core.setting.text import Integer
-
+from cellprofiler_core.setting.subscriber import ImageSubscriber, LabelSubscriber
+from cellprofiler_core.setting.text import GridName, ImageName, Integer
 from cellprofiler_core.utilities.grid import Grid
 
 LOGGER = logging.getLogger(__name__)
@@ -544,9 +540,10 @@ first image.
         )
 
         if self.wants_image:
-            import matplotlib.transforms
-            import matplotlib.figure
             import matplotlib.backends.backend_agg
+            import matplotlib.figure
+            import matplotlib.transforms
+
             from cellprofiler.gui.tools import figure_to_image
 
             figure = matplotlib.figure.Figure()

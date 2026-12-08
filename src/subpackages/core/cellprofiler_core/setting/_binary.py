@@ -13,20 +13,20 @@ class Binary(Setting):
         False.
         """
         str_value = (value and "Yes") or "No"
-        super(Binary, self).__init__(text, str_value, *args, **kwargs)
+        super().__init__(text, str_value, *args, **kwargs)
         self.callback = callback
 
     def set_value(self, value):
         """When setting, translate true and false into yes and no"""
         if value in ("Yes", "No") or isinstance(value, str):
-            super(Binary, self).set_value(value)
+            super().set_value(value)
         else:
             str_value = (value and "Yes") or "No"
-            super(Binary, self).set_value(str_value)
+            super().set_value(str_value)
 
     def get_value(self):
         """Get the value of a binary setting as a truth value"""
-        return super(Binary, self).get_value() == "Yes"
+        return super().get_value() == "Yes"
 
     def eq(self, x):
         if x == "No":

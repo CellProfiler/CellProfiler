@@ -1,20 +1,19 @@
 from cellprofiler_core.constants.measurement import COLTYPE_FLOAT
 from cellprofiler_core.module import Module
-from cellprofiler_core.setting import Divider, Binary, ValidationError
+from cellprofiler_core.setting import Binary, Divider, ValidationError
 from cellprofiler_core.setting.subscriber import LabelListSubscriber
-
-import cellprofiler.gui.help.content
-
 from cellprofiler_library.modules import measureobjectsizeshape
 from cellprofiler_library.opts.objectsizeshapefeatures import (
-    get_zernike_indexes,
-    ObjectSizeShapeFeatures,
-    F_STD_2D,
-    F_STD_3D,
     F_ADV_2D,
     F_ADV_3D,
     F_STANDARD,
+    F_STD_2D,
+    F_STD_3D,
+    ObjectSizeShapeFeatures,
+    get_zernike_indexes,
 )
+
+import cellprofiler.gui.help.content
 
 __doc__ = """\
 MeasureObjectSizeShape
@@ -187,11 +186,9 @@ References
 .. _(link): https://ieeexplore.ieee.org/abstract/document/1057692
 .. |MOSS_image0| image:: {ECCENTRICITY_ICON}
 """.format(
-    **{
-        "ECCENTRICITY_ICON": cellprofiler.gui.help.content.image_resource(
-            "MeasureObjectSizeShape_Eccentricity.png"
-        )
-    }
+    ECCENTRICITY_ICON=cellprofiler.gui.help.content.image_resource(
+        "MeasureObjectSizeShape_Eccentricity.png"
+    )
 )
 
 
@@ -223,7 +220,7 @@ to calculate, but do add many additional columns to the resulting output
 files.
 
 In **3D mode** this setting enables the Solidity measurement, which can be time-consuming
-to calculate.""".format(**{"YES": "Yes"}),
+to calculate.""".format(YES="Yes"),
         )
 
         self.calculate_zernikes = Binary(
@@ -234,7 +231,7 @@ Select *{YES}* to calculate the Zernike shape features. Because the
 first 10 Zernike polynomials (from order 0 to order 9) are calculated,
 this operation can be time consuming if the image contains a lot of
 objects. Select *{NO}* if you are measuring 3D objects with this
-module.""".format(**{"YES": "Yes", "NO": "No"}),
+module.""".format(YES="Yes", NO="No"),
         )
 
     def settings(self):
@@ -275,8 +272,7 @@ module.""".format(**{"YES": "Yes", "NO": "No"}),
         for object_set in self.objects_list.value:
             if object_set == object_name:
                 return [ObjectSizeShapeFeatures.AREA_SHAPE.value]
-        else:
-            return []
+        return []
 
     def get_zernike_name(self, zernike_index):
         """Return the name of a Zernike feature, given a (N,M) 2-tuple

@@ -1,27 +1,28 @@
-import numpy
-import skimage
-import scipy
+from typing import Annotated
+
 import centriole
 import centriole.propagate
-from typing import Annotated, Optional, Union, Tuple
-from pydantic import validate_call, ConfigDict, Field
+import numpy
+import scipy
+import skimage
+from pydantic import ConfigDict, Field, validate_call
+
+import cellprofiler_library.opts.threshold as ThresholdOpts
+from cellprofiler_library.functions.object_processing import filter_labels
+from cellprofiler_library.modules._threshold import threshold
+from cellprofiler_library.opts.identifysecondaryobjects import SecondaryObjectMethod
 from cellprofiler_library.types import (
     Image2DGrayscale,
     Image2DGrayscaleMask,
-    ObjectSegmentation,
     ImageGrayscale,
     ImageGrayscaleMask,
+    ObjectSegmentation,
 )
-from cellprofiler_library.modules import threshold
-from cellprofiler_library.functions.object_processing import filter_labels
-from cellprofiler_library.opts.identifysecondaryobjects import SecondaryObjectMethod
-import cellprofiler_library.opts.threshold as ThresholdOpts
 
-
-CP_Output_Type = Tuple[
-    Union[float, ImageGrayscale],
-    Union[float, ImageGrayscale],
-    Optional[float],
+CP_Output_Type = tuple[
+    float | ImageGrayscale,
+    float | ImageGrayscale,
+    float | None,
     ImageGrayscaleMask,
     float,
     ObjectSegmentation,
@@ -35,10 +36,10 @@ def identifysecondaryobjects(
     image: Annotated[Image2DGrayscale, Field(description="Input image")],
     objects: Annotated[ObjectSegmentation, Field(description="Object segmentations")],
     unedited_objects: Annotated[
-        Optional[ObjectSegmentation], Field(description="Unedited object segmentations")
+        ObjectSegmentation | None, Field(description="Unedited object segmentations")
     ] = None,
     mask: Annotated[
-        Optional[Image2DGrayscaleMask], Field(description="Input mask")
+        Image2DGrayscaleMask | None, Field(description="Input mask")
     ] = None,
     secondary_object_method: Annotated[
         SecondaryObjectMethod,
@@ -87,7 +88,7 @@ def identifysecondaryobjects(
         float, Field(description="Number of deviations for thresholding")
     ] = 2.0,
     predefined_threshold: Annotated[
-        Optional[float], Field(description="Predefined threshold value")
+        float | None, Field(description="Predefined threshold value")
     ] = None,
     distance_to_dilate: Annotated[
         int,
@@ -105,7 +106,7 @@ def identifysecondaryobjects(
     return_cp_output: Annotated[
         bool, Field(description="Return CellProfiler output")
     ] = False,
-) -> Union[ObjectSegmentation, CP_Output_Type]:
+) -> ObjectSegmentation | CP_Output_Type:
     if image.shape != objects.shape:
         raise ValueError(
             f"""

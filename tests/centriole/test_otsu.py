@@ -1,8 +1,8 @@
-from __future__ import absolute_import
 import unittest
+
 import numpy as np
-from centriole.otsu import otsu, entropy, otsu3, entropy3
 from centriole._np_compat import np_NaN
+from centriole.otsu import entropy, entropy3, otsu, otsu3
 
 
 class TestOtsu(unittest.TestCase):

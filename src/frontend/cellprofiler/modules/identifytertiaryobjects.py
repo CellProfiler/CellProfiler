@@ -1,9 +1,9 @@
 import numpy
 from cellprofiler_core.constants.measurement import (
-    FF_PARENT,
-    FF_CHILDREN_COUNT,
-    IMAGE,
     COLTYPE_INTEGER,
+    FF_CHILDREN_COUNT,
+    FF_PARENT,
+    IMAGE,
     R_PARENT,
 )
 from cellprofiler_core.module import Module
@@ -21,7 +21,7 @@ from cellprofiler_library.modules import identifytertiaryobjects
 
 from cellprofiler.modules import _help
 
-__doc__ = """\
+__doc__ = f"""\
 IdentifyTertiaryObjects
 =======================
 
@@ -46,7 +46,7 @@ modules.
 What is a tertiary object?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-{DEFINITION_OBJECT}
+{_help.DEFINITION_OBJECT}
 
 We define an
 object as *tertiary* when it is identified using prior primary and
@@ -90,7 +90,7 @@ ratio, solidity, etc. typically make sense only for contiguous objects.
 Other modules, such as **MeasureImageIntensity**, are not affected and
 will yield expected results.
 
-{HELP_ON_SAVING_OBJECTS}
+{_help.HELP_ON_SAVING_OBJECTS}
 
 Measurements made by this module
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -107,12 +107,7 @@ Measurements made by this module
 -  *Location\\_X, Location\\_Y:* The pixel (X,Y) coordinates of the center
    of mass of the identified tertiary objects.
 
-""".format(
-    **{
-        "DEFINITION_OBJECT": _help.DEFINITION_OBJECT,
-        "HELP_ON_SAVING_OBJECTS": _help.HELP_ON_SAVING_OBJECTS,
-    }
-)
+"""
 
 """The removed object relationship points to the primary / smaller objects"""
 R_REMOVED = "Removed"

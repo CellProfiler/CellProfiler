@@ -1,4 +1,3 @@
-# # coding=utf-8
 # #TODO: this file uselss until CellProfiler/CellProfiler#4684 is resolved
 # """omerologin - dialog box to capture login credentials for Omero
 # """

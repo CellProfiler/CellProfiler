@@ -1,20 +1,15 @@
-import base64
-import io
-import zlib
-
-import numpy
-import pytest
-import skimage.data
-import skimage.exposure
-
+import cellprofiler.modules.rescaleintensity
 import cellprofiler_core.image
 import cellprofiler_core.measurement
 import cellprofiler_core.module
 import cellprofiler_core.modules.injectimage
-import cellprofiler.modules.rescaleintensity
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
+import numpy
+import pytest
+import skimage.data
+import skimage.exposure
 from cellprofiler_library.opts.rescaleintensity import RescaleMethod
 
 INPUT_NAME = "input"

@@ -1,8 +1,7 @@
 import math
 
-import numpy
-
 import cellprofiler_core.image
+import numpy
 
 
 class TestImage:

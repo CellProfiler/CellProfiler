@@ -77,41 +77,46 @@ References
 .. _SVI website: http://svi.nl/ColocalizationTheory
 """
 
+import cellprofiler_library.opts.threshold as Threshold
 import numpy
 from cellprofiler_core.constants.measurement import COLTYPE_FLOAT
-from cellprofiler_core.module import Module
-from cellprofiler_core.setting import Divider, Binary, ValidationError
-from cellprofiler_core.setting.choice import Choice
-from cellprofiler_core.setting.subscriber import (
-    LabelListSubscriber,
-    ImageListSubscriber,
-)
-from cellprofiler_core.setting import SettingsGroup, HiddenCount
-from cellprofiler_core.setting.text import Float
-from cellprofiler_core.setting.subscriber import ImageSubscriber, LabelSubscriber
-from cellprofiler_core.setting.do_something import DoSomething, RemoveSettingButton
-from cellprofiler_core.utilities.core.object import size_similarly
-from cellprofiler_core.setting.text import ImageName
 from cellprofiler_core.image import Image
+from cellprofiler_core.module import Module
+from cellprofiler_core.setting import (
+    Binary,
+    Divider,
+    HiddenCount,
+    SettingsGroup,
+    ValidationError,
+)
+from cellprofiler_core.setting.choice import Choice
+from cellprofiler_core.setting.do_something import DoSomething, RemoveSettingButton
+from cellprofiler_core.setting.subscriber import (
+    ImageListSubscriber,
+    ImageSubscriber,
+    LabelListSubscriber,
+    LabelSubscriber,
+)
+from cellprofiler_core.setting.text import Float, ImageName
+from cellprofiler_core.utilities.core.object import size_similarly
 from cellprofiler_library.functions.image_processing import (
-    apply_threshold_to_objects,
     apply_threshold,
+    apply_threshold_to_objects,
     get_global_threshold,
 )
-import cellprofiler_library.opts.threshold as Threshold
-from cellprofiler_library.opts.measurecolocalization import (
-    MeasurementType,
-    TemplateMeasurementFormat,
-    Target,
-    CostesMethod,
-)
+from cellprofiler_library.measurements.measurement_model import LibraryMeasurements
 from cellprofiler_library.modules._measurecolocalization import (
+    crop_image_pair_and_object_similarly,
+    crop_image_pair_similarly,
     run_image_pair_images,
     run_image_pair_objects,
-    crop_image_pair_similarly,
-    crop_image_pair_and_object_similarly,
 )
-from cellprofiler_library.measurements.measurement_model import LibraryMeasurements
+from cellprofiler_library.opts.measurecolocalization import (
+    CostesMethod,
+    MeasurementType,
+    Target,
+    TemplateMeasurementFormat,
+)
 
 # The number of settings per threshold
 THRESHOLD_SETTING_COUNT = 2
@@ -170,24 +175,18 @@ measurements.
                 Target.OBJECTS.value,
                 Target.IMAGES_AND_OBJECTS.value,
             ],
-            doc="""\
+            doc=f"""\
 You can measure the correlation in several ways:
 
--  *{M_OBJECTS}s:* Measure correlation only in those pixels previously
+-  *{Target.OBJECTS.value}s:* Measure correlation only in those pixels previously
    identified as within an object. You will be asked to choose which object
    type to measure within.
--  *{M_IMAGES}s:* Measure the correlation across all pixels in the
+-  *{Target.IMAGES.value}s:* Measure the correlation across all pixels in the
    images.
--  *{M_IMAGES_AND_OBJECTS}s:* Calculate both measurements above.
+-  *{Target.IMAGES_AND_OBJECTS.value}s:* Calculate both measurements above.
 
 All methods measure correlation on a pixel by pixel basis.
-""".format(
-                **{
-                    "M_OBJECTS": Target.OBJECTS.value,
-                    "M_IMAGES": Target.IMAGES.value,
-                    "M_IMAGES_AND_OBJECTS": Target.IMAGES_AND_OBJECTS.value,
-                }
-            ),
+""",
         )
 
         self.spacer = Divider(line=True)
@@ -198,7 +197,7 @@ All methods measure correlation on a pixel by pixel basis.
             False,
             doc="""\
 Select *{YES}* to specify a unique threshold for selected images. Default value set above will be used for all selected images without a custom threshold.
-        """.format(**{"YES": "Yes"}),
+        """.format(YES="Yes"),
             callback=self.__auto_add_threshold_input_box,
         )
         self.wants_threshold_visualization = Binary(
@@ -206,14 +205,14 @@ Select *{YES}* to specify a unique threshold for selected images. Default value 
             False,
             doc="""
 Select *{YES}* to choose images to visualize the thresholding output. This outputs the image mask that is generated after thresholding.
-        """.format(**{"YES": "Yes"}),
+        """.format(YES="Yes"),
         )
         self.threshold_visualization_list = ImageListSubscriber(
             "Select images to visualize thresholds",
             [],
             doc="""
 Select images to visualize the thresholding output.
-        """.format(**{"YES": "Yes"}),
+        """.format(),
         )
 
         self.do_all = Binary(
@@ -224,7 +223,7 @@ Select *{YES}* to run all of CellProfiler's correlation
 and colocalization algorithms on your images and/or objects; 
 otherwise select *{NO}* to pick which correlation and 
 colocalization algorithms to run.
-""".format(**{"YES": "Yes", "NO": "No"}),
+""".format(YES="Yes", NO="No"),
         )
 
         self.do_corr_and_slope = Binary(
@@ -232,7 +231,7 @@ colocalization algorithms to run.
             True,
             doc="""\
 Select *{YES}* to run the Pearson correlation and slope metrics.
-""".format(**{"YES": "Yes"}),
+""".format(YES="Yes"),
         )
 
         self.do_manders = Binary(
@@ -240,7 +239,7 @@ Select *{YES}* to run the Pearson correlation and slope metrics.
             True,
             doc="""\
 Select *{YES}* to run the Manders coefficients.
-""".format(**{"YES": "Yes"}),
+""".format(YES="Yes"),
         )
 
         self.do_rwc = Binary(
@@ -248,7 +247,7 @@ Select *{YES}* to run the Manders coefficients.
             True,
             doc="""\
 Select *{YES}* to run the Rank Weighted Colocalization coefficients.
-""".format(**{"YES": "Yes"}),
+""".format(YES="Yes"),
         )
 
         self.do_overlap = Binary(
@@ -256,7 +255,7 @@ Select *{YES}* to run the Rank Weighted Colocalization coefficients.
             True,
             doc="""\
 Select *{YES}* to run the Overlap coefficients.
-""".format(**{"YES": "Yes"}),
+""".format(YES="Yes"),
         )
 
         self.do_costes = Binary(
@@ -264,7 +263,7 @@ Select *{YES}* to run the Overlap coefficients.
             True,
             doc="""\
 Select *{YES}* to run the Manders coefficients using Costes auto threshold.
-""".format(**{"YES": "Yes"}),
+""".format(YES="Yes"),
         )
 
         self.fast_costes = Choice(
@@ -274,28 +273,22 @@ Select *{YES}* to run the Manders coefficients using Costes auto threshold.
                 CostesMethod.FAST.value,
                 CostesMethod.ACCURATE.value,
             ],
-            doc="""\
+            doc=f"""\
 This setting determines the method used to calculate the threshold for use within the
-Costes calculations. The *{M_FAST}* and *{M_ACCURATE}* modes will test candidate thresholds
-in descending order until the optimal threshold is reached. Selecting *{M_FAST}* will attempt 
-to skip candidates when results are far from the optimal value being sought. Selecting *{M_ACCURATE}* 
+Costes calculations. The *{CostesMethod.FAST.value}* and *{CostesMethod.ACCURATE.value}* modes will test candidate thresholds
+in descending order until the optimal threshold is reached. Selecting *{CostesMethod.FAST.value}* will attempt 
+to skip candidates when results are far from the optimal value being sought. Selecting *{CostesMethod.ACCURATE.value}* 
 will test every possible threshold value. When working with 16-bit images these methods can be extremely 
-time-consuming. Selecting *{M_FASTER}* will use a modified bisection algorithm to find the threshold 
+time-consuming. Selecting *{CostesMethod.FASTER.value}* will use a modified bisection algorithm to find the threshold 
 using a shrinking window of candidates. This is substantially faster but may produce slightly lower 
 thresholds in exceptional circumstances.
 
 In the vast majority of instances the results of all strategies should be identical. We recommend using 
-*{M_FAST}* mode when working with 8-bit images and *{M_FASTER}* mode when using 16-bit images.
+*{CostesMethod.FAST.value}* mode when working with 8-bit images and *{CostesMethod.FASTER.value}* mode when using 16-bit images.
 
 Alternatively, you may want to disable these specific measurements entirely 
 (available when "*Run All Metrics?*" is set to "*No*").
-""".format(
-                **{
-                    "M_FAST": CostesMethod.FAST.value,
-                    "M_FASTER": CostesMethod.FASTER.value,
-                    "M_ACCURATE": CostesMethod.ACCURATE.value,
-                }
-            ),
+""",
         )
         self.add_threshold_button = DoSomething(
             "", "Add another threshold", self.add_threshold
@@ -306,7 +299,7 @@ Alternatively, you may want to disable these specific measurements entirely
             "Save thresholded mask?",
             False,
             doc="""Select *{YES}* to save the masks obtained after performing the thresholding operation.
-            """.format(**{"YES": "Yes"}),
+            """.format(YES="Yes"),
             callback=self.__auto_add_save_mask_input_box,
         )
         self.add_save_mask_button = DoSomething(
@@ -383,7 +376,7 @@ You can set a different threshold for each image selected in the module.
                 False,
                 doc="""\
     Select *{YES}* to use obejcts when performing the thresholding operation.
-            """.format(**{"YES": "Yes"}),
+            """.format(YES="Yes"),
                 callback=self.__auto_add_threshold_input_box,
             ),
         )
@@ -1233,7 +1226,7 @@ You can set a different threshold for each image selected in the module.
 
             if len(setting_values) != 11:
                 raise Warning(
-                    f"The Measure Colocalization module contains an invalid number of settings. Please check the module configuration and save a new pipeline. "
+                    "The Measure Colocalization module contains an invalid number of settings. Please check the module configuration and save a new pipeline. "
                 )
 
             """

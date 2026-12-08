@@ -1,39 +1,41 @@
+from typing import Annotated
+
 import numpy as np
 from numpy.typing import NDArray
-from typing import List, Tuple, Annotated, Optional, Union
-from pydantic import validate_call, ConfigDict, BeforeValidator, Field, BaseModel
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, validate_call
+
+from cellprofiler_library.functions.image_processing import crop_image_similarly
 from cellprofiler_library.functions.measurement import (
-    measure_correlation_and_slope_from_objects,
-    measure_manders_coefficient_from_objects,
-    measure_rwc_coefficient_from_objects,
-    measure_overlap_coefficient_from_objects,
-    measure_costes_coefficient_from_objects,
     get_thresholded_images_and_counts,
     measure_correlation_and_slope,
-    measure_manders_coefficient,
-    measure_rwc_coefficient,
-    measure_overlap_coefficient,
+    measure_correlation_and_slope_from_objects,
     measure_costes_coefficient,
+    measure_costes_coefficient_from_objects,
+    measure_manders_coefficient,
+    measure_manders_coefficient_from_objects,
+    measure_overlap_coefficient,
+    measure_overlap_coefficient_from_objects,
+    measure_rwc_coefficient,
+    measure_rwc_coefficient_from_objects,
 )
+from cellprofiler_library.functions.object_processing import (
+    object_crop_image_similarly,
+    size_similarly,
+)
+from cellprofiler_library.measurements.measurement_model import LibraryMeasurements
 from cellprofiler_library.opts.measurecolocalization import (
-    TemplateMeasurementFormat,
+    CostesMethod,
     MeasurementType,
+    TemplateMeasurementFormat,
 )
 from cellprofiler_library.types import (
-    ImageGrayscale,
-    ImageGrayscaleMask,
-    Pixel,
-    ObjectLabel,
-    ObjectSegmentation,
     ImageAny,
     ImageAnyMask,
-)
-from cellprofiler_library.opts.measurecolocalization import CostesMethod
-from cellprofiler_library.measurements.measurement_model import LibraryMeasurements
-from cellprofiler_library.functions.image_processing import crop_image_similarly
-from cellprofiler_library.functions.object_processing import (
-    size_similarly,
-    object_crop_image_similarly,
+    ImageGrayscale,
+    ImageGrayscaleMask,
+    ObjectLabel,
+    ObjectSegmentation,
+    Pixel,
 )
 
 
@@ -47,14 +49,14 @@ def crop_image_pair_similarly(
     im1_mask: Annotated[ImageGrayscaleMask, Field(description="First image mask")],
     im2_mask: Annotated[ImageGrayscaleMask, Field(description="Second image mask")],
     im1_crop_mask: Annotated[
-        Optional[ImageGrayscaleMask],
+        ImageGrayscaleMask | None,
         Field(description="Mask used to obtain the first image"),
     ] = None,
     im2_crop_mask: Annotated[
-        Optional[ImageGrayscaleMask],
+        ImageGrayscaleMask | None,
         Field(description="Mask used to obtain the second image"),
     ] = None,
-) -> Tuple[ImageGrayscale, ImageGrayscale, ImageGrayscaleMask]:
+) -> tuple[ImageGrayscale, ImageGrayscale, ImageGrayscaleMask]:
 
     im1_pixel_count = np.prod(im1_pixel_data.shape)
     im2_pixel_count = np.prod(im2_pixel_data.shape)
@@ -89,20 +91,20 @@ def crop_image_pair_and_object_similarly(
     im1_mask: Annotated[ImageGrayscaleMask, Field(description="First image mask")],
     im2_mask: Annotated[ImageGrayscaleMask, Field(description="Second image mask")],
     obj_parent_image: Annotated[
-        Optional[ImageAny], Field(description="Object parent image")
+        ImageAny | None, Field(description="Object parent image")
     ],
     obj_parent_crop_mask: Annotated[
-        Optional[ImageAnyMask], Field(description="Object parent image crop mask")
+        ImageAnyMask | None, Field(description="Object parent image crop mask")
     ] = None,
     im1_crop_mask: Annotated[
-        Optional[ImageGrayscaleMask],
+        ImageGrayscaleMask | None,
         Field(description="Mask used to obtain the first image"),
     ] = None,
     im2_crop_mask: Annotated[
-        Optional[ImageGrayscaleMask],
+        ImageGrayscaleMask | None,
         Field(description="Mask used to obtain the second image"),
     ] = None,
-) -> Tuple[
+) -> tuple[
     NDArray[Pixel],
     NDArray[Pixel],
     ObjectSegmentation,
@@ -179,7 +181,7 @@ def crop_image_pair_and_object_similarly(
     )
 
 
-ColocalizationStatistics = List[Tuple[str, str, str, str, str]]
+ColocalizationStatistics = list[tuple[str, str, str, str, str]]
 
 
 class ColocalizationDisplayData(BaseModel):
@@ -203,7 +205,7 @@ def run_image_pair_images(
         str, Field(description="Second image name")
     ] = "Name of the second image. This will be used to name the measurement columns",
     mask: Annotated[
-        Optional[ImageGrayscaleMask],
+        ImageGrayscaleMask | None,
         Field(description="Mask of the pixels to be used for the measurements"),
     ] = None,
     im1_thr_percentage: Annotated[
@@ -217,7 +219,7 @@ def run_image_pair_images(
         BeforeValidator(np.float64),
     ] = 100,
     measurement_types: Annotated[
-        List[MeasurementType],
+        list[MeasurementType],
         Field(description="List of measurement types to be calculated"),
     ] = [
         MeasurementType.CORRELATION,
@@ -226,15 +228,15 @@ def run_image_pair_images(
         MeasurementType.OVERLAP,
         MeasurementType.COSTES,
     ],
-    im1_scale: Annotated[Optional[float], Field(description="")] = None,
-    im2_scale: Annotated[Optional[float], Field(description="")] = None,
+    im1_scale: Annotated[float | None, Field(description="")] = None,
+    im2_scale: Annotated[float | None, Field(description="")] = None,
     costes_method: Annotated[
-        Optional[CostesMethod], Field(description="")
+        CostesMethod | None, Field(description="")
     ] = CostesMethod.FAST,
     return_visualization_data: Annotated[
         bool, Field(description="Return data for display")
     ] = False,
-) -> Union[LibraryMeasurements, Tuple[LibraryMeasurements, ColocalizationDisplayData]]:
+) -> LibraryMeasurements | tuple[LibraryMeasurements, ColocalizationDisplayData]:
     """Calculate the correlation between the pixels of two images"""
     measurements = LibraryMeasurements()
     summary: ColocalizationStatistics = []
@@ -319,14 +321,10 @@ def run_image_pair_images(
 
             if MeasurementType.COSTES in measurement_types:
                 assert costes_method is not None, (
-                    "costes_method must be one of {}".format(
-                        [e.value for e in CostesMethod]
-                    )
+                    f"costes_method must be one of {[e.value for e in CostesMethod]}"
                 )
                 assert costes_method in [e.value for e in CostesMethod], (
-                    "costes_method must be one of {}".format(
-                        [e.value for e in CostesMethod]
-                    )
+                    f"costes_method must be one of {[e.value for e in CostesMethod]}"
                 )
 
                 C1, C2 = measure_costes_coefficient(
@@ -415,7 +413,7 @@ def run_image_pair_images(
 
 
 def __get_object_result_array(
-    col_order_list: Tuple[str, str, str],
+    col_order_list: tuple[str, str, str],
     measurement_name: str,
     measurement_array: NDArray[np.float64],
 ) -> ColocalizationStatistics:
@@ -454,7 +452,7 @@ def run_image_pair_objects(
     im1_name: Annotated[str, Field(description="First image name")] = "First image",
     im2_name: Annotated[str, Field(description="Second image name")] = "Second image",
     object_name: Annotated[str, Field(description="Object name")] = "Objects",
-    mask: Annotated[Optional[ImageGrayscaleMask], Field(description="Mask")] = None,
+    mask: Annotated[ImageGrayscaleMask | None, Field(description="Mask")] = None,
     im1_thr_percentage: Annotated[
         float,
         Field(description="First image threshold value"),
@@ -466,14 +464,14 @@ def run_image_pair_objects(
         BeforeValidator(np.float64),
     ] = 100,
     im1_costes_pixels: Annotated[
-        Optional[NDArray[Pixel]], Field(description="First image pixel data for costes")
+        NDArray[Pixel] | None, Field(description="First image pixel data for costes")
     ] = None,
     im2_costes_pixels: Annotated[
-        Optional[NDArray[Pixel]],
+        NDArray[Pixel] | None,
         Field(description="Second image pixel data for costes"),
     ] = None,
     measurement_types: Annotated[
-        List[MeasurementType],
+        list[MeasurementType],
         Field(description="List of measurement types to be calculated"),
     ] = [
         MeasurementType.CORRELATION,
@@ -483,21 +481,21 @@ def run_image_pair_objects(
         MeasurementType.COSTES,
     ],
     im1_scale: Annotated[
-        Optional[Union[float, int]],
+        float | int | None,
         Field(description="First image scale for costes thresholding"),
     ] = None,
     im2_scale: Annotated[
-        Optional[Union[float, int]],
+        float | int | None,
         Field(description="Second image scale for costes thresholding"),
     ] = None,
     costes_method: Annotated[
-        Optional[CostesMethod],
+        CostesMethod | None,
         Field(description="Costes method for costes thresholding"),
     ] = CostesMethod.FAST,
     return_visualization_data: Annotated[
         bool, Field(description="Return data for display")
     ] = False,
-) -> Union[LibraryMeasurements, Tuple[LibraryMeasurements, ColocalizationDisplayData]]:
+) -> LibraryMeasurements | tuple[LibraryMeasurements, ColocalizationDisplayData]:
     if MeasurementType.COSTES in measurement_types:
         assert costes_method is not None, "Costes requires a costes method"
     """Calculate per-object correlations between intensities in two images"""

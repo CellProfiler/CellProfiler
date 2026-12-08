@@ -1,16 +1,17 @@
-from pydantic import Field, validate_call, ConfigDict
-from typing import Optional, Tuple, Annotated, Any, Union
+from typing import Annotated, Any
+
+from pydantic import ConfigDict, Field, validate_call
 
 from ..functions.image_processing import (
+    apply_threshold,
     get_adaptive_threshold,
     get_global_threshold,
-    apply_threshold,
 )
 from ..opts.threshold import (
-    Scope,
-    Method,
     Assignment,
     AveragingMethod,
+    Method,
+    Scope,
     VarianceMethod,
 )
 from ..types import ImageGrayscale, ImageGrayscaleMask
@@ -22,7 +23,7 @@ from ..types import ImageGrayscale, ImageGrayscaleMask
 def threshold(
     image: Annotated[ImageGrayscale, Field(description="Image to threshold")],
     mask: Annotated[
-        Optional[ImageGrayscaleMask], Field(description="Mask to apply to the image")
+        ImageGrayscaleMask | None, Field(description="Mask to apply to the image")
     ] = None,
     threshold_scope: Annotated[Scope, Field(description="Thresholding scope")] = Field(
         default=Scope.GLOBAL
@@ -40,10 +41,10 @@ def threshold(
         float, Field(description="Threshold correction factor")
     ] = Field(default=1),
     threshold_min: Annotated[
-        Optional[float], Field(description="Minimum threshold")
+        float | None, Field(description="Minimum threshold")
     ] = Field(default=0),
     threshold_max: Annotated[
-        Optional[float], Field(description="Maximum threshold")
+        float | None, Field(description="Maximum threshold")
     ] = Field(default=1),
     window_size: Annotated[
         int, Field(description="Window size for adaptive thresholding")
@@ -67,7 +68,7 @@ def threshold(
         float, Field(description="Number of deviations")
     ] = Field(default=2.0),
     predefined_threshold: Annotated[
-        Optional[float], Field(description="Predefined threshold value")
+        float | None, Field(description="Predefined threshold value")
     ] = Field(default=None),
     volumetric: Annotated[bool, Field(description="Volumetric thresholding")] = Field(
         default=False
@@ -76,10 +77,10 @@ def threshold(
         default=False
     ),
     **kwargs: Annotated[Any, Field(description="Additional keyword arguments")],
-) -> Tuple[
-    Annotated[Union[Any, float, int], Field(description="Final threshold")],
-    Annotated[Union[Any, float, int], Field(description="Original threshold")],
-    Annotated[Union[Any, float, int], Field(description="Guide threshold")],
+) -> tuple[
+    Annotated[Any | float | int, Field(description="Final threshold")],
+    Annotated[Any | float | int, Field(description="Original threshold")],
+    Annotated[Any | float | int, Field(description="Guide threshold")],
     Annotated[ImageGrayscaleMask, Field(description="Binary image")],
     Annotated[float, Field(description="Sigma value")],
 ]:

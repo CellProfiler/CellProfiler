@@ -1,7 +1,7 @@
 import os.path
 
-from .._text import Text
 from ..._validation_error import ValidationError
+from .._text import Text
 
 
 class Pathname(Text):
@@ -19,7 +19,7 @@ class Pathname(Text):
             del kwargs["wildcard"]
         else:
             self.wildcard = "All files (*.*)|*.*"
-        super(Pathname, self).__init__(text, value, *args, **kwargs)
+        super().__init__(text, value, *args, **kwargs)
 
     def test_valid(self, pipeline):
         if not os.path.isfile(self.value):

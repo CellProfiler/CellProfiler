@@ -26,14 +26,14 @@ See also **Crop**.
 """
 
 import logging
+
 from cellprofiler_core.image import Image
 from cellprofiler_core.module import ImageProcessing
 from cellprofiler_core.setting import Divider, HiddenCount, SettingsGroup
 from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.do_something import DoSomething, RemoveSettingButton
 from cellprofiler_core.setting.subscriber import ImageSubscriber
-from cellprofiler_core.setting.text import Float, Integer, ImageName
-
+from cellprofiler_core.setting.text import Float, ImageName, Integer
 from cellprofiler_library.modules._resize import resize_image
 from cellprofiler_library.opts.resize import (
     DimensionMethod,
@@ -52,7 +52,7 @@ class Resize(ImageProcessing):
     module_name = "Resize"
 
     def create_settings(self):
-        super(Resize, self).create_settings()
+        super().create_settings()
 
         self.size_method = Choice(
             "Resizing method",
@@ -100,19 +100,14 @@ numbers greater than one (that is, multiples) will enlarge the image.""",
         self.use_manual_or_image = Choice(
             "Method to specify the dimensions",
             [dm.value for dm in DimensionMethod],
-            doc="""\
+            doc=f"""\
 *(Used only if resizing by specifying the dimensions)*
 
 You have two options on how to resize your image:
 
--  *{C_MANUAL}:* Specify the height and width of the output image.
--  *{C_IMAGE}:* Specify an image and the input image will be resized to the same dimensions.
-            """.format(
-                **{
-                    "C_IMAGE": DimensionMethod.IMAGE.value,
-                    "C_MANUAL": DimensionMethod.MANUAL.value,
-                }
-            ),
+-  *{DimensionMethod.MANUAL.value}:* Specify the height and width of the output image.
+-  *{DimensionMethod.IMAGE.value}:* Specify an image and the input image will be resized to the same dimensions.
+            """,
         )
 
         self.specific_width = Integer(
@@ -215,7 +210,7 @@ resized with the same settings as the first image.""",
         self.additional_images.append(group)
 
     def settings(self):
-        settings = super(Resize, self).settings()
+        settings = super().settings()
 
         settings += [
             self.size_method,
@@ -237,7 +232,7 @@ resized with the same settings as the first image.""",
         return settings
 
     def help_settings(self):
-        return super(Resize, self).help_settings() + [
+        return super().help_settings() + [
             self.size_method,
             self.resizing_factor_x,
             self.resizing_factor_y,
@@ -251,7 +246,7 @@ resized with the same settings as the first image.""",
         ]
 
     def visible_settings(self):
-        visible_settings = super(Resize, self).visible_settings()
+        visible_settings = super().visible_settings()
 
         visible_settings += [self.size_method]
 
@@ -273,9 +268,7 @@ resized with the same settings as the first image.""",
                     self.specific_planes,
                 ]
         else:
-            raise ValueError(
-                "Unsupported size method: {}".format(self.size_method.value)
-            )
+            raise ValueError(f"Unsupported size method: {self.size_method.value}")
 
         visible_settings += [self.interpolation]
 
@@ -305,8 +298,6 @@ resized with the same settings as the first image.""",
                 setting_values[S_ADDITIONAL_IMAGE_COUNT],
                 exc_info=True,
             )
-
-            pass
 
     def run(self, workspace):
         # Extract reference image shape if needed

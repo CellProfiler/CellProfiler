@@ -1,4 +1,3 @@
-# -*- Encoding: utf-8 -*-
 """CellProfiler.CellProfilerGUI.CPFrame - Cell Profiler's main window"""
 
 import codecs
@@ -12,21 +11,19 @@ import wx.adv
 import wx.html
 import wx.lib.inspection
 import wx.lib.scrolledpanel
-
-from cellprofiler_core.preferences import EXT_PIPELINE
-from cellprofiler_core.preferences import EXT_PROJECT
-from cellprofiler_core.preferences import get_show_sampling
-from cellprofiler_core.preferences import get_startup_blurb
-from cellprofiler_core.preferences import get_widget_inspector
+from cellprofiler_core.preferences import (
+    EXT_PIPELINE,
+    EXT_PROJECT,
+    get_show_sampling,
+    get_startup_blurb,
+    get_widget_inspector,
+)
 from cellprofiler_core.utilities.core.modules import instantiate_module
 
 import cellprofiler.gui
 import cellprofiler.gui.utilities.icon
-from cellprofiler import __version__ as cellprofiler_version
 
-from .plugins_menu import PLUGIN_MENU_ENTRIES
 from ._workspace_model import Workspace
-from .utilities.figure import close_all
 from .help.content import read_content
 from .help.menu import Menu
 from .html.htmlwindow import HtmlClickableWindow
@@ -37,10 +34,12 @@ from .pathlist import PathListCtrl
 from .pipeline import Pipeline
 from .pipelinecontroller import PipelineController
 from .pipelinelistview import PipelineListView
-from .preferences_dialog._preferences_dialog import PreferencesDialog
-from .readers_dialog._readers_dialog import ReadersDialog
 from .plugins_dialog._plugins_dialog import PluginsDialog
+from .plugins_menu import PLUGIN_MENU_ENTRIES
+from .preferences_dialog._preferences_dialog import PreferencesDialog
 from .preferences_view import PreferencesView
+from .readers_dialog._readers_dialog import ReadersDialog
+from .utilities.figure import close_all
 from .utilities.module_view import stop_validation_queue_thread
 
 LOGGER = logging.getLogger(__name__)
@@ -171,7 +170,7 @@ class CPFrame(wx.Frame):
         self.__pipeline = Pipeline()
         self.__workspace = Workspace(self.__pipeline, None, None, None, None, None)
 
-        super(CPFrame, self).__init__(*args, **kwds)
+        super().__init__(*args, **kwds)
 
         # background_color = cellprofiler_core.preferences.get_background_color()
         self.__splitter = wx.SplitterWindow(self, -1, style=wx.SP_BORDER)
@@ -627,7 +626,7 @@ class CPFrame(wx.Frame):
         self.__menu_file.Append(
             wx.ID_OPEN,
             "Open Project...\tctrl+O",
-            helpString="Open a project from a .{} project file".format(EXT_PROJECT),
+            helpString=f"Open a project from a .{EXT_PROJECT} project file",
         )
         self.recent_workspace_files = wx.Menu()
         self.__menu_file.AppendSubMenu(self.recent_workspace_files, "Open Recent")
@@ -1318,6 +1317,7 @@ class CPFrame(wx.Frame):
         )
         if dlg.ShowModal() == wx.ID_OK:
             from cellprofiler_core.image import FileImage
+
             from .figure import Figure
 
             lip = FileImage("dummy", "", dlg.GetPath())

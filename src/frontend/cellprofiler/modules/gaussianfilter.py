@@ -16,7 +16,6 @@ YES          YES          NO
 """
 
 import numpy
-import skimage.filters
 from cellprofiler_core.image import Image
 from cellprofiler_core.module import ImageProcessing
 from cellprofiler_core.setting.text import Integer
@@ -31,7 +30,7 @@ class GaussianFilter(ImageProcessing):
     variable_revision_number = 1
 
     def create_settings(self):
-        super(GaussianFilter, self).create_settings()
+        super().create_settings()
 
         self.sigma = Integer(
             text="Sigma",
@@ -68,12 +67,12 @@ class GaussianFilter(ImageProcessing):
             workspace.display_data.dimensions = dimensions
 
     def settings(self):
-        __settings__ = super(GaussianFilter, self).settings()
+        __settings__ = super().settings()
 
         return __settings__ + [self.sigma]
 
     def visible_settings(self):
-        __settings__ = super(GaussianFilter, self).visible_settings()
+        __settings__ = super().visible_settings()
 
         __settings__ += [self.sigma]
 

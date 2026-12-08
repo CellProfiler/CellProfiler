@@ -4,17 +4,17 @@ import wx
 from cellprofiler_core.setting.filter import Filter, FilterPredicate
 from cellprofiler_core.setting.filter._filter import (
     AND_PREDICATE,
-    OR_PREDICATE,
     LITERAL_PREDICATE,
+    OR_PREDICATE,
 )
 
-from ._module_view import ModuleView
 from ..utilities.module_view import edit_control_name
+from ._module_view import ModuleView
 
 LOGGER = logging.getLogger(__name__)
 
 
-class FilterPanelController(object):
+class FilterPanelController:
     """Handle representation of the filter panel
 
     The code for handling the filter UI is moderately massive, so it gets

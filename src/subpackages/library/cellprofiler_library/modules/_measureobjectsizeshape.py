@@ -1,28 +1,30 @@
-from typing import Tuple, Optional, Annotated, Dict, Any, Union, List
-import numpy
+from typing import Annotated, Any
+
 import centriole
 import centriole.cpmorphology
-from pydantic import validate_call, ConfigDict, Field, BaseModel
-from cellprofiler_library.types import ObjectLabelsDense
-from cellprofiler_library.measurements.measurement_model import LibraryMeasurements
+import numpy
+from pydantic import BaseModel, ConfigDict, Field, validate_call
+
 from cellprofiler_library.functions.measurement import (
     measure_object_size_shape_2d,
     measure_object_size_shape_3d,
 )
-from cellprofiler_library.opts.objectsizeshapefeatures import (
-    get_zernike_indexes,
-    F_STD_2D,
-    F_STD_3D,
-    F_ADV_2D,
-    F_ADV_3D,
-    F_STANDARD,
-    ObjectSizeShapeFeatures,
-)
 from cellprofiler_library.functions.segmentation import (
     convert_dense_to_label_set,
 )
+from cellprofiler_library.measurements.measurement_model import LibraryMeasurements
+from cellprofiler_library.opts.objectsizeshapefeatures import (
+    F_ADV_2D,
+    F_ADV_3D,
+    F_STANDARD,
+    F_STD_2D,
+    F_STD_3D,
+    ObjectSizeShapeFeatures,
+    get_zernike_indexes,
+)
+from cellprofiler_library.types import ObjectLabelsDense
 
-ObjectSizeShapeStatistics = List[Tuple[str, str, str, str, str]]
+ObjectSizeShapeStatistics = list[tuple[str, str, str, str, str]]
 
 
 class ObjectSizeShapeDisplayData(BaseModel):
@@ -65,12 +67,12 @@ def measureobjectsizeshape(
         bool, Field(description="Are the objects volumetric?")
     ] = False,
     spacing: Annotated[
-        Optional[Tuple[float, ...]], Field(description="Object spacing")
+        tuple[float, ...] | None, Field(description="Object spacing")
     ] = None,
     return_visualization_data: Annotated[
         bool, Field(description="Return data for display")
     ] = False,
-) -> Union[LibraryMeasurements, Tuple[LibraryMeasurements, ObjectSizeShapeDisplayData]]:
+) -> LibraryMeasurements | tuple[LibraryMeasurements, ObjectSizeShapeDisplayData]:
     """
     Measure object size and shape features.
 
@@ -244,8 +246,8 @@ def _measure_single_labelset(
     calculate_zernikes: bool,
     calculate_advanced: bool,
     volumetric: bool,
-    spacing: Optional[Tuple[float, ...]],
-) -> Tuple[Dict[str, Any], Any, int]:
+    spacing: tuple[float, ...] | None,
+) -> tuple[dict[str, Any], Any, int]:
 
     if spacing is None:
         spacing = (1.0,) * labels.ndim

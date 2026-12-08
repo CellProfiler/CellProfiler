@@ -1,20 +1,23 @@
+from collections.abc import Callable
+from typing import Annotated
+
 import numpy
-from typing import Annotated, Optional, Tuple, Callable, Dict, Union
-from pydantic import Field, validate_call, ConfigDict
+from pydantic import ConfigDict, Field, validate_call
+
+from cellprofiler_library.functions.object_processing import (
+    image_mode_black_and_white,
+    image_mode_color,
+    image_mode_grayscale,
+    image_mode_uint16,
+)
 from cellprofiler_library.opts.convertobjectstoimage import ImageMode
 from cellprofiler_library.types import (
+    ImageAny,
     ImageBinary,
     ImageColor,
     ImageGrayscale,
-    ObjectLabelSet,
-    ImageAny,
     ImageInt,
-)
-from cellprofiler_library.functions.object_processing import (
-    image_mode_black_and_white,
-    image_mode_grayscale,
-    image_mode_color,
-    image_mode_uint16,
+    ObjectLabelSet,
 )
 
 
@@ -27,10 +30,10 @@ def convert_objects_to_image(
         ObjectLabelSet, Field(description="Labels of the objects")
     ],
     objects_shape: Annotated[
-        Tuple[int, ...], Field(description="Shape of the objects")
+        tuple[int, ...], Field(description="Shape of the objects")
     ],
     colormap_value: Annotated[
-        Optional[str], Field(description="Colormap to be used for conversion")
+        str | None, Field(description="Colormap to be used for conversion")
     ] = None,
 ) -> ImageAny:
 
@@ -43,9 +46,9 @@ def convert_objects_to_image(
         ImageMode.UINT16: image_mode_uint16,
     }
 
-    pixel_data_init_map: Dict[
+    pixel_data_init_map: dict[
         ImageMode,
-        Callable[[], Union[ImageGrayscale, ImageBinary, ImageColor, ImageInt]],
+        Callable[[], ImageGrayscale | ImageBinary | ImageColor | ImageInt],
     ] = {
         ImageMode.BINARY: lambda: numpy.zeros(objects_shape, bool),
         ImageMode.GRAYSCALE: lambda: numpy.zeros(objects_shape),

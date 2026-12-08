@@ -2,8 +2,6 @@ import numpy
 import pytest
 from cellprofiler_core.image import Image
 from cellprofiler_core.object import Objects
-from cellprofiler_core.object import ObjectSet
-import cellprofiler_core
 
 
 class TestObjects:

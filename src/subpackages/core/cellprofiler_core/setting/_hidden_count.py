@@ -10,7 +10,7 @@ class HiddenCount(Setting):
     """
 
     def __init__(self, sequence, text="Hidden"):
-        super(HiddenCount, self).__init__(text, str(len(sequence)))
+        super().__init__(text, str(len(sequence)))
         self.__sequence = sequence
 
     def set_value(self, value):

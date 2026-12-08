@@ -1,13 +1,12 @@
 import unittest
 
 import pytest
-
 from cellprofiler_core.setting import ValidationError
 from cellprofiler_core.setting.filter import Filter, FilterPredicate
 from cellprofiler_core.setting.filter._filter import LITERAL_PREDICATE, OR_PREDICATE
 from cellprofiler_core.setting.range import (
-    IntegerOrUnboundedRange,
     FloatRange,
+    IntegerOrUnboundedRange,
     IntegerRange,
 )
 from cellprofiler_core.setting.text import Float, Integer

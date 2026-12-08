@@ -5,21 +5,17 @@ import logging
 import numpy as np
 import scyjava
 
-from ..utilities.image import is_file_url
-from ..utilities.java import jimport
-
 from ..constants.image import (
-    MD_SIZE_S,
-    MD_SIZE_C,
-    MD_SIZE_Z,
-    MD_SIZE_T,
-    MD_SIZE_Y,
-    MD_SIZE_X,
     BIOFORMATS_IMAGE_EXTENSIONS,
+    MD_SIZE_C,
+    MD_SIZE_S,
+    MD_SIZE_T,
+    MD_SIZE_X,
+    MD_SIZE_Y,
+    MD_SIZE_Z,
 )
-
 from ..reader import Reader
-
+from ..utilities.java import jimport
 
 LOGGER = logging.getLogger(__name__)
 

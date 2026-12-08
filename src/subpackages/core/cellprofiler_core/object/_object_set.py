@@ -27,9 +27,7 @@ class ObjectSet:
         )
         assert (
             name not in list(self.__objects_by_name.keys())
-        ) or self.__can_overwrite, (
-            "The object, {}, is already in the object set".format(name)
-        )
+        ) or self.__can_overwrite, f"The object, {name}, is already in the object set"
         self.__objects_by_name[name] = objects
 
     def get_object_names(self):

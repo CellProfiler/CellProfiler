@@ -67,10 +67,12 @@ will be positive, but there may not be a corresponding
 import matplotlib.cm
 import matplotlib.pyplot
 import numpy
-from cellprofiler_core.constants.measurement import COLTYPE_FLOAT
-from cellprofiler_core.constants.measurement import COLTYPE_INTEGER
-from cellprofiler_core.constants.measurement import MCA_AVAILABLE_EACH_CYCLE
-from cellprofiler_core.constants.measurement import NEIGHBORS
+from cellprofiler_core.constants.measurement import (
+    COLTYPE_FLOAT,
+    COLTYPE_INTEGER,
+    MCA_AVAILABLE_EACH_CYCLE,
+    NEIGHBORS,
+)
 from cellprofiler_core.image import Image
 from cellprofiler_core.measurement import Measurements
 from cellprofiler_core.module import Module
@@ -79,25 +81,24 @@ from cellprofiler_core.preferences import get_default_colormap
 from cellprofiler_core.setting import Binary
 from cellprofiler_core.setting.choice import Choice, Colormap
 from cellprofiler_core.setting.subscriber import LabelSubscriber
-from cellprofiler_core.setting.text import ImageName
-from cellprofiler_core.setting.text import Integer
+from cellprofiler_core.setting.text import ImageName, Integer
 from cellprofiler_core.workspace import Workspace
-from cellprofiler_library.opts.measureobjectneighbors import (
-    DistanceMethod,
-    Measurement,
-    MeasurementScale,
-    C_NEIGHBORS,
-    M_ALL,
-    D_ALL,
-)
-from cellprofiler_library.types import ObjectSegmentation
-from cellprofiler_library.modules._measureobjectneighbors import (
-    measure_object_neighbors,
-)
 from cellprofiler_library.measurements.measurement_model import (
     R_FIRST_OBJECT_NUMBER,
     R_SECOND_OBJECT_NUMBER,
 )
+from cellprofiler_library.modules._measureobjectneighbors import (
+    measure_object_neighbors,
+)
+from cellprofiler_library.opts.measureobjectneighbors import (
+    C_NEIGHBORS,
+    D_ALL,
+    M_ALL,
+    DistanceMethod,
+    Measurement,
+    MeasurementScale,
+)
+from cellprofiler_library.types import ObjectSegmentation
 
 
 class MeasureObjectNeighbors(Module):
@@ -127,36 +128,29 @@ as above.""",
             "Method to determine neighbors",
             D_ALL,
             DistanceMethod.EXPAND.value,
-            doc="""\
+            doc=f"""\
 There are several methods by which to determine whether objects are
 neighbors:
 
--  *{D_ADJACENT}:* In this mode, two objects must have adjacent
+-  *{DistanceMethod.ADJACENT.value}:* In this mode, two objects must have adjacent
    boundary pixels to be neighbors.
--  *{D_EXPAND}:* The objects are expanded until all pixels on the
+-  *{DistanceMethod.EXPAND.value}:* The objects are expanded until all pixels on the
    object boundaries are touching another. Two objects are neighbors if
    any of their boundary pixels are adjacent after expansion.
--  *{D_WITHIN}:* Each object is expanded by the number of pixels you
+-  *{DistanceMethod.WITHIN.value}:* Each object is expanded by the number of pixels you
    specify. Two objects are neighbors if they have adjacent pixels after
    expansion. Note that *all* objects are expanded by this amount (e.g., 
    if this distance is set to 10, a pair of objects will count as 
    neighbors if their edges are 20 pixels apart or closer).
 
-For *{D_ADJACENT}* and *{D_EXPAND}*, the
-*{M_PERCENT_TOUCHING}* measurement is the percentage of pixels on
+For *{DistanceMethod.ADJACENT.value}* and *{DistanceMethod.EXPAND.value}*, the
+*{Measurement.PERCENT_TOUCHING.value}* measurement is the percentage of pixels on
 the boundary of an object that touch adjacent objects. For
-*{D_WITHIN}*, two objects are touching if any of their boundary
-pixels are adjacent after expansion and *{M_PERCENT_TOUCHING}*
+*{DistanceMethod.WITHIN.value}*, two objects are touching if any of their boundary
+pixels are adjacent after expansion and *{Measurement.PERCENT_TOUCHING.value}*
 measures the percentage of boundary pixels of an *expanded* object that
 touch adjacent objects.
-""".format(
-                **{
-                    "D_ADJACENT": DistanceMethod.ADJACENT.value,
-                    "D_EXPAND": DistanceMethod.EXPAND.value,
-                    "D_WITHIN": DistanceMethod.WITHIN.value,
-                    "M_PERCENT_TOUCHING": Measurement.PERCENT_TOUCHING.value,
-                }
-            ),
+""",
         )
 
         self.distance = Integer(
@@ -169,11 +163,7 @@ touch adjacent objects.
 The Neighbor distance is the number of pixels that each object is
 expanded for the neighbor calculation. Expanded objects that touch are
 considered neighbors.
-""".format(
-                **{
-                    "D_WITHIN": DistanceMethod.WITHIN.value,
-                }
-            ),
+""".format(),
         )
 
         self.wants_count_image = Binary(
@@ -257,7 +247,7 @@ When set to *{YES}*, objects which were previously discarded for touching
 the image borders will be considered as potential object neighbours in this
 analysis. You may want to disable this if using object sets which were
 further filtered, since those filters won't have been applied to the
-previously discarded objects.""".format(**{"YES": "Yes"}),
+previously discarded objects.""".format(YES="Yes"),
         )
 
     def settings(self):

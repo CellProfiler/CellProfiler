@@ -13,7 +13,7 @@ class ModuleSizer(wx.Sizer):
     """
 
     def __init__(self, rows, cols=2):
-        super(ModuleSizer, self).__init__()
+        super().__init__()
         self.__rows = rows
         self.__cols = cols
         self.__min_text_width = 150
@@ -49,7 +49,7 @@ class ModuleSizer(wx.Sizer):
     def Add(self, control, *args, **kwargs):
         if len(self.__items) == 0 or len(self.__items[-1]) == self.__cols:
             self.__items.append([])
-        item = super(ModuleSizer, self).Add(control, *args, **kwargs)
+        item = super().Add(control, *args, **kwargs)
         self.__items[-1].append(item)
         return item
 
@@ -67,7 +67,7 @@ class ModuleSizer(wx.Sizer):
             ):
                 return wx.Size(0, 0)
             height = self.__height_padding
-            for j in range(0, self.__rows):
+            for j in range(self.__rows):
                 borders = [
                     self.get_item(col, j).GetBorder()
                     for col in range(2)

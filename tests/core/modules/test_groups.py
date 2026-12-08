@@ -1,13 +1,13 @@
 import io
 import os
 
-import numpy
-
 import cellprofiler_core.constants.measurement
 import cellprofiler_core.measurement
 import cellprofiler_core.modules.groups
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
+import numpy
+
 import tests.core
 
 

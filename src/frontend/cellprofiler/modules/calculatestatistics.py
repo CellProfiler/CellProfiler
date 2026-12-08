@@ -144,29 +144,29 @@ import os
 
 import numpy
 import scipy.optimize
-from cellprofiler_core.constants.measurement import EXPERIMENT
-from cellprofiler_core.constants.measurement import IMAGE
-from cellprofiler_core.constants.measurement import NEIGHBORS
+from cellprofiler_core.constants.measurement import EXPERIMENT, IMAGE, NEIGHBORS
 from cellprofiler_core.constants.module import (
     IO_FOLDER_CHOICE_HELP_TEXT,
     IO_WITH_METADATA_HELP_TEXT,
 )
 from cellprofiler_core.measurement import Measurements
 from cellprofiler_core.module import Module
-from cellprofiler_core.preferences import ABSOLUTE_FOLDER_NAME
-from cellprofiler_core.preferences import DEFAULT_INPUT_FOLDER_NAME
-from cellprofiler_core.preferences import DEFAULT_INPUT_SUBFOLDER_NAME
-from cellprofiler_core.preferences import DEFAULT_OUTPUT_FOLDER_NAME
-from cellprofiler_core.preferences import DEFAULT_OUTPUT_SUBFOLDER_NAME
-from cellprofiler_core.setting import Binary
-from cellprofiler_core.setting import Divider
-from cellprofiler_core.setting import Measurement
-from cellprofiler_core.setting import SettingsGroup
-from cellprofiler_core.setting import ValidationError
-from cellprofiler_core.setting.do_something import DoSomething
-from cellprofiler_core.setting.do_something import RemoveSettingButton
-from cellprofiler_core.setting.text import Directory
-from cellprofiler_core.setting.text import Text
+from cellprofiler_core.preferences import (
+    ABSOLUTE_FOLDER_NAME,
+    DEFAULT_INPUT_FOLDER_NAME,
+    DEFAULT_INPUT_SUBFOLDER_NAME,
+    DEFAULT_OUTPUT_FOLDER_NAME,
+    DEFAULT_OUTPUT_SUBFOLDER_NAME,
+)
+from cellprofiler_core.setting import (
+    Binary,
+    Divider,
+    Measurement,
+    SettingsGroup,
+    ValidationError,
+)
+from cellprofiler_core.setting.do_something import DoSomething, RemoveSettingButton
+from cellprofiler_core.setting.text import Directory, Text
 
 """# of settings aside from the dose measurements"""
 FIXED_SETTING_COUNT = 1
@@ -303,13 +303,13 @@ Leave this setting blank if you do not want a prefix.
                     DEFAULT_OUTPUT_SUBFOLDER_NAME,
                     DEFAULT_INPUT_SUBFOLDER_NAME,
                 ],
-                doc="""\
+                doc=f"""\
 *(Used only when creating dose-response plots)*
 
-This setting lets you choose the folder for the output files. {fcht}
+This setting lets you choose the folder for the output files. {IO_FOLDER_CHOICE_HELP_TEXT}
 
-{mht}
-""".format(fcht=IO_FOLDER_CHOICE_HELP_TEXT, mht=IO_WITH_METADATA_HELP_TEXT),
+{IO_WITH_METADATA_HELP_TEXT}
+""",
             ),
         )
 
@@ -909,8 +909,8 @@ def write_figures(
     feature_set - tuples of object name and feature name in same order as data
     log_transform - true to log-transform the dose data
     """
-    from matplotlib.figure import Figure
     from matplotlib.backends.backend_pdf import FigureCanvasPdf
+    from matplotlib.figure import Figure
 
     if log_transform:
         dose_data = numpy.log(dose_data)

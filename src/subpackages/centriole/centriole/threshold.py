@@ -1,19 +1,19 @@
 # The help text for various thresholding options whose code resides here is in modules/identify.py
 
 
-from __future__ import absolute_import
-from __future__ import division
 import inspect
 import math
+
 import numpy as np
+import scipy.interpolate
 import scipy.ndimage
 import scipy.sparse
-import scipy.interpolate
 
-from .otsu import otsu, entropy, otsu3, entropy3
-from .smooth import smooth_with_noise
+from centriole._np_compat import np_Inf, np_product
+
 from .filter import stretch, unstretch
-from centriole._np_compat import np_product, np_Inf
+from .otsu import entropy, entropy3, otsu, otsu3
+from .smooth import smooth_with_noise
 
 TM_OTSU = "Otsu"
 TM_OTSU_GLOBAL = "Otsu Global"
@@ -751,7 +751,6 @@ def get_maximum_correlation_threshold(image, mask=None, bins=256):
     #
     ni = nm - np.hstack([[0], np.cumsum(histogram[:-1])])  # number of pixels above i-1
     denominator = np.sqrt(sndiff2 * (nm - ni) * ni / nm)
-    #
     mct = numerator / denominator
     mct[denominator == 0] = 0
     my_bin = np.argmax(mct) - 1
@@ -823,7 +822,6 @@ def sum_of_entropies(image, mask, binary_image):
     if upper == lower:
         # All values are the same, answer is log2 of # of pixels
         return math.log(np.sum(mask), 2)
-        #
     # Create log-transformed lists of points in the foreground and background
     #
     fg = image[binary_image & mask]

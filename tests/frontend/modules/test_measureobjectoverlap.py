@@ -1,17 +1,15 @@
-import numpy
-import numpy.random
-import scipy.ndimage
-import pytest
-
+import cellprofiler.modules.measureobjectoverlap
 import cellprofiler_core.image
 import cellprofiler_core.measurement
-from cellprofiler_core.constants.measurement import COLTYPE_FLOAT
-
-import cellprofiler.modules.measureobjectoverlap
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
-from cellprofiler_library.opts.measureobjectoverlap import Feature, ALL_FEATURES
+import numpy
+import numpy.random
+import pytest
+import scipy.ndimage
+from cellprofiler_core.constants.measurement import COLTYPE_FLOAT
+from cellprofiler_library.opts.measureobjectoverlap import ALL_FEATURES, Feature
 
 GROUND_TRUTH_IMAGE_NAME = "groundtruth"
 TEST_IMAGE_NAME = "test"

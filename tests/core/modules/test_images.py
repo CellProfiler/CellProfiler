@@ -4,12 +4,12 @@ import tempfile
 
 import cellprofiler_core.constants.modules.images
 import cellprofiler_core.measurement
+import cellprofiler_core.modules.images
+import cellprofiler_core.modules.metadata
 import cellprofiler_core.pipeline
 import cellprofiler_core.pipeline.event._load_exception
 import cellprofiler_core.workspace
-import cellprofiler_core.modules.images
-import cellprofiler_core.modules.metadata
-from cellprofiler_core.utilities.pathname import url2pathname, pathname2url
+from cellprofiler_core.utilities.pathname import pathname2url
 
 import tests.core
 

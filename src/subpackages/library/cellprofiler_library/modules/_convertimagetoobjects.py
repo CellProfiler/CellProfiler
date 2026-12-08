@@ -1,13 +1,15 @@
-from typing import Annotated, Optional, Union
-from pydantic import Field, validate_call, ConfigDict
-from cellprofiler_library.types import ImageGrayscale, ObjectLabelsDense, ImageBinary
+from typing import Annotated
+
+from pydantic import ConfigDict, Field, validate_call
+
 from cellprofiler_library.functions.image_processing import image_to_objects
+from cellprofiler_library.types import ImageBinary, ImageGrayscale, ObjectLabelsDense
 
 
 @validate_call(config=ConfigDict(arbitrary_types_allowed=True))
 def convert_image_to_objects(
     data: Annotated[
-        Union[ImageGrayscale, ImageBinary],
+        ImageGrayscale | ImageBinary,
         Field(description="Image to be converted to Objects"),
     ],
     cast_to_bool: Annotated[
@@ -21,7 +23,7 @@ def convert_image_to_objects(
     ],
     background: Annotated[int, Field(description="Pixel value of the background")],
     connectivity: Annotated[
-        Optional[int],
+        int | None,
         Field(
             description="Maximum number of orthogonal hops to consider a pixel/voxel as a neighbor"
         ),

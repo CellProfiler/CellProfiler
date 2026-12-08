@@ -1,4 +1,3 @@
-from __future__ import absolute_import
 import numpy as np
 import scipy.ndimage as scind
 from scipy.linalg import toeplitz
@@ -102,7 +101,7 @@ def cooccurrence(quantized_image, labels, scale_i=3, scale_j=0):
         return np.zeros((nobjects, nlevels, nlevels)), nlevels
 
 
-class Haralick(object):
+class Haralick:
     """
     Calculate the Haralick texture features.
 

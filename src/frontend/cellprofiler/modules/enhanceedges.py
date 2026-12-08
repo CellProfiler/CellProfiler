@@ -29,13 +29,12 @@ from cellprofiler_core.module import Module
 from cellprofiler_core.setting import Binary
 from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.subscriber import ImageSubscriber
-from cellprofiler_core.setting.text import Float
-from cellprofiler_core.setting.text import ImageName
-from cellprofiler_library.modules import enhanceedges
-from cellprofiler_library.opts.enhanceedges import EdgeFindingMethod, EdgeDirection
+from cellprofiler_core.setting.text import Float, ImageName
 from cellprofiler_library.functions.image_processing import (
     stretched_rgb_from_components,
 )
+from cellprofiler_library.modules import enhanceedges
+from cellprofiler_library.opts.enhanceedges import EdgeDirection, EdgeFindingMethod
 
 
 class EnhanceEdges(Module):
@@ -66,62 +65,49 @@ class EnhanceEdges(Module):
                 EdgeFindingMethod.CANNY,
                 EdgeFindingMethod.KIRSCH,
             ],
-            doc="""\
+            doc=f"""\
 There are several methods that can be used to enhance edges. Often, it
 is best to test them against each other empirically:
 
--  *{M_SOBEL}:* Finds edges using the {M_SOBEL} approximation to
-   the derivative. The {M_SOBEL} method derives a horizontal and
+-  *{EdgeFindingMethod.SOBEL.value}:* Finds edges using the {EdgeFindingMethod.SOBEL.value} approximation to
+   the derivative. The {EdgeFindingMethod.SOBEL.value} method derives a horizontal and
    vertical gradient measure and returns the square-root of the sum of
    the two squared signals.
--  *{M_PREWITT}:* Finds edges using the {M_PREWITT} approximation
+-  *{EdgeFindingMethod.PREWITT.value}:* Finds edges using the {EdgeFindingMethod.PREWITT.value} approximation
    to the derivative. It returns edges at those points where the
    gradient of the image is maximum.
--  *{M_ROBERTS}:* Finds edges using the Roberts approximation to the
-   derivative. The {M_ROBERTS} method looks for gradients in the
+-  *{EdgeFindingMethod.ROBERTS.value}:* Finds edges using the Roberts approximation to the
+   derivative. The {EdgeFindingMethod.ROBERTS.value} method looks for gradients in the
    diagonal and anti-diagonal directions and returns the square-root of
    the sum of the two squared signals. This method is fast, but it
    creates diagonal artifacts that may need to be removed by smoothing.
--  *{M_LOG}:* Applies a Laplacian of Gaussian filter to the image and
+-  *{EdgeFindingMethod.LOG.value}:* Applies a Laplacian of Gaussian filter to the image and
    finds zero crossings.
--  *{M_CANNY}:* Finds edges by looking for local maxima of the
+-  *{EdgeFindingMethod.CANNY.value}:* Finds edges by looking for local maxima of the
    gradient of the image. The gradient is calculated using the
    derivative of a Gaussian filter. The method uses two thresholds to
    detect strong and weak edges, and includes the weak edges in the
    output only if they are connected to strong edges. This method is
    therefore less likely than the others to be fooled by noise, and more
    likely to detect true weak edges.
--  *{M_KIRSCH}:* Finds edges by calculating the gradient among the 8
+-  *{EdgeFindingMethod.KIRSCH.value}:* Finds edges by calculating the gradient among the 8
    compass points (North, North-east, etc.) and selecting the maximum as
    the pixel’s value.
-""".format(
-                **{
-                    "M_SOBEL": EdgeFindingMethod.SOBEL.value,
-                    "M_PREWITT": EdgeFindingMethod.PREWITT.value,
-                    "M_ROBERTS": EdgeFindingMethod.ROBERTS.value,
-                    "M_LOG": EdgeFindingMethod.LOG.value,
-                    "M_CANNY": EdgeFindingMethod.CANNY.value,
-                    "M_KIRSCH": EdgeFindingMethod.KIRSCH.value,
-                }
-            ),
+""",
         )
 
         self.wants_automatic_threshold = Binary(
             "Automatically calculate the threshold?",
             True,
-            doc="""\
-*(Used only with the "{M_CANNY}" option and automatic thresholding)*
+            doc=f"""\
+*(Used only with the "{EdgeFindingMethod.CANNY.value}" option and automatic thresholding)*
 
 Select *Yes* to automatically calculate the threshold using a
 three-category Otsu algorithm performed on the Sobel transform of the
 image.
 
 Select *No* to manually enter the threshold value.
-""".format(
-                **{
-                    "M_CANNY": EdgeFindingMethod.CANNY.value,
-                }
-            ),
+""",
         )
 
         self.manual_threshold = Float(
@@ -129,50 +115,37 @@ Select *No* to manually enter the threshold value.
             0.2,
             0,
             1,
-            doc="""\
-*(Used only with the "{M_CANNY}" option and manual thresholding)*
+            doc=f"""\
+*(Used only with the "{EdgeFindingMethod.CANNY.value}" option and manual thresholding)*
 
 The upper cutoff for Canny edges. All Sobel-transformed pixels with this
 value or higher will be marked as an edge. You can enter a threshold
 between 0 and 1.
-""".format(
-                **{
-                    "M_CANNY": EdgeFindingMethod.CANNY.value,
-                }
-            ),
+""",
         )
 
         self.threshold_adjustment_factor = Float(
             "Threshold adjustment factor",
             1,
-            doc="""\
-*(Used only with the "{M_CANNY}" option and automatic thresholding)*
+            doc=f"""\
+*(Used only with the "{EdgeFindingMethod.CANNY.value}" option and automatic thresholding)*
 
 This threshold adjustment factor is a multiplier that is applied to both
 the lower and upper Canny thresholds if they are calculated
 automatically. An adjustment factor of 1 indicates no adjustment. The
 adjustment factor has no effect on any threshold entered manually.
-""".format(
-                **{
-                    "M_CANNY": EdgeFindingMethod.CANNY.value,
-                }
-            ),
+""",
         )
 
         self.direction = Choice(
             "Select edge direction to enhance",
             [EdgeDirection.ALL, EdgeDirection.HORIZONTAL, EdgeDirection.VERTICAL],
-            doc="""\
-*(Used only with "{M_PREWITT}" and "{M_SOBEL}" methods)*
+            doc=f"""\
+*(Used only with "{EdgeFindingMethod.PREWITT.value}" and "{EdgeFindingMethod.SOBEL.value}" methods)*
 
 Select the direction of the edges you aim to identify in the image
 (predominantly horizontal, predominantly vertical, or both).
-""".format(
-                **{
-                    "M_PREWITT": EdgeFindingMethod.PREWITT.value,
-                    "M_SOBEL": EdgeFindingMethod.SOBEL.value,
-                }
-            ),
+""",
         )
 
         self.wants_automatic_sigma = Binary(
@@ -193,18 +166,14 @@ Select *No* to manually enter the value.
         self.wants_automatic_low_threshold = Binary(
             "Calculate value for low threshold automatically?",
             True,
-            doc="""\
-*(Used only with the "{M_CANNY}" option and automatic thresholding)*
+            doc=f"""\
+*(Used only with the "{EdgeFindingMethod.CANNY.value}" option and automatic thresholding)*
 
 Select *Yes* to automatically calculate the low / soft threshold
-cutoff for the {M_CANNY} method.
+cutoff for the {EdgeFindingMethod.CANNY.value} method.
 
 Select *No* to manually enter the low threshold value.
-""".format(
-                **{
-                    "M_CANNY": EdgeFindingMethod.CANNY.value,
-                }
-            ),
+""",
         )
 
         self.low_threshold = Float(
@@ -212,18 +181,13 @@ Select *No* to manually enter the low threshold value.
             0.1,
             0,
             1,
-            doc="""\
-*(Used only with the "{M_CANNY}" option and manual thresholding)*
+            doc=f"""\
+*(Used only with the "{EdgeFindingMethod.CANNY.value}" option and manual thresholding)*
 
-Enter the soft threshold cutoff for the {M_CANNY} method. The
-{M_CANNY} method will mark all {M_SOBEL}-transformed pixels with
+Enter the soft threshold cutoff for the {EdgeFindingMethod.CANNY.value} method. The
+{EdgeFindingMethod.CANNY.value} method will mark all {EdgeFindingMethod.SOBEL.value}-transformed pixels with
 values below this threshold as not being edges.
-""".format(
-                **{
-                    "M_CANNY": EdgeFindingMethod.CANNY.value,
-                    "M_SOBEL": EdgeFindingMethod.SOBEL.value,
-                }
-            ),
+""",
         )
 
     def settings(self):

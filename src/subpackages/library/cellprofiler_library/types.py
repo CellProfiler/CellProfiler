@@ -1,18 +1,16 @@
+from collections.abc import Iterable, Sequence
 from typing import (
-    Any,
-    Iterable,
-    Optional,
-    Union,
     Annotated,
-    get_origin,
+    Any,
+    Union,
     get_args,
-    Sequence,
-    Tuple,
+    get_origin,
 )
-from pydantic import Field, AfterValidator
+
 import numpy as np
 import numpy.typing as npt
 from numpy.typing import NDArray
+from pydantic import AfterValidator, Field
 
 
 class CellProfilerInputValidationError(ValueError):
@@ -39,7 +37,7 @@ def create_type_validator(
     is_multi_channel: bool,
     is_tiled: bool,
     dtype: type,
-    shape_override: Optional[Iterable[int]] = None,
+    shape_override: Iterable[int] | None = None,
 ):
     def validate(input_image: npt.NDArray[Any]):
         if shape_override is not None:
@@ -114,8 +112,8 @@ def validate_object_labels_dense(
 
 
 def validate_object_label_set(
-    label_set: Sequence[Tuple[NDArray[np.int32], NDArray[np.int32]]],
-) -> Sequence[Tuple[NDArray[np.int32], NDArray[np.int32]]]:
+    label_set: Sequence[tuple[NDArray[np.int32], NDArray[np.int32]]],
+) -> Sequence[tuple[NDArray[np.int32], NDArray[np.int32]]]:
     # label set is a list of 2 tuples
     for label in label_set:
         if type(label) != tuple or len(label) != 2:
@@ -156,9 +154,9 @@ PixelAny = Annotated[
     PixelAny_, Field(description="Pixel value, before conversion to float")
 ]
 Pixel_ = Union[np.float32, np.float64]
-Pixel = Annotated[Union[np.float32, np.float64], Field(description="Pixel value")]
+Pixel = Annotated[np.float32 | np.float64, Field(description="Pixel value")]
 ObjectLabel = Annotated[
-    Union[np.int8, np.int16, np.int32], Field(description="Object label")
+    np.int8 | np.int16 | np.int32, Field(description="Object label")
 ]
 ObjectIndices = Annotated[np.int32, Field(description="Object indices")]
 
@@ -271,7 +269,7 @@ ObjectLabelsDense = Annotated[
     AfterValidator(validate_object_labels_dense),
 ]
 ObjectLabelSet = Annotated[
-    Sequence[Tuple[NDArray[ObjectLabel], NDArray[np.int32]]],
+    Sequence[tuple[NDArray[ObjectLabel], NDArray[np.int32]]],
     Field(
         description="List of Tuples of object labels and object numbers in each label matrix"
     ),

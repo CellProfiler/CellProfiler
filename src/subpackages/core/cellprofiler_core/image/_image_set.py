@@ -6,7 +6,6 @@ from ._grayscale_image import GrayscaleImage
 from ._rgb_image import RGBImage
 from .abstract_image import VanillaImage
 
-
 LOGGER = logging.getLogger(__name__)
 
 

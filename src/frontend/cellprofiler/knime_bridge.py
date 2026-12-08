@@ -14,17 +14,17 @@ from io import StringIO
 import numpy
 import zmq
 from cellprofiler_core.constants.measurement import (
-    GROUP_NUMBER,
-    GROUP_INDEX,
-    OBJECT_NUMBER,
-    EXPERIMENT,
-    MCA_AVAILABLE_POST_RUN,
     COLTYPE_FLOAT,
     COLTYPE_INTEGER,
     COLTYPE_VARCHAR,
+    EXPERIMENT,
+    GROUP_INDEX,
+    GROUP_NUMBER,
     IMAGE_NUMBER,
+    MCA_AVAILABLE_POST_RUN,
+    OBJECT_NUMBER,
 )
-from cellprofiler_core.constants.workspace import DISPOSITION_SKIP, DISPOSITION_CANCEL
+from cellprofiler_core.constants.workspace import DISPOSITION_CANCEL, DISPOSITION_SKIP
 from cellprofiler_core.image import Image
 from cellprofiler_core.measurement import Measurements
 from cellprofiler_core.module import Module
@@ -75,7 +75,7 @@ class KnimeBridgeServer(threading.Thread):
     """
 
     def __init__(self, context, address, notify_address, notify_stop, **kwargs):
-        super(KnimeBridgeServer, self).__init__(**kwargs)
+        super().__init__(**kwargs)
         self.daemon = True
         self.name = "Knime bridge server"
         self.address = address
@@ -102,7 +102,7 @@ class KnimeBridgeServer(threading.Thread):
             self.join()
 
     def start(self):
-        super(KnimeBridgeServer, self).start()
+        super().start()
         self.start_socket.recv()
         self.start_socket.close()
 
@@ -158,7 +158,7 @@ class KnimeBridgeServer(threading.Thread):
                 if self.notify_socket:
                     self.notify_socket.close()
                 self.socket.close()
-        except Exception as e:
+        except Exception:
             LOGGER.error("Could not bind Knime bridge server")
 
     def connect(self, session_id, message_type, message):

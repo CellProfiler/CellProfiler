@@ -1,5 +1,3 @@
-# coding=utf-8
-
 import os
 import sys
 import webbrowser
@@ -20,7 +18,7 @@ class HtmlClickableWindow(wx.html.HtmlWindow):
     def OnLinkClicked(self, linkinfo):
         href = linkinfo.Href
         if href.startswith("#"):
-            super(HtmlClickableWindow, self).OnLinkClicked(linkinfo)
+            super().OnLinkClicked(linkinfo)
         elif href.startswith("http://") or href.startswith("https://"):
             webbrowser.open(href)
         else:
@@ -28,7 +26,7 @@ class HtmlClickableWindow(wx.html.HtmlWindow):
             if newpage is not None:
                 self.SetPage(newpage)
             else:
-                super(HtmlClickableWindow, self).OnLinkClicked(linkinfo)
+                super().OnLinkClicked(linkinfo)
 
     def OnOpeningURL(self, url_type, url, redirect=None):
         if url_type == wx.html.HTML_URL_IMAGE:

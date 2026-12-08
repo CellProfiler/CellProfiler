@@ -1,18 +1,16 @@
 import sys
 
-import numpy
-import six.moves
-
-import cellprofiler_core.image
-
-
 import cellprofiler.modules.measuregranularity
+import cellprofiler_core.image
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
+import numpy
+import six.moves
+
 import tests.frontend.modules
 
-print((sys.path))
+print(sys.path)
 
 IMAGE_NAME = "myimage"
 OBJECTS_NAME = "myobjects"

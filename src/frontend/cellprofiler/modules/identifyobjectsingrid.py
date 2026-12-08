@@ -1,16 +1,16 @@
 from cellprofiler_core.constants.module import HELP_ON_MEASURING_DISTANCES
 from cellprofiler_core.setting.choice import Choice
-from cellprofiler_core.setting.subscriber import LabelSubscriber, GridSubscriber
-from cellprofiler_core.setting.text import LabelName, Integer
+from cellprofiler_core.setting.subscriber import GridSubscriber, LabelSubscriber
+from cellprofiler_core.setting.text import Integer, LabelName
 from cellprofiler_core.utilities.core.module.identify import (
-    add_object_location_measurements,
     add_object_count_measurements,
+    add_object_location_measurements,
     get_object_measurement_columns,
 )
 
 from cellprofiler.modules import _help
 
-__doc__ = """\
+__doc__ = f"""\
 IdentifyObjectsInGrid
 =====================
 
@@ -32,7 +32,7 @@ together to fit the proper sized circles, for example) the grid will
 fail and processing will be canceled unless you choose to re-use a grid
 from a previous successful image cycle.
 
-{HELP_ON_SAVING_OBJECTS}
+{_help.HELP_ON_SAVING_OBJECTS}
 
 |
 
@@ -60,14 +60,13 @@ See also
 ^^^^^^^^
 
 See also **DefineGrid**.
-""".format(**{"HELP_ON_SAVING_OBJECTS": _help.HELP_ON_SAVING_OBJECTS})
+"""
 
 import numpy
-from centriole.cpmorphology import centers_of_labels
-
-from cellprofiler_core.utilities.grid import Grid
 from cellprofiler_core.module import Module
 from cellprofiler_core.object import Objects
+from cellprofiler_core.utilities.grid import Grid
+from centriole.cpmorphology import centers_of_labels
 
 SHAPE_RECTANGLE = "Rectangle Forced Location"
 SHAPE_CIRCLE_FORCED = "Circle Forced Location"
@@ -170,13 +169,13 @@ There are two methods for selecting the circle diameter:
             "Circle diameter",
             20,
             minval=2,
-            doc="""\
+            doc=f"""\
 *(Used only if "Circle" is selected as object shape and diameter is
 specified manually)*
 
 Enter the diameter to be used for each grid circle, in pixels.
-{dist}
-""".format(dist=HELP_ON_MEASURING_DISTANCES),
+{HELP_ON_MEASURING_DISTANCES}
+""",
         )
 
         self.guiding_object_name = LabelSubscriber(

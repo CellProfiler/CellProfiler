@@ -14,4 +14,4 @@ class CropImageName(ImageName):
 
         kwargs["provided_attributes"]["cropping_image"] = True
 
-        super(CropImageName, self).__init__(text, value, *args, **kwargs)
+        super().__init__(text, value, *args, **kwargs)

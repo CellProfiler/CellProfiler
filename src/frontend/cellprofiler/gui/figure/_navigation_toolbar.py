@@ -4,11 +4,13 @@ import matplotlib.backends.backend_wxagg
 import wx
 import wx.lib.intctrl
 
-from ..constants.figure import NAV_MODE_ZOOM
-from ..constants.figure import NAV_MODE_MEASURE
-from ..constants.figure import BMP_MEASURE
-from ..constants.figure import NAV_MODE_PAN
-from ..constants.figure import EVT_NAV_MODE_CHANGE
+from ..constants.figure import (
+    BMP_MEASURE,
+    EVT_NAV_MODE_CHANGE,
+    NAV_MODE_MEASURE,
+    NAV_MODE_PAN,
+    NAV_MODE_ZOOM,
+)
 from ..utilities.figure import get_crosshair_cursor
 
 
@@ -16,7 +18,7 @@ class NavigationToolbar(matplotlib.backends.backend_wxagg.NavigationToolbar2WxAg
     """Navigation toolbar for EditObjectsDialog"""
 
     def __init__(self, canvas, want_measure=False):
-        super(NavigationToolbar, self).__init__(canvas)
+        super().__init__(canvas)
         self.volumetric = False
         if want_measure:
             self.bmp_error = wx.Bitmap(BMP_MEASURE)
@@ -168,7 +170,7 @@ class NavigationToolbar(matplotlib.backends.backend_wxagg.NavigationToolbar2WxAg
         if isinstance(parent, Figure):
             parent.on_file_save(event)
         else:
-            super(NavigationToolbar, self).save(event)
+            super().save(event)
 
     def __send_mode_change_event(self):
         event = wx.NotifyEvent(EVT_NAV_MODE_CHANGE.evtType[0])

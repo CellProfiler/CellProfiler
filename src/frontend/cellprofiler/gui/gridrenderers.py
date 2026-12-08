@@ -1,5 +1,6 @@
 import wx
 import wx.lib.mixins.gridlabelrenderer as wxglr
+
 from cellprofiler.icons import get_builtin_image
 
 

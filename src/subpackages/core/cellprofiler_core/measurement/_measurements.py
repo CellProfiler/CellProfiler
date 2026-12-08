@@ -4,66 +4,74 @@ import os
 import re
 import sys
 import urllib.request
-from urllib.request import url2pathname as os_url2pathname
 import warnings
+from urllib.request import url2pathname as os_url2pathname
 
 import h5py
 import numpy
-
-from ._metadata_group import MetadataGroup
-from ._relationship_key import RelationshipKey
-from ..constants.image import CT_OBJECTS
-from ..constants.measurement import AGG_MEAN, C_Z, C_T, C_OBJECTS_Z, C_OBJECTS_T
-from ..constants.measurement import AGG_MEDIAN
-from ..constants.measurement import AGG_NAMES
-from ..constants.measurement import AGG_STD_DEV
-from ..constants.measurement import COLTYPE_FLOAT
-from ..constants.measurement import COLTYPE_INTEGER
-from ..constants.measurement import COLTYPE_VARCHAR
-from ..constants.measurement import C_C
-from ..constants.measurement import C_CHANNEL_TYPE
-from ..constants.measurement import C_FILE_NAME
-from ..constants.measurement import C_FRAME
-from ..constants.measurement import C_METADATA
-from ..constants.measurement import C_OBJECTS_CHANNEL
-from ..constants.measurement import C_OBJECTS_FILE_NAME
-from ..constants.measurement import C_OBJECTS_FRAME
-from ..constants.measurement import C_OBJECTS_PATH_NAME
-from ..constants.measurement import C_OBJECTS_SERIES
-from ..constants.measurement import C_OBJECTS_URL
-from ..constants.measurement import C_PATH_NAME
-from ..constants.measurement import C_SERIES
-from ..constants.measurement import C_URL
-from ..constants.measurement import DB_TEMP
-from ..constants.measurement import EXPERIMENT
-from ..constants.measurement import GROUP_INDEX
-from ..constants.measurement import GROUP_NUMBER
-from ..constants.measurement import GROUP_LENGTH
-from ..constants.measurement import IMAGE
-from ..constants.measurement import IMAGE_NUMBER
-from ..constants.measurement import K_CASE_SENSITIVE
-from ..constants.measurement import K_LOCAL_SEPARATOR
-from ..constants.measurement import K_PATH_MAPPINGS
-from ..constants.measurement import K_URL2PATHNAME_PACKAGE_NAME
-from ..constants.measurement import MEASUREMENTS_GROUP_NAME
-from ..constants.measurement import M_GROUPING_TAGS
-from ..constants.measurement import M_METADATA_TAGS
-from ..constants.measurement import M_PATH_MAPPINGS
-from ..constants.measurement import NEIGHBORS
-from ..constants.measurement import OBJECT_NUMBER
-from ..constants.measurement import RELATIONSHIP
-from ..constants.measurement import R_FIRST_IMAGE_NUMBER
-from ..constants.measurement import R_FIRST_OBJECT_NUMBER
-from ..constants.measurement import R_SECOND_IMAGE_NUMBER
-from ..constants.measurement import R_SECOND_OBJECT_NUMBER
-from ..utilities.hdf5_dict import HDF5Dict, NullLock
-from ..utilities.measurement import agg_ignore_feature
-from ..utilities.measurement import get_agg_measurement_name
-from ..utilities.measurement import make_temporary_file
 from cellprofiler_library.measurements.measurement_model import (
     LibraryMeasurements,
     Relationship,
 )
+
+from ..constants.image import CT_OBJECTS
+from ..constants.measurement import (
+    AGG_MEAN,
+    AGG_MEDIAN,
+    AGG_NAMES,
+    AGG_STD_DEV,
+    C_C,
+    C_CHANNEL_TYPE,
+    C_FILE_NAME,
+    C_FRAME,
+    C_METADATA,
+    C_OBJECTS_CHANNEL,
+    C_OBJECTS_FILE_NAME,
+    C_OBJECTS_FRAME,
+    C_OBJECTS_PATH_NAME,
+    C_OBJECTS_SERIES,
+    C_OBJECTS_T,
+    C_OBJECTS_URL,
+    C_OBJECTS_Z,
+    C_PATH_NAME,
+    C_SERIES,
+    C_T,
+    C_URL,
+    C_Z,
+    COLTYPE_FLOAT,
+    COLTYPE_INTEGER,
+    COLTYPE_VARCHAR,
+    DB_TEMP,
+    EXPERIMENT,
+    GROUP_INDEX,
+    GROUP_LENGTH,
+    GROUP_NUMBER,
+    IMAGE,
+    IMAGE_NUMBER,
+    K_CASE_SENSITIVE,
+    K_LOCAL_SEPARATOR,
+    K_PATH_MAPPINGS,
+    K_URL2PATHNAME_PACKAGE_NAME,
+    M_GROUPING_TAGS,
+    M_METADATA_TAGS,
+    M_PATH_MAPPINGS,
+    MEASUREMENTS_GROUP_NAME,
+    NEIGHBORS,
+    OBJECT_NUMBER,
+    R_FIRST_IMAGE_NUMBER,
+    R_FIRST_OBJECT_NUMBER,
+    R_SECOND_IMAGE_NUMBER,
+    R_SECOND_OBJECT_NUMBER,
+    RELATIONSHIP,
+)
+from ..utilities.hdf5_dict import HDF5Dict, NullLock
+from ..utilities.measurement import (
+    agg_ignore_feature,
+    get_agg_measurement_name,
+    make_temporary_file,
+)
+from ._metadata_group import MetadataGroup
+from ._relationship_key import RelationshipKey
 
 LOGGER = logging.getLogger(__name__)
 
@@ -844,7 +852,7 @@ class Measurements:
     @staticmethod
     def wrap_string(v):
         if isinstance(v, str):
-            if getattr(v, "__class__") == str:
+            if v.__class__ == str:
                 v = v
             return v
         return v
@@ -858,9 +866,9 @@ class Measurements:
         # referenced with the dot syntax.
         # More Info: http://docs.h5py.org/en/stable/strings.html#how-to-store-text-strings
         #
-        if getattr(v, "__class__") == str:
+        if v.__class__ == str:
             return v
-        elif getattr(v, "__class__") == bytes:
+        elif v.__class__ == bytes:
             return v.decode()
         return v
 
@@ -1348,7 +1356,7 @@ class Measurements:
                 column.append(field)
             last_image_number = image_number
         if last_image_number == 0:
-            LOGGER.warn("No image sets were loaded")
+            LOGGER.warning("No image sets were loaded")
             return
         if start is None:
             image_numbers = list(range(1, last_image_number + 1))
@@ -1455,8 +1463,7 @@ class Measurements:
         is_image - True to load as an image, False to load as objects
         fn_later_path - call this function to alter the path for batch processing
         """
-        from cellprofiler_core.utilities.pathname import url2pathname
-        from cellprofiler_core.utilities.pathname import pathname2url
+        from cellprofiler_core.utilities.pathname import pathname2url, url2pathname
 
         if is_image:
             path_feature = C_PATH_NAME
@@ -1622,8 +1629,8 @@ class Measurements:
         must_be_rgb - raise an exception if 2-d or if # channels not 3 or 4,
                       discard alpha channel.
         """
-        from cellprofiler_core.image.abstract_image.file.url._url_image import URLImage
         from cellprofiler_core.image import GrayscaleImage, RGBImage
+        from cellprofiler_core.image.abstract_image.file.url._url_image import URLImage
 
         name = str(name)
         if name in self.__images:

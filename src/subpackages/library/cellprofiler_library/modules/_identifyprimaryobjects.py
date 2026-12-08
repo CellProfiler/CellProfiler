@@ -1,29 +1,31 @@
-from centriole import cpmorphology
+from typing import Annotated
+
 import numpy
 import scipy
-from typing import Annotated, Optional, Union, Tuple
-from cellprofiler_library.modules import threshold
+from centriole import cpmorphology
+from pydantic import ConfigDict, Field, validate_call
+
+import cellprofiler_library.opts.threshold as ThresholdOpts
 from cellprofiler_library.functions.object_processing import (
-    separate_neighboring_objects,
     filter_on_border,
     filter_on_size,
+    separate_neighboring_objects,
 )
-from pydantic import validate_call, ConfigDict, Field
+from cellprofiler_library.modules._threshold import threshold
+from cellprofiler_library.opts.identifyprimaryobjects import (
+    FillHolesMethod,
+    UnclumpMethod,
+    WatershedMethod,
+)
 from cellprofiler_library.types import (
     Image2DGrayscale,
     Image2DGrayscaleMask,
-    ObjectSegmentation,
     ImageGrayscale,
     ImageGrayscaleMask,
-)
-import cellprofiler_library.opts.threshold as ThresholdOpts
-from cellprofiler_library.opts.identifyprimaryobjects import (
-    UnclumpMethod,
-    WatershedMethod,
-    FillHolesMethod,
+    ObjectSegmentation,
 )
 
-CP_Output_Type = Tuple[
+CP_Output_Type = tuple[
     ObjectSegmentation,
     ObjectSegmentation,
     ObjectSegmentation,
@@ -32,9 +34,9 @@ CP_Output_Type = Tuple[
     ObjectSegmentation,
     float,
     int,
-    Union[float, ImageGrayscale],
-    Union[float, ImageGrayscale],
-    Optional[float],
+    float | ImageGrayscale,
+    float | ImageGrayscale,
+    float | None,
     ImageGrayscaleMask,
     float,
     float,
@@ -45,7 +47,7 @@ CP_Output_Type = Tuple[
 def identifyprimaryobjects(
     image: Annotated[Image2DGrayscale, Field(description="Input image")],
     mask: Annotated[
-        Optional[Image2DGrayscaleMask], Field(description="Input mask")
+        Image2DGrayscaleMask | None, Field(description="Input mask")
     ] = None,
     threshold_method: Annotated[
         ThresholdOpts.Method, Field(description="Thresholding method")
@@ -110,7 +112,7 @@ def identifyprimaryobjects(
         FillHolesMethod, Field(description="Fill holes method for thresholding")
     ] = FillHolesMethod.THRESHOLDING,
     smoothing_filter_size: Annotated[
-        Optional[int], Field(description="Smoothing filter size for thresholding")
+        int | None, Field(description="Smoothing filter size for thresholding")
     ] = None,
     automatic_suppression: Annotated[
         bool, Field(description="Automatically calculate suppression size")
@@ -122,15 +124,15 @@ def identifyprimaryobjects(
         bool, Field(description="Use low-resolution maxima for thresholding")
     ] = True,
     maximum_object_count: Annotated[
-        Optional[int], Field(description="Maximum number of objects to threshold")
+        int | None, Field(description="Maximum number of objects to threshold")
     ] = None,
     predefined_threshold: Annotated[
-        Optional[float], Field(description="Predefined threshold value")
+        float | None, Field(description="Predefined threshold value")
     ] = None,
     return_cp_output: Annotated[
         bool, Field(description="Return CellProfiler output")
     ] = False,
-) -> Union[ObjectSegmentation, CP_Output_Type]:
+) -> ObjectSegmentation | CP_Output_Type:
 
     if automatic:
         # Define automatic settings by recursively calling identifyprimaryobjects and defining

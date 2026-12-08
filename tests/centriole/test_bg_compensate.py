@@ -1,6 +1,7 @@
 import unittest
+
 import numpy as np
-from centriole.bg_compensate import backgr, MODE_AUTO, MODE_DARK, MODE_BRIGHT, MODE_GRAY
+from centriole.bg_compensate import MODE_AUTO, MODE_BRIGHT, MODE_DARK, MODE_GRAY, backgr
 
 
 class TestBackgroundCompensation(unittest.TestCase):
@@ -71,6 +72,7 @@ class TestBackgroundCompensation(unittest.TestCase):
 
 def test_file_background_uses_pillow_bytes_and_closes_image(tmp_path, monkeypatch):
     import importlib
+
     import tifffile
     from PIL import Image
 

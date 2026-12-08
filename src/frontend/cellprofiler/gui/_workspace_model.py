@@ -1,9 +1,11 @@
 from cellprofiler_core import workspace
-from cellprofiler_core.constants.measurement import EXPERIMENT
-from cellprofiler_core.constants.measurement import GROUP_INDEX
-from cellprofiler_core.constants.measurement import GROUP_NUMBER
-from cellprofiler_core.constants.measurement import IMAGE
-from cellprofiler_core.constants.measurement import M_GROUPING_TAGS
+from cellprofiler_core.constants.measurement import (
+    EXPERIMENT,
+    GROUP_INDEX,
+    GROUP_NUMBER,
+    IMAGE,
+    M_GROUPING_TAGS,
+)
 
 import cellprofiler.gui.figure
 
@@ -59,17 +61,9 @@ class Workspace(workspace.Workspace):
                 image_set_number,
             ]
 
-            title = "{} #{}, image cycle #{}, group #{}, group index #{}".format(
-                module.module_name,
-                module.module_num,
-                image_set_number,
-                group_number,
-                group_index,
-            )
+            title = f"{module.module_name} #{module.module_num}, image cycle #{image_set_number}, group #{group_number}, group index #{group_index}"
         else:
-            title = "{} #{}, image cycle #{}".format(
-                module.module_name, module.module_num, image_set_number
-            )
+            title = f"{module.module_name} #{module.module_num}, image cycle #{image_set_number}"
 
         if self.__create_new_window:
             figure = cellprofiler.gui.figure.Figure(

@@ -1,6 +1,6 @@
+from ...constants.setting import get_name_provider_choices
 from .._setting import Setting
 from .._validation_error import ValidationError
-from ...constants.setting import get_name_provider_choices
 
 
 class Subscriber(Setting):
@@ -25,7 +25,7 @@ class Subscriber(Setting):
             del kwargs["required_attributes"]
         self.__can_be_blank = can_be_blank
         self.__blank_text = blank_text
-        super(Subscriber, self).__init__(text, value, *args, **kwargs)
+        super().__init__(text, value, *args, **kwargs)
 
     def get_group(self):
         """This setting provides a name to this group

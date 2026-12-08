@@ -1,25 +1,22 @@
-from cellprofiler_core.constants.measurement import COLTYPE_INTEGER
-from cellprofiler_core.constants.measurement import FF_CHILDREN_COUNT
-from cellprofiler_core.constants.measurement import FF_PARENT
+from cellprofiler_core.constants.measurement import (
+    COLTYPE_INTEGER,
+    FF_CHILDREN_COUNT,
+    FF_PARENT,
+)
 from cellprofiler_core.image import ObjectsImage
 from cellprofiler_core.module import Identify
 from cellprofiler_core.setting.choice import Choice
-from cellprofiler_core.setting.subscriber import ImageSubscriber
-from cellprofiler_core.setting.subscriber import LabelSubscriber
+from cellprofiler_core.setting.subscriber import ImageSubscriber, LabelSubscriber
 from cellprofiler_core.setting.text import LabelName
 from cellprofiler_core.utilities.core.module.identify import (
     add_object_count_measurements,
-)
-from cellprofiler_core.utilities.core.module.identify import (
     add_object_location_measurements_ijv,
-)
-from cellprofiler_core.utilities.core.module.identify import (
     get_object_measurement_columns,
 )
 
 from cellprofiler.modules import _help
 
-__doc__ = """\
+__doc__ = f"""\
 EditObjectsManually
 ===================
 
@@ -63,16 +60,15 @@ See also
 See also **FilterObjects**, **MaskObject**, **OverlayOutlines**,
 **ConvertToImage**.
 
-{HELP_ON_SAVING_OBJECTS}
+{_help.HELP_ON_SAVING_OBJECTS}
 
-""".format(**{"HELP_ON_SAVING_OBJECTS": _help.HELP_ON_SAVING_OBJECTS})
+"""
 
 import os
-import numpy
 
+import numpy
 from cellprofiler_core.object import Objects
 from cellprofiler_core.setting import Binary
-
 from cellprofiler_core.utilities.pathname import pathname2url
 
 ###########################################
@@ -322,11 +318,12 @@ supplied by a previous module.
         )
 
     def run_as_data_tool(self):
-        from cellprofiler.gui.editobjectsdlg import EditObjectsDialog
-        import wx
-        from wx.lib.filebrowsebutton import FileBrowseButton
-        from cellprofiler_core.reader import get_image_reader
         import imageio.v2 as imageio
+        import wx
+        from cellprofiler_core.reader import get_image_reader
+        from wx.lib.filebrowsebutton import FileBrowseButton
+
+        from cellprofiler.gui.editobjectsdlg import EditObjectsDialog
 
         with wx.Dialog(None) as dlg:
             dlg.Title = "Choose files for editing"
@@ -479,8 +476,9 @@ supplied by a previous module.
             project_labels[0, 0, :, :, 0] = mask
 
     def handle_interaction(self, orig_labels, guide_image, image_set_number):
-        from cellprofiler.gui.editobjectsdlg import EditObjectsDialog
         from wx import OK
+
+        from cellprofiler.gui.editobjectsdlg import EditObjectsDialog
 
         title = "%s #%d, image cycle #%d: " % (
             self.module_name,

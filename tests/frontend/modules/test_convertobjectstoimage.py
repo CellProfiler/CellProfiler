@@ -1,16 +1,13 @@
-import numpy
-import pytest
-import scipy.sparse
-
+import cellprofiler.modules.convertobjectstoimage
 import cellprofiler_core.image
 import cellprofiler_core.measurement
 import cellprofiler_core.module
-
-
-import cellprofiler.modules.convertobjectstoimage
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
+import numpy
+import pytest
+import scipy.sparse
 
 OBJECTS_NAME = "inputobjects"
 IMAGE_NAME = "outputimage"

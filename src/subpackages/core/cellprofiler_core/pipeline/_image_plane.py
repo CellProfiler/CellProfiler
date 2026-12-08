@@ -2,17 +2,17 @@ import collections
 import logging
 
 from cellprofiler_core.constants.measurement import (
-    RESERVED_METADATA_KEYS,
+    C_C,
+    C_INDEX,
     C_MONOCHROME,
     C_RGB,
+    C_SERIES,
+    C_SERIES_NAME,
+    C_T,
     C_TILE,
     C_URL,
-    C_SERIES,
-    C_C,
     C_Z,
-    C_T,
-    C_INDEX,
-    C_SERIES_NAME,
+    RESERVED_METADATA_KEYS,
 )
 from cellprofiler_core.pipeline import ImageFile
 

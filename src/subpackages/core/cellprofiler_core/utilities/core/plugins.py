@@ -13,19 +13,18 @@ import zipfile
 
 import requests
 
-from cellprofiler_core.constants.modules import all_modules
-from cellprofiler_core.constants.modules import pymodules
+from cellprofiler_core.constants.modules import all_modules, pymodules
 from cellprofiler_core.constants.reader import (
     ALL_READERS,
-    BAD_READERS,
     AVAILABLE_READERS,
-)
-from cellprofiler_core.preferences import (
-    get_plugin_directory,
-    get_user_data_directory,
-    config_read_typed,
+    BAD_READERS,
 )
 from cellprofiler_core.module import Module
+from cellprofiler_core.preferences import (
+    config_read_typed,
+    get_plugin_directory,
+    get_user_data_directory,
+)
 from cellprofiler_core.reader import Reader
 
 LOGGER = logging.getLogger(__name__)
@@ -290,7 +289,7 @@ def load_plugin(source, directory=None, modules_only=False):
                 "directory": directory,
                 "appose_env_spec": None,
             }
-    except Exception as e:
+    except Exception:
         tb = traceback.format_exc()
         if not modules_only:
             # Figure out and store Reader class name, if present
@@ -341,7 +340,7 @@ def add_module(cp_module):
         # attempt to instantiate
         if not hasattr(cp_module, "do_not_check"):
             cp_module()
-    except Exception as e:
+    except Exception:
         tb = traceback.format_exc()
         LOGGER.warning("Failed to load %s", cp_module, exc_info=True)
         if name in all_modules:
@@ -368,7 +367,7 @@ def add_reader(cp_reader):
         enabled = config_read_typed(f"Reader.{name}.enabled", bool)
         if enabled or enabled is None:
             AVAILABLE_READERS[name] = cp_reader
-    except Exception as e:
+    except Exception:
         tb = traceback.format_exc()
         LOGGER.warning("Failed to load %s", name, exc_info=True)
         if name in ALL_READERS:

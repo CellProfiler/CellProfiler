@@ -1,20 +1,23 @@
+from typing import Annotated
+
+from pydantic import ConfigDict, Field, validate_call
+
 from cellprofiler_library.functions.image_processing import (
-    enhance_speckles,
-    enhance_neurites,
     enhance_circles,
-    enhance_texture,
     enhance_dark_holes,
     enhance_dic,
+    enhance_neurites,
+    enhance_speckles,
+    enhance_texture,
     suppress,
 )
-from pydantic import Field, ConfigDict, validate_call
-from typing import Annotated
 from cellprofiler_library.types import ImageGrayscale, ImageGrayscaleMask
+
 from ..opts.enhanceorsuppressfeatures import (
-    OperationMethod,
     EnhanceMethod,
-    SpeckleAccuracy,
     NeuriteMethod,
+    OperationMethod,
+    SpeckleAccuracy,
 )
 
 

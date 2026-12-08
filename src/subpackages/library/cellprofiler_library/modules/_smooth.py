@@ -1,13 +1,14 @@
+from typing import Annotated
+
 import numpy
-from typing import Annotated, Optional
-from pydantic import Field, validate_call, ConfigDict
+from pydantic import ConfigDict, Field, validate_call
 
 from cellprofiler_library.functions.image_processing import (
-    smoothing_gaussian,
-    smoothing_median,
-    smoothing_keeping_edges,
-    smoothing_fit_polynomial,
     smoothing_circular_average,
+    smoothing_fit_polynomial,
+    smoothing_gaussian,
+    smoothing_keeping_edges,
+    smoothing_median,
     smoothing_smooth_to_average,
 )
 from cellprofiler_library.opts.smooth import SmoothingMethod
@@ -19,15 +20,15 @@ def smooth(
     pixel_data: Annotated[
         Image2D, Field(description="Pixel data of image to be smoothed")
     ],
-    mask: Annotated[Optional[Image2DMask], Field(description="Mask of the pixel data")],
+    mask: Annotated[Image2DMask | None, Field(description="Mask of the pixel data")],
     multichannel: Annotated[
         bool, Field(description="Set to true if image is multichannel")
     ],
-    object_size: Annotated[Optional[float], Field(description="Object size")],
+    object_size: Annotated[float | None, Field(description="Object size")],
     smoothing_method: Annotated[SmoothingMethod, Field(description="Smoothing method")],
-    sigma_range: Annotated[Optional[float], Field(description="Sigma range")],
+    sigma_range: Annotated[float | None, Field(description="Sigma range")],
     clip: Annotated[
-        Optional[bool], Field(description="Clip intensities to 0 and 1")
+        bool | None, Field(description="Clip intensities to 0 and 1")
     ] = True,
 ) -> Image2D:
     if object_size is not None:

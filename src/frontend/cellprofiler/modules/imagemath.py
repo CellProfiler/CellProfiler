@@ -35,18 +35,18 @@ import numpy
 from cellprofiler_core.image import Image
 from cellprofiler_core.module import ImageProcessing
 from cellprofiler_core.setting import (
-    Divider,
     Binary,
-    SettingsGroup,
+    Divider,
     Measurement,
+    SettingsGroup,
     ValidationError,
 )
 from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.do_something import DoSomething, RemoveSettingButton
 from cellprofiler_core.setting.subscriber import ImageSubscriber
 from cellprofiler_core.setting.text import Float, ImageName
-from cellprofiler_library.opts.imagemath import Operator, Operand, BINARY_OUTPUT_OPS
 from cellprofiler_library.modules._imagemath import image_math
+from cellprofiler_library.opts.imagemath import BINARY_OUTPUT_OPS, Operand, Operator
 
 # Combine is now obsolete - done by Add now, but we need the string for upgrade_settings
 O_COMBINE = "Combine"
@@ -94,82 +94,62 @@ class ImageMath(ImageProcessing):
                 Operator.EQUALS.value,
                 Operator.NONE.value,
             ],
-            doc="""\
+            doc=f"""\
 Select the operation to perform. Note that if more than two images are
 chosen, then operations will be performed sequentially from first to
 last, e.g., for “Divide”, (Image1 / Image2) / Image3
 
--  *{O_ADD}:* Adds the first image to the second, and so on.
--  *{O_SUBTRACT}:* Subtracts the second image from the first.
--  *{O_DIFFERENCE}:* The absolute value of the difference between the
+-  *{Operator.ADD.value}:* Adds the first image to the second, and so on.
+-  *{Operator.SUBTRACT.value}:* Subtracts the second image from the first.
+-  *{Operator.DIFFERENCE.value}:* The absolute value of the difference between the
    first and second images.
--  *{O_MULTIPLY}:* Multiplies the first image by the second.
--  *{O_DIVIDE}:* Divides the first image by the second.
--  *{O_AVERAGE}:* Calculates the mean intensity of the images loaded
+-  *{Operator.MULTIPLY.value}:* Multiplies the first image by the second.
+-  *{Operator.DIVIDE.value}:* Divides the first image by the second.
+-  *{Operator.AVERAGE.value}:* Calculates the mean intensity of the images loaded
    in the module. This is equivalent to the Add option divided by the
    number of images loaded by this module. If you would like to average
    all of the images in an entire pipeline, i.e., across cycles, you
    should instead use the **CorrectIlluminationCalculate** module and
    choose the *All* (vs. *Each*) option.
--  *{O_MINIMUM}:* Returns the element-wise minimum value at each
+-  *{Operator.MINIMUM.value}:* Returns the element-wise minimum value at each
    pixel location.
--  *{O_MAXIMUM}:* Returns the element-wise maximum value at each
+-  *{Operator.MAXIMUM.value}:* Returns the element-wise maximum value at each
    pixel location.
--  *{O_STDEV}:* Returns the element-wise standard deviation value at each
+-  *{Operator.STDEV.value}:* Returns the element-wise standard deviation value at each
    pixel location.   
--  *{O_INVERT}:* Subtracts the image intensities from 1. This makes
+-  *{Operator.INVERT.value}:* Subtracts the image intensities from 1. This makes
    the darkest color the brightest and vice-versa. Note that if a
    mask has been applied to the image, the mask will also be inverted.
--  *{O_LOG_TRANSFORM}:* Log transforms each pixel’s intensity. The
+-  *{Operator.LOG_TRANSFORM.value}:* Log transforms each pixel’s intensity. The
    actual function is log\\ :sub:`2`\\ (image + 1), transforming values
    from 0 to 1 into values from 0 to 1.
--  *{O_LOG_TRANSFORM_LEGACY}:* Log\\ :sub:`2` transform for backwards
+-  *{Operator.LOG_TRANSFORM_LEGACY.value}:* Log\\ :sub:`2` transform for backwards
    compatibility.
--  *{O_NONE}:* This option is useful if you simply want to select some
+-  *{Operator.NONE.value}:* This option is useful if you simply want to select some
    of the later options in the module, such as adding, multiplying, or
    exponentiating your image by a constant.
 
 The following are operations that produce binary images. In a binary
 image, the foreground has a truth value of “true” (ones) and the background has
-a truth value of “false” (zeros). The operations, *{O_OR}, {O_AND} and
-{O_NOT}* will convert the input images to binary by changing all zero
+a truth value of “false” (zeros). The operations, *{Operator.OR.value}, {Operator.AND.value} and
+{Operator.NOT.value}* will convert the input images to binary by changing all zero
 values to background (false) and all other values to foreground (true).
 
--  *{O_AND}:* a pixel in the output image is in the foreground only
+-  *{Operator.AND.value}:* a pixel in the output image is in the foreground only
    if all corresponding pixels in the input images are also in the
    foreground.
--  *{O_OR}:* a pixel in the output image is in the foreground if a
+-  *{Operator.OR.value}:* a pixel in the output image is in the foreground if a
    corresponding pixel in any of the input images is also in the
    foreground.
--  *{O_NOT}:* the foreground of the input image becomes the
+-  *{Operator.NOT.value}:* the foreground of the input image becomes the
    background of the output image and vice-versa.
--  *{O_EQUALS}:* a pixel in the output image is in the foreground if
+-  *{Operator.EQUALS.value}:* a pixel in the output image is in the foreground if
    the corresponding pixels in the input images have the same value.
 
-Note that *{O_INVERT}*, *{O_LOG_TRANSFORM}*,
-*{O_LOG_TRANSFORM_LEGACY}* and *{O_NONE}* operate on only a
+Note that *{Operator.INVERT.value}*, *{Operator.LOG_TRANSFORM.value}*,
+*{Operator.LOG_TRANSFORM_LEGACY.value}* and *{Operator.NONE.value}* operate on only a
 single image.
-""".format(
-                **{
-                    "O_ADD": Operator.ADD.value,
-                    "O_SUBTRACT": Operator.SUBTRACT.value,
-                    "O_DIFFERENCE": Operator.DIFFERENCE.value,
-                    "O_MULTIPLY": Operator.MULTIPLY.value,
-                    "O_DIVIDE": Operator.DIVIDE.value,
-                    "O_AVERAGE": Operator.AVERAGE.value,
-                    "O_MINIMUM": Operator.MINIMUM.value,
-                    "O_MAXIMUM": Operator.MAXIMUM.value,
-                    "O_STDEV": Operator.STDEV.value,
-                    "O_INVERT": Operator.INVERT.value,
-                    "O_LOG_TRANSFORM": Operator.LOG_TRANSFORM.value,
-                    "O_LOG_TRANSFORM_LEGACY": Operator.LOG_TRANSFORM_LEGACY.value,
-                    "O_AND": Operator.AND.value,
-                    "O_OR": Operator.OR.value,
-                    "O_NOT": Operator.NOT.value,
-                    "O_EQUALS": Operator.EQUALS.value,
-                    "O_NONE": Operator.NONE.value,
-                }
-            ),
+""",
         )
         self.divider_top = Divider(line=False)
 
@@ -260,20 +240,15 @@ Enter a name for the resulting image.""",
             Choice(
                 "Image or measurement?",
                 [Operand.IMAGE.value, Operand.MEASUREMENT.value],
-                doc="""\
+                doc=f"""\
 You can perform math operations using two images or you can use a
 measurement for one of the operands. For instance, to divide the
-intensity of one image by another, choose *{IM_IMAGE}* for both and
+intensity of one image by another, choose *{Operand.IMAGE.value}* for both and
 pick the respective images. To divide the intensity of an image by its
 median intensity, use **MeasureImageIntensity** prior to this module to
-calculate the median intensity, then select *{IM_MEASUREMENT}* and
+calculate the median intensity, then select *{Operand.MEASUREMENT.value}* and
 use the median intensity measurement as the denominator.
-""".format(
-                    **{
-                        "IM_IMAGE": Operand.IMAGE.value,
-                        "IM_MEASUREMENT": Operand.MEASUREMENT.value,
-                    }
-                ),
+""",
             ),
         )
 
@@ -496,7 +471,7 @@ is applied before other operations.""",
         # Multiply images by their factors
         for i, image_factor in enumerate(image_factors):
             if image_factor != 1 and self.operation not in BINARY_OUTPUT_OPS:
-                operands[i] = operands[i] * image_factors[i]
+                operands[i] = operands[i] * image_factor
 
         output_pixel_data = operands[0]
         output_mask = masks[0]

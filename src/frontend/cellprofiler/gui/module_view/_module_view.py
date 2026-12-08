@@ -13,107 +13,123 @@ import wx.html
 import wx.lib.colourselect
 import wx.lib.resizewidget
 import wx.lib.scrolledpanel
-from cellprofiler.gui._wx_compat import GridWithLabelRenderersMixin
-from cellprofiler_core.pipeline import ModuleEdited
-from cellprofiler_core.pipeline import ModuleRemoved
-from cellprofiler_core.pipeline import PipelineCleared
-from cellprofiler_core.pipeline import PipelineLoaded
-from cellprofiler_core.preferences import DEFAULT_INPUT_FOLDER_NAME, URL_FOLDER_NAME
-from cellprofiler_core.preferences import DEFAULT_INPUT_SUBFOLDER_NAME
-from cellprofiler_core.preferences import DEFAULT_OUTPUT_FOLDER_NAME
-from cellprofiler_core.preferences import DEFAULT_OUTPUT_SUBFOLDER_NAME
-from cellprofiler_core.preferences import get_background_color
-from cellprofiler_core.preferences import get_default_colormap
-from cellprofiler_core.preferences import get_default_image_directory
-from cellprofiler_core.preferences import get_default_output_directory
-from cellprofiler_core.preferences import get_error_color
-from cellprofiler_core.utilities.core.plugins import get_plugin_warning_text
-from cellprofiler_core.utilities.core.plugins import OFFICIAL_PLUGINS_URL
-from cellprofiler_core.setting import Binary, PathListDisplay, Setting
-from cellprofiler_core.setting import BinaryMatrix
-from cellprofiler_core.setting import Color
-from cellprofiler_core.setting import Coordinates
-from cellprofiler_core.setting import DataTypes
-from cellprofiler_core.setting import Divider
-from cellprofiler_core.setting import DoThings
-from cellprofiler_core.setting import FigureSubscriber
-from cellprofiler_core.setting import FileCollectionDisplay
-from cellprofiler_core.setting import HTMLText
-from cellprofiler_core.setting import ImagePlane
-from cellprofiler_core.setting import Joiner
-from cellprofiler_core.setting import Measurement
-from cellprofiler_core.setting import RegexpText
-from cellprofiler_core.setting import StructuringElement
-from cellprofiler_core.setting import Table
-from cellprofiler_core.setting import TreeChoice
-from cellprofiler_core.setting import ValidationError
-from cellprofiler_core.setting.choice import Choice
-from cellprofiler_core.setting.choice import Colormap
-from cellprofiler_core.setting.choice import CustomChoice
-from cellprofiler_core.setting.do_something import DoSomething, ImageSetDisplay
-from cellprofiler_core.setting.do_something import PathListExtractButton
-from cellprofiler_core.setting.do_something import PathListRefreshButton
-from cellprofiler_core.setting.filter import Filter
-from cellprofiler_core.setting.multichoice import MeasurementMultiChoice
-from cellprofiler_core.setting.multichoice import MultiChoice
-from cellprofiler_core.setting.multichoice import SubdirectoryFilter
-from cellprofiler_core.setting.multichoice import SubscriberMultiChoice
-from cellprofiler_core.setting.range import FloatRange
-from cellprofiler_core.setting.range import IntegerOrUnboundedRange
-from cellprofiler_core.setting.range import IntegerRange
-from cellprofiler_core.setting.subscriber import (
-    ImageListSubscriber,
-    LabelSubscriber,
-    GridSubscriber,
+from cellprofiler_core.pipeline import (
+    ModuleEdited,
+    ModuleRemoved,
+    PipelineCleared,
+    PipelineLoaded,
 )
-from cellprofiler_core.setting.subscriber import ImageSubscriber
-from cellprofiler_core.setting.subscriber import LabelListSubscriber
-from cellprofiler_core.setting.text import Directory
-from cellprofiler_core.setting.text import Filename
-from cellprofiler_core.setting.text import Pathname
+from cellprofiler_core.preferences import (
+    DEFAULT_INPUT_FOLDER_NAME,
+    DEFAULT_INPUT_SUBFOLDER_NAME,
+    DEFAULT_OUTPUT_FOLDER_NAME,
+    DEFAULT_OUTPUT_SUBFOLDER_NAME,
+    URL_FOLDER_NAME,
+    get_background_color,
+    get_default_colormap,
+    get_default_image_directory,
+    get_default_output_directory,
+    get_error_color,
+)
+from cellprofiler_core.setting import (
+    Binary,
+    BinaryMatrix,
+    Color,
+    Coordinates,
+    DataTypes,
+    Divider,
+    DoThings,
+    FigureSubscriber,
+    FileCollectionDisplay,
+    HTMLText,
+    ImagePlane,
+    Joiner,
+    Measurement,
+    PathListDisplay,
+    RegexpText,
+    Setting,
+    StructuringElement,
+    Table,
+    TreeChoice,
+    ValidationError,
+)
+from cellprofiler_core.setting.choice import Choice, Colormap, CustomChoice
+from cellprofiler_core.setting.do_something import (
+    DoSomething,
+    ImageSetDisplay,
+    PathListExtractButton,
+    PathListRefreshButton,
+)
+from cellprofiler_core.setting.filter import Filter
+from cellprofiler_core.setting.multichoice import (
+    MeasurementMultiChoice,
+    MultiChoice,
+    SubdirectoryFilter,
+    SubscriberMultiChoice,
+)
+from cellprofiler_core.setting.range import (
+    FloatRange,
+    IntegerOrUnboundedRange,
+    IntegerRange,
+)
+from cellprofiler_core.setting.subscriber import (
+    GridSubscriber,
+    ImageListSubscriber,
+    ImageSubscriber,
+    LabelListSubscriber,
+    LabelSubscriber,
+)
+from cellprofiler_core.setting.text import Directory, Filename, Pathname
+from cellprofiler_core.utilities.core.plugins import (
+    OFFICIAL_PLUGINS_URL,
+    get_plugin_warning_text,
+)
 
+from cellprofiler.gui._wx_compat import GridWithLabelRenderersMixin
+
+from .. import _tree_checkbox_dialog, metadatactrl, namesubscriber, regexp_editor
+from ..constants.module_view import (
+    ABSOLUTE,
+    CHECK_TIMEOUT_SEC,
+    EDIT_TIMEOUT_SEC,
+    FROM_EDGE,
+    WARNING_COLOR,
+)
+from ..gridrenderers import ColLabelRenderer, CornerLabelRenderer, RowLabelRenderer
+from ..html.utils import rst_to_html_fragment
+from ..htmldialog import HTMLDialog
+from ..utilities.module_view import (
+    absrel_control_name,
+    button_control_name,
+    category_control_name,
+    category_text_control_name,
+    colorbar_ctrl_name,
+    combobox_ctrl_name,
+    custom_label_name,
+    edit_control_name,
+    encode_label,
+    feature_control_name,
+    feature_text_control_name,
+    folder_label_name,
+    grid_control_name,
+    help_ctrl_name,
+    max_control_name,
+    min_control_name,
+    object_control_name,
+    object_text_control_name,
+    request_module_validation,
+    scale_control_name,
+    scale_text_ctrl_name,
+    subedit_control_name,
+    text_control_name,
+    x_control_name,
+    y_control_name,
+)
 from ._file_collection_display_controller import FileCollectionDisplayController
 from ._module_sizer import ModuleSizer
 from ._setting_edited_event import SettingEditedEvent
 from ._table_controller import TableController
 from ._validation_request_controller import ValidationRequestController
-from .. import _tree_checkbox_dialog
-from ..gridrenderers import RowLabelRenderer, ColLabelRenderer, CornerLabelRenderer
-from .. import metadatactrl
-from .. import namesubscriber
-from .. import regexp_editor
-from ..constants.module_view import ABSOLUTE
-from ..constants.module_view import CHECK_TIMEOUT_SEC
-from ..constants.module_view import EDIT_TIMEOUT_SEC
-from ..constants.module_view import FROM_EDGE
-from ..constants.module_view import WARNING_COLOR
-from ..html.utils import rst_to_html_fragment
-from ..htmldialog import HTMLDialog
-from ..utilities.module_view import absrel_control_name
-from ..utilities.module_view import button_control_name
-from ..utilities.module_view import category_control_name
-from ..utilities.module_view import category_text_control_name
-from ..utilities.module_view import colorbar_ctrl_name
-from ..utilities.module_view import combobox_ctrl_name
-from ..utilities.module_view import custom_label_name
-from ..utilities.module_view import edit_control_name
-from ..utilities.module_view import encode_label
-from ..utilities.module_view import feature_control_name
-from ..utilities.module_view import feature_text_control_name
-from ..utilities.module_view import folder_label_name
-from ..utilities.module_view import grid_control_name
-from ..utilities.module_view import help_ctrl_name
-from ..utilities.module_view import max_control_name
-from ..utilities.module_view import min_control_name
-from ..utilities.module_view import object_control_name
-from ..utilities.module_view import object_text_control_name
-from ..utilities.module_view import request_module_validation
-from ..utilities.module_view import scale_control_name
-from ..utilities.module_view import scale_text_ctrl_name
-from ..utilities.module_view import subedit_control_name
-from ..utilities.module_view import text_control_name
-from ..utilities.module_view import x_control_name
-from ..utilities.module_view import y_control_name
 
 LOGGER = logging.getLogger(__name__)
 
@@ -1830,10 +1846,8 @@ class ModuleView:
                 width = max([control.GetTextExtent(line)[0] for line in lines])
                 height = sum([control.GetTextExtent(line)[1] for line in lines])
                 min_width, min_height = control.GetTextExtent("M")
-                if width < min_width:
-                    width = min_width
-                if height < min_height:
-                    height = min_height
+                width = max(width, min_width)
+                height = max(height, min_height)
                 bw, bh = control.GetWindowBorderSize()
                 control.SetMinSize((bw * 2 + width, bh * 2 + height))
         return control
@@ -2557,7 +2571,6 @@ class ModuleView:
             LOGGER.debug(
                 "Caught bare exception in ModuleView.on_validate()", exc_info=True
             )
-            pass
 
     def set_tool_tip(self, setting, message):
         """Set the tool tip for a setting to display a message

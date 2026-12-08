@@ -5,20 +5,19 @@ import uuid
 import docutils.core
 import numpy
 
-from ..constants.pipeline import BATCH_STATE
-from ..constants.pipeline import MODULE_NAMES
-from ..constants.pipeline import MODULE_NOTES
-from ..constants.pipeline import MODULE_REVISION_NUMBERS
-from ..constants.pipeline import NUMBERS_OF_VARIABLES
-from ..constants.pipeline import SETTINGS
-from ..constants.pipeline import SHOW_WINDOW
-from ..constants.pipeline import VARIABLE_INFO_TYPES
-from ..constants.pipeline import VARIABLE_REVISION_NUMBERS
-from ..constants.pipeline import VARIABLE_VALUES
-from ..setting import HiddenCount
-from ..setting import Setting
-from ..setting import ValidationError
-
+from ..constants.pipeline import (
+    BATCH_STATE,
+    MODULE_NAMES,
+    MODULE_NOTES,
+    MODULE_REVISION_NUMBERS,
+    NUMBERS_OF_VARIABLES,
+    SETTINGS,
+    SHOW_WINDOW,
+    VARIABLE_INFO_TYPES,
+    VARIABLE_REVISION_NUMBERS,
+    VARIABLE_VALUES,
+)
+from ..setting import HiddenCount, Setting, ValidationError
 
 LOGGER = logging.getLogger(__name__)
 
@@ -145,7 +144,6 @@ class Module:
             # Ask the user for a parameter
             self.smoothing_size = cellprofiler_core.settings.Float(...)
         """
-        pass
 
     def create_from_handles(self, handles, module_num):
         """Fill a module with the information stored in the handles structure for module # ModuleNum
@@ -179,7 +177,7 @@ class Module:
         setting_count = settings[NUMBERS_OF_VARIABLES][0, idx]
         variable_revision_number = settings[VARIABLE_REVISION_NUMBERS][0, idx]
         module_name = settings[MODULE_NAMES][0, idx][0]
-        for i in range(0, setting_count):
+        for i in range(setting_count):
             value_cell = settings[VARIABLE_VALUES][idx, i]
             if isinstance(value_cell, numpy.ndarray):
                 if numpy.prod(value_cell.shape) == 0:
@@ -204,7 +202,6 @@ class Module:
 
         See cellprofiler_core.modules.measureobjectareashape for an example.
         """
-        pass
 
     def set_settings_from_values(
         self, setting_values, variable_revision_number, module_name
@@ -247,7 +244,6 @@ class Module:
     def post_pipeline_load(self, pipeline):
         """This is a convenient place to do things to your module after the
         settings have been loaded or initialized"""
-        pass
 
     # https://wiki.python.org/moin/reStructuredText
     @staticmethod
@@ -262,17 +258,12 @@ class Module:
         if isinstance(setting, HiddenCount):
             return ""
 
-        return """\
+        return f"""\
 <div>
-    <h4>{SETTING_NAME}</h4>
-    <p>{SETTING_DOC}</p>
+    <h4>{self._rst_to_html_fragment(setting.text)}</h4>
+    <p>{self._rst_to_html_fragment(setting.doc)}</p>
 </div>
-        """.format(
-            **{
-                "SETTING_DOC": self._rst_to_html_fragment(setting.doc),
-                "SETTING_NAME": self._rst_to_html_fragment(setting.text),
-            }
-        )
+        """
 
     def get_help_text(self):
         """Return help text for a module as unformatted strings"""
@@ -297,39 +288,31 @@ class Module:
     {SETTINGS_DOC}
 </div>
 """.format(
-                **{
-                    "SETTINGS_DOC": "\n".join(
-                        [
-                            self._get_setting_help(setting)
-                            for setting in self.help_settings()
-                        ]
-                    )
-                }
+                SETTINGS_DOC="\n".join(
+                    [
+                        self._get_setting_help(setting)
+                        for setting in self.help_settings()
+                    ]
+                )
             )
             if len(self.help_settings())
             else ""
         )
 
-        return """\
+        return f"""\
 <html style="font-family:arial">
     <body>
         <div>
-            {MODULE_DOC}
+            {self._rst_to_html_fragment(self.__doc__)}
         </div>
-        {SETTINGS_HELP}
+        {settings_help}
     </body>
 </html>
-""".format(
-            **{
-                "MODULE_DOC": self._rst_to_html_fragment(self.__doc__),
-                "SETTINGS_HELP": settings_help,
-                "TITLE": self.module_name,
-            }
-        )
+"""
 
     def save_to_handles(self, handles):
-        from ..setting.text import Name
         from ..setting.subscriber import Subscriber
+        from ..setting.text import Name
 
         module_idx = self.module_num - 1
         setting = handles[SETTINGS][0, 0]
@@ -337,10 +320,10 @@ class Module:
         setting[MODULE_NOTES][0, module_idx] = numpy.ndarray(
             shape=(len(self.notes), 1), dtype="object"
         )
-        for i in range(0, len(self.notes)):
+        for i in range(len(self.notes)):
             setting[MODULE_NOTES][0, module_idx][i, 0] = self.notes[i]
         setting[NUMBERS_OF_VARIABLES][0, module_idx] = len(self.settings())
-        for i in range(0, len(self.settings())):
+        for i in range(len(self.settings())):
             variable = self.settings()[i]
             if len(str(variable)) > 0:
                 setting[VARIABLE_VALUES][module_idx, i] = variable.get_unicode_value()
@@ -365,7 +348,7 @@ class Module:
     @staticmethod
     def in_batch_mode():
         """Return True if the module knows that the pipeline is in batch mode"""
-        return None
+        return
 
     def change_causes_prepare_run(self, setting):
         """Check to see if changing the given setting means you have to restart
@@ -388,7 +371,6 @@ class Module:
         to a state that's appropriate for creating a batch file, not
         for running a batch file
         """
-        pass
 
     def test_valid(self, pipeline):
         """Test to see if the module is in a valid state to run
@@ -435,7 +417,6 @@ class Module:
         Throw a cps.ValidationError, selecting the most egregiously offending
         setting to indicate failure.
         """
-        pass
 
     def validate_module_warnings(self, pipeline):
         """Implement this to flag potentially dangerous settings
@@ -445,7 +426,6 @@ class Module:
         Implementers should throw a cps.ValidationError, selecting the
         most egregiously offending setting to indicate failure.
         """
-        pass
 
     def other_providers(self, group):
         """Return a list of hidden name/object/etc. providers supplied by the module for this group
@@ -554,11 +534,9 @@ class Module:
 
     def write_to_handles(self, handles):
         """Write out the module's state to the handles"""
-        pass
 
     def write_to_text(self, file):
         """Write the module's state, informally, to a text file"""
-        pass
 
     def prepare_run(self, workspace):
         """Prepare the image set list for a run (& whatever else you want to do)
@@ -629,7 +607,6 @@ class Module:
         groups - the pipeline's Groups module
 
         """
-        pass
 
     @staticmethod
     def is_object_identification_module():
@@ -653,14 +630,12 @@ class Module:
         run() should not attempt to display any data, but should communicate it
         to display() via the workspace.
         """
-        pass
 
     def post_run(self, workspace):
         """Do post-processing after the run completes
 
         workspace - the workspace at the end of the run
         """
-        pass
 
     def display(self, workspace, figure):
         """Display the results, and possibly intermediate results, as
@@ -686,7 +661,6 @@ class Module:
 
         figure - the figure to use for the display.
         """
-        pass
 
     def display_post_run(self, workspace, figure):
         """Display results after post_run completes
@@ -695,7 +669,6 @@ class Module:
 
         figure - display results in this CPFigure
         """
-        pass
 
     def prepare_to_create_batch(self, workspace, fn_alter_path):
         """Prepare to create a batch file
@@ -745,7 +718,7 @@ class Module:
         Returns None to indicate that the module does not contribute any
         groupings.
         """
-        return None
+        return
 
     def prepare_group(self, workspace, grouping, image_numbers):
         """Prepare to start processing a new grouping
@@ -762,7 +735,6 @@ class Module:
         prepare_group is called once after prepare_run if there are no
         groups.
         """
-        pass
 
     def post_group(self, workspace, grouping):
         """Do post-processing after a group completes
@@ -770,7 +742,6 @@ class Module:
         workspace - the workspace at the end of the group
         grouping - the group that's being run
         """
-        pass
 
     def get_measurement_columns(self, pipeline):
         """Return a sequence describing the measurement columns needed by this module
@@ -932,7 +903,6 @@ class Module:
         passwords or file names so that the pipeline can be uploaded
         for error reporting without revealing that information.
         """
-        pass
 
     def on_activated(self, workspace):
         """Called when the module is activated in the GUI
@@ -944,7 +914,6 @@ class Module:
         set list. You're allowed to modify these parts of the pipeline
         in the UI thread until on_deactivated is called.
         """
-        pass
 
     def on_deactivated(self):
         """Called when the module is deactivated in the GUI
@@ -952,11 +921,9 @@ class Module:
         This is the signal that the settings have been unhooked from the
         GUI and can't be used to edit the pipeline
         """
-        pass
 
     def on_setting_changed(self, setting, pipeline):
         """Called when a setting has been changed in the GUI"""
-        pass
 
     def volumetric(self):
         return False

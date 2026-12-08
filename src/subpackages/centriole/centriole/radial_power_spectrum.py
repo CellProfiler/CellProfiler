@@ -1,4 +1,3 @@
-from __future__ import absolute_import
 import numpy as np
 from scipy.fftpack import fft2
 from scipy.ndimage import sum as nd_sum

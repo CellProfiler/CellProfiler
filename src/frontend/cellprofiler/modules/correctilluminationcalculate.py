@@ -44,29 +44,26 @@ References
 """
 
 import numpy
-from cellprofiler_core.image import AbstractImage
-from cellprofiler_core.image import Image
+from cellprofiler_core.image import AbstractImage, Image
 from cellprofiler_core.module import Module
 from cellprofiler_core.setting import Binary
 from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.subscriber import ImageSubscriber
-from cellprofiler_core.setting.text import Float
-from cellprofiler_core.setting.text import ImageName
-from cellprofiler_core.setting.text import Integer
+from cellprofiler_core.setting.text import Float, ImageName, Integer
+from cellprofiler_library.functions.image_processing import get_smoothing_filter_size
+from cellprofiler_library.modules._correctilluminationcalculate import (
+    correctilluminationcalculate,
+)
 from cellprofiler_library.opts.correctilluminationapply import (
     Method as CorrectIlluminationApplyMethod,
 )
 from cellprofiler_library.opts.correctilluminationcalculate import (
+    CalculateFunctionTarget,
     IntensityChoice,
     RescaleIlluminationFunction,
-    CalculateFunctionTarget,
-    SmoothingMethod,
     SmoothingFilterSize,
+    SmoothingMethod,
     SplineBackgroundMode,
-)
-from cellprofiler_library.functions.image_processing import get_smoothing_filter_size
-from cellprofiler_library.modules._correctilluminationcalculate import (
-    correctilluminationcalculate,
 )
 
 OUTPUT_IMAGE = "OutputImage"
@@ -98,31 +95,31 @@ class CorrectIlluminationCalculate(Module):
             "Select how the illumination function is calculated",
             [IntensityChoice.REGULAR.value, IntensityChoice.BACKGROUND.value],
             IntensityChoice.REGULAR.value,
-            doc="""\
+            doc=f"""\
 Choose which method you want to use to calculate the illumination
 function. You may chose from the following options:
 
--  *{IC_REGULAR}:* If you have objects that are evenly dispersed across
+-  *{IntensityChoice.REGULAR.value}:* If you have objects that are evenly dispersed across
    your image(s) and cover most of the image, the *Regular* method might
    be appropriate. *Regular* makes the illumination function
    based on the intensity at each pixel of the image (or group of images
-   if you are in *{EA_ALL}* mode) and is most often rescaled (see
+   if you are in *{CalculateFunctionTarget.ALL.value}* mode) and is most often rescaled (see
    below) and applied by division using **CorrectIlluminationApply.**
-   Note that if you are in *{EA_EACH}* mode or using a small set of
+   Note that if you are in *{CalculateFunctionTarget.EACH.value}* mode or using a small set of
    images with few objects, there will be regions in the average image
    that contain no objects and smoothing by median filtering is unlikely
    to work well. *Note:* it does not make sense to choose
-   (*{IC_REGULAR} + {SM_NONE} + {EA_EACH}*) because the illumination
+   (*{IntensityChoice.REGULAR.value} + {SmoothingMethod.NONE.value} + {CalculateFunctionTarget.EACH.value}*) because the illumination
    function would be identical to the original image and applying it
    will yield a blank image. You either need to smooth each image, or
-   you need to use *{EA_ALL}* images.
--  *{IC_BACKGROUND}:* If you think that the background (dim regions)
+   you need to use *{CalculateFunctionTarget.ALL.value}* images.
+-  *{IntensityChoice.BACKGROUND.value}:* If you think that the background (dim regions)
    between objects show the same pattern of illumination as your objects
-   of interest, you can choose the *{IC_BACKGROUND}* method. Background
+   of interest, you can choose the *{IntensityChoice.BACKGROUND.value}* method. Background
    intensities finds the minimum pixel intensities in blocks across the
-   image (or group of images if you are in *{EA_ALL}* mode) and is most
+   image (or group of images if you are in *{CalculateFunctionTarget.ALL.value}* mode) and is most
    often applied by subtraction using the **CorrectIlluminationApply**
-   module. *Note:* if you will be using the *{DOS_SUBTRACT}* option in
+   module. *Note:* if you will be using the *{CorrectIlluminationApplyMethod.SUBTRACT.value}* option in
    the **CorrectIlluminationApply** module, you almost certainly do not
    want to rescale the illumination function.
 
@@ -132,100 +129,83 @@ for instance, in cases where you have masked out the well edge in an
 image from a multi-well plate; the dark well edge would distort the
 illumination correction function along the interior well edge. Masking
 the image beforehand solves this problem.
-""".format(
-                **{
-                    "IC_REGULAR": IntensityChoice.REGULAR.value,
-                    "EA_ALL": CalculateFunctionTarget.ALL.value,
-                    "EA_EACH": CalculateFunctionTarget.EACH.value,
-                    "SM_NONE": SmoothingMethod.NONE.value,
-                    "IC_BACKGROUND": IntensityChoice.BACKGROUND.value,
-                    "DOS_SUBTRACT": CorrectIlluminationApplyMethod.SUBTRACT.value,
-                }
-            ),
+""",
         )
 
         self.dilate_objects = Binary(
             "Dilate objects in the final averaged image?",
             False,
-            doc="""\
-*(Used only if the “{IC_REGULAR}” method is selected)*
+            doc=f"""\
+*(Used only if the “{IntensityChoice.REGULAR.value}” method is selected)*
 
 For some applications, the incoming images are binary and each object
 should be dilated with a Gaussian filter in the final averaged
 (projection) image. This is for a sophisticated method of illumination
 correction where model objects are produced. Select *Yes* to dilate
 objects for this approach.
-""".format(**{"IC_REGULAR": IntensityChoice.REGULAR.value}),
+""",
         )
 
         self.object_dilation_radius = Integer(
             "Dilation radius",
             1,
             0,
-            doc="""\
-*(Used only if the “{IC_REGULAR}” method and dilation is selected)*
+            doc=f"""\
+*(Used only if the “{IntensityChoice.REGULAR.value}” method and dilation is selected)*
 
 This value should be roughly equal to the original radius of the objects.
-""".format(**{"IC_REGULAR": IntensityChoice.REGULAR.value}),
+""",
         )
 
         self.block_size = Integer(
             "Block size",
             60,
             1,
-            doc="""\
-*(Used only if “{IC_BACKGROUND}” is selected)*
+            doc=f"""\
+*(Used only if “{IntensityChoice.BACKGROUND.value}” is selected)*
 
 The block size should be large enough that every square block of pixels
 is likely to contain some background pixels, where no objects are
 located.
-""".format(**{"IC_BACKGROUND": IntensityChoice.BACKGROUND.value}),
+""",
         )
 
         self.rescale_option = Choice(
             "Rescale the illumination function?",
             ["Yes", "No", RescaleIlluminationFunction.MEDIAN.value],
-            doc="""\
+            doc=f"""\
 The illumination function can be rescaled so that the pixel intensities
 are all equal to or greater than 1. You have the following options:
 
 -  *Yes:* Rescaling is recommended if you plan to use the
-   *{IC_REGULAR}* method (and hence, the *{DOS_DIVIDE}* option in
+   *{IntensityChoice.REGULAR.value}* method (and hence, the *{CorrectIlluminationApplyMethod.DIVIDE.value}* option in
    **CorrectIlluminationApply**). Rescaling the illumination function to
    >1 ensures that the values in your corrected image will stay between
    0-1 after division.
 -  *No:* Rescaling is not recommended if you plan to use the
-   *{IC_BACKGROUND}* method, which is paired with the
-   *{DOS_SUBTRACT}* option in **CorrectIlluminationApply**. Because
+   *{IntensityChoice.BACKGROUND.value}* method, which is paired with the
+   *{CorrectIlluminationApplyMethod.SUBTRACT.value}* option in **CorrectIlluminationApply**. Because
    rescaling causes the illumination function to have values from 1 to
    infinity, subtracting those values from your image would cause the
    corrected images to be very dark, even negative.
--  {RE_MEDIAN}\\ *:* This option chooses the median value in the image
+-  {RescaleIlluminationFunction.MEDIAN.value}\\ *:* This option chooses the median value in the image
    to rescale so that division increases some values and decreases others.
-""".format(
-                **{
-                    "IC_REGULAR": IntensityChoice.REGULAR.value,
-                    "IC_BACKGROUND": IntensityChoice.BACKGROUND.value,
-                    "DOS_SUBTRACT": CorrectIlluminationApplyMethod.SUBTRACT.value,
-                    "DOS_DIVIDE": CorrectIlluminationApplyMethod.DIVIDE.value,
-                    "RE_MEDIAN": RescaleIlluminationFunction.MEDIAN.value,
-                }
-            ),
+""",
         )
 
         self.each_or_all = Choice(
             "Calculate function for each image individually, or based on all images?",
             [CalculateFunctionTarget.EACH.value, CalculateFunctionTarget.ALL.value],
-            doc="""\
+            doc=f"""\
 Calculate a separate function for each image, or one for all the
 images? You can calculate the illumination function using just the
 current image or you can calculate the illumination function using all
 of the images in each group (or in the entire experiment). The
 illumination function can be calculated in one of the three ways:
 
--  *{EA_EACH}:* Calculate an illumination function for each image
+-  *{CalculateFunctionTarget.EACH.value}:* Calculate an illumination function for each image
    individually.
--  *{EA_ALL}:* Calculate an illumination function across all
+-  *{CalculateFunctionTarget.ALL.value}:* Calculate an illumination function across all
    cycles in each group. This option takes any image as input; however,
    the illumination function will not be completed until the end of the
    last cycle in the group. You can use **SaveImages** to save the
@@ -233,12 +213,7 @@ illumination function can be calculated in one of the three ways:
    the resulting image in another pipeline. The option is useful if you
    want to exclude images that are filtered by a prior **FlagImage**
    module.
-""".format(
-                **{
-                    "EA_EACH": CalculateFunctionTarget.EACH.value,
-                    "EA_ALL": CalculateFunctionTarget.ALL.value,
-                }
-            ),
+""",
         )
         self.smoothing_method = Choice(
             "Smoothing method",
@@ -251,7 +226,7 @@ illumination function can be calculated in one of the three ways:
                 SmoothingMethod.TO_AVERAGE.value,
                 SmoothingMethod.SPLINES.value,
             ],
-            doc="""\
+            doc=f"""\
 If requested, the resulting image is smoothed. If you are using *Each* mode,
 smoothing is definitely needed. For *All* modes, you usually also want to
 smooth, especially if you have few objects in each image or a small image set.
@@ -262,7 +237,7 @@ illumination problem, apply smoothing until you obtain a fairly smooth
 pattern without sharp bright or dim regions. Note that smoothing is a
 time-consuming process, but some methods are faster than others.
 
--  *{SM_FIT_POLYNOMIAL}:* This method is fastest but does not allow
+-  *{SmoothingMethod.FIT_POLYNOMIAL.value}:* This method is fastest but does not allow
    a very tight “fit” compared to the other methods. Thus, it will usually be less
    accurate. The method treats the intensity of the image
    pixels as a polynomial function of the x and y position of each
@@ -274,24 +249,24 @@ time-consuming process, but some methods are faster than others.
    view), this method will produce an image with a bright central region
    and dimmer edges. But, in some cases the peak/trough of the
    polynomial may actually occur outside of the image itself.
--  *{SM_MEDIAN_FILTER}* and *{SM_GAUSSIAN_FILTER}:*
+-  *{SmoothingMethod.MEDIAN_FILTER.value}* and *{SmoothingMethod.GAUSSIAN_FILTER.value}:*
    We typically recommend
-   *{SM_MEDIAN_FILTER}* vs. *{SM_GAUSSIAN_FILTER}* because the
+   *{SmoothingMethod.MEDIAN_FILTER.value}* vs. *{SmoothingMethod.GAUSSIAN_FILTER.value}* because the
    median is less sensitive to outliers, although the results are also
    slightly less smooth and the fact that images are in the range of 0
    to 1 means that outliers typically will not dominate too strongly
-   anyway. The *{SM_GAUSSIAN_FILTER}* convolves the image with a
+   anyway. The *{SmoothingMethod.GAUSSIAN_FILTER.value}* convolves the image with a
    Gaussian whose full width at half maximum is the artifact diameter
    entered. Its effect is to blur and obscure features smaller than the
    specified diameter and spread bright or dim features larger than the
-   specified diameter. The *{SM_MEDIAN_FILTER}* finds the median pixel value within
+   specified diameter. The *{SmoothingMethod.MEDIAN_FILTER.value}* finds the median pixel value within
    the diameter you specify. It removes bright or dim features
    that are significantly smaller than the specified diameter.
--  *{SM_TO_AVERAGE}:* A less commonly used option is to completely
+-  *{SmoothingMethod.TO_AVERAGE.value}:* A less commonly used option is to completely
    smooth the entire image, which will create a flat, smooth image where
    every pixel of the image is the average of what the illumination
    function would otherwise have been.
--  *{SM_SPLINES}:* This method (*Lindblad and Bengtsson, 2001*) fits
+-  *{SmoothingMethod.SPLINES.value}:* This method (*Lindblad and Bengtsson, 2001*) fits
    a grid of cubic splines to the background while excluding foreground
    pixels from the calculation. It operates iteratively, classifying
    pixels as background, computing a best fit spline to this background
@@ -299,7 +274,7 @@ time-consuming process, but some methods are faster than others.
    converges on its final value. This method is best for backgrounds that
    are highly variable and irregular. Note that the computation time can
    be significant, especially with a large number of control points.
--  *{SM_CONVEX_HULL}:* This method can be used on an image whose objects are
+-  *{SmoothingMethod.CONVEX_HULL.value}:* This method can be used on an image whose objects are
    darker than their background and whose illumination intensity
    decreases monotonically from the brightest point. It proceeds as follows:
    
@@ -314,7 +289,7 @@ time-consuming process, but some methods are faster than others.
    -  Set the intensity of the output image within the convex hull to
       the current intensity
 
-   The *{SM_CONVEX_HULL}* method is useful for calculating illumination correction
+   The *{SmoothingMethod.CONVEX_HULL.value}* method is useful for calculating illumination correction
    images in empty brightfield images. It is a good option if the image contains a whole well.
    The edges of the well will be preserved, where there is a sharp transition in
    intensity, because there is no smoothing involved with this method.
@@ -324,16 +299,7 @@ time-consuming process, but some methods are faster than others.
 of intensity nonuniformities in 2D and 3D microscope images of fluorescence
 stained cells.”, Proceedings of the 12th Scandinavian Conference on Image Analysis
 (SCIA), pp. 264-271
-""".format(
-                **{
-                    "SM_FIT_POLYNOMIAL": SmoothingMethod.FIT_POLYNOMIAL.value,
-                    "SM_MEDIAN_FILTER": SmoothingMethod.MEDIAN_FILTER.value,
-                    "SM_GAUSSIAN_FILTER": SmoothingMethod.GAUSSIAN_FILTER.value,
-                    "SM_TO_AVERAGE": SmoothingMethod.TO_AVERAGE.value,
-                    "SM_SPLINES": SmoothingMethod.SPLINES.value,
-                    "SM_CONVEX_HULL": SmoothingMethod.CONVEX_HULL.value,
-                }
-            ),
+""",
         )
 
         self.automatic_object_width = Choice(
@@ -343,43 +309,37 @@ stained cells.”, Proceedings of the 12th Scandinavian Conference on Image Anal
                 SmoothingFilterSize.OBJECT_SIZE.value,
                 SmoothingFilterSize.MANUALLY.value,
             ],
-            doc="""\
+            doc=f"""\
 *(Used only if a smoothing method other than Fit Polynomial is selected)*
 
 Calculate the smoothing filter size. There are three options:
 
--  *{FI_AUTOMATIC}:* The size is computed as 1/40 the size of the
+-  *{SmoothingFilterSize.AUTOMATIC.value}:* The size is computed as 1/40 the size of the
    image or 30 pixels, whichever is smaller.
--  *{FI_OBJECT_SIZE}:* The module will calculate the smoothing size
+-  *{SmoothingFilterSize.OBJECT_SIZE.value}:* The module will calculate the smoothing size
    based on the width of typical objects in your images.
--  *{FI_MANUALLY}:* You can enter a value yourself.
-""".format(
-                **{
-                    "FI_AUTOMATIC": SmoothingFilterSize.AUTOMATIC.value,
-                    "FI_OBJECT_SIZE": SmoothingFilterSize.OBJECT_SIZE.value,
-                    "FI_MANUALLY": SmoothingFilterSize.MANUALLY.value,
-                }
-            ),
+-  *{SmoothingFilterSize.MANUALLY.value}:* You can enter a value yourself.
+""",
         )
 
         self.object_width = Integer(
             "Approximate object diameter",
             10,
-            doc="""\
-*(Used only if {FI_OBJECT_SIZE} is selected for smoothing filter size calculation)*
+            doc=f"""\
+*(Used only if {SmoothingFilterSize.OBJECT_SIZE.value} is selected for smoothing filter size calculation)*
 
 Enter the approximate diameter of typical objects, in pixels.
-""".format(**{"FI_OBJECT_SIZE": SmoothingFilterSize.OBJECT_SIZE.value}),
+""",
         )
 
         self.size_of_smoothing_filter = Integer(
             "Smoothing filter size",
             10,
-            doc="""\
-*(Used only if {FI_MANUALLY} is selected for smoothing filter size calculation)*
+            doc=f"""\
+*(Used only if {SmoothingFilterSize.MANUALLY.value} is selected for smoothing filter size calculation)*
 
 Enter the size of the desired smoothing filter, in pixels.
-""".format(**{"FI_MANUALLY": SmoothingFilterSize.MANUALLY.value}),
+""",
         )
 
         self.save_average_image = Binary(
@@ -432,19 +392,15 @@ the pipeline.""",
         self.automatic_splines = Binary(
             "Automatically calculate spline parameters?",
             True,
-            doc="""\
-*(Used only if {SM_SPLINES} are selected for the smoothing method)*
+            doc=f"""\
+*(Used only if {SmoothingMethod.SPLINES.value} are selected for the smoothing method)*
 
 Select *Yes* to automatically calculate the parameters for spline
 fitting.
 
 Select *No* to specify the background mode, background threshold,
 scale, maximum number of iterations and convergence.
-""".format(
-                **{
-                    "SM_SPLINES": SmoothingMethod.SPLINES.value,
-                }
-            ),
+""",
         )
 
         self.spline_bg_mode = Choice(
@@ -455,36 +411,28 @@ scale, maximum number of iterations and convergence.
                 SplineBackgroundMode.BRIGHT.value,
                 SplineBackgroundMode.GRAY.value,
             ],
-            doc="""\
-*(Used only if {SM_SPLINES} are selected for the smoothing method
+            doc=f"""\
+*(Used only if {SmoothingMethod.SPLINES.value} are selected for the smoothing method
 and spline parameters are not calculated automatically)*
 
 This setting determines which pixels are background and which are
 foreground.
 
--  *{MODE_AUTO}*: Determine the mode from the image. This will set
-   the mode to {MODE_DARK} if most of the pixels are dark,
-   {MODE_BRIGHT} if most of the pixels are bright and {MODE_GRAY}
+-  *{SplineBackgroundMode.AUTO.value}*: Determine the mode from the image. This will set
+   the mode to {SplineBackgroundMode.DARK.value} if most of the pixels are dark,
+   {SplineBackgroundMode.BRIGHT.value} if most of the pixels are bright and {SplineBackgroundMode.GRAY.value}
    if there are relatively few dark and light pixels relative to the
    number of mid-level pixels
--  *{MODE_DARK}s*: Fit the spline to the darkest pixels in the image,
+-  *{SplineBackgroundMode.DARK.value}s*: Fit the spline to the darkest pixels in the image,
    excluding brighter pixels from consideration. This may be appropriate
    for a fluorescent image.
--  *{MODE_BRIGHT}*: Fit the spline to the lightest pixels in the
+-  *{SplineBackgroundMode.BRIGHT.value}*: Fit the spline to the lightest pixels in the
    image, excluding the darker pixels. This may be appropriate for a
    histologically stained image.
--  *{MODE_GRAY}*: Fit the spline to mid-range pixels, excluding both
+-  *{SplineBackgroundMode.GRAY.value}*: Fit the spline to mid-range pixels, excluding both
    dark and light pixels. This may be appropriate for a brightfield
    image where the objects of interest have light and dark features.
-""".format(
-                **{
-                    "SM_SPLINES": SmoothingMethod.SPLINES.value,
-                    "MODE_AUTO": SplineBackgroundMode.AUTO.value,
-                    "MODE_BRIGHT": SplineBackgroundMode.BRIGHT.value,
-                    "MODE_DARK": SplineBackgroundMode.DARK.value,
-                    "MODE_GRAY": SplineBackgroundMode.GRAY.value,
-                }
-            ),
+""",
         )
 
         self.spline_threshold = Float(
@@ -492,8 +440,8 @@ foreground.
             2,
             minval=0.1,
             maxval=5.0,
-            doc="""\
-*(Used only if {SM_SPLINES} are selected for the smoothing method
+            doc=f"""\
+*(Used only if {SmoothingMethod.SPLINES.value} are selected for the smoothing method
 and spline parameters are not calculated automatically)*
 
 This setting determines the cutoff used when excluding foreground
@@ -507,15 +455,15 @@ You should enter a higher number to converge stabily and slowly on a
 final background and a lower number to converge more rapidly, but with
 lower stability. The default for this parameter is two standard
 deviations; this will provide a fairly stable, smooth background estimate.
-""".format(**{"SM_SPLINES": SmoothingMethod.SPLINES.value}),
+""",
         )
 
         self.spline_points = Integer(
             "Number of spline points",
             5,
             4,
-            doc="""\
-*(Used only if {SM_SPLINES} are selected for the smoothing method and
+            doc=f"""\
+*(Used only if {SmoothingMethod.SPLINES.value} are selected for the smoothing method and
 spline parameters are not calculated automatically)*
 
 This is the number of control points for the spline. A value of 5
@@ -523,15 +471,15 @@ results in a 5x5 grid of splines across the image and is the value
 suggested by the method’s authors. A lower value will give you a more
 stable background while a higher one will fit variations in the
 background more closely and take more time to compute.
-""".format(**{"SM_SPLINES": SmoothingMethod.SPLINES.value}),
+""",
         )
 
         self.spline_rescale = Float(
             "Image resampling factor",
             2,
             minval=1,
-            doc="""\
-*(Used only if {SM_SPLINES} are selected for the smoothing method and
+            doc=f"""\
+*(Used only if {SmoothingMethod.SPLINES.value} are selected for the smoothing method and
 spline parameters are not calculated automatically)*
 
 This setting controls how the image is resampled to make a smaller
@@ -540,21 +488,21 @@ if the resampling factor is larger than the diameter of foreground
 objects. The image will be downsampled by the factor you enter. For
 instance, a 500x600 image will be downsampled into a 250x300 image if a
 factor of 2 is entered.
-""".format(**{"SM_SPLINES": SmoothingMethod.SPLINES.value}),
+""",
         )
 
         self.spline_maximum_iterations = Integer(
             "Maximum number of iterations",
             40,
             minval=1,
-            doc="""\
-*(Used only if {SM_SPLINES} are selected for the smoothing method and
+            doc=f"""\
+*(Used only if {SmoothingMethod.SPLINES.value} are selected for the smoothing method and
 spline parameters are not calculated automatically)*
 
 This setting determines the maximum number of iterations of the
 algorithm to be performed. The algorithm will perform fewer iterations
 if it converges.
-""".format(**{"SM_SPLINES": SmoothingMethod.SPLINES.value}),
+""",
         )
 
         self.spline_convergence = Float(
@@ -562,8 +510,8 @@ if it converges.
             value=0.001,
             minval=0.00001,
             maxval=0.1,
-            doc="""\
-*(Used only if {SM_SPLINES} are selected for the smoothing method
+            doc=f"""\
+*(Used only if {SmoothingMethod.SPLINES.value} are selected for the smoothing method
 and spline parameters are not calculated automatically)*
 
 This setting determines the convergence criterion. The software sets
@@ -578,7 +526,7 @@ iteration is less than the convergence criterion.
 Enter a smaller number for the convergence to calculate a more accurate
 background. Enter a larger number to calculate the background using
 fewer iterations, but less accuracy.
-""".format(**{"SM_SPLINES": SmoothingMethod.SPLINES.value}),
+""",
         )
 
     def settings(self):
@@ -915,7 +863,7 @@ class CorrectIlluminationImageProvider(AbstractImage):
         spline_maximum_iterations,
         spline_rescale,
     ):
-        super(CorrectIlluminationImageProvider, self).__init__()
+        super().__init__()
         self._name = name
         self.intensity_choice = intensity_choice
         self.dilate_objects = dilate_objects

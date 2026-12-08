@@ -1,4 +1,3 @@
-# coding=utf-8
 """ParameterSampleFrame.py - a window for specifying sampling options.
 
 Author: AJ Pretorius
@@ -28,11 +27,11 @@ from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.do_something import DoSomething, RemoveSettingButton
 from cellprofiler_core.setting.range import (
     FloatRange,
-    IntegerRange,
     IntegerOrUnboundedRange,
+    IntegerRange,
 )
 from cellprofiler_core.setting.subscriber import ImageSubscriber
-from cellprofiler_core.setting.text import Float, Integer, Name, Text, ImageName
+from cellprofiler_core.setting.text import Float, ImageName, Integer, Name, Text
 
 import cellprofiler.gui._workspace_model
 
@@ -384,25 +383,19 @@ class ParameterSampleFrame(wx.Frame):
     @staticmethod
     def get_parameter_type(setting):
         """Get parameter type of 'setting' by considering its class."""
-        if isinstance(setting, Binary):
+        if isinstance(setting, Binary) or isinstance(setting, Choice):
             return PARAM_CLASS_BOUNDED_DISCRETE
-        elif isinstance(setting, Choice):
-            return PARAM_CLASS_BOUNDED_DISCRETE
-        elif isinstance(setting, Divider):
-            return PARAM_CLASS_DECORATION
-        elif isinstance(setting, DoSomething):
+        elif isinstance(setting, Divider) or isinstance(setting, DoSomething):
             return PARAM_CLASS_DECORATION
         elif isinstance(setting, FigureSubscriber):
             return PARAM_CLASS_BOUNDED_DISCRETE
-        elif isinstance(setting, Float):
-            return PARAM_CLASS_UNBOUNDED
-        elif isinstance(setting, FloatRange):
-            return PARAM_CLASS_UNBOUNDED
-        elif isinstance(setting, Integer):
-            return PARAM_CLASS_UNBOUNDED
-        elif isinstance(setting, IntegerRange):
-            return PARAM_CLASS_UNBOUNDED
-        elif isinstance(setting, IntegerOrUnboundedRange):
+        elif (
+            isinstance(setting, Float)
+            or isinstance(setting, FloatRange)
+            or isinstance(setting, Integer)
+            or isinstance(setting, IntegerRange)
+            or isinstance(setting, IntegerOrUnboundedRange)
+        ):
             return PARAM_CLASS_UNBOUNDED
         elif isinstance(setting, Measurement):
             # NB: Not sure what to do with 'Measurement' yet
@@ -430,20 +423,18 @@ class ParameterSampleFrame(wx.Frame):
 
     @staticmethod
     def is_parameter_float(setting):
-        if isinstance(setting, Float):
-            return True
-        elif isinstance(setting, FloatRange):
+        if isinstance(setting, Float) or isinstance(setting, FloatRange):
             return True
         else:
             return False
 
     @staticmethod
     def is_parameter_int(setting):
-        if isinstance(setting, Integer):
-            return True
-        elif isinstance(setting, IntegerRange):
-            return True
-        elif isinstance(setting, IntegerOrUnboundedRange):
+        if (
+            isinstance(setting, Integer)
+            or isinstance(setting, IntegerRange)
+            or isinstance(setting, IntegerOrUnboundedRange)
+        ):
             return True
         else:
             return False
@@ -822,7 +813,7 @@ class ParameterSampleFrame(wx.Frame):
 
         pixels = (pixels * 255).astype(numpy.uint8)
 
-        pathname = "{}.jpg".format(path)
+        pathname = f"{path}.jpg"
 
         skimage.io.imsave(pathname, pixels)
 

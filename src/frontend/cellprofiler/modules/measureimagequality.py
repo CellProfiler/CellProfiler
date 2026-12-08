@@ -2,8 +2,6 @@ import itertools
 import logging
 
 import numpy
-
-from cellprofiler_core.module import Module
 from cellprofiler_core.constants.image import C_SCALING as GUI_C_SCALING
 from cellprofiler_core.constants.measurement import (
     COLTYPE_FLOAT,
@@ -11,55 +9,55 @@ from cellprofiler_core.constants.measurement import (
     MCA_AVAILABLE_POST_RUN,
 )
 from cellprofiler_core.constants.module._identify import (
-    O_WEIGHTED_VARIANCE,
+    O_BACKGROUND,
     O_ENTROPY,
     O_FOREGROUND,
-    O_BACKGROUND,
+    O_WEIGHTED_VARIANCE,
 )
-from cellprofiler_library.modules._measureimagequality import (
-    measure_image_quality,
-    ThresholdConfig,
-    ImageQualityDisplayData,
-    ImageQualityStatistics,
-    LibraryMeasurements,
-)
-from cellprofiler_library.opts.measureimagequality import (
-    C_IMAGE_QUALITY,
-    Feature,
-    Aggregate,
-    INTENSITY_FEATURES,
-    INTENSITY_TEMPLATES,
-    SATURATION_TEMPLATES,
-    AGGREGATES,
-    SATURATION_FEATURES,
-    MEAN_THRESH_ALL_IMAGES,
-    MEDIAN_THRESH_ALL_IMAGES,
-    STD_THRESH_ALL_IMAGES,
-    OtsuMethod,
-    ScaledThresholdMethod,
-    THRESHOLD_METHODS,
-    TemplateMeasurementFormat,
-)
+from cellprofiler_core.module import Module
 
 ##############################################
 #
 # Choices for which images to include
 #
 ##############################################
-
 # Setting variables
 from cellprofiler_core.preferences import get_headless
 from cellprofiler_core.setting import (
+    Binary,
     Divider,
     HiddenCount,
     SettingsGroup,
-    Binary,
     ValidationError,
 )
 from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.do_something import DoSomething, RemoveSettingButton
 from cellprofiler_core.setting.subscriber import ImageListSubscriber
-from cellprofiler_core.setting.text import ImageName, Integer, Float
+from cellprofiler_core.setting.text import Float, ImageName, Integer
+from cellprofiler_library.modules._measureimagequality import (
+    ImageQualityDisplayData,
+    ImageQualityStatistics,
+    LibraryMeasurements,
+    ThresholdConfig,
+    measure_image_quality,
+)
+from cellprofiler_library.opts.measureimagequality import (
+    AGGREGATES,
+    C_IMAGE_QUALITY,
+    INTENSITY_FEATURES,
+    INTENSITY_TEMPLATES,
+    MEAN_THRESH_ALL_IMAGES,
+    MEDIAN_THRESH_ALL_IMAGES,
+    SATURATION_FEATURES,
+    SATURATION_TEMPLATES,
+    STD_THRESH_ALL_IMAGES,
+    THRESHOLD_METHODS,
+    Aggregate,
+    Feature,
+    OtsuMethod,
+    ScaledThresholdMethod,
+    TemplateMeasurementFormat,
+)
 
 LOGGER = logging.getLogger(__name__)
 
@@ -213,7 +211,7 @@ class MeasureImageQuality(Module):
         self.images_choice = Choice(
             text="Calculate metrics for which images?",
             choices=[O_ALL_LOADED, O_SELECT],
-            doc="""\
+            doc=f"""\
 This option lets you choose which images will have quality metrics
 calculated.
 
@@ -222,7 +220,7 @@ calculated.
    loaded images.
 -  *{O_SELECT}:* Select the desired images from a list. The quality
    metric settings selected will be applied to the images chosen.
-""".format(**{"O_ALL_LOADED": O_ALL_LOADED, "O_SELECT": O_SELECT}),
+""",
         )
 
         self.divider = Divider(line=True)
@@ -245,12 +243,12 @@ calculated.
             "image_names",
             ImageListSubscriber(
                 text="Select the images to measure",
-                doc="""\
+                doc=f"""\
 *(Used only if “{O_SELECT}” is chosen for selecting images)*
 
 Choose one or more images from this list. In addition to loaded
 images, the list includes the images that were created by prior modules.
-""".format(**{"O_SELECT": O_SELECT}),
+""",
             ),
         )
 
@@ -265,7 +263,7 @@ metric. This value is recorded only for images loaded using the
 **Input** modules. This is useful in confirming that all images are
 rescaled by the same value, given that some acquisition device vendors may
 output this value differently. See **NamesAndTypes** for more
-information.""".format(**{"YES": "Yes"}),
+information.""".format(YES="Yes"),
             ),
         )
 
@@ -278,7 +276,7 @@ information.""".format(**{"YES": "Yes"}),
 Select *{YES}* to compute a series of blur metrics. The blur metrics
 are described in the overall help for this module (select the module in
 the pipeline and press the "?" button).
-""".format(**{"YES": "Yes"}),
+""".format(YES="Yes"),
             ),
         )
 
@@ -326,11 +324,9 @@ percentage but if the images were saturated during imaging, a higher
 than usual *{F_PERCENT_MAXIMAL}* will be observed, and if there are
 no objects, the *{F_PERCENT_MINIMAL}* value will increase.
 """.format(
-                    **{
-                        "YES": "Yes",
-                        "F_PERCENT_MAXIMAL": Feature.PERCENT_MAXIMAL.value,
-                        "F_PERCENT_MINIMAL": Feature.PERCENT_MINIMAL.value,
-                    }
+                    YES="Yes",
+                    F_PERCENT_MAXIMAL=Feature.PERCENT_MAXIMAL.value,
+                    F_PERCENT_MINIMAL=Feature.PERCENT_MINIMAL.value,
                 ),
             ),
         )
@@ -345,7 +341,7 @@ Select *{YES}* to calculate image-based intensity measures, namely the
 mean, maximum, minimum, standard deviation and median absolute deviation
 of pixel intensities. These measures are identical to those calculated
 by **MeasureImageIntensity**.
-""".format(**{"YES": "Yes"}),
+""".format(YES="Yes"),
             ),
         )
 
@@ -383,11 +379,9 @@ parameters that require special handling:
 See the **IdentifyPrimaryObjects** module for more information on
 thresholding methods.
 """.format(
-                    **{
-                        "YES": "Yes",
-                        "TM_OTSU": ScaledThresholdMethod.OTSU.value,
-                        "TM_MOG": ScaledThresholdMethod.MOG.value,
-                    }
+                    YES="Yes",
+                    TM_OTSU=ScaledThresholdMethod.OTSU.value,
+                    TM_MOG=ScaledThresholdMethod.MOG.value,
                 ),
             ),
         )
@@ -435,12 +429,12 @@ thresholding methods.
             Integer(
                 text="Spatial scale for blur measurements",
                 value=len(image_group.scale_groups) * 10 + 10,
-                doc="""\
+                doc=f"""\
 *(Used only if blur measurements are to be calculated)*
 
 Enter an integer for the window size *N*, in units of pixels.
-The *{F_LOCAL_FOCUS_SCORE}* is measured within an *N × N* pixel
-window applied to the image, and the *{F_CORRELATION}* of a
+The *{Feature.LOCAL_FOCUS_SCORE.value}* is measured within an *N × N* pixel
+window applied to the image, and the *{Feature.CORRELATION.value}* of a
 pixel is measured with respect to its neighbors *N* pixels away.
 
 A higher number for the window size *N* measures larger patterns of image
@@ -448,12 +442,7 @@ blur whereas smaller numbers measure more localized patterns of blur. We
 suggest selecting a window size that is on the order of the feature of
 interest (e.g., the object diameter). You can measure these metrics for
 multiple window sizes by selecting additional scales for each image.
-""".format(
-                    **{
-                        "F_LOCAL_FOCUS_SCORE": Feature.LOCAL_FOCUS_SCORE.value,
-                        "F_CORRELATION": Feature.CORRELATION.value,
-                    }
-                ),
+""",
             ),
         )
 
@@ -496,13 +485,13 @@ help on thresholding, see the **Identify** modules.""",
                 value=0.1,
                 minval=0,
                 maxval=1,
-                doc="""\
-*(Used only if thresholds are calculated and {TM_MOG} thresholding is
+                doc=f"""\
+*(Used only if thresholds are calculated and {ScaledThresholdMethod.MOG.value} thresholding is
 chosen)*
 
 Enter the approximate fraction of the typical image in the set that is
 covered by objects.
-""".format(**{"TM_MOG": ScaledThresholdMethod.MOG.value}),
+""",
             ),
         )
 
@@ -511,13 +500,13 @@ covered by objects.
             Choice(
                 text="Two-class or three-class thresholding?",
                 choices=[OtsuMethod.TWO_CLASS.value, OtsuMethod.THREE_CLASS.value],
-                doc="""\
-*(Used only if thresholds are calculated and the {TM_OTSU}
+                doc=f"""\
+*(Used only if thresholds are calculated and the {ScaledThresholdMethod.OTSU.value}
 thresholding method is used)*
 
-Select *{O_TWO_CLASS}* if the grayscale levels are readily
+Select *{OtsuMethod.TWO_CLASS.value}* if the grayscale levels are readily
 distinguishable into foreground (i.e., objects) and background. Select
-*{O_THREE_CLASS}* if there is a middle set of grayscale levels
+*{OtsuMethod.THREE_CLASS.value}* if there is a middle set of grayscale levels
 that belongs to neither the foreground nor background.
 
 For example, three-class thresholding may be useful for images in which
@@ -528,13 +517,7 @@ allows you to assign it to the foreground or background as desired.
 However, in extreme cases where either there are almost no objects or
 the entire field of view is covered with objects, three-class
 thresholding may perform worse than two-class.
-""".format(
-                    **{
-                        "TM_OTSU": ScaledThresholdMethod.OTSU.value,
-                        "O_TWO_CLASS": OtsuMethod.TWO_CLASS.value,
-                        "O_THREE_CLASS": OtsuMethod.THREE_CLASS.value,
-                    }
-                ),
+""",
             ),
         )
 
@@ -554,18 +537,13 @@ the threshold.""",
             Choice(
                 text="Assign pixels in the middle intensity class to the foreground or the background?",
                 choices=[O_FOREGROUND, O_BACKGROUND],
-                doc="""\
-*(Used only if thresholds are calculated and the {TM_OTSU}
-thresholding method with {O_THREE_CLASS} is used)*
+                doc=f"""\
+*(Used only if thresholds are calculated and the {ScaledThresholdMethod.OTSU.value}
+thresholding method with {OtsuMethod.THREE_CLASS.value} is used)*
 
 Choose whether you want the middle grayscale intensities to be assigned
 to the foreground pixels or the background pixels.
-""".format(
-                    **{
-                        "TM_OTSU": ScaledThresholdMethod.OTSU.value,
-                        "O_THREE_CLASS": OtsuMethod.THREE_CLASS.value,
-                    }
-                ),
+""",
             ),
         )
 
@@ -722,7 +700,7 @@ to the foreground pixels or the background pixels.
             m = (m[0], m[1])
             if m in d:
                 raise ValidationError(
-                    "Measurement {} for image {} made twice.".format(m[1], s[1]), s[0]
+                    f"Measurement {m[1]} for image {s[1]} made twice.", s[0]
                 )
             d[m] = True
 
@@ -897,9 +875,7 @@ to the foreground pixels or the background pixels.
             return columns
 
     def get_categories(self, pipeline, object_name):
-        if object_name == "Image":
-            return [C_IMAGE_QUALITY]
-        elif object_name == EXPERIMENT and self.any_threshold():
+        if object_name == "Image" or object_name == EXPERIMENT and self.any_threshold():
             return [C_IMAGE_QUALITY]
         return []
 
@@ -1499,9 +1475,9 @@ class ImageQualitySettingsGroup(SettingsGroup):
             else:
                 wvorentropy = "S"
             if self.two_class_otsu == OtsuMethod.TWO_CLASS.value:
-                result = "Otsu {} 2 cls".format(wvorentropy)
+                result = f"Otsu {wvorentropy} 2 cls"
             else:
-                result = "Otsu {} 3 cls".format(wvorentropy)
+                result = f"Otsu {wvorentropy} 3 cls"
                 if self.assign_middle_to_foreground == O_FOREGROUND:
                     result += " Fg"
                 else:

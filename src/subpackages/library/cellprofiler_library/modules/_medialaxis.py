@@ -1,6 +1,6 @@
 import numpy
 
-from ..functions.image_processing import rgb_to_greyscale, medial_axis
+from ..functions.image_processing import medial_axis, rgb_to_greyscale
 
 
 def medialaxis(image, multichannel, volumetric):

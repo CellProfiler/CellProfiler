@@ -7,4 +7,4 @@ class GridName(Name):
     """
 
     def __init__(self, text, value="Grid", *args, **kwargs):
-        super(GridName, self).__init__(text, "gridgroup", value, *args, **kwargs)
+        super().__init__(text, "gridgroup", value, *args, **kwargs)

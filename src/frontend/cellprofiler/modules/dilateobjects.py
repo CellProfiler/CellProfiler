@@ -24,8 +24,9 @@ YES          YES          NO
 
 from cellprofiler_core.module.image_segmentation import ObjectProcessing
 from cellprofiler_core.setting import StructuringElement
-from cellprofiler.modules._help import HELP_FOR_STREL
 from cellprofiler_library.modules._dilateobjects import dilate_objects
+
+from cellprofiler.modules._help import HELP_FOR_STREL
 
 
 class DilateObjects(ObjectProcessing):
@@ -36,23 +37,23 @@ class DilateObjects(ObjectProcessing):
     variable_revision_number = 1
 
     def create_settings(self):
-        super(DilateObjects, self).create_settings()
+        super().create_settings()
 
         self.structuring_element = StructuringElement(
             allow_planewise=True, doc=HELP_FOR_STREL
         )
 
     def settings(self):
-        __settings__ = super(DilateObjects, self).settings()
+        __settings__ = super().settings()
 
         return __settings__ + [self.structuring_element]
 
     def visible_settings(self):
-        __settings__ = super(DilateObjects, self).visible_settings()
+        __settings__ = super().visible_settings()
 
         return __settings__ + [self.structuring_element]
 
     def run(self, workspace):
         self.function = dilate_objects
 
-        super(DilateObjects, self).run(workspace)
+        super().run(workspace)

@@ -1,29 +1,28 @@
-import numpy
-import six.moves
-
+import cellprofiler.modules.measureobjectneighbors
 import cellprofiler_core.image
 import cellprofiler_core.measurement
+import cellprofiler_core.object
+import cellprofiler_core.pipeline
+import cellprofiler_core.workspace
+import numpy
+import six.moves
 from cellprofiler_core.constants.measurement import (
-    COLTYPE_INTEGER,
     COLTYPE_FLOAT,
+    COLTYPE_INTEGER,
     NEIGHBORS,
     R_FIRST_OBJECT_NUMBER,
     R_SECOND_OBJECT_NUMBER,
 )
 from cellprofiler_core.measurement import RelationshipKey
-
-import cellprofiler.modules.measureobjectneighbors
-import cellprofiler_core.object
-import cellprofiler_core.pipeline
-import cellprofiler_core.workspace
-import tests.frontend.modules
 from cellprofiler_library.opts.measureobjectneighbors import (
+    D_ALL,
+    M_ALL,
     DistanceMethod,
     Measurement,
     MeasurementScale,
-    M_ALL,
-    D_ALL,
 )
+
+import tests.frontend.modules
 
 OBJECTS_NAME = "objectsname"
 NEIGHBORS_NAME = "neighborsname"

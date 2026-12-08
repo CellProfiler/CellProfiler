@@ -3,7 +3,6 @@ import inspect
 import numpy
 import pytest
 import skimage.morphology
-
 from cellprofiler_library.functions.morphology import (
     binary_dilation,
     binary_erosion,

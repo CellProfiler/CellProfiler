@@ -1,31 +1,29 @@
-import numpy
-import six.moves
-
+import cellprofiler.modules.splitormergeobjects
 import cellprofiler_core.image
 import cellprofiler_core.measurement
-import cellprofiler_core.measurement
-from cellprofiler_core.constants.measurement import (
-    M_LOCATION_CENTER_X,
-    M_LOCATION_CENTER_Y,
-    FF_COUNT,
-    FF_PARENT,
-    COLTYPE_FLOAT,
-    M_NUMBER_OBJECT_NUMBER,
-    COLTYPE_INTEGER,
-    FF_CHILDREN_COUNT,
-)
-
-import cellprofiler.modules.splitormergeobjects
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
-import tests.frontend.modules
+import numpy
+import six.moves
 from cellprofiler.modules.splitormergeobjects import (
-    RelabelOption,
     MergeOption,
     MergingMethod,
     ObjectIntensityMethod,
+    RelabelOption,
 )
+from cellprofiler_core.constants.measurement import (
+    COLTYPE_FLOAT,
+    COLTYPE_INTEGER,
+    FF_CHILDREN_COUNT,
+    FF_COUNT,
+    FF_PARENT,
+    M_LOCATION_CENTER_X,
+    M_LOCATION_CENTER_Y,
+    M_NUMBER_OBJECT_NUMBER,
+)
+
+import tests.frontend.modules
 
 INPUT_OBJECTS_NAME = "inputobjects"
 OUTPUT_OBJECTS_NAME = "outputobjects"

@@ -3,24 +3,24 @@ import logging
 import numpy
 from cellprofiler_core.constants.measurement import COLTYPE_FLOAT, COLTYPE_INTEGER
 from cellprofiler_core.module import Module
-from cellprofiler_core.setting import Binary, ValidationError, Divider
-from cellprofiler_core.setting.text import Text
+from cellprofiler_core.setting import Binary, Divider, ValidationError
 from cellprofiler_core.setting.subscriber import (
-    LabelListSubscriber,
     ImageListSubscriber,
+    LabelListSubscriber,
+)
+from cellprofiler_core.setting.text import Text
+from cellprofiler_library.modules._measureimageintensity import measure_image_intensity
+from cellprofiler_library.opts.measureimageintensity import (
+    ALL_MEASUREMENTS,
+    TemplateFeature,
+    TemplateMeasurementFormat,
 )
 
 from cellprofiler.modules import _help
-from cellprofiler_library.opts.measureimageintensity import (
-    TemplateMeasurementFormat,
-    TemplateFeature,
-    ALL_MEASUREMENTS,
-)
-from cellprofiler_library.modules._measureimageintensity import measure_image_intensity
 
 LOGGER = logging.getLogger(__name__)
 
-__doc__ = """
+__doc__ = f"""
 MeasureImageIntensity
 =====================
 
@@ -32,7 +32,7 @@ intensity. You can choose to measure all pixels in the image or restrict
 the measurement to pixels within objects that were identified in a prior
 module. If the image has a mask, only unmasked pixels will be measured.
 
-{HELP_ON_MEASURING_INTENSITIES}
+{_help.HELP_ON_MEASURING_INTENSITIES}
 
 As of **CellProfiler 4.0** the settings for this module have been changed to simplify
 configuration. All selected images and objects are now analysed together rather
@@ -74,7 +74,7 @@ Measurements made by this module
 -  *Percentile_N:* The intensity value of the pixel for which
    N% of the pixels in the object have lower values.
 
-""".format(**{"HELP_ON_MEASURING_INTENSITIES": _help.HELP_ON_MEASURING_INTENSITIES})
+"""
 
 
 class MeasureImageIntensity(Module):

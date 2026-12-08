@@ -4,114 +4,118 @@ import sys
 import matplotlib.cm
 import wx
 import wx.lib.scrolledpanel
-from cellprofiler_core.preferences import ALWAYS_CONTINUE_HELP
-from cellprofiler_core.preferences import export_to_json
-from cellprofiler_core.preferences import CONSERVE_MEMORY_HELP
-from cellprofiler_core.preferences import DEFAULT_COLORMAP_HELP
-from cellprofiler_core.preferences import DEFAULT_IMAGE_FOLDER_HELP
-from cellprofiler_core.preferences import DEFAULT_OUTPUT_FOLDER_HELP
-from cellprofiler_core.preferences import ERROR_COLOR_HELP
-from cellprofiler_core.preferences import IM_BICUBIC
-from cellprofiler_core.preferences import IM_BILINEAR
-from cellprofiler_core.preferences import IM_NEAREST
-from cellprofiler_core.preferences import INTENSITY_MODE_GAMMA
-from cellprofiler_core.preferences import INTENSITY_MODE_HELP
-from cellprofiler_core.preferences import INTENSITY_MODE_LOG
-from cellprofiler_core.preferences import INTENSITY_MODE_NORMAL
-from cellprofiler_core.preferences import INTENSITY_MODE_RAW
-from cellprofiler_core.preferences import INTERPOLATION_MODE_HELP
-from cellprofiler_core.preferences import MAX_WORKERS_HELP
-from cellprofiler_core.preferences import NORMALIZATION_FACTOR_HELP
-from cellprofiler_core.preferences import PLUGINS_DIRECTORY_HELP
-from cellprofiler_core.preferences import PRIMARY_OUTLINE_COLOR_HELP
-from cellprofiler_core.preferences import REPORT_JVM_ERROR_HELP
-from cellprofiler_core.preferences import SAVE_PIPELINE_WITH_PROJECT_HELP
-from cellprofiler_core.preferences import SECONDARY_OUTLINE_COLOR_HELP
-from cellprofiler_core.preferences import SHOW_ANALYSIS_COMPLETE_HELP
-from cellprofiler_core.preferences import SHOW_EXITING_TEST_MODE_HELP
-from cellprofiler_core.preferences import SHOW_REPORT_BAD_SIZES_DLG_HELP
-from cellprofiler_core.preferences import SHOW_SAMPLING_MENU_HELP
-from cellprofiler_core.preferences import SHOW_STARTUP_BLURB_HELP
-from cellprofiler_core.preferences import SHOW_TELEMETRY_HELP
-from cellprofiler_core.preferences import SPP_ALL
-from cellprofiler_core.preferences import TABLE_FONT_HELP
-from cellprofiler_core.preferences import TEMP_DIR_HELP
-from cellprofiler_core.preferences import TERTIARY_OUTLINE_COLOR_HELP
-from cellprofiler_core.preferences import UPDATER_HELP
-from cellprofiler_core.preferences import WIDGET_INSPECTOR_HELP
-from cellprofiler_core.preferences import default_max_workers
-from cellprofiler_core.preferences import get_always_continue
-from cellprofiler_core.preferences import get_check_update_bool
-from cellprofiler_core.preferences import get_conserve_memory
-from cellprofiler_core.preferences import get_default_colormap
-from cellprofiler_core.preferences import get_default_image_directory
-from cellprofiler_core.preferences import get_default_output_directory
-from cellprofiler_core.preferences import get_error_color
-from cellprofiler_core.preferences import get_intensity_mode
-from cellprofiler_core.preferences import get_interpolation_mode
-from cellprofiler_core.preferences import get_max_workers
-from cellprofiler_core.preferences import get_normalization_factor
-from cellprofiler_core.preferences import get_plugin_directory
-from cellprofiler_core.preferences import get_primary_outline_color
-from cellprofiler_core.preferences import get_report_jvm_error
-from cellprofiler_core.preferences import get_save_pipeline_with_project
-from cellprofiler_core.preferences import get_secondary_outline_color
-from cellprofiler_core.preferences import get_show_analysis_complete_dlg
-from cellprofiler_core.preferences import get_show_exiting_test_mode_dlg
-from cellprofiler_core.preferences import get_show_report_bad_sizes_dlg
-from cellprofiler_core.preferences import get_show_sampling
-from cellprofiler_core.preferences import get_startup_blurb
-from cellprofiler_core.preferences import get_table_font_name
-from cellprofiler_core.preferences import get_table_font_size
-from cellprofiler_core.preferences import get_telemetry
-from cellprofiler_core.preferences import get_temporary_directory
-from cellprofiler_core.preferences import get_tertiary_outline_color
-from cellprofiler_core.preferences import get_title_font_name
-from cellprofiler_core.preferences import get_title_font_size
-from cellprofiler_core.preferences import get_widget_inspector
-from cellprofiler_core.preferences import get_wants_pony
-from cellprofiler_core.preferences import set_always_continue
-from cellprofiler_core.preferences import set_check_update
-from cellprofiler_core.preferences import set_conserve_memory
-from cellprofiler_core.preferences import set_default_colormap
-from cellprofiler_core.preferences import set_default_image_directory
-from cellprofiler_core.preferences import set_default_output_directory
-from cellprofiler_core.preferences import set_error_color
-from cellprofiler_core.preferences import set_intensity_mode
-from cellprofiler_core.preferences import set_interpolation_mode
-from cellprofiler_core.preferences import set_max_workers
-from cellprofiler_core.preferences import set_normalization_factor
-from cellprofiler_core.preferences import set_plugin_directory
-from cellprofiler_core.preferences import set_primary_outline_color
-from cellprofiler_core.preferences import set_report_jvm_error
-from cellprofiler_core.preferences import set_save_pipeline_with_project
-from cellprofiler_core.preferences import set_secondary_outline_color
-from cellprofiler_core.preferences import set_show_analysis_complete_dlg
-from cellprofiler_core.preferences import set_show_exiting_test_mode_dlg
-from cellprofiler_core.preferences import set_show_report_bad_sizes_dlg
-from cellprofiler_core.preferences import set_show_sampling
-from cellprofiler_core.preferences import set_startup_blurb
-from cellprofiler_core.preferences import set_table_font_name
-from cellprofiler_core.preferences import set_table_font_size
-from cellprofiler_core.preferences import set_telemetry
-from cellprofiler_core.preferences import set_temporary_directory
-from cellprofiler_core.preferences import set_tertiary_outline_color
-from cellprofiler_core.preferences import set_title_font_name
-from cellprofiler_core.preferences import set_title_font_size
-from cellprofiler_core.preferences import set_widget_inspector
-from cellprofiler_core.preferences import set_wants_pony
+from cellprofiler_core.preferences import (
+    ALWAYS_CONTINUE_HELP,
+    CONSERVE_MEMORY_HELP,
+    DEFAULT_COLORMAP_HELP,
+    DEFAULT_IMAGE_FOLDER_HELP,
+    DEFAULT_OUTPUT_FOLDER_HELP,
+    ERROR_COLOR_HELP,
+    IM_BICUBIC,
+    IM_BILINEAR,
+    IM_NEAREST,
+    INTENSITY_MODE_GAMMA,
+    INTENSITY_MODE_HELP,
+    INTENSITY_MODE_LOG,
+    INTENSITY_MODE_NORMAL,
+    INTENSITY_MODE_RAW,
+    INTERPOLATION_MODE_HELP,
+    MAX_WORKERS_HELP,
+    NORMALIZATION_FACTOR_HELP,
+    PLUGINS_DIRECTORY_HELP,
+    PRIMARY_OUTLINE_COLOR_HELP,
+    REPORT_JVM_ERROR_HELP,
+    SAVE_PIPELINE_WITH_PROJECT_HELP,
+    SECONDARY_OUTLINE_COLOR_HELP,
+    SHOW_ANALYSIS_COMPLETE_HELP,
+    SHOW_EXITING_TEST_MODE_HELP,
+    SHOW_REPORT_BAD_SIZES_DLG_HELP,
+    SHOW_SAMPLING_MENU_HELP,
+    SHOW_STARTUP_BLURB_HELP,
+    SHOW_TELEMETRY_HELP,
+    SPP_ALL,
+    TABLE_FONT_HELP,
+    TEMP_DIR_HELP,
+    TERTIARY_OUTLINE_COLOR_HELP,
+    UPDATER_HELP,
+    WIDGET_INSPECTOR_HELP,
+    default_max_workers,
+    export_to_json,
+    get_always_continue,
+    get_check_update_bool,
+    get_conserve_memory,
+    get_default_colormap,
+    get_default_image_directory,
+    get_default_output_directory,
+    get_error_color,
+    get_intensity_mode,
+    get_interpolation_mode,
+    get_max_workers,
+    get_normalization_factor,
+    get_plugin_directory,
+    get_primary_outline_color,
+    get_report_jvm_error,
+    get_save_pipeline_with_project,
+    get_secondary_outline_color,
+    get_show_analysis_complete_dlg,
+    get_show_exiting_test_mode_dlg,
+    get_show_report_bad_sizes_dlg,
+    get_show_sampling,
+    get_startup_blurb,
+    get_table_font_name,
+    get_table_font_size,
+    get_telemetry,
+    get_temporary_directory,
+    get_tertiary_outline_color,
+    get_title_font_name,
+    get_title_font_size,
+    get_wants_pony,
+    get_widget_inspector,
+    set_always_continue,
+    set_check_update,
+    set_conserve_memory,
+    set_default_colormap,
+    set_default_image_directory,
+    set_default_output_directory,
+    set_error_color,
+    set_intensity_mode,
+    set_interpolation_mode,
+    set_max_workers,
+    set_normalization_factor,
+    set_plugin_directory,
+    set_primary_outline_color,
+    set_report_jvm_error,
+    set_save_pipeline_with_project,
+    set_secondary_outline_color,
+    set_show_analysis_complete_dlg,
+    set_show_exiting_test_mode_dlg,
+    set_show_report_bad_sizes_dlg,
+    set_show_sampling,
+    set_startup_blurb,
+    set_table_font_name,
+    set_table_font_size,
+    set_telemetry,
+    set_temporary_directory,
+    set_tertiary_outline_color,
+    set_title_font_name,
+    set_title_font_size,
+    set_wants_pony,
+    set_widget_inspector,
+)
 
 from cellprofiler.gui.app import init_telemetry, stop_telemetry
 
-from ._integer_preference import IntegerPreference
-from ..constants.preferences_dialog import CHOICE
-from ..constants.preferences_dialog import COLOR
-from ..constants.preferences_dialog import DIRBROWSE
-from ..constants.preferences_dialog import FILEBROWSE
-from ..constants.preferences_dialog import FONT
-from ..constants.preferences_dialog import TEXT
+from ..constants.preferences_dialog import (
+    CHOICE,
+    COLOR,
+    DIRBROWSE,
+    FILEBROWSE,
+    FONT,
+    TEXT,
+)
 from ..html.utils import rst_to_html_fragment
 from ..htmldialog import HTMLDialog
+from ._integer_preference import IntegerPreference
 
 
 class PreferencesDialog(wx.Dialog):
@@ -537,7 +541,7 @@ class PreferencesDialog(wx.Dialog):
         ]
 
     def _set_widget_inspector(self, val):
-        from cellprofiler.gui.cpframe import ID_FILE_WIDGET_INSPECTOR, ID_DEBUG_HELP
+        from cellprofiler.gui.cpframe import ID_DEBUG_HELP, ID_FILE_WIDGET_INSPECTOR
 
         frame = wx.GetApp().frame
         menu_item_exists = frame.menu_item_exists(ID_FILE_WIDGET_INSPECTOR)

@@ -1,28 +1,26 @@
-import numpy
-import pytest
-
+import cellprofiler.modules.relateobjects
 import cellprofiler_core.image
 import cellprofiler_core.measurement
 import cellprofiler_core.module
-from cellprofiler_core.constants.measurement import (
-    C_PARENT,
-    GROUP_NUMBER,
-    GROUP_INDEX,
-    COLTYPE_FLOAT,
-    COLTYPE_INTEGER,
-    M_LOCATION_CENTER_X,
-    M_LOCATION_CENTER_Y,
-    FF_PARENT,
-)
-
-import cellprofiler.modules.relateobjects
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
+import numpy
+import pytest
+from cellprofiler_core.constants.measurement import (
+    C_PARENT,
+    COLTYPE_FLOAT,
+    COLTYPE_INTEGER,
+    FF_PARENT,
+    GROUP_INDEX,
+    GROUP_NUMBER,
+    M_LOCATION_CENTER_X,
+    M_LOCATION_CENTER_Y,
+)
 from cellprofiler_library.opts.relateobjects import (
+    C_MEAN,
     DistanceMethod,
     TemplateMeasurementFormat,
-    C_MEAN,
 )
 
 PARENT_OBJECTS = "parentobjects"

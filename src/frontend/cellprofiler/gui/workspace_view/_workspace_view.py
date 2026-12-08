@@ -3,27 +3,36 @@ import matplotlib.axes
 import numpy
 import wx
 import wx.lib.scrolledpanel
-from cellprofiler_core.constants.measurement import EXPERIMENT
-from cellprofiler_core.constants.measurement import IMAGE
-from cellprofiler_core.constants.measurement import M_LOCATION_CENTER_X
-from cellprofiler_core.constants.measurement import M_LOCATION_CENTER_Y
+from cellprofiler_core.constants.measurement import (
+    EXPERIMENT,
+    IMAGE,
+    M_LOCATION_CENTER_X,
+    M_LOCATION_CENTER_Y,
+)
 from cellprofiler_core.measurement import Measurements
-from cellprofiler_core.preferences import IM_BILINEAR
-from cellprofiler_core.preferences import get_primary_outline_color
-from cellprofiler_core.preferences import get_secondary_outline_color
-from cellprofiler_core.preferences import get_tertiary_outline_color
-from cellprofiler_core.preferences import IM_NEAREST
-from cellprofiler_core.preferences import get_interpolation_mode
+from cellprofiler_core.preferences import (
+    IM_BILINEAR,
+    IM_NEAREST,
+    get_interpolation_mode,
+    get_primary_outline_color,
+    get_secondary_outline_color,
+    get_tertiary_outline_color,
+)
 
-from ..artist import INTERPOLATION_BILINEAR
-from ..artist import INTERPOLATION_NEAREST
-from ..artist import INTERPOLATION_BICUBIC
-from ..artist import MODE_HIDE
-from ..artist import CPImageArtist
-from ..constants.workspace_view import C_CHOOSER, WORKSPACE_VIEWER_HELP
-from ..constants.workspace_view import C_COLOR
-from ..constants.workspace_view import C_SHOW
-from ..constants.workspace_view import C_REMOVE
+from ..artist import (
+    INTERPOLATION_BICUBIC,
+    INTERPOLATION_BILINEAR,
+    INTERPOLATION_NEAREST,
+    MODE_HIDE,
+    CPImageArtist,
+)
+from ..constants.workspace_view import (
+    C_CHOOSER,
+    C_COLOR,
+    C_REMOVE,
+    C_SHOW,
+    WORKSPACE_VIEWER_HELP,
+)
 from ..help.content import FIGURE_HELP
 from ..html.utils import rst_to_html_fragment
 from ..htmldialog import HTMLDialog

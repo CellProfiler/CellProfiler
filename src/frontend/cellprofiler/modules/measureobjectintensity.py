@@ -5,19 +5,20 @@ from cellprofiler_core.setting.subscriber import (
     ImageListSubscriber,
     LabelListSubscriber,
 )
-from cellprofiler.modules import _help
 from cellprofiler_library.modules._measureobjectintensity import (
     measure_object_intensity,
 )
 from cellprofiler_library.opts.measureobjectintensity import (
-    ALL_MEASUREMENTS,
     ALL_LOCATION_MEASUREMENTS,
+    ALL_MEASUREMENTS,
     C_INTENSITY,
-    TemplateMeasurementFormat,
     IntensityFeature,
+    TemplateMeasurementFormat,
 )
 
-__doc__ = """
+from cellprofiler.modules import _help
+
+__doc__ = f"""
 MeasureObjectIntensity
 ======================
 
@@ -34,7 +35,7 @@ objects entered. If you want only specific image/object measurements,
 you can use multiple MeasureObjectIntensity modules for each group of
 measurements desired.
 
-{HELP_ON_MEASURING_INTENSITIES}
+{_help.HELP_ON_MEASURING_INTENSITIES}
 
 |
 
@@ -84,7 +85,7 @@ Measurements made by this module
    (X,Y) coordinates of the pixel with the maximum intensity within the
    object.
 
-""".format(**{"HELP_ON_MEASURING_INTENSITIES": _help.HELP_ON_MEASURING_INTENSITIES})
+"""
 
 
 class MeasureObjectIntensity(Module):

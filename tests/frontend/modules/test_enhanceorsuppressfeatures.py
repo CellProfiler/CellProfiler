@@ -1,6 +1,13 @@
 import io
 import os.path
 
+import cellprofiler.modules.enhanceorsuppressfeatures
+import cellprofiler_core.image
+import cellprofiler_core.measurement
+import cellprofiler_core.module
+import cellprofiler_core.object
+import cellprofiler_core.pipeline
+import cellprofiler_core.workspace
 import centriole.filter
 import numpy
 import pytest
@@ -8,24 +15,15 @@ import scipy.ndimage
 import skimage.exposure
 import skimage.filters
 import skimage.transform
-
-
-import tests.frontend.modules
-import cellprofiler_core.image
-import cellprofiler_core.measurement
-import cellprofiler_core.module
-import cellprofiler.modules.enhanceorsuppressfeatures
-import cellprofiler_core.object
-import cellprofiler_core.pipeline
-import cellprofiler_core.workspace
-
-import tests.frontend
 from cellprofiler_library.opts.enhanceorsuppressfeatures import (
-    OperationMethod,
     EnhanceMethod,
     NeuriteMethod,
+    OperationMethod,
     SpeckleAccuracy,
 )
+
+import tests.frontend
+import tests.frontend.modules
 
 
 @pytest.fixture(scope="function")

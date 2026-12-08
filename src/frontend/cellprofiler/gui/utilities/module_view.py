@@ -4,6 +4,7 @@ import time
 
 import wx
 from cellprofiler_core.setting import ValidationError
+
 import cellprofiler.gui.constants.module_view as mv_constants
 from cellprofiler.gui.module_view._validation_request_controller import (
     ValidationRequestController,

@@ -1,18 +1,16 @@
+import cellprofiler.modules.convertimagetoobjects
+import cellprofiler_core.image
+import cellprofiler_core.measurement
 import numpy
 import numpy.random
 import pytest
-
-import cellprofiler_core.image
-import cellprofiler_core.measurement
 from cellprofiler_core.constants.measurement import (
-    M_LOCATION_CENTER_X,
     FF_COUNT,
+    M_LOCATION_CENTER_X,
     M_LOCATION_CENTER_Y,
     M_LOCATION_CENTER_Z,
     M_NUMBER_OBJECT_NUMBER,
 )
-
-import cellprofiler.modules.convertimagetoobjects
 
 instance = cellprofiler.modules.convertimagetoobjects.ConvertImageToObjects()
 

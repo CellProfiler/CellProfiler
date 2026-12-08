@@ -14,4 +14,4 @@ class FileImageName(ImageName):
 
         kwargs["provided_attributes"]["file_image"] = True
 
-        super(FileImageName, self).__init__(text, value, *args, **kwargs)
+        super().__init__(text, value, *args, **kwargs)

@@ -6,33 +6,36 @@ import traceback
 
 import zmq
 
-from ._pipeline_event_listener import PipelineEventListener
-from ..analysis.reply import ImageSetSuccess, ServerExited
-from ..analysis.reply import ImageSetSuccessWithDictionary
-from ..analysis.reply import NoWork
-from ..analysis.request import AnalysisCancel, Display, DisplayPostGroup, OmeroLogin
-from ..analysis.request import DebugComplete
-from ..analysis.request import DebugWaiting
-from ..analysis.request import ExceptionReport
-from ..analysis.request import InitialMeasurements
-from ..analysis.request import Interaction
-from ..analysis.request import MeasurementsReport
-from ..analysis.request import PipelinePreferences
-from ..analysis.request import SharedDictionary
-from ..analysis.request import Work
-from ..constants.worker import ED_STOP
-from ..constants.worker import NOTIFY_STOP
-from ..constants.worker import all_measurements
+from ..analysis.reply import (
+    ImageSetSuccess,
+    ImageSetSuccessWithDictionary,
+    NoWork,
+    ServerExited,
+)
+from ..analysis.request import (
+    AnalysisCancel,
+    DebugComplete,
+    DebugWaiting,
+    Display,
+    DisplayPostGroup,
+    ExceptionReport,
+    InitialMeasurements,
+    Interaction,
+    MeasurementsReport,
+    PipelinePreferences,
+    SharedDictionary,
+    Work,
+)
+from ..constants.worker import ED_STOP, NOTIFY_STOP, all_measurements
 from ..measurement import Measurements
+from ..pipeline import CancelledException
+from ..preferences import set_preferences_from_dict
+from ..reader import fill_readers
 from ..utilities.measurement import load_measurements_from_buffer
 from ..utilities.zmq import PollTimeoutException
-from ..pipeline import CancelledException
-from ..preferences import get_awt_headless
-from ..preferences import set_preferences_from_dict
 from ..utilities.zmq.communicable.reply.upstream_exit import UpstreamExit
 from ..workspace import Workspace
-from ..reader import fill_readers
-
+from ._pipeline_event_listener import PipelineEventListener
 
 LOGGER = logging.getLogger(__name__)
 
@@ -87,7 +90,7 @@ class Worker:
         self.keepalive_socket.close()
         self.work_socket.close()
 
-    class AnalysisWorkerThreadObject(object):
+    class AnalysisWorkerThreadObject:
         """Provide the scope needed by the analysis worker thread"""
 
         def __init__(self, worker):
@@ -268,7 +271,7 @@ class Worker:
                     except CancelledException:
                         LOGGER.info("Aborting job after cancellation")
                         abort = True
-                    except Exception as e:
+                    except Exception:
                         try:
                             LOGGER.error("Error in pipeline", exc_info=True)
                             if (
@@ -321,7 +324,7 @@ class Worker:
                     break
                 except PollTimeoutException:
                     LOGGER.debug(
-                        f"Worker timeout on sending MeasurementsReport; reconstructing socket and retry for job {str(job.image_set_numbers)}"
+                        f"Worker timeout on sending MeasurementsReport; reconstructing socket and retry for job {job.image_set_numbers!s}"
                     )
                     self.work_socket.close(linger=0)
                     self.work_socket = self.context.socket(zmq.REQ)

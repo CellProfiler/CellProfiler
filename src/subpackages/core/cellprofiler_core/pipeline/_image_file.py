@@ -1,30 +1,30 @@
+import logging
 import os
 import urllib.parse
 import urllib.request
-import logging
 from functools import cached_property
 
 import numpy
 
 from cellprofiler_core.constants.image import (
-    MD_SIZE_S,
-    MD_SIZE_C,
-    MD_SIZE_Z,
-    MD_SIZE_T,
-    MD_SIZE_Y,
-    MD_SIZE_X,
-    MD_SIZE_KEYS,
     MD_SERIES_NAME,
-)
-from cellprofiler_core.constants.modules.metadata import (
-    COL_PATH,
-    COL_SERIES,
-    COL_INDEX,
-    COL_URL,
+    MD_SIZE_C,
+    MD_SIZE_KEYS,
+    MD_SIZE_S,
+    MD_SIZE_T,
+    MD_SIZE_X,
+    MD_SIZE_Y,
+    MD_SIZE_Z,
 )
 from cellprofiler_core.constants.measurement import RESERVED_METADATA_KEYS
-from cellprofiler_core.reader import get_image_reader, Reader
-from cellprofiler_core.utilities.image import url_to_modpath, is_file_url
+from cellprofiler_core.constants.modules.metadata import (
+    COL_INDEX,
+    COL_PATH,
+    COL_SERIES,
+    COL_URL,
+)
+from cellprofiler_core.reader import Reader, get_image_reader
+from cellprofiler_core.utilities.image import is_file_url, url_to_modpath
 
 LOGGER = logging.getLogger(__name__)
 

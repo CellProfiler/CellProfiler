@@ -33,16 +33,16 @@ from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.range import FloatRange
 from cellprofiler_core.setting.subscriber import ImageSubscriber
 from cellprofiler_core.setting.text import Float
-from cellprofiler_library.opts.rescaleintensity import (
-    RescaleMethod,
-    MinimumIntensityMethod,
-    MaximumIntensityMethod,
-    M_ALL,
-    LOW_ALL,
-    HIGH_ALL,
-)
-from cellprofiler_library.modules._rescaleintensity import rescale_intensity
 from cellprofiler_library.functions.image_processing import divide
+from cellprofiler_library.modules._rescaleintensity import rescale_intensity
+from cellprofiler_library.opts.rescaleintensity import (
+    HIGH_ALL,
+    LOW_ALL,
+    M_ALL,
+    MaximumIntensityMethod,
+    MinimumIntensityMethod,
+    RescaleMethod,
+)
 
 
 class RescaleIntensity(ImageProcessing):
@@ -51,241 +51,174 @@ class RescaleIntensity(ImageProcessing):
     variable_revision_number = 3
 
     def create_settings(self):
-        super(RescaleIntensity, self).create_settings()
+        super().create_settings()
 
         self.rescale_method = Choice(
             "Rescaling method",
             choices=M_ALL,
-            doc="""\
+            doc=f"""\
 There are a number of options for rescaling the input image:
 
--  *{M_STRETCH}:* Find the minimum and maximum values within the
+-  *{RescaleMethod.STRETCH.value}:* Find the minimum and maximum values within the
    unmasked part of the image (or the whole image if there is no mask)
    and rescale every pixel so that the minimum has an intensity of zero
    and the maximum has an intensity of one. If performed on color images
    each channel will be considered separately.
--  *{M_MANUAL_INPUT_RANGE}:* Pixels are scaled from an original range
+-  *{RescaleMethod.MANUAL_INPUT_RANGE.value}:* Pixels are scaled from an original range
    (which you provide) to the range 0 to 1. Options are
    available to handle values outside of the original range.
    To convert 12-bit images saved in 16-bit format to the correct range,
    use the range 0 to 0.0625. The value 0.0625 is equivalent to
    2\\ :sup:`12` divided by 2\\ :sup:`16`, so it will convert a 16 bit
    image containing only 12 bits of data to the proper range.
--  *{M_MANUAL_IO_RANGE}:* Pixels are scaled from their original
+-  *{RescaleMethod.MANUAL_IO_RANGE.value}:* Pixels are scaled from their original
    range to the new target range. Options are available to handle values
    outside of the original range.
--  *{M_DIVIDE_BY_IMAGE_MINIMUM}:* Divide the intensity value of
+-  *{RescaleMethod.DIVIDE_BY_IMAGE_MINIMUM.value}:* Divide the intensity value of
    each pixel by the image’s minimum intensity value so that all pixel
    intensities are equal to or greater than 1. The rescaled image can
    serve as an illumination correction function in
    **CorrectIlluminationApply**.
--  *{M_DIVIDE_BY_IMAGE_MAXIMUM}:* Divide the intensity value of
+-  *{RescaleMethod.DIVIDE_BY_IMAGE_MAXIMUM.value}:* Divide the intensity value of
    each pixel by the image’s maximum intensity value so that all pixel
    intensities are less than or equal to 1.
--  *{M_DIVIDE_BY_VALUE}:* Divide the intensity value of each pixel
+-  *{RescaleMethod.DIVIDE_BY_VALUE.value}:* Divide the intensity value of each pixel
    by a value that you choose.
--  *{M_DIVIDE_BY_MEASUREMENT}:* The intensity value of each pixel
+-  *{RescaleMethod.DIVIDE_BY_MEASUREMENT.value}:* The intensity value of each pixel
    is divided by some previously calculated measurement. This
    measurement can be the output of some other module or can be a value
    loaded by the **Metadata** module.
--  *{M_SCALE_BY_IMAGE_MAXIMUM}:* Scale an image so that its
+-  *{RescaleMethod.SCALE_BY_IMAGE_MAXIMUM.value}:* Scale an image so that its
    maximum value is the same as the maximum value within the reference
-   image.""".format(
-                **{
-                    "M_STRETCH": RescaleMethod.STRETCH.value,
-                    "M_MANUAL_INPUT_RANGE": RescaleMethod.MANUAL_INPUT_RANGE.value,
-                    "M_MANUAL_IO_RANGE": RescaleMethod.MANUAL_IO_RANGE.value,
-                    "M_DIVIDE_BY_IMAGE_MINIMUM": RescaleMethod.DIVIDE_BY_IMAGE_MINIMUM.value,
-                    "M_DIVIDE_BY_IMAGE_MAXIMUM": RescaleMethod.DIVIDE_BY_IMAGE_MAXIMUM.value,
-                    "M_DIVIDE_BY_VALUE": RescaleMethod.DIVIDE_BY_VALUE.value,
-                    "M_DIVIDE_BY_MEASUREMENT": RescaleMethod.DIVIDE_BY_MEASUREMENT.value,
-                    "M_SCALE_BY_IMAGE_MAXIMUM": RescaleMethod.SCALE_BY_IMAGE_MAXIMUM.value,
-                }
-            ),
+   image.""",
         )
 
         self.wants_automatic_low = Choice(
             "Method to calculate the minimum intensity",
             LOW_ALL,
-            doc="""\
-*(Used only if “{M_MANUAL_IO_RANGE}” is selected)*
+            doc=f"""\
+*(Used only if “{RescaleMethod.MANUAL_IO_RANGE.value}” is selected)*
 
 This setting controls how the minimum intensity is determined.
 
--  *{CUSTOM_VALUE}:* Enter the minimum intensity manually below.
--  *{LOW_EACH_IMAGE}*: use the lowest intensity in this image as the
+-  *{MinimumIntensityMethod.CUSTOM_VALUE.value}:* Enter the minimum intensity manually below.
+-  *{MinimumIntensityMethod.EACH_IMAGE.value}*: use the lowest intensity in this image as the
    minimum intensity for rescaling
--  *{LOW_ALL_IMAGES}*: use the lowest intensity from all images in
+-  *{MinimumIntensityMethod.ALL_IMAGES.value}*: use the lowest intensity from all images in
    the image group or the experiment if grouping is not being used.
    Note that choosing this option may have undesirable results for a
    large ungrouped experiment split into a number of batches. Each batch
    will open all images from the chosen channel at the start of the run.
    This sort of synchronized action may have a severe impact on your
    network file system.
-""".format(
-                **{
-                    "M_MANUAL_IO_RANGE": RescaleMethod.MANUAL_IO_RANGE.value,
-                    "CUSTOM_VALUE": MinimumIntensityMethod.CUSTOM_VALUE.value,
-                    "LOW_EACH_IMAGE": MinimumIntensityMethod.EACH_IMAGE.value,
-                    "LOW_ALL_IMAGES": MinimumIntensityMethod.ALL_IMAGES.value,
-                }
-            ),
+""",
         )
 
         self.wants_automatic_high = Choice(
             "Method to calculate the maximum intensity",
             HIGH_ALL,
-            doc="""\
-*(Used only if “{M_MANUAL_IO_RANGE}” is selected)*
+            doc=f"""\
+*(Used only if “{RescaleMethod.MANUAL_IO_RANGE.value}” is selected)*
 
 This setting controls how the maximum intensity is determined.
 
--  *{CUSTOM_VALUE}*: Enter the maximum intensity manually below.
--  *{HIGH_EACH_IMAGE}*: Use the highest intensity in this image as
+-  *{MaximumIntensityMethod.CUSTOM_VALUE.value}*: Enter the maximum intensity manually below.
+-  *{MaximumIntensityMethod.EACH_IMAGE.value}*: Use the highest intensity in this image as
    the maximum intensity for rescaling
--  *{HIGH_ALL_IMAGES}*: Use the highest intensity from all images in
+-  *{MaximumIntensityMethod.ALL_IMAGES.value}*: Use the highest intensity from all images in
    the image group or the experiment if grouping is not being used.
    Note that choosing this option may have undesirable results for a
    large ungrouped experiment split into a number of batches. Each batch
    will open all images from the chosen channel at the start of the run.
    This sort of synchronized action may have a severe impact on your
    network file system.
-""".format(
-                **{
-                    "M_MANUAL_IO_RANGE": RescaleMethod.MANUAL_IO_RANGE.value,
-                    "CUSTOM_VALUE": MaximumIntensityMethod.CUSTOM_VALUE.value,
-                    "HIGH_EACH_IMAGE": MaximumIntensityMethod.EACH_IMAGE.value,
-                    "HIGH_ALL_IMAGES": MaximumIntensityMethod.ALL_IMAGES.value,
-                }
-            ),
+""",
         )
 
         self.source_low = Float(
             "Lower intensity limit for the input image",
             0,
-            doc="""\
-*(Used only if "{RESCALE_METHOD}" is "{M_MANUAL_INPUT_RANGE}" or "{M_MANUAL_IO_RANGE}" and
-"{WANTS_AUTOMATIC_LOW}" is "{CUSTOM_VALUE}")*
+            doc=f"""\
+*(Used only if "{self.rescale_method.text}" is "{RescaleMethod.MANUAL_INPUT_RANGE.value}" or "{RescaleMethod.MANUAL_IO_RANGE.value}" and
+"{self.wants_automatic_low.text}" is "{MinimumIntensityMethod.CUSTOM_VALUE.value}")*
 
 The value of pixels in the input image that you want to rescale to the minimum pixel
 value in the output image. Pixel intensities less than this value in the input image are
 also rescaled to the minimum pixel value in the output image.
-""".format(
-                **{
-                    "CUSTOM_VALUE": MinimumIntensityMethod.CUSTOM_VALUE.value,
-                    "M_MANUAL_INPUT_RANGE": RescaleMethod.MANUAL_INPUT_RANGE.value,
-                    "M_MANUAL_IO_RANGE": RescaleMethod.MANUAL_IO_RANGE.value,
-                    "RESCALE_METHOD": self.rescale_method.text,
-                    "WANTS_AUTOMATIC_LOW": self.wants_automatic_low.text,
-                }
-            ),
+""",
         )
 
         self.source_high = Float(
             "Upper intensity limit for the input image",
             1,
-            doc="""\
-*(Used only if "{RESCALE_METHOD}" is "{M_MANUAL_INPUT_RANGE}" or "{M_MANUAL_IO_RANGE}" and
-"{WANTS_AUTOMATIC_HIGH}" is "{CUSTOM_VALUE}")*
+            doc=f"""\
+*(Used only if "{self.rescale_method.text}" is "{RescaleMethod.MANUAL_INPUT_RANGE.value}" or "{RescaleMethod.MANUAL_IO_RANGE.value}" and
+"{self.wants_automatic_high.text}" is "{MaximumIntensityMethod.CUSTOM_VALUE.value}")*
 
 The value of pixels in the input image that you want to rescale to the maximum pixel
 value in the output image. Pixel intensities less than this value in the input image are
 also rescaled to the maximum pixel value in the output image.
-""".format(
-                **{
-                    "CUSTOM_VALUE": MaximumIntensityMethod.CUSTOM_VALUE.value,
-                    "M_MANUAL_INPUT_RANGE": RescaleMethod.MANUAL_INPUT_RANGE.value,
-                    "M_MANUAL_IO_RANGE": RescaleMethod.MANUAL_IO_RANGE.value,
-                    "RESCALE_METHOD": self.rescale_method.text,
-                    "WANTS_AUTOMATIC_HIGH": self.wants_automatic_high.text,
-                }
-            ),
+""",
         )
 
         self.source_scale = FloatRange(
             "Intensity range for the input image",
             (0, 1),
-            doc="""\
-*(Used only if "{RESCALE_METHOD}" is "{M_MANUAL_INPUT_RANGE}" or "{M_MANUAL_IO_RANGE}" and
-"{WANTS_AUTOMATIC_LOW}" is "{CUSTOM_VALUE}" and "{WANTS_AUTOMATIC_HIGH}" is "{CUSTOM_VALUE}")*
+            doc=f"""\
+*(Used only if "{self.rescale_method.text}" is "{RescaleMethod.MANUAL_INPUT_RANGE.value}" or "{RescaleMethod.MANUAL_IO_RANGE.value}" and
+"{self.wants_automatic_low.text}" is "{MinimumIntensityMethod.CUSTOM_VALUE.value}" and "{self.wants_automatic_high.text}" is "{MinimumIntensityMethod.CUSTOM_VALUE.value}")*
 
 Select the range of pixel intensities in the input image to rescale to the range of output
 pixel intensities. Pixel intensities outside this range will be clipped to the new minimum
 or maximum, respectively.
-""".format(
-                **{
-                    "CUSTOM_VALUE": MinimumIntensityMethod.CUSTOM_VALUE.value,
-                    "M_MANUAL_INPUT_RANGE": RescaleMethod.MANUAL_INPUT_RANGE.value,
-                    "M_MANUAL_IO_RANGE": RescaleMethod.MANUAL_IO_RANGE.value,
-                    "RESCALE_METHOD": self.rescale_method.text,
-                    "WANTS_AUTOMATIC_HIGH": self.wants_automatic_high.text,
-                    "WANTS_AUTOMATIC_LOW": self.wants_automatic_low.text,
-                }
-            ),
+""",
         )
 
         self.dest_scale = FloatRange(
             "Intensity range for the output image",
             (0, 1),
-            doc="""\
-*(Used only if "{RESCALE_METHOD}" is "{M_MANUAL_IO_RANGE}")*
+            doc=f"""\
+*(Used only if "{self.rescale_method.text}" is "{RescaleMethod.MANUAL_IO_RANGE.value}")*
 
 Set the range of pixel intensities in the output image. The minimum pixel intensity of the input
 image will be rescaled to the minimum output image intensity. The maximum pixel intensity of the
 output image will be rescaled to the maximum output image intensity.
-""".format(
-                **{
-                    "M_MANUAL_IO_RANGE": RescaleMethod.MANUAL_IO_RANGE.value,
-                    "RESCALE_METHOD": self.rescale_method.text,
-                }
-            ),
+""",
         )
 
         self.matching_image_name = ImageSubscriber(
             "Select image to match in maximum intensity",
             "None",
-            doc="""\
-*(Used only if “{M_SCALE_BY_IMAGE_MAXIMUM}” is selected)*
+            doc=f"""\
+*(Used only if “{RescaleMethod.SCALE_BY_IMAGE_MAXIMUM.value}” is selected)*
 
 Select the image whose maximum you want the rescaled image to match.
-""".format(
-                **{
-                    "M_SCALE_BY_IMAGE_MAXIMUM": RescaleMethod.SCALE_BY_IMAGE_MAXIMUM.value,
-                }
-            ),
+""",
         )
 
         self.divisor_value = Float(
             "Divisor value",
             1,
             minval=numpy.finfo(float).eps,
-            doc="""\
-*(Used only if “{M_DIVIDE_BY_VALUE}” is selected)*
+            doc=f"""\
+*(Used only if “{RescaleMethod.DIVIDE_BY_VALUE.value}” is selected)*
 
 Enter the value to use as the divisor for the final image.
-""".format(
-                **{
-                    "M_DIVIDE_BY_VALUE": RescaleMethod.DIVIDE_BY_VALUE.value,
-                }
-            ),
+""",
         )
 
         self.divisor_measurement = Measurement(
             "Divisor measurement",
             lambda: "Image",
-            doc="""\
-*(Used only if “{M_DIVIDE_BY_MEASUREMENT}” is selected)*
+            doc=f"""\
+*(Used only if “{RescaleMethod.DIVIDE_BY_MEASUREMENT.value}” is selected)*
 
 Select the measurement value to use as the divisor for the final image.
-""".format(
-                **{
-                    "M_DIVIDE_BY_MEASUREMENT": RescaleMethod.DIVIDE_BY_MEASUREMENT.value,
-                }
-            ),
+""",
         )
 
     def settings(self):
-        __settings__ = super(RescaleIntensity, self).settings()
+        __settings__ = super().settings()
 
         return __settings__ + [
             self.rescale_method,
@@ -301,7 +234,7 @@ Select the measurement value to use as the divisor for the final image.
         ]
 
     def visible_settings(self):
-        __settings__ = super(RescaleIntensity, self).visible_settings()
+        __settings__ = super().visible_settings()
 
         __settings__ += [self.rescale_method]
         if self.rescale_method in (

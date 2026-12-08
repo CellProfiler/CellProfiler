@@ -1,23 +1,22 @@
 import io
 
+import cellprofiler.modules.resize
+import cellprofiler_core.image
+import cellprofiler_core.measurement
+import cellprofiler_core.object
+import cellprofiler_core.pipeline
+import cellprofiler_core.workspace
 import numpy
 import numpy.testing
 import skimage.exposure
 import skimage.transform
-
-import cellprofiler_core.image
-import cellprofiler_core.measurement
-import cellprofiler.modules.resize
-import cellprofiler_core.object
-import cellprofiler_core.pipeline
-import cellprofiler_core.workspace
-import tests.frontend.modules
-
 from cellprofiler_library.opts.resize import (
-    ResizingMethod,
     DimensionMethod,
     InterpolationMethod,
+    ResizingMethod,
 )
+
+import tests.frontend.modules
 
 INPUT_IMAGE_NAME = "input"
 OUTPUT_IMAGE_NAME = "output"

@@ -6,79 +6,77 @@ import urllib.request
 
 import numpy
 
-from ..constants.image import C_HEIGHT
-from ..constants.image import C_MD5_DIGEST
-from ..constants.image import C_SCALING
-from ..constants.image import C_WIDTH
+from ..constants.image import C_HEIGHT, C_MD5_DIGEST, C_SCALING, C_WIDTH
 from ..constants.measurement import (
-    C_CHANNEL,
     C_C,
-    C_Z,
-    C_T,
+    C_CHANNEL,
+    C_FILE_NAME,
+    C_FRAME,
+    C_METADATA,
     C_OBJECTS_CHANNEL,
-    C_OBJECTS_Z,
+    C_OBJECTS_FILE_NAME,
+    C_OBJECTS_FRAME,
+    C_OBJECTS_PATH_NAME,
+    C_OBJECTS_SERIES,
     C_OBJECTS_T,
+    C_OBJECTS_URL,
+    C_OBJECTS_Z,
+    C_PATH_NAME,
+    C_SERIES,
+    C_T,
+    C_URL,
+    C_Z,
+    COLTYPE_FLOAT,
+    COLTYPE_INTEGER,
+    COLTYPE_VARCHAR,
+    COLTYPE_VARCHAR_FILE_NAME,
+    COLTYPE_VARCHAR_FORMAT,
+    COLTYPE_VARCHAR_PATH_NAME,
+    FTR_WELL,
+    GROUP_LENGTH,
+    M_WELL,
+    PATH_NAME_LENGTH,
 )
-from ..constants.measurement import COLTYPE_FLOAT
-from ..constants.measurement import COLTYPE_INTEGER
-from ..constants.measurement import COLTYPE_VARCHAR
-from ..constants.measurement import COLTYPE_VARCHAR_FILE_NAME
-from ..constants.measurement import COLTYPE_VARCHAR_FORMAT
-from ..constants.measurement import COLTYPE_VARCHAR_PATH_NAME
-from ..constants.measurement import C_FILE_NAME
-from ..constants.measurement import C_FRAME
-from ..constants.measurement import C_METADATA
-from ..constants.measurement import C_OBJECTS_FILE_NAME
-from ..constants.measurement import C_OBJECTS_FRAME
-from ..constants.measurement import C_OBJECTS_PATH_NAME
-from ..constants.measurement import C_OBJECTS_SERIES
-from ..constants.measurement import C_OBJECTS_URL
-from ..constants.measurement import C_PATH_NAME
-from ..constants.measurement import C_SERIES
-from ..constants.measurement import C_URL
-from ..constants.measurement import FTR_WELL
-from ..constants.measurement import M_WELL
-from ..constants.measurement import PATH_NAME_LENGTH
-from ..constants.measurement import GROUP_LENGTH
 from ..constants.module import IO_FOLDER_CHOICE_HELP_TEXT
-from ..constants.modules.load_data import DIR_ALL
-from ..constants.modules.load_data import IMAGE_CATEGORIES
-from ..constants.modules.load_data import OBJECTS_CATEGORIES
-from ..constants.modules.load_data import PATH_PADDING
+from ..constants.modules.load_data import (
+    DIR_ALL,
+    IMAGE_CATEGORIES,
+    OBJECTS_CATEGORIES,
+    PATH_PADDING,
+)
 from ..image import FileImage
 from ..measurement import Measurements
 from ..module import Module
 from ..object import Objects
-from ..preferences import NO_FOLDER_NAME
-from ..preferences import URL_FOLDER_NAME
-from ..preferences import get_data_file
-from ..preferences import is_url_path
-from ..setting import Binary
-from ..setting import ValidationError
+from ..preferences import NO_FOLDER_NAME, URL_FOLDER_NAME, get_data_file, is_url_path
+from ..setting import Binary, ValidationError
 from ..setting.do_something import DoSomething
 from ..setting.multichoice import MultiChoice
 from ..setting.range import IntegerRange
-from ..setting.text import Directory
-from ..setting.text import Filename
-from ..utilities.core.module.identify import add_object_count_measurements
-from ..utilities.core.module.identify import add_object_location_measurements
-from ..utilities.core.module.identify import get_object_measurement_columns
-from ..utilities.core.modules.load_data import bad_sizes_warning
-from ..utilities.core.modules.load_data import get_image_name
-from ..utilities.core.modules.load_data import get_loaddata_type
-from ..utilities.core.modules.load_data import get_objects_name
-from ..utilities.core.modules.load_data import header_to_column
-from ..utilities.core.modules.load_data import is_file_name_feature
-from ..utilities.core.modules.load_data import is_objects_file_name_feature
-from ..utilities.core.modules.load_data import is_objects_url_name_feature
-from ..utilities.core.modules.load_data import is_url_name_feature
-from ..utilities.image import convert_image_to_objects
-from ..utilities.image import generate_presigned_url
-from ..utilities.measurement import get_length_from_varchar
-from ..utilities.measurement import is_well_column_token
-from ..utilities.measurement import is_well_row_token
-from ..utilities.pathname import pathname2url
-from ..utilities.pathname import url2pathname
+from ..setting.text import Directory, Filename
+from ..utilities.core.module.identify import (
+    add_object_count_measurements,
+    add_object_location_measurements,
+    get_object_measurement_columns,
+)
+from ..utilities.core.modules.load_data import (
+    bad_sizes_warning,
+    get_image_name,
+    get_loaddata_type,
+    get_objects_name,
+    header_to_column,
+    is_file_name_feature,
+    is_objects_file_name_feature,
+    is_objects_url_name_feature,
+    is_url_name_feature,
+)
+from ..utilities.image import convert_image_to_objects, generate_presigned_url
+from ..utilities.measurement import (
+    get_length_from_varchar,
+    is_well_column_token,
+    is_well_row_token,
+)
+from ..utilities.pathname import pathname2url, url2pathname
 
 __doc__ = """\
 LoadData
@@ -300,9 +298,9 @@ class LoadData(Module):
             "Input data file location",
             allow_metadata=False,
             support_urls=True,
-            doc="""\
+            doc=f"""\
 Select the folder containing the CSV file to be loaded. {IO_FOLDER_CHOICE_HELP_TEXT}
-""".format(**{"IO_FOLDER_CHOICE_HELP_TEXT": IO_FOLDER_CHOICE_HELP_TEXT}),
+""",
         )
 
         def get_directory_fn():
@@ -333,7 +331,7 @@ Select the folder containing the CSV file to be loaded. {IO_FOLDER_CHOICE_HELP_T
             doc="""\
 Select *{YES}* to have **LoadData** load images based on the
 *Image\\_FileName* column and the *Image\\_PathName* column (if specified).
-""".format(**{"YES": "Yes"}),
+""".format(YES="Yes"),
         )
 
         self.rescale = Binary(
@@ -355,7 +353,7 @@ image metadata, if available, else by the datatype of the image).
 Select *{NO}* to ignore the image metadata and rescale the image to a
 maximum of 1.0 by dividing by max possible intensity value of the
 image datatype (e.g. 255 or 65535).
-""".format(**{"YES": "Yes", "NO": "No"}),
+""".format(YES="Yes", NO="No"),
         )
 
         self.image_directory = Directory(
@@ -385,7 +383,7 @@ Each set of files that share your selected metadata tags will be processed
 together. For example, see **CreateBatchFiles** for details on submitting a
 CellProfiler pipeline to a computing cluster for processing groups
 separately, and see the **Groups** module for other examples.
-""".format(**{"YES": "Yes"}),
+""".format(YES="Yes"),
         )
 
         self.metadata_fields = MultiChoice(
@@ -410,7 +408,7 @@ file. In the boxes below, enter the number of the row you want to begin processi
 with in the box on the left. Then, enter the number of the row you want to
 end processing with in the box on the right. Rows are numbered starting at 1
 (but do not count the header line). **LoadData** will process up to and including the end row.
-""".format(**{"YES": "Yes"}),
+""".format(YES="Yes"),
         )
 
         self.row_range = IntegerRange(
@@ -474,7 +472,7 @@ safe to press it.""",
 
         try:
             self.open_csv().close()
-        except IOError as e:
+        except OSError as e:
             import errno
 
             if e.errno == errno.EWOULDBLOCK:
@@ -701,13 +699,13 @@ safe to press it.""",
             try:
                 # do not load URLs automatically
                 return self.get_image_names(do_not_cache=True)
-            except Exception as e:
+            except Exception:
                 return []
         elif group == "objectgroup" and self.wants_images:
             try:
                 # do not load URLs automatically
                 return self.get_object_names(do_not_cache=True)
-            except Exception as e:
+            except Exception:
                 return []
 
         return []
@@ -1288,16 +1286,13 @@ safe to press it.""",
                         )
                     if coltypes[index] != COLTYPE_VARCHAR:
                         ldtype = get_loaddata_type(field)
-                        if coltypes[index] == COLTYPE_INTEGER:
-                            coltypes[index] = ldtype
-                        elif (
+                        if coltypes[index] == COLTYPE_INTEGER or (
                             coltypes[index] == COLTYPE_FLOAT
                             and ldtype != COLTYPE_INTEGER
                         ):
                             coltypes[index] = ldtype
 
-                    if collen[index] < len(field):
-                        collen[index] = len(field)
+                    collen[index] = max(collen[index], len(field))
 
             for index in range(len(header)):
                 if coltypes[index] == COLTYPE_VARCHAR:

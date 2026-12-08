@@ -2,7 +2,6 @@ import logging
 import threading
 
 import wx
-
 from cellprofiler_core.utilities.appose import (
     environment_exists,
     get_environment,
@@ -10,14 +9,15 @@ from cellprofiler_core.utilities.appose import (
 )
 from cellprofiler_core.utilities.core.plugins import (
     classify_plugin_directory,
-    get_official_plugins_directory,
-    official_plugins_repo_exists,
     download_official_plugins_repo,
+    get_official_plugins_directory,
     get_plugin_statuses,
     load_plugins,
+    official_plugins_repo_exists,
 )
 
 from cellprofiler.icons import get_builtin_image
+
 from ..errordialog import display_error_message
 
 LOGGER = logging.getLogger(__name__)

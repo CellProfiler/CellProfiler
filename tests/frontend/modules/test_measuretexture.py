@@ -1,13 +1,12 @@
 import io
 
-import numpy
-
+import cellprofiler.modules.measuretexture
 import cellprofiler_core.image
 import cellprofiler_core.measurement
-import cellprofiler.modules.measuretexture
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
+import numpy
 from cellprofiler_library.opts.measuretexture import HaralickFeatures, MeasurementTarget
 
 INPUT_IMAGE_NAME = "Cytoplasm"
@@ -287,18 +286,11 @@ def test_many_objects():
             INPUT_IMAGE_NAME,
         )
         for angle in range(4):
-            mname = "{}_{}_{}_{:d}_{:02d}_{:d}".format(
-                cellprofiler.modules.measuretexture.TEXTURE,
-                measurement.value,
-                INPUT_IMAGE_NAME,
-                2,
-                angle,
-                256,
-            )
+            mname = f"{cellprofiler.modules.measuretexture.TEXTURE}_{measurement.value}_{INPUT_IMAGE_NAME}_{2:d}_{angle:02d}_{256:d}"
             assert mname in all_column_features
             values = m.get_current_measurement(INPUT_OBJECTS_NAME, mname)
             assert numpy.all(values != 0)
-            assert "{:d}_{:02d}_{:d}".format(2, angle, 256) in all_scales
+            assert f"{2:d}_{angle:02d}_{256:d}" in all_scales
 
 
 # def test_measurement_columns():
@@ -498,9 +490,7 @@ def test_volume_image_measurements():
     for direction in range(13):
         assert measurements.has_feature(
             "Image",
-            "Texture_AngularSecondMoment_{}_2_{:02d}_256".format(
-                INPUT_IMAGE_NAME, direction
-            ),
+            f"Texture_AngularSecondMoment_{INPUT_IMAGE_NAME}_2_{direction:02d}_256",
         )
 
 
@@ -522,9 +512,7 @@ def test_volume_object_measurements_no_objects():
     for direction in range(13):
         assert measurements.has_feature(
             INPUT_OBJECTS_NAME,
-            "Texture_AngularSecondMoment_{}_2_{:02d}_256".format(
-                INPUT_IMAGE_NAME, direction
-            ),
+            f"Texture_AngularSecondMoment_{INPUT_IMAGE_NAME}_2_{direction:02d}_256",
         )
 
 
@@ -547,9 +535,7 @@ def test_volume_object_measurements():
     for direction in range(13):
         assert measurements.has_feature(
             INPUT_OBJECTS_NAME,
-            "Texture_AngularSecondMoment_{}_2_{:02d}_256".format(
-                INPUT_IMAGE_NAME, direction
-            ),
+            f"Texture_AngularSecondMoment_{INPUT_IMAGE_NAME}_2_{direction:02d}_256",
         )
 
 

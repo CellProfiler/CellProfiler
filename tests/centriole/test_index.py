@@ -1,8 +1,7 @@
-from __future__ import absolute_import
-import numpy as np
 import unittest
 
 import centriole.index as I
+import numpy as np
 
 
 class TestIndexes(unittest.TestCase):
@@ -108,7 +107,6 @@ class TestIndexes(unittest.TestCase):
 
     def test_02_03_one_at_end(self):
         ind = I.Indexes(np.array([[0, 0, 1]]))
-        pass
 
     def test_02_04_none_at_start(self):
         ind = I.Indexes(np.array([[0, 1, 1]]))

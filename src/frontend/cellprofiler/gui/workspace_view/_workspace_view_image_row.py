@@ -1,21 +1,25 @@
-from cellprofiler_core.preferences import INTENSITY_MODE_LOG
-from cellprofiler_core.preferences import INTENSITY_MODE_NORMAL
-from cellprofiler_core.preferences import get_default_colormap
-from cellprofiler_core.preferences import get_intensity_mode
+from cellprofiler_core.preferences import (
+    INTENSITY_MODE_LOG,
+    INTENSITY_MODE_NORMAL,
+    get_default_colormap,
+    get_intensity_mode,
+)
 
-from ._workspace_view_row import WorkspaceViewRow
-from ..artist import ImageData
-from ..artist import MODE_COLORIZE
-from ..artist import MODE_HIDE
-from ..artist import NORMALIZE_LINEAR
-from ..artist import NORMALIZE_LOG
-from ..artist import NORMALIZE_RAW
+from ..artist import (
+    MODE_COLORIZE,
+    MODE_HIDE,
+    NORMALIZE_LINEAR,
+    NORMALIZE_LOG,
+    NORMALIZE_RAW,
+    ImageData,
+)
 from ..utilities.workspace_view import bind_data_class
+from ._workspace_view_row import WorkspaceViewRow
 
 
 class WorkspaceViewImageRow(WorkspaceViewRow):
     def __init__(self, workspace_view, color, can_delete):
-        super(WorkspaceViewImageRow, self).__init__(workspace_view, color, can_delete)
+        super().__init__(workspace_view, color, can_delete)
         image_set = workspace_view.workspace.image_set
         name = self.chooser.GetStringSelection()
 

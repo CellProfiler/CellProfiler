@@ -1,18 +1,20 @@
 import os
 import sys
 
-from ._text import Text
+from ...preferences import (
+    ABSOLUTE_FOLDER_NAME,
+    DEFAULT_INPUT_FOLDER_NAME,
+    DEFAULT_INPUT_SUBFOLDER_NAME,
+    DEFAULT_OUTPUT_FOLDER_NAME,
+    DEFAULT_OUTPUT_SUBFOLDER_NAME,
+    NO_FOLDER_NAME,
+    URL_FOLDER_NAME,
+    get_default_image_directory,
+    get_default_output_directory,
+    standardize_default_folder_names,
+)
 from .._validation_error import ValidationError
-from ...preferences import ABSOLUTE_FOLDER_NAME
-from ...preferences import DEFAULT_INPUT_FOLDER_NAME
-from ...preferences import DEFAULT_INPUT_SUBFOLDER_NAME
-from ...preferences import DEFAULT_OUTPUT_FOLDER_NAME
-from ...preferences import DEFAULT_OUTPUT_SUBFOLDER_NAME
-from ...preferences import NO_FOLDER_NAME
-from ...preferences import URL_FOLDER_NAME
-from ...preferences import get_default_image_directory
-from ...preferences import get_default_output_directory
-from ...preferences import standardize_default_folder_names
+from ._text import Text
 
 
 class Directory(Text):
@@ -45,7 +47,7 @@ class Directory(Text):
         self.dir_choices = dir_choices
         self.allow_metadata = allow_metadata
         self.support_urls = support_urls
-        super(Directory, self).__init__(text, value, *args, **kwargs)
+        super().__init__(text, value, *args, **kwargs)
 
     def split_parts(self):
         """Return the directory choice and custom path as a tuple"""
@@ -194,19 +196,16 @@ class Directory(Text):
             # os.path.join, so we need r".\\" at start to fake everyone out
             custom_path = r".\\" + custom_path
 
-        if self.dir_choice == DEFAULT_INPUT_FOLDER_NAME:
+        if (
+            self.dir_choice == DEFAULT_INPUT_FOLDER_NAME
+            or self.dir_choice == DEFAULT_OUTPUT_FOLDER_NAME
+        ):
             pass
-        elif self.dir_choice == DEFAULT_OUTPUT_FOLDER_NAME:
-            pass
-        elif self.dir_choice == ABSOLUTE_FOLDER_NAME:
-            self.custom_path = fn_alter_path(
-                self.custom_path, regexp_substitution=self.allow_metadata
-            )
-        elif self.dir_choice == DEFAULT_INPUT_SUBFOLDER_NAME:
-            self.custom_path = fn_alter_path(
-                self.custom_path, regexp_substitution=self.allow_metadata
-            )
-        elif self.dir_choice == DEFAULT_OUTPUT_SUBFOLDER_NAME:
+        elif (
+            self.dir_choice == ABSOLUTE_FOLDER_NAME
+            or self.dir_choice == DEFAULT_INPUT_SUBFOLDER_NAME
+            or self.dir_choice == DEFAULT_OUTPUT_SUBFOLDER_NAME
+        ):
             self.custom_path = fn_alter_path(
                 self.custom_path, regexp_substitution=self.allow_metadata
             )

@@ -1,10 +1,9 @@
 import copy
+from typing import Any
 
-from pydantic import BaseModel, Field, ConfigDict
 import numpy
-
-from typing import Any, Dict, List
 from numpy.typing import NDArray
+from pydantic import BaseModel, ConfigDict, Field
 
 from cellprofiler_library.opts.measurement import (
     R_FIRST_OBJECT_NUMBER,
@@ -100,14 +99,14 @@ class LibraryMeasurements(BaseModel):
     model_config = ConfigDict(arbitrary_types_allowed=True, populate_by_name=True)
 
     # Primary data structures matching the MDC contract
-    image: Dict[str, Any] = Field(default_factory=dict)
-    objects: Dict[str, Dict[str, Any]] = Field(default_factory=dict)
+    image: dict[str, Any] = Field(default_factory=dict)
+    objects: dict[str, dict[str, Any]] = Field(default_factory=dict)
 
     # Additional storage for full Measurements compatibility (e.g. Experiment metadata)
-    experiment: Dict[str, Any] = Field(default_factory=dict)
+    experiment: dict[str, Any] = Field(default_factory=dict)
 
     # Placeholder for relationships if needed in the future
-    relationships: List[Relationship] = Field(default_factory=list[Relationship])
+    relationships: list[Relationship] = Field(default_factory=list[Relationship])
 
     def add_measurement(self, object_name: str, feature_name: str, data: Any):
         """
@@ -195,7 +194,7 @@ class LibraryMeasurements(BaseModel):
             (target_item.object_numbers2, object_numbers2)
         )
 
-    def get_relationship_groups(self) -> List[RelationshipBase]:
+    def get_relationship_groups(self) -> list[RelationshipBase]:
         """Return the keys of each of the relationship groupings."""
         return [
             RelationshipBase(
@@ -250,7 +249,7 @@ class LibraryMeasurements(BaseModel):
         """Helper to get an experiment measurement."""
         return self.get_measurement("Experiment", feature_name)
 
-    def get_object_names(self) -> List[str]:
+    def get_object_names(self) -> list[str]:
         """Return a list of all object names (including Image and Experiment if present)."""
         names = list(self.objects.keys())
         if self.image:
@@ -259,7 +258,7 @@ class LibraryMeasurements(BaseModel):
             names = ["Experiment"] + names
         return names
 
-    def get_feature_names(self, object_name: str) -> List[str]:
+    def get_feature_names(self, object_name: str) -> list[str]:
         """Return feature names for a specific object."""
         if object_name == "Experiment":
             return list(self.experiment.keys())
@@ -292,7 +291,7 @@ class LibraryMeasurements(BaseModel):
         else:
             raise KeyError("Invalid key format. Expected (Object, Feature)")
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         """
         Serialize to the primitive dictionary format required by the refactoring contract.
         """

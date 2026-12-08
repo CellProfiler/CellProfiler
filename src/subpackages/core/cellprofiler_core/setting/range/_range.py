@@ -3,7 +3,6 @@ import logging
 from .._setting import Setting
 from .._validation_error import ValidationError
 
-
 LOGGER = logging.getLogger(__name__)
 
 
@@ -23,7 +22,7 @@ class Range(Setting):
 
         maxval - the maximum value of the range (or None if none)
         """
-        super(Range, self).__init__(text, value, *args, **kwargs)
+        super().__init__(text, value, *args, **kwargs)
         self._minval = minval
         self._maxval = maxval
         self.__default_min = self.min
@@ -109,7 +108,7 @@ class Range(Setting):
     max_text = property(get_max_text)
 
     def set_value_text(self, value):
-        super(Range, self).set_value_text(value)
+        super().set_value_text(value)
         try:
             self.test_valid(None)
             self.__default_min = self.min

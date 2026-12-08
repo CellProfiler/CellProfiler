@@ -1,15 +1,13 @@
-from ._workspace_view_row import WorkspaceViewRow
-from ..artist import MODE_HIDE
-from ..artist import MODE_LINES
-from ..artist import MaskData
+from ..artist import MODE_HIDE, MODE_LINES, MaskData
 from ..utilities.workspace_view import bind_data_class
+from ._workspace_view_row import WorkspaceViewRow
 
 
 class WorkspaceViewMaskRow(WorkspaceViewRow):
     """A row of controls for controlling masks"""
 
     def __init__(self, workspace_view, color, can_delete):
-        super(WorkspaceViewMaskRow, self).__init__(workspace_view, color, can_delete)
+        super().__init__(workspace_view, color, can_delete)
         self.__cached_names = None
         self.update_chooser(first=True)
         name = self.chooser.GetStringSelection()

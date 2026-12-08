@@ -1,14 +1,15 @@
-from pydantic import Field, validate_call, ConfigDict
-from typing import Annotated, List, Union, Optional
+from typing import Annotated
 
-from ..opts.colortogray import ImageChannelType
-from ..types import Image2DColor, Image2DGrayscale
+from pydantic import ConfigDict, Field, validate_call
+
 from ..functions.image_processing import (
     combine_colortogray,
     split_hsv,
-    split_rgb,
     split_multichannel,
+    split_rgb,
 )
+from ..opts.colortogray import ImageChannelType
+from ..types import Image2DColor, Image2DGrayscale
 
 
 @validate_call(config=ConfigDict(arbitrary_types_allowed=True))
@@ -23,14 +24,14 @@ def color_to_gray(
         bool, Field(description="Whether to combine or split the image")
     ],
     channels: Annotated[
-        Optional[List[int]],
+        list[int] | None,
         Field(description="Array of integer identifier for combining"),
     ],
     contributions: Annotated[
-        Optional[List[float]],
+        list[float] | None,
         Field(description="Array of contribution values for combining"),
     ],
-) -> Union[Image2DGrayscale, List[Image2DGrayscale]]:
+) -> Image2DGrayscale | list[Image2DGrayscale]:
     if should_combine:
         if channels is None or contributions is None:
             raise ValueError("Must provide channels and contributions when combining")
@@ -41,7 +42,7 @@ def color_to_gray(
 
 def split_colortogray(
     input_image: Image2DColor, image_type: ImageChannelType = ImageChannelType.RGB
-) -> List[Image2DGrayscale]:
+) -> list[Image2DGrayscale]:
     if image_type == ImageChannelType.RGB:
         return split_rgb(input_image)
     elif image_type == ImageChannelType.HSV:

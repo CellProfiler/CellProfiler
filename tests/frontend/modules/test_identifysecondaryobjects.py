@@ -1,32 +1,31 @@
 import io
 
-import centriole.threshold
-import numpy
-from cellprofiler_core.constants.measurement import (
-    FF_COUNT,
-    COLTYPE_FLOAT,
-    COLTYPE_INTEGER,
-    R_FIRST_IMAGE_NUMBER,
-    R_SECOND_IMAGE_NUMBER,
-    R_FIRST_OBJECT_NUMBER,
-    R_SECOND_OBJECT_NUMBER,
-)
-from cellprofiler_core.constants.module._identify import (
-    TS_GLOBAL,
-    O_TWO_CLASS,
-    O_FOREGROUND,
-)
-from cellprofiler_library.opts.identifysecondaryobjects import SecondaryObjectMethod
-
-
-import tests.frontend.modules
-import cellprofiler_core.image
-import cellprofiler_core.measurement
 import cellprofiler.modules.identifysecondaryobjects
 import cellprofiler.modules.threshold
+import cellprofiler_core.image
+import cellprofiler_core.measurement
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
+import centriole.threshold
+import numpy
+from cellprofiler_core.constants.measurement import (
+    COLTYPE_FLOAT,
+    COLTYPE_INTEGER,
+    FF_COUNT,
+    R_FIRST_IMAGE_NUMBER,
+    R_FIRST_OBJECT_NUMBER,
+    R_SECOND_IMAGE_NUMBER,
+    R_SECOND_OBJECT_NUMBER,
+)
+from cellprofiler_core.constants.module._identify import (
+    O_FOREGROUND,
+    O_TWO_CLASS,
+    TS_GLOBAL,
+)
+from cellprofiler_library.opts.identifysecondaryobjects import SecondaryObjectMethod
+
+import tests.frontend.modules
 
 INPUT_OBJECTS_NAME = "input_objects"
 OUTPUT_OBJECTS_NAME = "output_objects"

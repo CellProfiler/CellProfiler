@@ -28,7 +28,7 @@ class MedianFilter(ImageProcessing):
     variable_revision_number = 1
 
     def create_settings(self):
-        super(MedianFilter, self).create_settings()
+        super().create_settings()
 
         self.window = Integer(
             text="Window",
@@ -42,12 +42,12 @@ risk of blurring other features.
         )
 
     def settings(self):
-        __settings__ = super(MedianFilter, self).settings()
+        __settings__ = super().settings()
 
         return __settings__ + [self.window]
 
     def visible_settings(self):
-        __settings__ = super(MedianFilter, self).visible_settings()
+        __settings__ = super().visible_settings()
 
         return __settings__ + [self.window]
 

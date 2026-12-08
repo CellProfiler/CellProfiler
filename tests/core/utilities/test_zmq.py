@@ -2,7 +2,6 @@ import threading
 
 import pytest
 import zmq
-
 from cellprofiler_core.utilities.zmq._boundary import Boundary
 
 

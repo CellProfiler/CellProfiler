@@ -60,9 +60,9 @@ from cellprofiler_library.modules._measureimageareaoccupied import (
     measure_objects_area_perimeter,
 )
 from cellprofiler_library.opts.measureimageareaoccupied import (
+    C_AREA_OCCUPIED,
     MeasurementType,
     Target,
-    C_AREA_OCCUPIED,
 )
 
 # The number of settings per image or object group
@@ -80,17 +80,12 @@ class MeasureImageAreaOccupied(Module):
         self.operand_choice = Choice(
             "Measure the area occupied by",
             [Target.BINARY_IMAGE.value, Target.OBJECTS.value, Target.BOTH.value],
-            doc="""\
+            doc=f"""\
 Area occupied can be measured in two ways:
 
--  *{O_BINARY_IMAGE}:* The area occupied by the foreground in a binary (black and white) image.
--  *{O_OBJECTS}:* The area occupied by previously-identified objects.
-                    """.format(
-                **{
-                    "O_BINARY_IMAGE": Target.BINARY_IMAGE.value,
-                    "O_OBJECTS": Target.OBJECTS.value,
-                }
-            ),
+-  *{Target.BINARY_IMAGE.value}:* The area occupied by the foreground in a binary (black and white) image.
+-  *{Target.OBJECTS.value}:* The area occupied by previously-identified objects.
+                    """,
         )
 
         self.divider = Divider()
@@ -98,21 +93,19 @@ Area occupied can be measured in two ways:
         self.images_list = ImageListSubscriber(
             "Select binary images to measure",
             [],
-            doc="""*(Used only if ‘{O_BINARY_IMAGE}’ is to be measured)*
+            doc=f"""*(Used only if ‘{Target.BINARY_IMAGE.value}’ is to be measured)*
 
 These should be binary images created earlier in the pipeline, where you would
 like to measure the area occupied by the foreground in the image.
-                    """.format(**{"O_BINARY_IMAGE": Target.BINARY_IMAGE.value}),
+                    """,
         )
 
         self.objects_list = LabelListSubscriber(
             "Select object sets to measure",
             [],
-            doc="""*(Used only if ‘{O_OBJECTS}’ are to be measured)*
+            doc=f"""*(Used only if ‘{Target.OBJECTS.value}’ are to be measured)*
 
-Select the previously identified objects you would like to measure.""".format(
-                **{"O_OBJECTS": Target.OBJECTS.value}
-            ),
+Select the previously identified objects you would like to measure.""",
         )
 
     def validate_module(self, pipeline):
@@ -227,7 +220,7 @@ Select the previously identified objects you would like to measure.""".format(
 
     def _add_image_measurement(self, name, feature_name, features, measurements):
         measurements.add_image_measurement(
-            "{:s}_{:s}_{:s}".format(C_AREA_OCCUPIED, feature_name, name),
+            f"{C_AREA_OCCUPIED:s}_{feature_name:s}_{name:s}",
             numpy.array([features], dtype=float),
         )
 
@@ -255,11 +248,7 @@ Select the previously identified objects you would like to measure.""".format(
                     columns.append(
                         (
                             "Image",
-                            "{:s}_{:s}_{:s}".format(
-                                C_AREA_OCCUPIED,
-                                feature,
-                                object_set,
-                            ),
+                            f"{C_AREA_OCCUPIED:s}_{feature:s}_{object_set:s}",
                             COLTYPE_FLOAT,
                         )
                     )
@@ -269,11 +258,7 @@ Select the previously identified objects you would like to measure.""".format(
                     columns.append(
                         (
                             "Image",
-                            "{:s}_{:s}_{:s}".format(
-                                C_AREA_OCCUPIED,
-                                feature,
-                                image_set,
-                            ),
+                            f"{C_AREA_OCCUPIED:s}_{feature:s}_{image_set:s}",
                             COLTYPE_FLOAT,
                         )
                     )
@@ -328,7 +313,7 @@ Select the previously identified objects you would like to measure.""".format(
 
             new_setting_values = [str(count)]
 
-            for i in range(0, count):
+            for i in range(count):
                 new_setting_values += [
                     "Objects",
                     setting_values[(i * 3)],

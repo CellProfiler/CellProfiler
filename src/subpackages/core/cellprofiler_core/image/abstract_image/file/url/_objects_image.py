@@ -1,10 +1,10 @@
 import imageio.v2 as imageio
 import numpy
 
-from .... import Image
-from .....constants.image import MD_SIZE_C, MD_SIZE_Z, MD_SIZE_T
+from .....constants.image import MD_SIZE_C, MD_SIZE_T, MD_SIZE_Z
 from .....utilities.image import convert_image_to_objects
 from .....utilities.pathname import url2pathname
+from .... import Image
 from ._url_image import URLImage
 
 

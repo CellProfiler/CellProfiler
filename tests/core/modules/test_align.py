@@ -1,23 +1,24 @@
 """test_align.py - test the Align module"""
 
 from io import StringIO
-import numpy as np
 
+import numpy as np
 from cellprofiler_core.constants.measurement import COLTYPE_INTEGER
+from cellprofiler_core.image import Image, ImageSetList
 from cellprofiler_core.measurement import Measurements
 from cellprofiler_core.modules.align import Align
 from cellprofiler_core.object import ObjectSet
-from cellprofiler_core.pipeline import Pipeline, LoadException
+from cellprofiler_core.pipeline import LoadException, Pipeline
 from cellprofiler_core.workspace import Workspace
-from tests.core.modules import read_example_image
-from cellprofiler_core.image import ImageSetList, Image
 from cellprofiler_library.opts.align import (
+    C_ALIGN,
+    MEASUREMENT_FORMAT,
+    AdditionalAlignmentChoice,
     AlignmentMethod,
     CropMode,
-    AdditionalAlignmentChoice,
-    MEASUREMENT_FORMAT,
-    C_ALIGN,
 )
+
+from tests.core.modules import read_example_image
 
 
 class TestAlign:
@@ -155,7 +156,7 @@ Name the second output image:AlignedImage2
                             np.random.randint(0, 10, size=shape).astype(float) / 10.0
                         )
                         image1[
-                            np.sqrt(((i - shape[0] / 2) ** 2 + (j - shape[1] / 2) ** 2))
+                            np.sqrt((i - shape[0] / 2) ** 2 + (j - shape[1] / 2) ** 2)
                             < 20
                         ] = 0.5
                         si1, si2 = self.slice_helper(offset[0], image1.shape[0])
@@ -242,8 +243,7 @@ Name the second output image:AlignedImage2
 
     def single_slice_helper(self, offset, size):
         """Return a single slice starting at the offset (or zero)"""
-        if offset < 0:
-            offset = 0
+        offset = max(offset, 0)
         return slice(offset, offset + size)
 
     def slice_helper(self, offset, size):
@@ -290,7 +290,7 @@ Name the second output image:AlignedImage2
                             np.random.randint(0, 10, size=shape).astype(float) / 10.0
                         )
                         image1[
-                            np.sqrt(((i - shape[0] / 2) ** 2 + (j - shape[1] / 2) ** 2))
+                            np.sqrt((i - shape[0] / 2) ** 2 + (j - shape[1] / 2) ** 2)
                             < 20
                         ] = 0.5
                         si1, si2 = self.slice_helper(offset[0], image1.shape[0])
@@ -393,7 +393,7 @@ Name the second output image:AlignedImage2
                             np.random.randint(0, 10, size=shape).astype(float) / 10.0
                         )
                         image1[
-                            np.sqrt(((i - shape[0] / 2) ** 2 + (j - shape[1] / 2) ** 2))
+                            np.sqrt((i - shape[0] / 2) ** 2 + (j - shape[1] / 2) ** 2)
                             < 20
                         ] = 0.5
                         si1, si2 = self.slice_helper(offset[0], image1.shape[0])
@@ -482,9 +482,9 @@ Name the second output image:AlignedImage2
         i, j = np.mgrid[0 : shape[0], 0 : shape[1]]
         for offset in ((3, 5), (-3, 5), (3, -5), (-3, -5)):
             image1 = np.random.randint(0, 10, size=shape).astype(float) / 10.0
-            image1[
-                np.sqrt(((i - shape[0] / 2) ** 2 + (j - shape[1] / 2) ** 2)) < 20
-            ] = 0.5
+            image1[np.sqrt((i - shape[0] / 2) ** 2 + (j - shape[1] / 2) ** 2) < 20] = (
+                0.5
+            )
             si1, si2 = self.slice_helper(offset[0], image1.shape[0])
             sj1, sj2 = self.slice_helper(offset[1], image1.shape[1])
             image2 = np.zeros(image1.shape)
@@ -604,7 +604,7 @@ Name the second output image:AlignedImage2
                             * 3
                         )
                         image1[
-                            np.sqrt(((i - shape[0] / 2) ** 2 + (j - shape[1] / 2) ** 2))
+                            np.sqrt((i - shape[0] / 2) ** 2 + (j - shape[1] / 2) ** 2)
                             < 20,
                             :,
                         ] = 0.5
@@ -716,7 +716,7 @@ Name the second output image:AlignedImage2
                             continue
                         image1 = np.random.randint(0, 1, size=shape).astype(bool)
                         image1[
-                            np.sqrt(((i - shape[0] / 2) ** 2 + (j - shape[1] / 2) ** 2))
+                            np.sqrt((i - shape[0] / 2) ** 2 + (j - shape[1] / 2) ** 2)
                             < 10
                         ] = True
                         si1, si2 = self.slice_helper(offset[0], image1.shape[0])
@@ -869,9 +869,9 @@ Name the second output image:AlignedImage2
         ):
             i, j = np.mgrid[0 : shape[0], 0 : shape[1]]
             image1 = np.random.randint(0, 10, size=shape).astype(float) / 10.0
-            image1[
-                np.sqrt(((i - shape[0] / 2) ** 2 + (j - shape[1] / 2) ** 2)) < 20
-            ] = 0.5
+            image1[np.sqrt((i - shape[0] / 2) ** 2 + (j - shape[1] / 2) ** 2) < 20] = (
+                0.5
+            )
             image2 = image1[2:-2, 2:-2]
             for order, i1_name, i2_name in (
                 ((image1, image2), "Aligned0", "Aligned1"),
@@ -904,7 +904,7 @@ Name the second output image:AlignedImage2
         shape = (61, 43)
         i, j = np.mgrid[0 : shape[0], 0 : shape[1]]
         image1 = np.random.randint(0, 10, size=shape).astype(float) / 10.0
-        image1[np.sqrt(((i - shape[0] / 2) ** 2 + (j - shape[1] / 2) ** 2)) < 20] = 0.5
+        image1[np.sqrt((i - shape[0] / 2) ** 2 + (j - shape[1] / 2) ** 2) < 20] = 0.5
         image2 = image1[2:-2, 2:-2]
         workspace, module = self.make_workspace((image1, image2), (None, None))
         assert isinstance(module, Align)

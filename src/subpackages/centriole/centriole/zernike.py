@@ -1,12 +1,10 @@
-from __future__ import absolute_import
-from __future__ import division
 import numpy as np
-import scipy.sparse
 import scipy.ndimage
+import scipy.sparse
 
-from .cpmorphology import minimum_enclosing_circle, fixup_scipy_ndimage_result
-from .cpmorphology import fill_labeled_holes, draw_line
 from centriole._np_compat import np_cumproduct
+
+from .cpmorphology import fixup_scipy_ndimage_result, minimum_enclosing_circle
 
 
 def construct_zernike_lookuptable(zernike_indexes):
@@ -25,7 +23,7 @@ def construct_zernike_lookuptable(zernike_indexes):
         alt = 1
         npmh = (n + m) // 2
         nmmh = (n - m) // 2
-        for k in range(0, nmmh + 1):
+        for k in range(nmmh + 1):
             lut[idx, k] = (
                 alt
                 * factorial[n - k]
@@ -207,7 +205,7 @@ def get_zernike_indexes(limit=10):
     """
 
     def zernike_indexes_iter(n_max):
-        for n in range(0, n_max):
+        for n in range(n_max):
             for m in range(n % 2, n + 1, 2):
                 yield n
                 yield m

@@ -3,8 +3,7 @@ import re
 import sys
 import tempfile
 
-from .hdf5_dict import get_top_level_group
-from .hdf5_dict import VERSION
+from .hdf5_dict import VERSION, get_top_level_group
 
 
 def get_length_from_varchar(x):

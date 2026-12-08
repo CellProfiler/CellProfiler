@@ -3,7 +3,6 @@ import inspect
 import numpy
 import skimage.morphology
 
-
 _HAS_MAX_SIZE = (
     "max_size" in inspect.signature(skimage.morphology.remove_small_holes).parameters
 )

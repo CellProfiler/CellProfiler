@@ -1,4 +1,3 @@
-# coding=utf-8
 """artist.py - Specialized matplotlib artists for CellProfiler"""
 
 import centriole.cpmorphology
@@ -47,7 +46,7 @@ MODE_OVERLAY = "overlay"
 MODE_INVERTED = "inverted"
 
 
-class ColorMixin(object):
+class ColorMixin:
     """A mixin for burying the color, colormap and alpha in hidden attributes"""
 
     def __init__(self):
@@ -73,7 +72,6 @@ class ColorMixin(object):
     @staticmethod
     def _on_alpha_changed():
         """Called when the alpha value is modified, default = do nothing"""
-        pass
 
     def _get_color(self):
         """Get the color - default is the matplotlib foreground color"""
@@ -103,7 +101,6 @@ class ColorMixin(object):
 
     def _on_color_changed(self):
         """Called when the color changed, default = do nothing"""
-        pass
 
     def _get_colormap(self):
         """Override to get the colormap"""
@@ -126,7 +123,6 @@ class ColorMixin(object):
 
     def _on_colormap_changed(self):
         """Called when the colormap changed, default = do nothing"""
-        pass
 
     @property
     def using_alpha(self):
@@ -185,7 +181,7 @@ class ImageData(ColorMixin):
         vmin=0,
         vmax=1,
     ):
-        super(ImageData, self).__init__()
+        super().__init__()
         self.name = name
         self.pixel_data = pixel_data
         self.__mode = mode
@@ -231,7 +227,7 @@ class OutlinesMixin(ColorMixin):
     """
 
     def __init__(self, outline_color, line_width):
-        super(OutlinesMixin, self).__init__()
+        super().__init__()
         self._flush_outlines()
         self.color = outline_color
         self._line_width = line_width
@@ -309,7 +305,7 @@ class ObjectsData(OutlinesMixin):
         mode=None,
         scramble=True,
     ):
-        super(ObjectsData, self).__init__(outline_color, line_width)
+        super().__init__(outline_color, line_width)
         self.name = name
         self.__labels = labels
         self.colormap = colormap
@@ -335,7 +331,7 @@ class ObjectsData(OutlinesMixin):
     labels = property(get_labels, set_labels)
 
     def _on_colormap_changed(self):
-        super(ObjectsData, self)._on_colormap_changed()
+        super()._on_colormap_changed()
         self.__overlay = None
 
     def _using_color(self):
@@ -400,7 +396,7 @@ class MaskData(OutlinesMixin):
     """
 
     def __init__(self, name, mask, mode=None, color=None, line_width=None, alpha=None):
-        super(MaskData, self).__init__(color, line_width)
+        super().__init__(color, line_width)
         self.name = name
         self.mask = mask
         self.mode = mode
@@ -462,7 +458,7 @@ class CPImageArtist(matplotlib.artist.Artist):
 
     def __init__(self, images=None, objects=None, masks=None, interpolation=None):
         """Initialize the artist with the images and objects"""
-        super(CPImageArtist, self).__init__()
+        super().__init__()
         self.__images = images or []
         self.__objects = objects or []
         self.__masks = masks or []
@@ -517,24 +513,21 @@ class CPImageArtist(matplotlib.artist.Artist):
         for data in self.__images:
             if data.name == name:
                 return self.remove(data)
-        else:
-            raise ValueError("Could not find image named %s" % name)
+        raise ValueError("Could not find image named %s" % name)
 
     def remove_objects_by_name(self, name):
         """Remove objects via their name given to it in its data"""
         for data in self.__objects:
             if data.name == name:
                 return self.remove(data)
-        else:
-            raise ValueError("Could not find objects named %s" % name)
+        raise ValueError("Could not find objects named %s" % name)
 
     def remove_mask_by_name(self, name):
         """Remove a mask via the name given to it in its data"""
         for data in self.__masks:
             if data.name == name:
                 return self.remove(data)
-        else:
-            raise ValueError("Could not find mask named %s" % name)
+        raise ValueError("Could not find mask named %s" % name)
 
     def get_border_count(self):
         """# of pixels needed for interpolation"""
@@ -548,9 +541,10 @@ class CPImageArtist(matplotlib.artist.Artist):
     @property
     def mp_interpolation(self):
         """Matplotlib-based interpolation constant"""
-        if self.interpolation == INTERPOLATION_BICUBIC:
-            return "bilinear"
-        elif self.interpolation == INTERPOLATION_BILINEAR:
+        if (
+            self.interpolation == INTERPOLATION_BICUBIC
+            or self.interpolation == INTERPOLATION_BILINEAR
+        ):
             return "bilinear"
         return "nearest"
 

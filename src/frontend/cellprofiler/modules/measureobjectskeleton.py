@@ -60,32 +60,32 @@ Measurements made by this module
 """
 
 import os
+
 import numpy
-from cellprofiler_core.constants.measurement import COLTYPE_FLOAT
-from cellprofiler_core.constants.measurement import COLTYPE_INTEGER
+from cellprofiler_core.constants.measurement import COLTYPE_FLOAT, COLTYPE_INTEGER
 from cellprofiler_core.image import Image
 from cellprofiler_core.measurement import Measurements
 from cellprofiler_core.module import Module
-from cellprofiler_core.preferences import ABSOLUTE_FOLDER_NAME
-from cellprofiler_core.preferences import DEFAULT_INPUT_FOLDER_NAME
-from cellprofiler_core.preferences import DEFAULT_INPUT_SUBFOLDER_NAME
-from cellprofiler_core.preferences import DEFAULT_OUTPUT_FOLDER_NAME
-from cellprofiler_core.preferences import DEFAULT_OUTPUT_SUBFOLDER_NAME
-from cellprofiler_core.preferences import get_default_colormap
+from cellprofiler_core.preferences import (
+    ABSOLUTE_FOLDER_NAME,
+    DEFAULT_INPUT_FOLDER_NAME,
+    DEFAULT_INPUT_SUBFOLDER_NAME,
+    DEFAULT_OUTPUT_FOLDER_NAME,
+    DEFAULT_OUTPUT_SUBFOLDER_NAME,
+    get_default_colormap,
+)
 from cellprofiler_core.setting import Binary
-from cellprofiler_core.setting.subscriber import LabelSubscriber, ImageSubscriber
-from cellprofiler_core.setting.text import ImageName, Directory
-from cellprofiler_core.setting.text import Integer
-from cellprofiler_core.setting.text import Text
+from cellprofiler_core.setting.subscriber import ImageSubscriber, LabelSubscriber
+from cellprofiler_core.setting.text import Directory, ImageName, Integer, Text
 from cellprofiler_core.utilities.core.object import size_similarly
+from cellprofiler_library.modules._measureobjectskeleton import measure_object_skeleton
 from cellprofiler_library.opts.measureobjectskeleton import (
-    SkeletonMeasurements,
     C_OBJSKELETON,
     F_ALL,
+    SkeletonMeasurements,
     edge_file_columns,
     vertex_file_columns,
 )
-from cellprofiler_library.modules._measureobjectskeleton import measure_object_skeleton
 
 
 class MeasureObjectSkeleton(Module):
@@ -418,24 +418,23 @@ The file has the following columns:
     ):
         columns = tuple([vertex_graph[f].tolist() for f in vertex_file_columns[2:]])
         with open(vertex_path, "at") as fd:
-            for vertex_number, fields in enumerate(zip(*columns)):
-                fd.write(
-                    ("%d,%d," % (image_number, vertex_number + 1))
-                    + ("%d,%d,%d,%s\n" % fields)
-                )
+            fd.writelines(
+                ("%d,%d," % (image_number, vertex_number + 1))
+                + ("%d,%d,%d,%s\n" % fields)
+                for vertex_number, fields in enumerate(zip(*columns))
+            )
 
         columns = tuple([edge_graph[f].tolist() for f in edge_file_columns[1:]])
         with open(edge_path, "at") as fd:
             line_format = "%d,%%d,%%d,%%d,%%.4f\n" % image_number
-            for fields in zip(*columns):
-                fd.write(line_format % fields)
+            fd.writelines(line_format % fields for fields in zip(*columns))
 
     def display(self, workspace, figure):
         """Display a visualization of the results"""
-        from matplotlib.axes import Axes
-        from matplotlib.lines import Line2D
         import matplotlib.cm
         import matplotlib.pyplot
+        from matplotlib.axes import Axes
+        from matplotlib.lines import Line2D
 
         if self.wants_objskeleton_graph:
             figure.set_subplots((2, 1))

@@ -1,7 +1,6 @@
 from ._analysis_cancel import AnalysisCancel
 from ._debug_complete import DebugComplete
 from ._debug_waiting import DebugWaiting
-from ._debug_waiting import DebugWaiting
 from ._display import Display
 from ._display_post_group import DisplayPostGroup
 from ._display_post_run import DisplayPostRun

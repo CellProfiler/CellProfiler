@@ -29,18 +29,16 @@ See also
 See also **NamesAndTypes**.
 """
 
+import logging
 import os
 import os.path
 
-from cellprofiler_core.bioformats import formatwriter
-from cellprofiler_core.bioformats import omexml
 import cellprofiler_core.utilities.pathname
 import h5py
 import numpy
 import skimage.io
 import skimage.util
-from cellprofiler_library.functions.file_processing import save_tiff
-import logging
+from cellprofiler_core.bioformats import formatwriter, omexml
 from cellprofiler_core.constants.measurement import (
     C_FILE_NAME,
     C_PATH_NAME,
@@ -50,18 +48,20 @@ from cellprofiler_core.constants.measurement import (
 )
 from cellprofiler_core.constants.setting import get_name_providers
 from cellprofiler_core.module import Module
-from cellprofiler_core.preferences import ABSOLUTE_FOLDER_NAME
-from cellprofiler_core.preferences import DEFAULT_INPUT_FOLDER_NAME
-from cellprofiler_core.preferences import DEFAULT_INPUT_SUBFOLDER_NAME
-from cellprofiler_core.preferences import DEFAULT_OUTPUT_FOLDER_NAME
-from cellprofiler_core.preferences import DEFAULT_OUTPUT_SUBFOLDER_NAME
+from cellprofiler_core.preferences import (
+    ABSOLUTE_FOLDER_NAME,
+    DEFAULT_INPUT_FOLDER_NAME,
+    DEFAULT_INPUT_SUBFOLDER_NAME,
+    DEFAULT_OUTPUT_FOLDER_NAME,
+    DEFAULT_OUTPUT_SUBFOLDER_NAME,
+)
 from cellprofiler_core.setting import Binary, ValidationError
 from cellprofiler_core.setting.choice import Choice
-from cellprofiler_core.setting.subscriber import ImageSubscriber, FileImageSubscriber
-from cellprofiler_core.setting.text import Text, Integer, Directory
+from cellprofiler_core.setting.subscriber import FileImageSubscriber, ImageSubscriber
+from cellprofiler_core.setting.text import Directory, Integer, Text
+from cellprofiler_library.functions.file_processing import save_tiff
 
 from cellprofiler.modules import _help
-
 
 LOGGER = logging.getLogger(__name__)
 
@@ -123,7 +123,7 @@ class SaveImages(Module):
             "Select the type of image to save",
             IF_ALL,
             IF_IMAGE,
-            doc="""\
+            doc=f"""\
 The following types of images can be saved as a file on the hard drive:
 
 -  *{IF_IMAGE}:* Any of the images produced upstream of **SaveImages**
@@ -144,14 +144,7 @@ The following types of images can be saved as a file on the hard drive:
    removal of the rows and columns that are left blank, the cropping can
    be of a different size than the mask.
 -  *{IF_MOVIE}:* A sequence of images can be saved as a TIFF stack.
-            """.format(
-                **{
-                    "IF_CROPPING": IF_CROPPING,
-                    "IF_IMAGE": IF_IMAGE,
-                    "IF_MASK": IF_MASK,
-                    "IF_MOVIE": IF_MOVIE,
-                }
-            ),
+            """,
         )
 
         self.image_name = ImageSubscriber(
@@ -162,7 +155,7 @@ The following types of images can be saved as a file on the hard drive:
             "Select method for constructing file names",
             [FN_FROM_IMAGE, FN_SEQUENTIAL, FN_SINGLE_NAME],
             FN_FROM_IMAGE,
-            doc="""\
+            doc=f"""\
 *(Used only if saving non-movie files)*
 
 Several choices are available for constructing the image file name:
@@ -187,63 +180,47 @@ Several choices are available for constructing the image file name:
    this is to use a metadata tag to provide a unique label, as mentioned
    in the *{FN_FROM_IMAGE}* option.
 
-{USING_METADATA_TAGS_REF}
+{_help.USING_METADATA_TAGS_REF}
 
-{USING_METADATA_HELP_REF}
-""".format(
-                **{
-                    "FN_FROM_IMAGE": FN_FROM_IMAGE,
-                    "FN_SEQUENTIAL": FN_SEQUENTIAL,
-                    "FN_SINGLE_NAME": FN_SINGLE_NAME,
-                    "USING_METADATA_HELP_REF": _help.USING_METADATA_HELP_REF,
-                    "USING_METADATA_TAGS_REF": _help.USING_METADATA_TAGS_REF,
-                }
-            ),
+{_help.USING_METADATA_HELP_REF}
+""",
         )
 
         self.file_image_name = FileImageSubscriber(
             "Select image name for file prefix",
             "None",
-            doc="""\
+            doc=f"""\
 *(Used only when “{FN_FROM_IMAGE}” is selected for constructing the filename)*
 
 Select an image loaded using **NamesAndTypes**. The original filename
-will be used as the prefix for the output filename.""".format(
-                **{"FN_FROM_IMAGE": FN_FROM_IMAGE}
-            ),
+will be used as the prefix for the output filename.""",
         )
 
         self.single_file_name = Text(
             SINGLE_NAME_TEXT,
             "OrigBlue",
             metadata=True,
-            doc="""\
+            doc=f"""\
 *(Used only when “{FN_SEQUENTIAL}” or “{FN_SINGLE_NAME}” are selected
 for constructing the filename)*
 
 Specify the filename text here. If you have metadata associated with
 your images, enter the filename text with the metadata tags.
-{USING_METADATA_TAGS_REF}
+{_help.USING_METADATA_TAGS_REF}
 Do not enter the file extension in this setting; it will be appended
-automatically.""".format(
-                **{
-                    "FN_SEQUENTIAL": FN_SEQUENTIAL,
-                    "FN_SINGLE_NAME": FN_SINGLE_NAME,
-                    "USING_METADATA_TAGS_REF": _help.USING_METADATA_TAGS_REF,
-                }
-            ),
+automatically.""",
         )
 
         self.number_of_digits = Integer(
             "Number of digits",
             4,
-            doc="""\
+            doc=f"""\
 *(Used only when “{FN_SEQUENTIAL}” is selected for constructing the filename)*
 
 Specify the number of digits to be used for the sequential numbering.
 Zeros will be used to left-pad the digits. If the number specified here
 is less than that needed to contain the number of image sets, the latter
-will override the value entered.""".format(**{"FN_SEQUENTIAL": FN_SEQUENTIAL}),
+will override the value entered.""",
         )
 
         self.wants_file_name_suffix = Binary(
@@ -252,31 +229,31 @@ will override the value entered.""".format(**{"FN_SEQUENTIAL": FN_SEQUENTIAL}),
             doc="""\
 Select "*{YES}*" to add a suffix to the image’s file name. Select "*{NO}*"
 to use the image name as-is.
-            """.format(**{"NO": "No", "YES": "Yes"}),
+            """.format(NO="No", YES="Yes"),
         )
 
         self.file_name_suffix = Text(
             "Text to append to the image name",
             "",
             metadata=True,
-            doc="""\
+            doc=f"""\
 *(Used only when constructing the filename from the image filename)*
 
 Enter the text that should be appended to the filename specified above.
 If you have metadata associated with your images, you may use metadata tags.
 
-{USING_METADATA_TAGS_REF}
+{_help.USING_METADATA_TAGS_REF}
 
 Do not enter the file extension in this setting; it will be appended
 automatically.
-""".format(**{"USING_METADATA_TAGS_REF": _help.USING_METADATA_TAGS_REF}),
+""",
         )
 
         self.file_format = Choice(
             "Saved file format",
             [FF_JPEG, FF_NPY, FF_PNG, FF_TIFF, FF_H5],
             value=FF_TIFF,
-            doc="""\
+            doc=f"""\
 *(Used only when saving non-movie files)*
 
 Select the format to save the image(s).
@@ -294,30 +271,22 @@ Select *{FF_NPY}* to save an illumination correction image generated by
 **CorrectIlluminationCalculate**.
 
 Select *{FF_H5}* to save files to be used for Ilastik pixel classificaiton.
-The images should be correctly recognized as yxcz images.""".format(
-                **{
-                    "FF_NPY": FF_NPY,
-                    "FF_TIFF": FF_TIFF,
-                    "FF_PNG": FF_PNG,
-                    "FF_JPEG": FF_JPEG,
-                    "FF_H5": FF_H5,
-                }
-            ),
+The images should be correctly recognized as yxcz images.""",
         )
 
         self.pathname = SaveImagesDirectoryPath(
             "Output file location",
             self.file_image_name,
-            doc="""\
+            doc=f"""\
 This setting lets you choose the folder for the output files.
-{IO_FOLDER_CHOICE_HELP_TEXT}
+{_help.IO_FOLDER_CHOICE_HELP_TEXT}
 
 An additional option is the following:
 
 -  *Same folder as image*: Place the output file in the same folder that
    the source image is located.
 
-{IO_WITH_METADATA_HELP_TEXT}
+{_help.IO_WITH_METADATA_HELP_TEXT}
 
 If the subfolder does not exist when the pipeline is run, CellProfiler
 will create it.
@@ -328,12 +297,7 @@ can specify the additional folders separated with slashes. For example,
 folder, which in turn is under the Default Input/Output Folder. The use
 of a forward slash (“/”) as a folder separator will avoid ambiguity
 between the various operating systems.
-""".format(
-                **{
-                    "IO_FOLDER_CHOICE_HELP_TEXT": _help.IO_FOLDER_CHOICE_HELP_TEXT,
-                    "IO_WITH_METADATA_HELP_TEXT": _help.IO_WITH_METADATA_HELP_TEXT,
-                }
-            ),
+""",
         )
 
         self.bit_depth = Choice(
@@ -400,14 +364,14 @@ Select "*{NO}*" to be prompted for confirmation first.
 
 If you are running the pipeline on a computing cluster, select "*{YES}*"
 since you will not be able to intervene and answer the confirmation
-prompt.""".format(**{"NO": "No", "YES": "Yes"}),
+prompt.""".format(NO="No", YES="Yes"),
         )
 
         self.when_to_save = Choice(
             "When to save",
             [WS_EVERY_CYCLE, WS_FIRST_CYCLE, WS_LAST_CYCLE],
             WS_EVERY_CYCLE,
-            doc="""\
+            doc=f"""\
 *(Used only when saving non-movie files)*
 
 Specify at what point during pipeline execution to save file(s).
@@ -422,13 +386,7 @@ Specify at what point during pipeline execution to save file(s).
 -  *{WS_LAST_CYCLE}:* Useful for when you are saving an aggregate image
    completed on the last cycle, e.g., **CorrectIlluminationCalculate**
    with the *All* setting used on intermediate images generated during
-   each cycle.""".format(
-                **{
-                    "WS_EVERY_CYCLE": WS_EVERY_CYCLE,
-                    "WS_FIRST_CYCLE": WS_FIRST_CYCLE,
-                    "WS_LAST_CYCLE": WS_LAST_CYCLE,
-                }
-            ),
+   each cycle.""",
         )
 
         self.update_file_names = Binary(
@@ -444,7 +402,7 @@ Instances in which this information may be useful include:
    image. If you are using the machine-learning tools or image viewer in
    CellProfiler Analyst, for example, you will want to enable this
    setting if you want the saved images to be displayed along with the
-   original images.""".format(**{"YES": "Yes"}),
+   original images.""".format(YES="Yes"),
         )
 
         self.create_subdirectories = Binary(
@@ -455,7 +413,7 @@ Select "*{YES}*" to create subfolders to match the input image folder structure.
             
 For example, if your input images are organized into subfolders (e.g., for each plate, well, animal, etc.), 
 this option allows you to mirror some or all of that nested folder structure in the output folder.""".format(
-                **{"YES": "Yes"}
+                YES="Yes"
             ),
         )
 
@@ -582,7 +540,7 @@ to unexpected behavior like saving in the original input file directory. For saf
             self.run_movie(workspace)
         else:
             raise NotImplementedError(
-                ("Saving a %s is not yet supported" % self.save_image_or_figure)
+                "Saving a %s is not yet supported" % self.save_image_or_figure
             )
         workspace.display_data.filename = self.get_filename(
             workspace, make_dirs=False, check_overwrite=False
@@ -1001,7 +959,7 @@ to unexpected behavior like saving in the original input file directory. For saf
 
             if setting_values[10] in ("bmp", "mat"):
                 raise NotImplementedError(
-                    "Unsupported file format: {}".format(setting_values[10])
+                    f"Unsupported file format: {setting_values[10]}"
                 )
             elif setting_values[10] == "tif":
                 setting_values[10] = FF_TIFF
@@ -1097,7 +1055,7 @@ class SaveImagesDirectoryPath(Directory):
         file_image_name - the file_image_name setting so we can save in same dir
         doc - documentation for user
         """
-        super(SaveImagesDirectoryPath, self).__init__(
+        super().__init__(
             text,
             dir_choices=[
                 DEFAULT_OUTPUT_FOLDER_NAME,
@@ -1115,9 +1073,7 @@ class SaveImagesDirectoryPath(Directory):
         if self.dir_choice == PC_WITH_IMAGE:
             path_name_feature = "PathName_%s" % self.file_image_name.value
             return measurements.get_current_image_measurement(path_name_feature)
-        return super(SaveImagesDirectoryPath, self).get_absolute_path(
-            measurements, image_set_index
-        )
+        return super().get_absolute_path(measurements, image_set_index)
 
     def test_valid(self, pipeline):
         if self.dir_choice not in self.dir_choices:

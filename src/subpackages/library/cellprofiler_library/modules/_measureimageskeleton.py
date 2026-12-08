@@ -1,15 +1,16 @@
+from typing import Annotated, Any
+
 import numpy
-from numpy.typing import NDArray
 import skimage.segmentation
-from typing import Annotated, Tuple, Union, List, Any
-from pydantic import Field, validate_call, ConfigDict, BaseModel
-from cellprofiler_library.types import ImageGrayscale
-from cellprofiler_library.opts.measureimageskeleton import TemplateMeasurementFormat
+from numpy.typing import NDArray
+from pydantic import BaseModel, ConfigDict, Field, validate_call
+
 from cellprofiler_library.functions.measurement import branches, endpoints
 from cellprofiler_library.measurements.measurement_model import LibraryMeasurements
+from cellprofiler_library.opts.measureimageskeleton import TemplateMeasurementFormat
+from cellprofiler_library.types import ImageGrayscale
 
-
-ImageSkeletonStatistics = List[Tuple[int, int]]
+ImageSkeletonStatistics = list[tuple[int, int]]
 
 
 class ImageSkeletonDisplayData(BaseModel):
@@ -26,7 +27,7 @@ def measure_image_skeleton(
     return_visualization_data: Annotated[
         bool, Field(description="Return data for display")
     ] = False,
-) -> Union[LibraryMeasurements, Tuple[LibraryMeasurements, ImageSkeletonDisplayData]]:
+) -> LibraryMeasurements | tuple[LibraryMeasurements, ImageSkeletonDisplayData]:
     pixels = im_pixel_data > 0
     branch_nodes = branches(pixels)
     endpoint_nodes = endpoints(pixels)

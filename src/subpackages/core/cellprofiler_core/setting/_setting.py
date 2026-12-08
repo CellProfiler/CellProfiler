@@ -1,6 +1,7 @@
 import abc
 import uuid
 from enum import Enum
+
 from ._validation_error import ValidationError
 
 
@@ -52,7 +53,7 @@ class Setting(abc.ABC):
             if "Choice" in setting_dict["name"]:
                 return module(setting_dict["text"], None, setting_dict["value"])
             return module(setting_dict["text"], setting_dict["value"])
-        except (AttributeError, TypeError) as e:  # We'll handle this later
+        except (AttributeError, TypeError):  # We'll handle this later
             pass
 
     def set_value(self, value):
@@ -143,7 +144,6 @@ class Setting(abc.ABC):
 
     def test_valid(self, pipeline):
         """Throw a ValidationError if the value of this setting is inappropriate for the context"""
-        pass
 
     def test_setting_warnings(self, pipeline):
         """Throw a ValidationError to warn the user about a setting value issue
@@ -153,7 +153,6 @@ class Setting(abc.ABC):
         a field that can be left blank, but is filled in, except for rare
         cases.
         """
-        pass
 
     def __str__(self):
         """Return value as a string.

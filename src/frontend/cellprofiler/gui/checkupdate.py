@@ -1,15 +1,15 @@
 import datetime
-import requests
-import wx
 import re
 
-from packaging.version import Version, VERSION_PATTERN
-
+import requests
+import wx
 from cellprofiler_core.preferences import (
     get_check_update,
-    set_check_update,
     get_check_update_bool,
+    set_check_update,
 )
+from packaging.version import VERSION_PATTERN, Version
+
 from cellprofiler import __version__ as current_version
 
 

@@ -1,14 +1,12 @@
-import numpy
-
-
-import cellprofiler_core.utilities.grid
-import cellprofiler_core.image
-import cellprofiler_core.measurement
 import cellprofiler.modules.definegrid
 import cellprofiler.modules.identifyobjectsingrid
+import cellprofiler_core.image
+import cellprofiler_core.measurement
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
+import cellprofiler_core.utilities.grid
 import cellprofiler_core.workspace
+import numpy
 
 OUTPUT_OBJECTS_NAME = "outputobjects"
 GRID_NAME = "mygrid"

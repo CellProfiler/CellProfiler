@@ -1,24 +1,26 @@
-from typing import Optional, Annotated
-from pydantic import validate_call, ConfigDict, Field
+from typing import Annotated
+
+from pydantic import ConfigDict, Field, validate_call
+
+from cellprofiler_library.functions.image_processing import (
+    divide_by_image_maximum,
+    divide_by_image_minimum,
+    divide_by_value,
+    manual_input_range,
+    manual_io_range,
+    scale_by_image_maximum,
+    stretch_rescale,
+)
 from cellprofiler_library.opts.rescaleintensity import (
-    RescaleMethod,
-    MinimumIntensityMethod,
     MaximumIntensityMethod,
+    MinimumIntensityMethod,
+    RescaleMethod,
 )
 from cellprofiler_library.types import (
     ImageAny,
     ImageAnyMask,
     ImageGrayscaleMask,
     PixelAny,
-)
-from cellprofiler_library.functions.image_processing import (
-    stretch_rescale,
-    manual_input_range,
-    manual_io_range,
-    divide_by_image_maximum,
-    divide_by_image_minimum,
-    divide_by_value,
-    scale_by_image_maximum,
 )
 
 
@@ -60,27 +62,27 @@ def rescale_intensity(
         float, Field(description="Intensity range for the input image - maximum")
     ],
     global_min: Annotated[
-        Optional[PixelAny],
+        PixelAny | None,
         Field(description="Intensity range for all images - minimum"),
     ],
     global_max: Annotated[
-        Optional[PixelAny],
+        PixelAny | None,
         Field(description="Intensity range for all images = maximum"),
     ],
     dest_scale_min: Annotated[
-        Optional[float],
+        float | None,
         Field(description="Intensity range for the output image - minimum"),
     ],
     dest_scale_max: Annotated[
-        Optional[float],
+        float | None,
         Field(description="Intensity range for the output image - maximum"),
     ],
     reference_image_pixel_data: Annotated[
-        Optional[ImageAny],
+        ImageAny | None,
         Field(description="Reference image data - for scale by image maximum"),
     ],
     reference_image_mask: Annotated[
-        Optional[ImageGrayscaleMask],
+        ImageGrayscaleMask | None,
         Field(description="Reference image mask - for scale by image maximum"),
     ],
 ) -> ImageAny:

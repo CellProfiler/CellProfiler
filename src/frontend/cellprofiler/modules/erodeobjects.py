@@ -1,5 +1,3 @@
-# coding=utf-8
-
 """
 ErodeObjects
 =============
@@ -25,10 +23,10 @@ YES          YES          NO
 
 from cellprofiler_core.module.image_segmentation import ObjectProcessing
 from cellprofiler_core.object import Objects
-from cellprofiler_core.setting import StructuringElement, Binary
+from cellprofiler_core.setting import Binary, StructuringElement
+from cellprofiler_library.modules._erodeobjects import erode_objects
 
 from cellprofiler.modules._help import HELP_FOR_STREL
-from cellprofiler_library.modules._erodeobjects import erode_objects
 
 
 class ErodeObjects(ObjectProcessing):
@@ -39,7 +37,7 @@ class ErodeObjects(ObjectProcessing):
     variable_revision_number = 1
 
     def create_settings(self):
-        super(ErodeObjects, self).create_settings()
+        super().create_settings()
 
         self.structuring_element = StructuringElement(
             allow_planewise=True, doc=HELP_FOR_STREL
@@ -68,7 +66,7 @@ label numbers.""",
         )
 
     def settings(self):
-        __settings__ = super(ErodeObjects, self).settings()
+        __settings__ = super().settings()
 
         return __settings__ + [
             self.structuring_element,
@@ -77,7 +75,7 @@ label numbers.""",
         ]
 
     def visible_settings(self):
-        __settings__ = super(ErodeObjects, self).settings()
+        __settings__ = super().settings()
 
         return __settings__ + [
             self.structuring_element,

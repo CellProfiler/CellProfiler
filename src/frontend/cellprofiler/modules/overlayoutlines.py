@@ -18,20 +18,18 @@ YES          YES          NO
 
 from cellprofiler_core.image import Image
 from cellprofiler_core.module import Module
-from cellprofiler_core.setting import Binary, Divider, SettingsGroup, Color
+from cellprofiler_core.setting import Binary, Color, Divider, SettingsGroup
 from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.do_something import DoSomething, RemoveSettingButton
 from cellprofiler_core.setting.subscriber import ImageSubscriber, LabelSubscriber
 from cellprofiler_core.setting.text import ImageName
-
 from cellprofiler_library.modules._overlayoutlines import overlay_outlines
 from cellprofiler_library.opts.overlayoutlines import (
+    COLOR_ORDER,
     BrightnessMode,
     OutlineMode,
-    COLOR_ORDER,
     SourceMode,
 )
-
 
 NUM_FIXED_SETTINGS_V1 = 5
 NUM_FIXED_SETTINGS_V2 = 6
@@ -58,7 +56,7 @@ class OverlayOutlines(Module):
 Select "*{YES}*" to produce an image of the outlines on a black background.
 
 Select "*{NO}*" to overlay the outlines on an image you choose.
-""".format(**{"YES": "Yes", "NO": "No"}),
+""".format(YES="Yes", NO="No"),
         )
 
         self.image_name = ImageSubscriber(
@@ -116,26 +114,21 @@ same intensity as the brightest pixel in the image.
         self.max_type = Choice(
             "Select method to determine brightness of outlines",
             [BrightnessMode.MAX_IMAGE.value, BrightnessMode.MAX_POSSIBLE.value],
-            doc="""\
+            doc=f"""\
 *(Used only when outline display mode is grayscale)*
 
 The following options are possible for setting the intensity
 (brightness) of the outlines:
 
--  *{MAX_IMAGE}:* Set the brightness to the the same as the brightest
+-  *{BrightnessMode.MAX_IMAGE.value}:* Set the brightness to the the same as the brightest
    point in the image.
--  *{MAX_POSSIBLE}:* Set to the maximum possible value for this image
+-  *{BrightnessMode.MAX_POSSIBLE.value}:* Set to the maximum possible value for this image
    format.
 
 If your image is quite dim, then putting bright white lines onto it may
 not be useful. It may be preferable to make the outlines equal to the
 maximal brightness already occurring in the image.
-""".format(
-                **{
-                    "MAX_IMAGE": BrightnessMode.MAX_IMAGE.value,
-                    "MAX_POSSIBLE": BrightnessMode.MAX_POSSIBLE.value,
-                }
-            ),
+""",
         )
 
         self.outlines = []

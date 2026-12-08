@@ -36,6 +36,7 @@ def route_wx_logging():
     global __wx_log_target
 
     import re
+
     import wx
 
     wx_logger = logging.getLogger("wx")
@@ -107,5 +108,5 @@ def set_log_level(log_level, subprocess=False, third_party=False):
                 )
             stream_handler.setFormatter(fmt)
             logging.root.addHandler(stream_handler)
-    except ValueError as e:
+    except ValueError:
         logging.config.fileConfig(log_level)

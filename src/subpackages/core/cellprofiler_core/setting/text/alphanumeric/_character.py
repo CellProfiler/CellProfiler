@@ -1,5 +1,5 @@
-from ._alphanumeric import Alphanumeric
 from ..._validation_error import ValidationError
+from ._alphanumeric import Alphanumeric
 
 
 class Character(Alphanumeric):

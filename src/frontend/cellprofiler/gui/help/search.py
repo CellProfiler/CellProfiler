@@ -5,8 +5,8 @@ import wx
 import wx.html
 from cellprofiler_core.preferences import get_plugin_directory
 from cellprofiler_core.utilities.core.modules import (
-    instantiate_module,
     get_module_names,
+    instantiate_module,
 )
 
 import cellprofiler.gui
@@ -90,7 +90,7 @@ MENU_HELP = {
 
 class Search(wx.Frame):
     def __init__(self, parent):
-        super(Search, self).__init__(
+        super().__init__(
             parent,
             size=(
                 int(wx.SystemSettings.GetMetric(wx.SYS_SCREEN_X) / 2),
@@ -133,7 +133,7 @@ class Search(wx.Frame):
             html = search_module_help(search_text)
 
             if html is None:
-                no_results_message = """\
+                no_results_message = f"""\
 <html>
 <head>
     <title>"{search_text}" not found in help</title>
@@ -142,7 +142,7 @@ class Search(wx.Frame):
     <header></header>Could not find "{search_text}" in CellProfiler's help documentation
 </body>
 </html>
-        """.format(**{"search_text": search_text})
+        """
 
                 results_view.SetPage(no_results_message)
             else:
@@ -305,7 +305,7 @@ def search_module_help(text):
     <ul></ul>
 </body>
 </html>
-""".format(**{"count": count, "es": "" if count == 1 else "es"})
+""".format(count=count, es="" if count == 1 else "es")
 
     body = "<br>"
 
@@ -318,14 +318,14 @@ def search_module_help(text):
     next_link = """<a href="#match%d" title="Next match"><img src="memory:next.png" alt="next match"></a>"""
 
     for title, help_text, pairs in matching_help:
-        top += """<li><a href="#match{:d}">{}</a></li>\n""".format(match_num, title)
+        top += f"""<li><a href="#match{match_num:d}">{title}</a></li>\n"""
 
         start_match = re.search(r"<\s*body[^>]*?>", help_text, re.IGNORECASE)
 
         # Some pages don't have in-line titles
         # Not matching "<h1>" here for cases that have "<h1 class='title'>", etc.
         if not help_text.startswith("<h1"):
-            body += "<h1>{}</h1>".format(title)
+            body += f"<h1>{title}</h1>"
 
         if start_match is None:
             start = 0
@@ -356,6 +356,6 @@ def search_module_help(text):
 
         body += help_text[start:end] + "<br>"
 
-    result = "{}</ul><br>\n{}</body></html>".format(top, body)
+    result = f"{top}</ul><br>\n{body}</body></html>"
 
     return result

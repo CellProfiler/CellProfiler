@@ -1,6 +1,5 @@
 import numpy as np
 import pytest
-
 from centriole.cpmorphology import distance2_to_line
 from centriole.princomp import princomp
 

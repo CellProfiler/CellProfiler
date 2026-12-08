@@ -1,18 +1,17 @@
 """rules - code for parsing and applying rules from CPA"""
 
-from difflib import SequenceMatcher
-from rapidfuzz import process
 import re
+from difflib import SequenceMatcher
 
 import numpy
-
 from cellprofiler_core.module import Module
 from cellprofiler_core.setting import Binary
+from rapidfuzz import process
 
 FUZZY_FLOAT = 0.7  # We may eventually want to parametrize this with a setting, but let's not for now
 
 
-class Rule(object):
+class Rule:
     """Represents a single rule"""
 
     def __init__(

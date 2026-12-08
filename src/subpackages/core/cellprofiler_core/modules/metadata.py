@@ -1,87 +1,84 @@
 import csv
 import logging
-import numbers
 import os
 import re
 import string
 import time
 import urllib.request
 
-from ..constants.image import MD_SIZE_C, MD_SIZE_T, MD_SIZE_Z, MD_SIZE_X, MD_SIZE_Y
-from ..constants.measurement import (
-    COLTYPE_FLOAT,
-    C_Z,
-    C_T,
-    C_C,
-    FTR_WELL,
-    ROW_KEYS,
-    COL_KEYS,
-)
-from ..constants.measurement import COLTYPE_INTEGER
-from ..constants.measurement import COLTYPE_VARCHAR
-from ..constants.measurement import COLTYPE_VARCHAR_FILE_NAME
-from ..constants.measurement import C_FRAME
-from ..constants.measurement import C_METADATA
-from ..constants.measurement import C_SERIES
-from ..constants.measurement import RESERVED_METADATA_KEYS
-from ..constants.module import FILTER_RULES_BUTTONS_HELP
-from ..constants.module import PROTIP_RECOMMEND_ICON
-from ..constants.modules.metadata import COL_INDEX
-from ..constants.modules.metadata import DEFAULT_METADATA_TAGS
-from ..constants.modules.metadata import CSV_JOIN_NAME
-from ..constants.modules.metadata import IPD_JOIN_NAME
-from ..constants.modules.metadata import COL_PATH
-from ..constants.modules.metadata import COL_URL
-from ..constants.modules.metadata import COL_SERIES
-from ..constants.modules.metadata import DTC_ALL
-from ..constants.modules.metadata import DTC_CHOOSE
-from ..constants.modules.metadata import DTC_TEXT
-from ..constants.modules.metadata import F_ALL_IMAGES
-from ..constants.modules.metadata import F_FILTERED_IMAGES
-from ..constants.modules.metadata import IDX_EXTRACTION_METHOD_COUNT
-from ..constants.modules.metadata import IDX_EXTRACTION_METHOD_COUNT_V1
-from ..constants.modules.metadata import IDX_EXTRACTION_METHOD_COUNT_V2
-from ..constants.modules.metadata import IDX_EXTRACTION_METHOD_COUNT_V3
-from ..constants.modules.metadata import IDX_EXTRACTION_METHOD_V1
-from ..constants.modules.metadata import IDX_EXTRACTION_METHOD_V2
-from ..constants.modules.metadata import LEN_EXTRACTION_METHOD
-from ..constants.modules.metadata import LEN_EXTRACTION_METHOD_V1
-from ..constants.modules.metadata import XM_FILE_NAME
-from ..constants.modules.metadata import XM_FOLDER_NAME
-from ..constants.modules.metadata import X_ALL_EXTRACTION_METHODS
-from ..constants.modules.metadata import X_AUTOMATIC_EXTRACTION
-from ..constants.modules.metadata import X_IMPORTED_EXTRACTION
-from ..constants.modules.metadata import X_MANUAL_EXTRACTION
-from ..module import Module
-from ..pipeline import Pipeline
-from ..preferences import ABSOLUTE_FOLDER_NAME
-from ..preferences import URL_FOLDER_NAME
-from ..preferences import report_progress
-from ..setting import Binary
-from ..setting import DataTypes
-from ..setting import Divider
-from ..setting import FileCollectionDisplay
-from ..setting import HiddenCount
-from ..setting import Joiner
-from ..setting import RegexpText
-from ..setting import SettingsGroup
-from ..setting import Table
-from ..setting import ValidationError
-from ..setting.choice import Choice
-from ..setting.do_something import DoSomething
-from ..setting.do_something import RemoveSettingButton
-from ..setting.filter import (
-    Filter,
-    FilePredicate,
-    DirectoryPredicate,
-    ExtensionPredicate,
-)
-from cellprofiler_core.setting.text import Directory
-from cellprofiler_core.setting.text import Filename
-from cellprofiler_core.utilities.image import generate_presigned_url
-from cellprofiler_core.utilities.image import image_resource
+from cellprofiler_core.setting.text import Directory, Filename
+from cellprofiler_core.utilities.image import generate_presigned_url, image_resource
 from cellprofiler_core.utilities.measurement import find_metadata_tokens
 
+from ..constants.image import MD_SIZE_C, MD_SIZE_T, MD_SIZE_X, MD_SIZE_Y, MD_SIZE_Z
+from ..constants.measurement import (
+    C_C,
+    C_FRAME,
+    C_METADATA,
+    C_SERIES,
+    C_T,
+    C_Z,
+    COL_KEYS,
+    COLTYPE_FLOAT,
+    COLTYPE_INTEGER,
+    COLTYPE_VARCHAR,
+    COLTYPE_VARCHAR_FILE_NAME,
+    FTR_WELL,
+    RESERVED_METADATA_KEYS,
+    ROW_KEYS,
+)
+from ..constants.module import FILTER_RULES_BUTTONS_HELP, PROTIP_RECOMMEND_ICON
+from ..constants.modules.metadata import (
+    COL_INDEX,
+    COL_PATH,
+    COL_SERIES,
+    COL_URL,
+    CSV_JOIN_NAME,
+    DEFAULT_METADATA_TAGS,
+    DTC_ALL,
+    DTC_CHOOSE,
+    DTC_TEXT,
+    F_ALL_IMAGES,
+    F_FILTERED_IMAGES,
+    IDX_EXTRACTION_METHOD_COUNT,
+    IDX_EXTRACTION_METHOD_COUNT_V1,
+    IDX_EXTRACTION_METHOD_COUNT_V2,
+    IDX_EXTRACTION_METHOD_COUNT_V3,
+    IDX_EXTRACTION_METHOD_V1,
+    IDX_EXTRACTION_METHOD_V2,
+    IPD_JOIN_NAME,
+    LEN_EXTRACTION_METHOD,
+    LEN_EXTRACTION_METHOD_V1,
+    X_ALL_EXTRACTION_METHODS,
+    X_AUTOMATIC_EXTRACTION,
+    X_IMPORTED_EXTRACTION,
+    X_MANUAL_EXTRACTION,
+    XM_FILE_NAME,
+    XM_FOLDER_NAME,
+)
+from ..module import Module
+from ..pipeline import Pipeline
+from ..preferences import ABSOLUTE_FOLDER_NAME, URL_FOLDER_NAME, report_progress
+from ..setting import (
+    Binary,
+    DataTypes,
+    Divider,
+    FileCollectionDisplay,
+    HiddenCount,
+    Joiner,
+    RegexpText,
+    SettingsGroup,
+    Table,
+    ValidationError,
+)
+from ..setting.choice import Choice
+from ..setting.do_something import DoSomething, RemoveSettingButton
+from ..setting.filter import (
+    DirectoryPredicate,
+    ExtensionPredicate,
+    FilePredicate,
+    Filter,
+)
 
 LOGGER = logging.getLogger(__name__)
 
@@ -202,9 +199,7 @@ Measurements made by this module
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 -  *Metadata:* The prefix of each metadata tag in the per-image table.
-""".format(
-    **{"METADATA_DISPLAY_TABLE": image_resource("Metadata_ExampleDisplayTable.png")}
-)
+""".format(METADATA_DISPLAY_TABLE=image_resource("Metadata_ExampleDisplayTable.png"))
 
 
 class Metadata(Module):
@@ -237,7 +232,7 @@ class Metadata(Module):
 Select "*{YES}*" if your file or path names contain
 information (i.e., metadata) you would like to extract and store along
 with your measurements. See the main module help for more details.
-""".format(**{"YES": "Yes"}),
+""".format(YES="Yes"),
         )
 
         self.extraction_methods = []
@@ -261,7 +256,7 @@ with your measurements. See the main module help for more details.
                 DTC_TEXT: "Save all metadata as text",
                 DTC_CHOOSE: "Choose the data type (text or numeric) for each metadata category",
             },
-            doc="""\
+            doc=f"""\
 Metadata can be stored as either a text or numeric value:
 
 -  *{DTC_TEXT}:* Save all metadata item as text.
@@ -275,13 +270,13 @@ Metadata can be stored as either a text or numeric value:
    zeroes be retained, setting it to an integer would remove them upon
    conversion to a number. In this case, storing the metadata values as
    “Text” would be more appropriate.
-""".format(**{"DTC_CHOOSE": DTC_CHOOSE, "DTC_TEXT": DTC_TEXT}),
+""",
         )
 
         self.data_types = DataTypes(
             "Metadata types",
             name_fn=self.get_metadata_keys,
-            doc="""\
+            doc=f"""\
 *(Used only when “{DTC_CHOOSE}” is selected for the metadata data type)*
 
 This setting determines the data type of each metadata field when
@@ -295,7 +290,7 @@ stored as a measurement.
 If you are using the metadata to match images to create your image set,
 the choice of metadata type here will determine the order of matching.
 See **NamesAndTypes** for more details.
-""".format(**{"DTC_CHOOSE": DTC_CHOOSE}),
+""",
         )
 
         self.table = Table(
@@ -320,7 +315,7 @@ See **NamesAndTypes** for more details.
                 "Metadata extraction method",
                 X_ALL_EXTRACTION_METHODS,
                 X_MANUAL_EXTRACTION,
-                doc="""\
+                doc=f"""\
 Metadata can be stored in either or both of two ways:
 
 -  *Internally:* This method is often through the file naming, directory
@@ -368,13 +363,7 @@ extraction method” button to add more.
 
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
 .. |image1| image:: {PROTIP_RECOMMEND_ICON}
-""".format(
-                    **{
-                        "X_IMPORTED_EXTRACTION": X_IMPORTED_EXTRACTION,
-                        "X_MANUAL_EXTRACTION": X_MANUAL_EXTRACTION,
-                        "PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON,
-                    }
-                ),
+""",
             ),
         )
 
@@ -504,7 +493,7 @@ the plate, well, and site in the fields *Date* and *Run*:
             Choice(
                 "Extract metadata from",
                 [F_ALL_IMAGES, F_FILTERED_IMAGES],
-                doc="""\
+                doc=f"""\
 Choose whether you want to extract metadata from all of the images
 chosen by the **Images** module or a subset of the images.
 
@@ -521,12 +510,7 @@ There are two choices:
    file attributes. This is the appropriate choice if more than one
    image was taken of each imaging site. You can specify distinctive
    criteria for each image subset with matching metadata.
-""".format(
-                    **{
-                        "F_ALL_IMAGES": F_ALL_IMAGES,
-                        "F_FILTERED_IMAGES": F_FILTERED_IMAGES,
-                    }
-                ),
+""",
             ),
         )
 
@@ -545,12 +529,7 @@ Select "*{YES}*" to display and use rules to select files for metadata
 extraction.
 
 {FILTER_RULES_BUTTONS_HELP}
-""".format(
-                    **{
-                        "FILTER_RULES_BUTTONS_HELP": FILTER_RULES_BUTTONS_HELP,
-                        "YES": "Yes",
-                    }
-                ),
+""".format(FILTER_RULES_BUTTONS_HELP=FILTER_RULES_BUTTONS_HELP, YES="Yes"),
             ),
         )
 
@@ -624,7 +603,7 @@ done for as many metadata correspondences as you may have for each
 source; press |image0| to add more rows.
 
 .. |image0| image:: {MODULE_ADD_BUTTON}
-""".format(**{"MODULE_ADD_BUTTON": image_resource("module_add.png")}),
+""".format(MODULE_ADD_BUTTON=image_resource("module_add.png")),
             ),
         )
 
@@ -647,13 +626,7 @@ account when matching.
 not being applied, your choice on this setting may be the culprit.
 
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
-""".format(
-                    **{
-                        "NO": "No",
-                        "YES": "Yes",
-                        "PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON,
-                    }
-                ),
+""".format(NO="No", YES="Yes", PROTIP_RECOMMEND_ICON=PROTIP_RECOMMEND_ICON),
             ),
         )
 
@@ -791,7 +764,7 @@ not being applied, your choice on this setting may be the culprit.
             result += [self.add_extraction_method_button]
             try:
                 has_keys = len(self.get_dt_metadata_keys()) > 0
-            except Exception as e:
+            except Exception:
                 has_keys = False
             if has_keys:
                 result += [self.dtc_divider, self.data_type_choice]
@@ -911,7 +884,6 @@ not being applied, your choice on this setting may be the culprit.
                             f"No matching metadata found for {file_object.filename}"
                         )
                         break
-                    pass
                 else:
                     raise NotImplementedError(
                         f"Invalid extraction method '{group.extraction_method}'"
@@ -1315,7 +1287,7 @@ not being applied, your choice on this setting may be the culprit.
                 else:
                     directory_choice = ABSOLUTE_FOLDER_NAME
 
-                group[6] = "{}|{}".format(directory_choice, directory)
+                group[6] = f"{directory_choice}|{directory}"
                 group += [filename]
                 groups += [group]
 

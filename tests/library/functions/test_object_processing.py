@@ -1,5 +1,4 @@
 import numpy
-
 from cellprofiler_library.functions.object_processing import split_objects
 
 

@@ -1,34 +1,31 @@
-import numpy
-import six.moves
-
+import cellprofiler.modules.maskobjects
 import cellprofiler_core.image
 import cellprofiler_core.measurement
-import cellprofiler_core.measurement
 import cellprofiler_core.modules
+import cellprofiler_core.object
+import cellprofiler_core.pipeline
+import cellprofiler_core.workspace
+import numpy
+import six.moves
 from cellprofiler_core.constants.measurement import (
-    FF_COUNT,
-    COLTYPE_INTEGER,
-    M_LOCATION_CENTER_X,
-    COLTYPE_FLOAT,
-    M_LOCATION_CENTER_Y,
-    FF_PARENT,
-    M_NUMBER_OBJECT_NUMBER,
-    FF_CHILDREN_COUNT,
+    C_CHILDREN,
     C_COUNT,
     C_LOCATION,
     C_NUMBER,
     C_PARENT,
-    C_CHILDREN,
+    COLTYPE_FLOAT,
+    COLTYPE_INTEGER,
+    FF_CHILDREN_COUNT,
+    FF_COUNT,
+    FF_PARENT,
     FTR_CENTER_X,
     FTR_CENTER_Y,
     FTR_OBJECT_NUMBER,
+    M_LOCATION_CENTER_X,
+    M_LOCATION_CENTER_Y,
+    M_NUMBER_OBJECT_NUMBER,
 )
 
-
-import cellprofiler.modules.maskobjects
-import cellprofiler_core.object
-import cellprofiler_core.pipeline
-import cellprofiler_core.workspace
 import tests.frontend.modules
 
 INPUT_OBJECTS = "inputobjects"

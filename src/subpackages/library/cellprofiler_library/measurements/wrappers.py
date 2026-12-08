@@ -1,23 +1,24 @@
+from typing import Annotated
+
 import numpy
 import scipy.ndimage
-from typing import Annotated, Optional
-from pydantic import Field, validate_call, ConfigDict
+from pydantic import ConfigDict, Field, validate_call
 
-from cellprofiler_library.types import ObjectSegmentation, ObjectSegmentationIJV
 from cellprofiler_library.functions.segmentation import (
     center_of_labels_mass,
     relate_children,
 )
+from cellprofiler_library.measurements.measurement_model import LibraryMeasurements
 from cellprofiler_library.opts.measurement import (
+    FF_CHILDREN_COUNT,
+    FF_COUNT,
+    FF_PARENT,
     M_LOCATION_CENTER_X,
     M_LOCATION_CENTER_Y,
     M_LOCATION_CENTER_Z,
     M_NUMBER_OBJECT_NUMBER,
-    FF_COUNT,
-    FF_PARENT,
-    FF_CHILDREN_COUNT,
 )
-from cellprofiler_library.measurements.measurement_model import LibraryMeasurements
+from cellprofiler_library.types import ObjectSegmentation, ObjectSegmentationIJV
 
 
 @validate_call(config=ConfigDict(arbitrary_types_allowed=True))
@@ -29,7 +30,7 @@ def wrap_object_location_measurements(
         ObjectSegmentation, Field(description="Dense label matrix of the objects")
     ],
     object_count: Annotated[
-        Optional[int],
+        int | None,
         Field(
             description="Number of objects in labels, if known. Otherwise taken as the max label value."
         ),

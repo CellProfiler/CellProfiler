@@ -1,9 +1,8 @@
 import datetime
+import importlib.resources
 import logging
 import os
 import sys
-
-import importlib.resources
 
 import cellprofiler.icons
 

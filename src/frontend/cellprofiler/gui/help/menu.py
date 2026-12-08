@@ -1,18 +1,17 @@
-# coding:utf-8
-
 import webbrowser
+
 import wx.adv
 
-from cellprofiler.gui.dialog import AboutDialogInfo
 import cellprofiler.gui.help.content
 import cellprofiler.gui.help.search
 import cellprofiler.gui.htmldialog
 import cellprofiler.gui.menu
+from cellprofiler.gui.dialog import AboutDialogInfo
 
 
 class Menu(cellprofiler.gui.menu.Menu):
     def __init__(self, frame):
-        super(Menu, self).__init__(frame)
+        super().__init__(frame)
 
         self.search_frame = cellprofiler.gui.help.search.Search(self.frame)
 

@@ -25,20 +25,22 @@ See also **ColorToGray** and **InvertForPrinting**.
 """
 
 import numpy
-from typing import List
 from cellprofiler_core.image import Image
 from cellprofiler_core.module import Module
-from cellprofiler_core.setting import Color, Binary
-from cellprofiler_core.setting import HiddenCount
-from cellprofiler_core.setting import SettingsGroup
-from cellprofiler_core.setting import ValidationError
+from cellprofiler_core.setting import (
+    Binary,
+    Color,
+    HiddenCount,
+    SettingsGroup,
+    ValidationError,
+)
 from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.do_something import DoSomething, RemoveSettingButton
 from cellprofiler_core.setting.subscriber import ImageSubscriber
-from cellprofiler_core.setting.text import ImageName, Float
+from cellprofiler_core.setting.text import Float, ImageName
 from cellprofiler_library.modules._graytocolor import gray_to_color
-from cellprofiler_library.types import Image2DGrayscale
 from cellprofiler_library.opts.graytocolor import Scheme
+from cellprofiler_library.types import Image2DGrayscale
 
 OFF_RED_IMAGE_NAME = 0
 OFF_GREEN_IMAGE_NAME = 1
@@ -76,37 +78,30 @@ class GrayToColor(Module):
         self.scheme_choice = Choice(
             "Select a color scheme",
             [Scheme.RGB, Scheme.CMYK, Scheme.STACK, Scheme.COMPOSITE],
-            doc="""\
+            doc=f"""\
 This module can use one of two color schemes to combine images:
 
--  *{SCHEME_RGB}*: Each input image determines the intensity of one
+-  *{Scheme.RGB.value}*: Each input image determines the intensity of one
    of the color channels: red, green, and blue.
--  *{SCHEME_CMYK}*: Three of the input images are combined to
+-  *{Scheme.CMYK.value}*: Three of the input images are combined to
    determine the colors (cyan, magenta, and yellow) and a fourth is used
    only for brightness. The cyan image adds equally to the green and
    blue intensities. The magenta image adds equally to the red and blue
    intensities. The yellow image adds equally to the red and green
    intensities.
--  *{SCHEME_STACK}*: The channels are stacked in the order listed,
+-  *{Scheme.STACK.value}*: The channels are stacked in the order listed,
    from top to bottom. An arbitrary number of channels is allowed.
 
    For example, you could create a 5-channel image by providing
    5 grayscale images. The first grayscale image you provide will fill
    the first channel, the second grayscale image you provide will fill
    the second channel, and so on.
--  *{SCHEME_COMPOSITE}*: A color is assigned to each grayscale image.
+-  *{Scheme.COMPOSITE.value}*: A color is assigned to each grayscale image.
    Each grayscale image is converted to color by multiplying the
    intensity by the color and the resulting color images are added
    together. An arbitrary number of channels can be composited into a
    single color image.
-""".format(
-                **{
-                    "SCHEME_RGB": Scheme.RGB.value,
-                    "SCHEME_CMYK": Scheme.CMYK.value,
-                    "SCHEME_STACK": Scheme.STACK.value,
-                    "SCHEME_COMPOSITE": Scheme.COMPOSITE.value,
-                }
-            ),
+""",
         )
 
         self.wants_rescale = Binary(
@@ -133,33 +128,33 @@ in clipping.""",
             "Select the image to be colored red",
             can_be_blank=True,
             blank_text=LEAVE_THIS_BLACK,
-            doc="""\
-*(Used only if "{SCHEME_RGB}" is selected as the color scheme)*
+            doc=f"""\
+*(Used only if "{Scheme.RGB.value}" is selected as the color scheme)*
 
 Select the input image to be displayed in red.
-""".format(**{"SCHEME_RGB": Scheme.RGB.value}),
+""",
         )
 
         self.green_image_name = ImageSubscriber(
             "Select the image to be colored green",
             can_be_blank=True,
             blank_text=LEAVE_THIS_BLACK,
-            doc="""\
-*(Used only if "{SCHEME_RGB}" is selected as the color scheme)*
+            doc=f"""\
+*(Used only if "{Scheme.RGB.value}" is selected as the color scheme)*
 
 Select the input image to be displayed in green.
-""".format(**{"SCHEME_RGB": Scheme.RGB.value}),
+""",
         )
 
         self.blue_image_name = ImageSubscriber(
             "Select the image to be colored blue",
             can_be_blank=True,
             blank_text=LEAVE_THIS_BLACK,
-            doc="""\
-*(Used only if "{SCHEME_RGB}" is selected as the color scheme)*
+            doc=f"""\
+*(Used only if "{Scheme.RGB.value}" is selected as the color scheme)*
 
 Select the input image to be displayed in blue.
-""".format(**{"SCHEME_RGB": Scheme.RGB.value}),
+""",
         )
 
         self.rgb_image_name = ImageName(
@@ -172,42 +167,42 @@ Select the input image to be displayed in blue.
             "Relative weight for the red image",
             value=1,
             minval=0,
-            doc="""\
-*(Used only if "{SCHEME_RGB}" is selected as the color scheme)*
+            doc=f"""\
+*(Used only if "{Scheme.RGB.value}" is selected as the color scheme)*
 
 Enter the relative weight for the red image. If all relative weights are
 equal, all three colors contribute equally in the final image. To weight
 colors relative to each other, increase or decrease the relative
 weights.
-""".format(**{"SCHEME_RGB": Scheme.RGB.value}),
+""",
         )
 
         self.green_adjustment_factor = Float(
             "Relative weight for the green image",
             value=1,
             minval=0,
-            doc="""\
-*(Used only if "{SCHEME_RGB}" is selected as the color scheme)*
+            doc=f"""\
+*(Used only if "{Scheme.RGB.value}" is selected as the color scheme)*
 
 Enter the relative weight for the green image. If all relative weights
 are equal, all three colors contribute equally in the final image. To
 weight colors relative to each other, increase or decrease the relative
 weights.
-""".format(**{"SCHEME_RGB": Scheme.RGB.value}),
+""",
         )
 
         self.blue_adjustment_factor = Float(
             "Relative weight for the blue image",
             value=1,
             minval=0,
-            doc="""\
-*(Used only if "{SCHEME_RGB}" is selected as the color scheme)*
+            doc=f"""\
+*(Used only if "{Scheme.RGB.value}" is selected as the color scheme)*
 
 Enter the relative weight for the blue image. If all relative weights
 are equal, all three colors contribute equally in the final image. To
 weight colors relative to each other, increase or decrease the relative
 weights.
-""".format(**{"SCHEME_RGB": Scheme.RGB.value}),
+""",
         )
         # # # # # # # # # # # # # #
         #
@@ -218,100 +213,100 @@ weights.
             "Select the image to be colored cyan",
             can_be_blank=True,
             blank_text=LEAVE_THIS_BLACK,
-            doc="""\
-*(Used only if "{SCHEME_CMYK}" is selected as the color scheme)*
+            doc=f"""\
+*(Used only if "{Scheme.CMYK.value}" is selected as the color scheme)*
 
 Select the input image to be displayed in cyan.
-""".format(**{"SCHEME_CMYK": Scheme.CMYK.value}),
+""",
         )
 
         self.magenta_image_name = ImageSubscriber(
             "Select the image to be colored magenta",
             can_be_blank=True,
             blank_text=LEAVE_THIS_BLACK,
-            doc="""\
-*(Used only if "{SCHEME_CMYK}" is selected as the color scheme)*
+            doc=f"""\
+*(Used only if "{Scheme.CMYK.value}" is selected as the color scheme)*
 
 Select the input image to be displayed in magenta.
-""".format(**{"SCHEME_CMYK": Scheme.CMYK.value}),
+""",
         )
 
         self.yellow_image_name = ImageSubscriber(
             "Select the image to be colored yellow",
             can_be_blank=True,
             blank_text=LEAVE_THIS_BLACK,
-            doc="""\
-*(Used only if "{SCHEME_CMYK}" is selected as the color scheme)*
+            doc=f"""\
+*(Used only if "{Scheme.CMYK.value}" is selected as the color scheme)*
 
 Select the input image to be displayed in yellow.
-""".format(**{"SCHEME_CMYK": Scheme.CMYK.value}),
+""",
         )
 
         self.gray_image_name = ImageSubscriber(
             "Select the image that determines brightness",
             can_be_blank=True,
             blank_text=LEAVE_THIS_BLACK,
-            doc="""\
-*(Used only if "{SCHEME_CMYK}" is selected as the color scheme)*
+            doc=f"""\
+*(Used only if "{Scheme.CMYK.value}" is selected as the color scheme)*
 
 Select the input image that will determine each pixel's brightness.
-""".format(**{"SCHEME_CMYK": Scheme.CMYK.value}),
+""",
         )
 
         self.cyan_adjustment_factor = Float(
             "Relative weight for the cyan image",
             value=1,
             minval=0,
-            doc="""\
-*(Used only if "{SCHEME_CMYK}" is selected as the color scheme)*
+            doc=f"""\
+*(Used only if "{Scheme.CMYK.value}" is selected as the color scheme)*
 
 Enter the relative weight for the cyan image. If all relative weights
 are equal, all colors contribute equally in the final image. To weight
 colors relative to each other, increase or decrease the relative
 weights.
-""".format(**{"SCHEME_CMYK": Scheme.CMYK.value}),
+""",
         )
 
         self.magenta_adjustment_factor = Float(
             "Relative weight for the magenta image",
             value=1,
             minval=0,
-            doc="""\
-*(Used only if "{SCHEME_CMYK}" is selected as the color scheme)*
+            doc=f"""\
+*(Used only if "{Scheme.CMYK.value}" is selected as the color scheme)*
 
 Enter the relative weight for the magenta image. If all relative weights
 are equal, all colors contribute equally in the final image. To weight
 colors relative to each other, increase or decrease the relative
 weights.
-""".format(**{"SCHEME_CMYK": Scheme.CMYK.value}),
+""",
         )
 
         self.yellow_adjustment_factor = Float(
             "Relative weight for the yellow image",
             value=1,
             minval=0,
-            doc="""\
-*(Used only if "{SCHEME_CMYK}" is selected as the color scheme)*
+            doc=f"""\
+*(Used only if "{Scheme.CMYK.value}" is selected as the color scheme)*
 
 Enter the relative weight for the yellow image. If all relative weights
 are equal, all colors contribute equally in the final image. To weight
 colors relative to each other, increase or decrease the relative
 weights.
-""".format(**{"SCHEME_CMYK": Scheme.CMYK.value}),
+""",
         )
 
         self.gray_adjustment_factor = Float(
             "Relative weight for the brightness image",
             value=1,
             minval=0,
-            doc="""\
-*(Used only if "{SCHEME_CMYK}" is selected as the color scheme)*
+            doc=f"""\
+*(Used only if "{Scheme.CMYK.value}" is selected as the color scheme)*
 
 Enter the relative weight for the brightness image. If all relative
 weights are equal, all colors contribute equally in the final image. To
 weight colors relative to each other, increase or decrease the relative
 weights.
-""".format(**{"SCHEME_CMYK": Scheme.CMYK.value}),
+""",
         )
 
         # # # # # # # # # # # # # #
@@ -340,16 +335,11 @@ weights.
             ImageSubscriber(
                 "Image name",
                 "None",
-                doc="""\
-*(Used only if "{SCHEME_STACK}" or "{SCHEME_COMPOSITE}" is chosen)*
+                doc=f"""\
+*(Used only if "{Scheme.STACK.value}" or "{Scheme.COMPOSITE.value}" is chosen)*
 
 Select the input image to add to the stacked image.
-""".format(
-                    **{
-                        "SCHEME_STACK": Scheme.STACK.value,
-                        "SCHEME_COMPOSITE": Scheme.COMPOSITE.value,
-                    }
-                ),
+""",
             ),
         )
         group.append(
@@ -357,11 +347,11 @@ Select the input image to add to the stacked image.
             Color(
                 "Color",
                 default_color,
-                doc="""\
-*(Used only if "{SCHEME_COMPOSITE}" is chosen)*
+                doc=f"""\
+*(Used only if "{Scheme.COMPOSITE.value}" is chosen)*
 
 The color to be assigned to the above image.
-""".format(**{"SCHEME_COMPOSITE": Scheme.COMPOSITE.value}),
+""",
             ),
         )
         group.append(
@@ -370,12 +360,12 @@ The color to be assigned to the above image.
                 "Weight",
                 1.0,
                 minval=0.5 / 255,
-                doc="""\
-*(Used only if "{SCHEME_COMPOSITE}" is chosen)*
+                doc=f"""\
+*(Used only if "{Scheme.COMPOSITE.value}" is chosen)*
 
 The weighting of the above image relative to the others. The image’s
 pixel values are multiplied by this weight before assigning the color.
-""".format(**{"SCHEME_COMPOSITE": Scheme.COMPOSITE.value}),
+""",
             ),
         )
 
@@ -516,7 +506,7 @@ pixel values are multiplied by this weight before assigning the color.
                 if c.image_name.value != LEAVE_THIS_BLACK
             ]
             if self.scheme_choice.value == Scheme.RGB:
-                image_arr: List[Image2DGrayscale] = [
+                image_arr: list[Image2DGrayscale] = [
                     None
                     if self.red_image_name.value == LEAVE_THIS_BLACK
                     else imgset.get_image(
@@ -567,7 +557,7 @@ pixel values are multiplied by this weight before assigning the color.
                     non_blank_image_names[0], must_be_grayscale=True
                 )
             elif self.scheme_choice.value == Scheme.CMYK:
-                image_arr: List[Image2DGrayscale] = [
+                image_arr: list[Image2DGrayscale] = [
                     None
                     if self.cyan_image_name.value == LEAVE_THIS_BLACK
                     else imgset.get_image(
@@ -632,7 +622,7 @@ pixel values are multiplied by this weight before assigning the color.
         else:
             input_image_names = [sc.image_name.value for sc in self.stack_channels]
             channel_names = input_image_names
-            source_channels: List[Image2DGrayscale] = [
+            source_channels: list[Image2DGrayscale] = [
                 imgset.get_image(name, must_be_grayscale=True).pixel_data
                 for name in input_image_names
             ]
@@ -749,7 +739,7 @@ pixel values are multiplied by this weight before assigning the color.
         return setting_values, variable_revision_number
 
 
-class ColorSchemeSettings(object):
+class ColorSchemeSettings:
     """Collect all of the details for one color in one place"""
 
     def __init__(

@@ -13,16 +13,15 @@ from lxml import etree
 from zarr.storage import FsspecStore, LocalStore
 
 from ..constants.image import (
-    MD_SIZE_S,
-    MD_SIZE_C,
-    MD_SIZE_Z,
-    MD_SIZE_T,
-    MD_SIZE_Y,
-    MD_SIZE_X,
     MD_SERIES_NAME,
+    MD_SIZE_C,
+    MD_SIZE_S,
+    MD_SIZE_T,
+    MD_SIZE_X,
+    MD_SIZE_Y,
+    MD_SIZE_Z,
 )
 from ..constants.reader import ZARR_FILETYPE
-
 from ..reader import Reader
 
 LOGGER = logging.getLogger(__name__)
@@ -164,7 +163,7 @@ class NGFFReader(Reader):
             arrays = self.find_arrays(reader, multiscales=False, first_only=first_only)
             self.build_series_map(arrays, complete=not first_only)
         if not self._series_map:
-            raise IOError(
+            raise OSError(
                 "Zarr appears to contain no valid series. Unable to load data."
             )
         series_path, series_name = self._series_map[series]
@@ -185,9 +184,7 @@ class NGFFReader(Reader):
         # Remove redundant axes
         image = numpy.squeeze(image)
         # C needs to be the last axis, but z should be first. Thank you CellProfiler.
-        if len(image.shape) > 2 and z is not None:
-            image = numpy.moveaxis(image, 0, -1)
-        elif len(image.shape) > 3:
+        if len(image.shape) > 2 and z is not None or len(image.shape) > 3:
             image = numpy.moveaxis(image, 0, -1)
 
         if wants_metadata_rescale:

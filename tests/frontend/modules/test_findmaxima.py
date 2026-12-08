@@ -1,17 +1,14 @@
-import numpy
-import numpy.testing
-import pytest
-import scipy.ndimage
-from skimage.feature import peak_local_max
-
 import cellprofiler.modules.findmaxima
 import cellprofiler_core.image
 import cellprofiler_core.measurement
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
-
+import numpy
+import numpy.testing
+import scipy.ndimage
 from cellprofiler_library.opts.findmaxima import BackgroundExclusionMode
+from skimage.feature import peak_local_max
 
 instance = cellprofiler.modules.findmaxima.FindMaxima()
 

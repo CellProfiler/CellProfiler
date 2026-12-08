@@ -1,34 +1,33 @@
 import numpy
-from cellprofiler.modules import _help
 from cellprofiler_core.constants.measurement import (
     C_PARENT,
+    COLTYPE_INTEGER,
     FF_CHILDREN_COUNT,
     FF_PARENT,
-    COLTYPE_INTEGER,
 )
 from cellprofiler_core.module import Module
 from cellprofiler_core.object import Objects
-from cellprofiler_core.setting import Binary
-from cellprofiler_core.setting import ValidationError
+from cellprofiler_core.setting import Binary, ValidationError
 from cellprofiler_core.setting.choice import Choice
-from cellprofiler_core.setting.subscriber import LabelSubscriber, ImageSubscriber
-from cellprofiler_core.setting.text import Integer, Float, LabelName
+from cellprofiler_core.setting.subscriber import ImageSubscriber, LabelSubscriber
+from cellprofiler_core.setting.text import Float, Integer, LabelName
 from cellprofiler_core.utilities.core.module.identify import (
     get_object_measurement_columns,
 )
 from cellprofiler_core.utilities.core.workspace import (
     add_library_measurements_to_workspace_measurements,
 )
+from cellprofiler_library.modules._splitormergeobjects import split_or_merge_objects
 from cellprofiler_library.opts.splitormergeobjects import (
-    RelabelOption,
     MergeOption,
     MergingMethod,
     ObjectIntensityMethod,
+    RelabelOption,
 )
-from cellprofiler_library.modules._splitormergeobjects import split_or_merge_objects
 
+from cellprofiler.modules import _help
 
-__doc__ = """\
+__doc__ = f"""\
 SplitOrMergeObjects
 ===================
 
@@ -68,7 +67,7 @@ See also
 
 See also **RelateObjects**.
 
-{HELP_ON_SAVING_OBJECTS}
+{_help.HELP_ON_SAVING_OBJECTS}
 
 Measurements made by this module
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -96,7 +95,7 @@ of the objects having their numbers reordered. This reassignment
 information is stored as a per-object measurement with both the original
 input and reassigned output objects, in case you need to track the
 reassignment.
-""".format(**{"HELP_ON_SAVING_OBJECTS": _help.HELP_ON_SAVING_OBJECTS})
+"""
 
 
 class SplitOrMergeObjects(Module):
@@ -127,65 +126,48 @@ You can use this name in subsequent modules that take objects as inputs.""",
         self.relabel_option = Choice(
             "Operation",
             [RelabelOption.MERGE.value, RelabelOption.SPLIT.value],
-            doc="""\
+            doc=f"""\
 You can choose one of the following options:
 
--  *{OPTION_MERGE}:* Assign adjacent or nearby objects the same label
+-  *{RelabelOption.MERGE.value}:* Assign adjacent or nearby objects the same label
    based on certain criteria. It can be useful, for example, to merge
    together touching objects that were incorrectly split into two pieces
    by an **Identify** module.
--  *{OPTION_SPLIT}:* Assign a unique number to separate objects that
+-  *{RelabelOption.SPLIT.value}:* Assign a unique number to separate objects that
    currently share the same label. This can occur if you applied certain
-   operations in the **Morph** module to objects.""".format(
-                **{
-                    "OPTION_MERGE": RelabelOption.MERGE.value,
-                    "OPTION_SPLIT": RelabelOption.SPLIT.value,
-                }
-            ),
+   operations in the **Morph** module to objects.""",
         )
 
         self.merge_option = Choice(
             "Merging method",
             [MergeOption.UNIFY_DISTANCE.value, MergeOption.UNIFY_PARENT.value],
-            doc="""\
-*(Used only with the "{OPTION_MERGE}" option)*
+            doc=f"""\
+*(Used only with the "{RelabelOption.MERGE.value}" option)*
 
 You can merge objects in one of two ways:
 
--  *{UNIFY_DISTANCE}:* All objects within a certain pixel radius from
+-  *{MergeOption.UNIFY_DISTANCE.value}:* All objects within a certain pixel radius from
    each other will be merged.
--  *{UNIFY_PARENT}:* All objects which share the same parent
+-  *{MergeOption.UNIFY_PARENT.value}:* All objects which share the same parent
    relationship to another object will be merged. This is not to be
    confused with using the **RelateObjects** module, in which the
    related objects remain as individual objects. See **RelateObjects**
-   for more details.""".format(
-                **{
-                    "OPTION_MERGE": RelabelOption.MERGE.value,
-                    "UNIFY_DISTANCE": MergeOption.UNIFY_DISTANCE.value,
-                    "UNIFY_PARENT": MergeOption.UNIFY_PARENT.value,
-                }
-            ),
+   for more details.""",
         )
 
         self.merging_method = Choice(
             "Output object type",
             [MergingMethod.DISCONNECTED.value, MergingMethod.CONVEX_HULL.value],
-            doc="""\
-*(Used only with the "{UNIFY_PARENT}" merging method)*
+            doc=f"""\
+*(Used only with the "{MergeOption.UNIFY_PARENT.value}" merging method)*
 
 **SplitOrMergeObjects** can either merge the child objects and keep them
 disconnected or it can find the smallest convex polygon (the convex
 hull) that encloses all of a parent’s child objects. The convex hull
 will be truncated to include only those pixels in the parent - in that
-case it may not truly be convex. Choose *{UM_DISCONNECTED}* to leave
-the children as disconnected pieces. Choose *{UM_CONVEX_HULL}* to
-create an output object that is the convex hull around them all.""".format(
-                **{
-                    "UNIFY_PARENT": MergeOption.UNIFY_PARENT.value,
-                    "UM_DISCONNECTED": MergingMethod.DISCONNECTED.value,
-                    "UM_CONVEX_HULL": MergingMethod.CONVEX_HULL.value,
-                }
-            ),
+case it may not truly be convex. Choose *{MergingMethod.DISCONNECTED.value}* to leave
+the children as disconnected pieces. Choose *{MergingMethod.CONVEX_HULL.value}* to
+create an output object that is the convex hull around them all.""",
         )
 
         self.parent_object = Choice(
@@ -207,38 +189,31 @@ Please note the following:
             "Maximum distance within which to merge objects",
             0,
             minval=0,
-            doc="""\
-*(Used only with the "{OPTION_MERGE}" option and the "{UNIFY_DISTANCE}"
+            doc=f"""\
+*(Used only with the "{RelabelOption.MERGE.value}" option and the "{MergeOption.UNIFY_DISTANCE.value}"
 method)*
 
 Objects that are less than or equal to the distance you enter here, in
 pixels, will be merged. If you choose zero (the default), only objects
-that are touching will be merged. Note that *{OPTION_MERGE}* will
+that are touching will be merged. Note that *{RelabelOption.MERGE.value}* will
 not actually connect or bridge the two objects by adding any new pixels;
 it simply assigns the same object number to the portions of the object.
 The new, merged object may therefore consist of two or more unconnected
 components. If you want to add pixels around objects, see
-**ExpandOrShrink** or **Morph**.""".format(
-                **{
-                    "OPTION_MERGE": RelabelOption.MERGE.value,
-                    "UNIFY_DISTANCE": MergeOption.UNIFY_DISTANCE.value,
-                }
-            ),
+**ExpandOrShrink** or **Morph**.""",
         )
 
         self.wants_image = Binary(
             "Merge using a grayscale image?",
             False,
-            doc="""\
-*(Used only with the "{OPTION_MERGE}" option)*
+            doc=f"""\
+*(Used only with the "{RelabelOption.MERGE.value}" option)*
 
 Select *Yes* to use the objects’ intensity features to determine
 whether two objects should be merged. If you choose to use a grayscale
-image, *{OPTION_MERGE}* will merge two objects only if they are
+image, *{RelabelOption.MERGE.value}* will merge two objects only if they are
 within the distance you have specified *and* certain criteria about the
-objects within the grayscale image are met.""".format(
-                **{"OPTION_MERGE": RelabelOption.MERGE.value}
-            ),
+objects within the grayscale image are met.""",
         )
 
         self.image_name = ImageSubscriber(
@@ -270,7 +245,7 @@ described for the method you choose in the next setting.""",
                 ObjectIntensityMethod.CLOSEST_POINT.value,
                 ObjectIntensityMethod.CENTROIDS.value,
             ],
-            doc="""\
+            doc=f"""\
 *(Used only if a grayscale image is to be used as a guide for
 merging)*
 
@@ -278,7 +253,7 @@ You can use one of two methods to determine whether two objects should
 merged, assuming they meet the distance criteria (as specified
 above):
 
--  *{CA_CENTROIDS}:* When the module considers merging two objects,
+-  *{ObjectIntensityMethod.CENTROIDS.value}:* When the module considers merging two objects,
    this method identifies the centroid of each object, records the
    intensity value of the dimmer of the two centroids, multiplies this
    value by the *minimum intensity fraction* to generate a threshold,
@@ -292,7 +267,7 @@ above):
    the center of the cell: a single cell that was incorrectly segmented
    into two objects will typically not have a dim line between the
    centroids of the two halves and will be correctly merged.
--  *{CA_CLOSEST_POINT}:* This method is useful for unifying
+-  *{ObjectIntensityMethod.CLOSEST_POINT.value}:* This method is useful for unifying
    irregularly shaped cells that are connected. It starts by assigning
    background pixels in the vicinity of the objects to the nearest
    object. Objects are then merged if each object has background pixels
@@ -305,12 +280,7 @@ above):
    An example of a feature that satisfies the above constraints is a
    line of pixels that connects two neighboring objects and is roughly
    the same intensity as the boundary pixels of both (such as an axon
-   connecting two neurons' soma).""".format(
-                **{
-                    "CA_CENTROIDS": ObjectIntensityMethod.CENTROIDS.value,
-                    "CA_CLOSEST_POINT": ObjectIntensityMethod.CLOSEST_POINT.value,
-                }
-            ),
+   connecting two neurons' soma).""",
         )
 
     def get_parent_choices(self, pipeline):

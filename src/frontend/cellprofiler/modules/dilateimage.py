@@ -16,9 +16,9 @@ YES          YES          NO
 
 from cellprofiler_core.module import ImageProcessing
 from cellprofiler_core.setting import StructuringElement
+from cellprofiler_library.modules._dilateimage import dilate_image
 
 from ._help import HELP_FOR_STREL
-from cellprofiler_library.modules._dilateimage import dilate_image
 
 
 class DilateImage(ImageProcessing):
@@ -29,22 +29,22 @@ class DilateImage(ImageProcessing):
     variable_revision_number = 1
 
     def create_settings(self):
-        super(DilateImage, self).create_settings()
+        super().create_settings()
 
         self.structuring_element = StructuringElement(
             allow_planewise=True, doc=HELP_FOR_STREL
         )
 
     def settings(self):
-        __settings__ = super(DilateImage, self).settings()
+        __settings__ = super().settings()
 
         return __settings__ + [self.structuring_element]
 
     def visible_settings(self):
-        __settings__ = super(DilateImage, self).settings()
+        __settings__ = super().settings()
 
         return __settings__ + [self.structuring_element]
 
     def run(self, workspace):
         self.function = dilate_image
-        super(DilateImage, self).run(workspace)
+        super().run(workspace)

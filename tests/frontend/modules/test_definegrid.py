@@ -1,14 +1,12 @@
-import numpy as np
-import pytest
-
-
-import cellprofiler_core.utilities.grid
+import cellprofiler.modules.definegrid
 import cellprofiler_core.image
 import cellprofiler_core.measurement
-import cellprofiler.modules.definegrid
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
+import cellprofiler_core.utilities.grid
 import cellprofiler_core.workspace
+import numpy as np
+import pytest
 
 GRID_NAME = "grid"
 INPUT_IMAGE_NAME = "inputimage"

@@ -1,10 +1,8 @@
+import cellprofiler.modules.fillobjects
 import numpy
-import scipy.ndimage
 import numpy.testing
 import pytest
-import skimage.morphology
-
-import cellprofiler.modules.fillobjects
+import scipy.ndimage
 
 instance = cellprofiler.modules.fillobjects.FillObjects()
 

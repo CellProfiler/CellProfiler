@@ -20,7 +20,7 @@ class Measurement(Setting):
         object_fn - a function that returns the measured object when called
         value - the initial value of the setting
         """
-        super(Measurement, self).__init__(text, value, *args, **kwargs)
+        super().__init__(text, value, *args, **kwargs)
         self.__object_fn = object_fn
 
     @staticmethod

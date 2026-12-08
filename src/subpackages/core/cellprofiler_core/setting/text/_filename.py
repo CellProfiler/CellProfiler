@@ -32,7 +32,7 @@ class Filename(Text):
         self.browse_msg = kwargs.pop("browse_msg", "Choose a file")
         self.exts = kwargs.pop("exts", None)
         self.mode = kwargs.pop("mode", self.MODE_OPEN)
-        super(Filename, self).__init__(text, value, *args, **kwargs)
+        super().__init__(text, value, *args, **kwargs)
         self.browsable = True
 
     def set_browsable(self, val):

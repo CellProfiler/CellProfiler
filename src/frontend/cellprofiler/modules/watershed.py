@@ -1,11 +1,10 @@
-import skimage
-
 import cellprofiler_core.object
+import skimage
 from cellprofiler_core.module.image_segmentation import ImageSegmentation
 from cellprofiler_core.setting import Binary, StructuringElement
 from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.subscriber import ImageSubscriber
-from cellprofiler_core.setting.text import Integer, Float
+from cellprofiler_core.setting.text import Float, Integer
 from cellprofiler_library.modules import watershed
 
 O_DISTANCE = "Distance"
@@ -91,7 +90,7 @@ class Watershed(ImageSegmentation):
     variable_revision_number = 4
 
     def create_settings(self):
-        super(Watershed, self).create_settings()
+        super().create_settings()
 
         self.use_advanced = Binary(
             "Use advanced settings?",
@@ -107,7 +106,7 @@ according to the basic settings.
             "Select watershed method",
             choices=[O_DISTANCE, O_MARKERS, O_INTENSITY],
             value=O_DISTANCE,
-            doc="""\
+            doc=f"""\
 Select a method of inputs for the watershed algorithm:
 
 -  *{O_DISTANCE}* (default): This is the classical object segmentation method 
@@ -119,20 +118,14 @@ Select a method of inputs for the watershed algorithm:
 
 - *{O_INTENSITY}*: Use this method to calculate seeds based on intensity maxima
   of the provided intensity image.
-""".format(
-                **{
-                    "O_DISTANCE": O_DISTANCE,
-                    "O_MARKERS": O_MARKERS,
-                    "O_INTENSITY": O_INTENSITY,
-                }
-            ),
+""",
         )
 
         self.seed_method = Choice(
             "Select seed generation method",
             choices=[O_LOCAL, O_REGIONAL],
             value=basic_mode_defaults["seed_method"],
-            doc="""\
+            doc=f"""\
 -  *{O_LOCAL}*: Seed objects will be found within the footprint. One 
     seed object will be proposed within each footprint 'window'.
 
@@ -141,7 +134,7 @@ Select a method of inputs for the watershed algorithm:
     automatic in finding seed objcets. However, *{O_LOCAL}* behaves identically
     at higher footprint values. Furthermore, *{O_REGIONAL}* is more
     computationally intensive to use when compared to local.
-""".format(**{"O_LOCAL": O_LOCAL, "O_REGIONAL": O_REGIONAL}),
+""",
         )
 
         self.display_maxima = Binary(
@@ -149,7 +142,7 @@ Select a method of inputs for the watershed algorithm:
             value=False,
             doc="""\
 Select "*{YES}*" to display the seeds used for watershed.
-            """.format(**{"YES": "Yes"}),
+            """.format(YES="Yes"),
         )
 
         self.markers_name = ImageSubscriber(
@@ -259,7 +252,7 @@ than allowing them to touch. The line has the same label as the background.
             text="Declump method",
             choices=[O_SHAPE, O_INTENSITY, O_NONE],
             value=O_SHAPE,
-            doc="""\
+            doc=f"""\
 This setting allows you to choose the method that is used to draw the line
 between segmented objects. 
 
@@ -280,7 +273,7 @@ between segmented objects.
     used to identify local maxima as seeds (i.e. the centers of the individual
     objects). Those seeds are then used as markers for a watershed on the
     inverted original intensity image.
-        """.format(**{"O_SHAPE": O_SHAPE, "O_INTENSITY": O_INTENSITY}),
+        """,
         )
 
         self.gaussian_sigma = Float(
@@ -338,7 +331,7 @@ require volumetric structuring elements.
         )
 
     def settings(self):
-        __settings__ = super(Watershed, self).settings()
+        __settings__ = super().settings()
 
         return __settings__ + [
             self.use_advanced,
@@ -364,7 +357,7 @@ require volumetric structuring elements.
 
     def visible_settings(self):
         __settings__ = [self.use_advanced]
-        __settings__ += super(Watershed, self).visible_settings()
+        __settings__ += super().visible_settings()
         # If no declumping, there's no reason to offer watershed options
         if self.declump_method == O_NONE:
             __settings__.pop(0)  # Remove the advanced option

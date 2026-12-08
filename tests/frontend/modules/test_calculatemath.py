@@ -1,15 +1,11 @@
-import numpy
-
+import cellprofiler.modules.calculatemath
 import cellprofiler_core.image
 import cellprofiler_core.measurement
-import cellprofiler_core.measurement
-from cellprofiler_core.constants.measurement import COLTYPE_FLOAT, R_PARENT
-
-
-import cellprofiler.modules.calculatemath
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
+import numpy
+from cellprofiler_core.constants.measurement import COLTYPE_FLOAT, R_PARENT
 
 OUTPUT_MEASUREMENTS = "outputmeasurements"
 MATH_OUTPUT_MEASUREMENTS = "_".join(("Math", OUTPUT_MEASUREMENTS))

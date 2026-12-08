@@ -45,20 +45,22 @@ Measurements made by this module
 from functools import reduce
 
 import numpy
-from cellprofiler_core.constants.measurement import COLTYPE_INTEGER
-from cellprofiler_core.constants.measurement import COLTYPE_VARCHAR_FORMAT
-from cellprofiler_core.constants.measurement import C_METADATA
-from cellprofiler_core.constants.measurement import FTR_COLUMN
-from cellprofiler_core.constants.measurement import FTR_PLATE
-from cellprofiler_core.constants.measurement import FTR_ROW
-from cellprofiler_core.constants.measurement import FTR_SITE
-from cellprofiler_core.constants.measurement import FTR_WELL
-from cellprofiler_core.constants.measurement import IMAGE
-from cellprofiler_core.constants.measurement import M_COLUMN
-from cellprofiler_core.constants.measurement import M_PLATE
-from cellprofiler_core.constants.measurement import M_ROW
-from cellprofiler_core.constants.measurement import M_SITE
-from cellprofiler_core.constants.measurement import M_WELL
+from cellprofiler_core.constants.measurement import (
+    C_METADATA,
+    COLTYPE_INTEGER,
+    COLTYPE_VARCHAR_FORMAT,
+    FTR_COLUMN,
+    FTR_PLATE,
+    FTR_ROW,
+    FTR_SITE,
+    FTR_WELL,
+    IMAGE,
+    M_COLUMN,
+    M_PLATE,
+    M_ROW,
+    M_SITE,
+    M_WELL,
+)
 from cellprofiler_core.module import Module
 from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.text.number import Integer

@@ -1,12 +1,8 @@
-# coding=utf-8
 """metadatadlg.py - dialog for editing an expression that might contain metadata"""
 
 import wx
 import wx.lib.masked
-from cellprofiler_core.constants.measurement import C_FRAME
-from cellprofiler_core.constants.measurement import C_METADATA
-from cellprofiler_core.constants.measurement import C_SERIES
-from cellprofiler_core.constants.measurement import IMAGE
+from cellprofiler_core.constants.measurement import C_FRAME, C_METADATA, C_SERIES, IMAGE
 from cellprofiler_core.preferences import get_primary_outline_color
 
 __choice_ids = []
@@ -20,7 +16,7 @@ def get_choice_id(index):
 
 
 class MetadataControl(wx.Control):
-    class MetadataToken(object):
+    class MetadataToken:
         def __init__(self):
             self.value = ""
 
@@ -45,7 +41,7 @@ class MetadataControl(wx.Control):
             self.native_border = False
         kwargs["style"] = style | wx.WANTS_CHARS
 
-        super(MetadataControl, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         columns = pipeline.get_measurement_columns(module)
         choices = [
             C_SERIES,

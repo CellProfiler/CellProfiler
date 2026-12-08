@@ -1,5 +1,3 @@
-# coding:utf-8
-
 from cellprofiler_core.preferences import (
     ABSOLUTE_FOLDER_NAME,
     DEFAULT_INPUT_SUBFOLDER_NAME,
@@ -90,12 +88,10 @@ conditions you want to include.
 
 {REGEXP_HELP_REF}
 """.format(
-    **{
-        "IMAGES_USING_RULES_ICON": cellprofiler.gui.help.content.image_resource(
-            "Images_UsingRules.png"
-        ),
-        "REGEXP_HELP_REF": REGEXP_HELP_REF,
-    }
+    IMAGES_USING_RULES_ICON=cellprofiler.gui.help.content.image_resource(
+        "Images_UsingRules.png"
+    ),
+    REGEXP_HELP_REF=REGEXP_HELP_REF,
 )
 
 HELP_ON_MEASURING_DISTANCES = """\
@@ -184,7 +180,7 @@ either:
 -  Right-click on the tag to display and select the available values.
 """
 
-IO_WITH_METADATA_HELP_TEXT = """\
+IO_WITH_METADATA_HELP_TEXT = f"""\
 For *{ABSOLUTE_FOLDER_NAME}*, *{DEFAULT_INPUT_SUBFOLDER_NAME}* and
 *{DEFAULT_OUTPUT_SUBFOLDER_NAME}*, if you have metadata associated
 with your images via **Metadata** module, you can name the folder using any
@@ -205,15 +201,7 @@ substitute the metadata values for the current image set for any
 metadata tags in the folder name.
 
 {USING_METADATA_HELP_REF}
-""".format(
-    **{
-        "ABSOLUTE_FOLDER_NAME": ABSOLUTE_FOLDER_NAME,
-        "DEFAULT_INPUT_SUBFOLDER_NAME": DEFAULT_INPUT_SUBFOLDER_NAME,
-        "DEFAULT_OUTPUT_SUBFOLDER_NAME": DEFAULT_OUTPUT_SUBFOLDER_NAME,
-        "USING_METADATA_HELP_REF": USING_METADATA_HELP_REF,
-        "USING_METADATA_TAGS_REF": USING_METADATA_TAGS_REF,
-    }
-)
+"""
 
 HELP_ON_SAVING_OBJECTS = """\
 *Note on saving images:* You can pass the objects along to the
@@ -226,7 +214,7 @@ The resulting image can also be saved with the **SaveImages** module.
 
 StrelImage = cellprofiler.gui.help.content.image_resource("structuringelement.png")
 
-HELP_FOR_STREL = """\
+HELP_FOR_STREL = f"""\
 The structuring element is the shape that will be applied in any morphological
 operation. The structuring element is centered on each pixel and the shape and size
 selected will determine what neighborhood around that pixel will be affected by
@@ -236,7 +224,7 @@ pixel diameter with various structuring elements.
 |StrelImage|
 
 .. |StrelImage| image:: {StrelImage}
-""".format(**{"StrelImage": StrelImage})
+"""
 
 PROTIP_RECOMMEND_ICON = cellprofiler.gui.help.content.image_resource("thumb-up.png")
 

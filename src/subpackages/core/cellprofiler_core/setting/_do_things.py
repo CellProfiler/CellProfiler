@@ -21,7 +21,7 @@ class DoThings(Setting):
 
         All additional function arguments are passed to the callback.
         """
-        super(DoThings, self).__init__(text, "n/a", **kwargs)
+        super().__init__(text, "n/a", **kwargs)
         self.__args = tuple(args)
         self.__labels_and_callbacks = labels_and_callbacks
 

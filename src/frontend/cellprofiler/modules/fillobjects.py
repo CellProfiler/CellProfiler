@@ -24,9 +24,6 @@ YES          YES          NO
 
 """
 
-import numpy
-import skimage.morphology
-import skimage.measure
 from cellprofiler_core.module.image_segmentation import ObjectProcessing
 from cellprofiler_core.setting import Binary
 from cellprofiler_core.setting.choice import Choice
@@ -45,7 +42,7 @@ class FillObjects(ObjectProcessing):
     variable_revision_number = 2
 
     def create_settings(self):
-        super(FillObjects, self).create_settings()
+        super().create_settings()
 
         self.size = Float(
             text="Minimum hole size",
@@ -63,7 +60,7 @@ volumetric image, rather than on the image as a whole.
 This may be helpful for removing seed artifacts that 
 are the result of segmentation.
 **Note**: Planewise operations will be considerably slower.
-""".format(**{"YES": "Yes"}),
+""".format(YES="Yes"),
         )
 
         self.mode = Choice(
@@ -86,12 +83,12 @@ that touching objects may not be perfectly convex if there was a region of overl
         )
 
     def settings(self):
-        __settings__ = super(FillObjects, self).settings()
+        __settings__ = super().settings()
 
         return __settings__ + [self.size, self.planewise, self.mode]
 
     def visible_settings(self):
-        __settings__ = super(FillObjects, self).visible_settings()
+        __settings__ = super().visible_settings()
         __settings__ += [self.mode]
         if self.mode.value == MODE_HOLES:
             __settings__ += [self.size, self.planewise]
@@ -105,7 +102,7 @@ that touching objects may not be perfectly convex if there was a region of overl
             planewise=self.planewise.value,
         )
 
-        super(FillObjects, self).run(workspace)
+        super().run(workspace)
 
     def upgrade_settings(self, setting_values, variable_revision_number, module_name):
         if variable_revision_number == 1:

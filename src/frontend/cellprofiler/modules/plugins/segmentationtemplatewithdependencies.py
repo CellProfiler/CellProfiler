@@ -4,32 +4,31 @@
 #
 #################################
 
-import numpy
-import os
-import skimage
-import subprocess
-import uuid
-import shutil
 import logging
+import os
+import shutil
+import subprocess
 import sys
+import uuid
 
-from your_dependency_with_a_long_and_improbable_name import somefunction
+import numpy
+import skimage
 
 #################################
 #
 # Imports from CellProfiler
 #
 ##################################
-
 from cellprofiler_core.module.image_segmentation import ImageSegmentation
 from cellprofiler_core.object import Objects
-from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.preferences import get_default_output_directory
+from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.text import Integer
+from your_dependency_with_a_long_and_improbable_name import somefunction
 
 LOGGER = logging.getLogger(__name__)
 
-__doc__ = f"""\
+__doc__ = """\
 SegmentationTemplateWithDependencies
 ====================================
 
@@ -79,7 +78,7 @@ class SegmentationTemplateWithDependencies(ImageSegmentation):
     }
 
     def create_settings(self):
-        super(SegmentationTemplateWithDependencies, self).create_settings()
+        super().create_settings()
 
         self.docker_or_python = Choice(
             text="Run this segmentation thing in docker or local python environment",

@@ -52,7 +52,7 @@ class FileCollectionDisplay(Setting):
     BKGND_STOP = "stop"
     BKGND_GET_STATE = "getstate"
 
-    class DeleteMenuItem(object):
+    class DeleteMenuItem:
         """A placeholder in the context menu for the delete command
 
         The DeleteMenuItem can be placed in the context menu returned

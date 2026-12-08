@@ -1,13 +1,10 @@
-import numpy as np
-
+import cellprofiler.modules.maskimage
 import cellprofiler_core.image
 import cellprofiler_core.measurement
-
-
-import cellprofiler.modules.maskimage
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
+import numpy as np
 
 MASKING_IMAGE_NAME = "maskingimage"
 MASKED_IMAGE_NAME = "maskedimage"

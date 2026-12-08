@@ -2,8 +2,8 @@ import gc
 import threading
 import uuid
 
-from ._runner import Runner
 from ..measurement import Measurements
+from ._runner import Runner
 
 
 class Analysis:

@@ -1,5 +1,6 @@
 from enum import Enum
-from centriole.bg_compensate import MODE_AUTO, MODE_DARK, MODE_BRIGHT, MODE_GRAY
+
+from centriole.bg_compensate import MODE_AUTO, MODE_BRIGHT, MODE_DARK, MODE_GRAY
 
 
 class IntensityChoice(str, Enum):

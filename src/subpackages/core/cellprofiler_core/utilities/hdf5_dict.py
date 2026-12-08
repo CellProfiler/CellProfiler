@@ -4,7 +4,6 @@ This module implements the HDF5Dict class, which provides a dict-like
 interface for measurements, backed by an HDF5 file.
 """
 
-import bisect
 import collections
 import functools
 import logging
@@ -15,15 +14,13 @@ import threading
 import time
 import uuid
 
-import numpy
 import h5py
-from h5py.h5t import string_dtype, check_string_dtype, vlen_dtype
+import numpy
+from cellprofiler_library.functions.segmentation import SPARSE_FIELD
 from future.standard_library import install_aliases
+from h5py.h5t import string_dtype, vlen_dtype
 
 import cellprofiler_core.utilities.legacy
-
-from cellprofiler_library.functions.segmentation import SPARSE_FIELD
-
 
 LOGGER = logging.getLogger(__name__)
 
@@ -102,7 +99,7 @@ CLASS_FILELIST_GROUP = "FileListGroup"
 CLASS_SEGMENTATION_GROUP = "SegmentationGroup"
 
 
-class HDF5Dict(object):
+class HDF5Dict:
     """The HDF5Dict can be used to store data indexed by a tuple of
     two strings and a non-negative integer.
 
@@ -175,9 +172,7 @@ class HDF5Dict(object):
         self.mode = mode
         file_exists = (hdf5_filename is not None) and os.path.exists(hdf5_filename)
         default_run_group_name = time.strftime("%Y-%m-%d-%H-%m-%S")
-        if mode in ("r", "r+"):
-            load_measurements = True
-        elif mode == "a" and file_exists:
+        if mode in ("r", "r+") or mode == "a" and file_exists:
             load_measurements = True
         else:
             load_measurements = False
@@ -228,7 +223,7 @@ class HDF5Dict(object):
                     self.top_group = mgroup[run_group_name]
 
                 if mode == "r" and not load_measurements:
-                    raise IOError(
+                    raise OSError(
                         "%s was opened read-only but contains no measurements"
                         % hdf5_filename
                     )
@@ -358,7 +353,7 @@ class HDF5Dict(object):
                                         maxshape=(None,),
                                     )
             self.hdf5_file.flush()
-        except Exception as e:
+        except Exception:
             LOGGER.exception("Failed during initial processing of %s" % self.filename)
             self.hdf5_file.close()
             raise
@@ -377,7 +372,7 @@ class HDF5Dict(object):
                 self.hdf5_file.flush()  # just in case unlink fails
                 self.hdf5_file.close()
                 os.unlink(self.filename)
-            except Exception as e:
+            except Exception:
                 LOGGER.warning(
                     "So sorry. CellProfiler failed to remove the temporary file, %s and there it sits on your disk now."
                     % self.filename
@@ -442,8 +437,8 @@ class HDF5Dict(object):
 
         feature_exists = self.has_feature(object_name, feature_name)
 
-        assert feature_exists, "Feature {} for {} does not exist".format(
-            feature_name, object_name
+        assert feature_exists, (
+            f"Feature {feature_name} for {object_name} does not exist"
         )
 
         with self.lock:
@@ -473,7 +468,7 @@ class HDF5Dict(object):
                             for image_number in num_idx
                         ]
                     ]
-                except Exception as e:
+                except Exception:
                     LOGGER.error(
                         "Unable to decode object measurement. You may find bytes in your output sheet."
                     )
@@ -668,9 +663,12 @@ class HDF5Dict(object):
                 ds_type = dataset.dtype.kind
                 ds_type_is_string = ds_type in ("S", "U", "O")
 
-                if hdf5_type_is_float and ds_type in ("i", "u"):
-                    recast_dataset = True
-                elif hdf5_type_is_string and not ds_type_is_string:
+                if (
+                    hdf5_type_is_float
+                    and ds_type in ("i", "u")
+                    or hdf5_type_is_string
+                    and not ds_type_is_string
+                ):
                     recast_dataset = True
             if recast_dataset:
                 kwds = {
@@ -946,7 +944,7 @@ class HDF5Dict(object):
             self.__cache_index(object_name, feature_name, index_array)
 
 
-class HDF5FileList(object):
+class HDF5FileList:
     """An HDF5FileList is a hierarchical directory structure backed by HDF5
 
     N.B. This was redesigned for CP5, older versions use a different setup.
@@ -1394,7 +1392,7 @@ class HDF5FileList(object):
         return result
 
 
-class HDF5ImageSet(object):
+class HDF5ImageSet:
     """An HDF5 backing store for an image set
 
     Images are stored in the CellH5 dataset shape:
@@ -1465,7 +1463,7 @@ class HDF5ImageSet(object):
         return self.root[image_name][:]
 
 
-class HDF5ObjectSet(object):
+class HDF5ObjectSet:
     """An HDF5 backing-store for segmentations
 
     Segmentations are stored in one of two formats:
@@ -1688,7 +1686,7 @@ def get_top_level_group(filename, group_name="Measurements", open_mode="r"):
     return f, f.get(group_name)
 
 
-class HDFCSV(object):
+class HDFCSV:
     """An HDF representation of a .CSV file
 
     HDF5 structure:
@@ -1808,7 +1806,7 @@ class HDFCSV(object):
         return self.get_column_names()
 
 
-class NullLock(object):
+class NullLock:
     """A "lock" that does nothing if no locking is needed"""
 
     def __enter__(self):
@@ -1833,7 +1831,7 @@ class HDF5Lock:
         self.lock.release()
 
 
-class VStringArray(object):
+class VStringArray:
     """A 1-d array of variable-length strings backed by HDF5 datasets
 
     The structure is an index / length array giving the position within
@@ -2206,7 +2204,7 @@ class VStringArray(object):
         del self.data
 
 
-class StringReferencer(object):
+class StringReferencer:
     """This class implements a B-tree of strings within an HDF5 file's group
 
     Usage:

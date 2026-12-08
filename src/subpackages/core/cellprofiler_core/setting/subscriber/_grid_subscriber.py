@@ -15,6 +15,6 @@ class GridSubscriber(Subscriber):
         *args,
         **kwargs,
     ):
-        super(GridSubscriber, self).__init__(
+        super().__init__(
             text, "gridgroup", value, can_be_blank, blank_text, *args, **kwargs
         )

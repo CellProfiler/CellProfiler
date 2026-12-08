@@ -3,19 +3,16 @@ import os
 import pickle
 import tempfile
 
-import numpy
-import pytest
-
+import cellprofiler.modules.classifyobjects
 import cellprofiler_core.image
 import cellprofiler_core.measurement
-from cellprofiler_core.constants.measurement import COLTYPE_FLOAT, COLTYPE_INTEGER
-
-
-import cellprofiler.modules.classifyobjects
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.setting
 import cellprofiler_core.workspace
+import numpy
+import pytest
+from cellprofiler_core.constants.measurement import COLTYPE_FLOAT, COLTYPE_INTEGER
 
 OBJECTS_NAME = "myobjects"
 MEASUREMENT_NAME_1 = "Measurement1"
@@ -782,7 +779,7 @@ def test_classify_many_fuzzy():
             module.run(workspace)
 
 
-class FakeClassifier(object):
+class FakeClassifier:
     def __init__(self, answers, classes, proba):
         """initializer
 

@@ -37,7 +37,6 @@ See also **DisplayDensityPlot**, **DisplayHistogram**.
 
 import numpy
 from cellprofiler_core.constants.measurement import IMAGE
-
 from cellprofiler_core.module import Module
 from cellprofiler_core.setting import Measurement
 from cellprofiler_core.setting.choice import Choice

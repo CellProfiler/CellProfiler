@@ -20,17 +20,15 @@ YES          YES          NO
 ============ ============ ===============
 """
 
-from skimage.morphology import disk, ball, dilation
-
 from cellprofiler_core.image import Image
 from cellprofiler_core.module import ImageProcessing
-from cellprofiler_core.setting import Color, Binary
+from cellprofiler_core.setting import Binary, Color
 from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.subscriber import ImageSubscriber, LabelSubscriber
-from cellprofiler_core.setting.text import Integer, Float
-
-from cellprofiler_library.opts.findmaxima import BackgroundExclusionMode
+from cellprofiler_core.setting.text import Float, Integer
 from cellprofiler_library.modules._findmaxima import find_maxima
+from cellprofiler_library.opts.findmaxima import BackgroundExclusionMode
+from skimage.morphology import ball, dilation, disk
 
 
 class FindMaxima(ImageProcessing):
@@ -41,7 +39,7 @@ class FindMaxima(ImageProcessing):
     variable_revision_number = 2
 
     def create_settings(self):
-        super(FindMaxima, self).create_settings()
+        super().create_settings()
 
         self.min_distance = Integer(
             text="Minimum distance between maxima",
@@ -122,7 +120,7 @@ images.
         )
 
     def settings(self):
-        __settings__ = super(FindMaxima, self).settings()
+        __settings__ = super().settings()
 
         return __settings__ + [
             self.label_maxima,
@@ -134,7 +132,7 @@ images.
         ]
 
     def visible_settings(self):
-        __settings__ = super(FindMaxima, self).visible_settings()
+        __settings__ = super().visible_settings()
 
         result = __settings__ + [
             self.label_maxima,

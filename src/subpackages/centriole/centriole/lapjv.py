@@ -1,10 +1,6 @@
-from __future__ import absolute_import
-from __future__ import print_function
 import numpy as np
 
-from ._lapjv import reduction_transfer
-from ._lapjv import augmenting_row_reduction
-from ._lapjv import augment
+from ._lapjv import augment, augmenting_row_reduction, reduction_transfer
 
 
 def lapjv(i, j, costs, wants_dual_variables=False, augmenting_row_reductions=2):
@@ -33,7 +29,6 @@ def lapjv(i, j, costs, wants_dual_variables=False, augmenting_row_reductions=2):
     returns (x, y), the pairs of assignments that represent the solution
     or (x, y, u, v) if the dual variables are requested.
     """
-    import os
 
     i = np.atleast_1d(i).astype(int)
     j = np.atleast_1d(j).astype(int)

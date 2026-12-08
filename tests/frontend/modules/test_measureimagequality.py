@@ -1,38 +1,31 @@
 import io
 
-import centriole.threshold
-import numpy
-
+import cellprofiler.modules.measureimagequality
+import cellprofiler.modules.smooth
 import cellprofiler_core.image
 import cellprofiler_core.measurement
-from cellprofiler_core.constants.measurement import COLTYPE_FLOAT, EXPERIMENT
-from cellprofiler_core.constants.module._identify import (
-    O_FOREGROUND,
-    O_THREE_CLASS,
-    O_WEIGHTED_VARIANCE,
-    O_TWO_CLASS,
-    O_ENTROPY,
-    O_BACKGROUND,
-)
-
-
-import cellprofiler.modules.measureimagequality
 import cellprofiler_core.modules.namesandtypes
-import cellprofiler.modules.smooth
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
-import tests.frontend.modules
+import centriole.threshold
+import numpy
+from cellprofiler_core.constants.measurement import COLTYPE_FLOAT, EXPERIMENT
+from cellprofiler_core.constants.module._identify import (
+    O_BACKGROUND,
+    O_ENTROPY,
+    O_FOREGROUND,
+    O_THREE_CLASS,
+    O_TWO_CLASS,
+    O_WEIGHTED_VARIANCE,
+)
 from cellprofiler_library.opts.measureimagequality import (
-    Feature,
     C_IMAGE_QUALITY,
     Aggregate,
-    INTENSITY_FEATURES,
-    SATURATION_FEATURES,
-    MEAN_THRESH_ALL_IMAGES,
-    MEDIAN_THRESH_ALL_IMAGES,
-    STD_THRESH_ALL_IMAGES,
+    Feature,
 )
+
+import tests.frontend.modules
 
 IMAGES_NAME = "my_image"
 OBJECTS_NAME = "my_objects"
@@ -931,4 +924,4 @@ def test_volumetric_measurements():
         actual = workspace.measurements.get_current_measurement("Image", feature)
 
         numpy.testing.assert_almost_equal(actual, value, decimal=5)
-        print(("{} expected {}, got {}".format(feature, value, actual)))
+        print(f"{feature} expected {value}, got {actual}")

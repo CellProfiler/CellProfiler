@@ -3,15 +3,15 @@ import functools
 import numpy
 
 from cellprofiler_core.constants.measurement import (
-    C_PATH_NAME,
     C_FILE_NAME,
-    C_URL,
     C_OBJECTS_FILE_NAME,
     C_OBJECTS_PATH_NAME,
     C_OBJECTS_URL,
-    COLTYPE_VARCHAR,
+    C_PATH_NAME,
+    C_URL,
     COLTYPE_FLOAT,
     COLTYPE_INTEGER,
+    COLTYPE_VARCHAR,
 )
 
 

@@ -7,9 +7,9 @@ import wx
 from cellprofiler_core.preferences import report_progress
 from cellprofiler_core.setting import FileCollectionDisplay
 
+from ...icons import get_builtin_image
 from ..pipeline import Pipeline
 from ..utilities.module_view import edit_control_name
-from ...icons import get_builtin_image
 
 LOGGER = logging.getLogger(__name__)
 

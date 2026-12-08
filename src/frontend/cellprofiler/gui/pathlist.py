@@ -4,12 +4,11 @@ import logging
 import os
 import sys
 import uuid
-from urllib.request import url2pathname
 from urllib.parse import urlparse
+from urllib.request import url2pathname
 
 import wx
 import wx.lib.scrolledpanel
-
 from cellprofiler_core.pipeline import ImageFile
 from cellprofiler_core.preferences import report_progress
 

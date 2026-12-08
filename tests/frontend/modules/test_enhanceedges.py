@@ -1,16 +1,13 @@
+import cellprofiler.modules.enhanceedges
+import cellprofiler_core.image
+import cellprofiler_core.measurement
+import cellprofiler_core.object
+import cellprofiler_core.pipeline
+import cellprofiler_core.workspace
 import centriole.filter
 import centriole.kirsch
 import centriole.otsu
 import numpy
-
-import cellprofiler_core.image
-import cellprofiler_core.measurement
-
-
-import cellprofiler.modules.enhanceedges
-import cellprofiler_core.object
-import cellprofiler_core.pipeline
-import cellprofiler_core.workspace
 from cellprofiler_library.opts.enhanceedges import EdgeDirection, EdgeFindingMethod
 
 INPUT_IMAGE_NAME = "inputimage"

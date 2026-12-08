@@ -253,22 +253,19 @@ tophat             EnhanceOrSuppressFeatures  *Operation*  Enhance -> Speckles
 """
 
 import logging
+from enum import Enum
 
 import numpy
-from enum import Enum
 from cellprofiler_core.image import Image
 from cellprofiler_core.module import Module
-from cellprofiler_core.setting import Binary
-from cellprofiler_core.setting import Divider
-from cellprofiler_core.setting import SettingsGroup
+from cellprofiler_core.setting import Binary, Divider, SettingsGroup
 from cellprofiler_core.setting.choice import Choice
-from cellprofiler_core.setting.do_something import DoSomething
-from cellprofiler_core.setting.do_something import RemoveSettingButton
+from cellprofiler_core.setting.do_something import DoSomething, RemoveSettingButton
 from cellprofiler_core.setting.subscriber import ImageSubscriber
 from cellprofiler_core.setting.text import ImageName, Integer
-
 from cellprofiler_library.modules._morph import apply_morphological_operations
-from cellprofiler_library.opts.morph import MorphFunction, MorphFunctions_All as F_ALL
+from cellprofiler_library.opts.morph import MorphFunction
+from cellprofiler_library.opts.morph import MorphFunctions_All as F_ALL
 
 LOGGER = logging.getLogger(__name__)
 
@@ -350,21 +347,15 @@ Enter the number of times to repeat the operation."""
             Choice(
                 "Number of times to repeat operation",
                 R_ALL,
-                doc="""\
+                doc=f"""\
 This setting controls the number of times that the same operation is
 applied successively to the image.
 
--  *{R_ONCE}:* Perform the operation once on the image.
--  *{R_FOREVER}:* Perform the operation on the image until successive
+-  *{RepeatMethod.ONCE.value}:* Perform the operation once on the image.
+-  *{RepeatMethod.FOREVER.value}:* Perform the operation on the image until successive
    iterations yield the same image.
--  *{R_CUSTOM}:* Perform the operation a custom number of times.
-""".format(
-                    **{
-                        "R_ONCE": RepeatMethod.ONCE.value,
-                        "R_FOREVER": RepeatMethod.FOREVER.value,
-                        "R_CUSTOM": RepeatMethod.CUSTOM.value,
-                    }
-                ),
+-  *{RepeatMethod.CUSTOM.value}:* Perform the operation a custom number of times.
+""",
             ),
         )
 
@@ -378,8 +369,8 @@ applied successively to the image.
             Binary(
                 "Rescale values from 0 to 1?",
                 True,
-                doc="""\
-*(Used only for the "{F_DISTANCE}" operation).*
+                doc=f"""\
+*(Used only for the "{MorphFunction.DISTANCE.value}" operation).*
 
 Select "*Yes*" to rescale the transformed values to lie between 0 and
 1. This is the option to use if the distance transformed image is to be
@@ -389,7 +380,7 @@ assumes a 0-1 scaling.
 Select "*No*" to leave the values in absolute pixel units. This useful
 in cases where the actual pixel distances are to be used downstream as
 input for a measurement module.
-""".format(**{"F_DISTANCE": MorphFunction.DISTANCE.value}),
+""",
             ),
         )
 

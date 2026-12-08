@@ -1,23 +1,22 @@
 """Directory for tests of individual modules"""
 
-import logging
 import base64
-import hashlib
-import numpy as np
-import os
-import unittest
-import tempfile
 import functools
-import scipy.io
-import numpy
-import skimage.io
+import hashlib
+import logging
+import os
+import tempfile
+import unittest
 from urllib.request import urlretrieve
 
 import cellprofiler_core.utilities.legacy
+import numpy
+import numpy as np
+import scipy.io
+import skimage.io
 from cellprofiler_core.pipeline import ImageFile
 
 import tests.frontend
-
 
 LOGGER = logging.getLogger(__name__)
 
@@ -322,7 +321,7 @@ def maybe_download_tesst_image(file_name):
         url = testimages_url() + "/" + file_name
         try:
             urlretrieve(url, local_path)
-        except IOError as e:
+        except OSError as e:
             # This raises the "expected failure" exception.
             def bad_url(e=e):
                 raise e

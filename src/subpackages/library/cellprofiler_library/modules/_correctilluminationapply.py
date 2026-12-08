@@ -1,13 +1,16 @@
-from typing import Annotated, Optional
-from pydantic import Field, validate_call, ConfigDict
+from typing import Annotated
+
+from pydantic import ConfigDict, Field, validate_call
+
 from cellprofiler_library.opts.correctilluminationapply import Method
-from ..types import Image2D
+
 from ..functions.image_processing import (
     apply_divide,
     apply_subtract,
-    clip_low,
     clip_high,
+    clip_low,
 )
+from ..types import Image2D
 
 
 @validate_call(config=ConfigDict(arbitrary_types_allowed=True))
@@ -23,11 +26,11 @@ def correct_illumination_apply(
         Method, Field(description="Method to apply the illumination function")
     ],
     truncate_low: Annotated[
-        Optional[bool],
+        bool | None,
         Field(description="Set output image values less than 0 equal to 0?"),
     ],
     truncate_high: Annotated[
-        Optional[bool],
+        bool | None,
         Field(description="Set output image values greater than 1 equal to 1?"),
     ],
 ) -> Annotated[

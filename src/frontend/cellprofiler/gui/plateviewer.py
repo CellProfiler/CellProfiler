@@ -1,4 +1,3 @@
-# coding=utf-8
 """plateviewer.py - a user interface to view the image files for a plate"""
 
 import multiprocessing
@@ -6,15 +5,15 @@ import threading
 import traceback
 
 import matplotlib
-import matplotlib.pyplot
 import matplotlib.backends.backend_wx
 import matplotlib.backends.backend_wxagg
 import matplotlib.cm
 import matplotlib.figure
+import matplotlib.pyplot
 import numpy
+import scyjava
 import wx
 import wx.grid
-import scyjava
 
 
 def well_row_name(x):
@@ -24,7 +23,7 @@ def well_row_name(x):
     return chr(ord("A") + int(x / 26) - 1) + chr(ord("A") + x % 26)
 
 
-class PlateData(object):
+class PlateData:
     """The plate data is the data store for the image files
 
     plate_well_site is a 3-level dictionary where the first level
@@ -69,8 +68,7 @@ class PlateData(object):
         for pd in list(self.plate_well_site.values()):
             for wd in list(pd.values()):
                 nplanes = sum([len(x) for x in list(wd.values())])
-                if nplanes > self.max_per_well:
-                    self.max_per_well = nplanes
+                self.max_per_well = max(self.max_per_well, nplanes)
         for registrant in self.registrants:
             registrant()
 
@@ -156,7 +154,7 @@ class PlateData(object):
         return a
 
 
-class PlateViewer(object):
+class PlateViewer:
     """The PlateViewer class lets the user view the files associated with plates
 
     The idea here is that the PlateViewer is given a list of image files
@@ -516,8 +514,8 @@ class PlateViewer(object):
             self.image_dict_generation += 1
 
         def fn():
-            from scipy.io import loadmat
             from cellprofiler_core.utilities.pathname import url2pathname
+            from scipy.io import loadmat
 
             with self.image_dict_lock:
                 generation = self.image_dict_generation
@@ -540,8 +538,8 @@ class PlateViewer(object):
                                 "Image"
                             ]
                         else:
-                            from cellprofiler_core.reader import get_image_reader
                             from cellprofiler_core.pipeline import ImageFile
+                            from cellprofiler_core.reader import get_image_reader
 
                             reader = get_image_reader(ImageFile(url))
                             img = reader.read()
@@ -551,7 +549,6 @@ class PlateViewer(object):
                             sd[channel] = img
                     except:
                         traceback.print_exc()
-                        pass
             wx.CallAfter(self.update_figure)
             # not sure if necessary - NG
             System = scyjava.jimport("java.lang.System")

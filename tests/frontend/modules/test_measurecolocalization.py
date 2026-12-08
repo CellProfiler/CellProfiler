@@ -1,22 +1,20 @@
-import numpy
-import pytest
-import six.moves
-
+import cellprofiler.modules.measurecolocalization
 import cellprofiler_core.image
 import cellprofiler_core.measurement
-from cellprofiler_core.constants.measurement import COLTYPE_FLOAT
-
-
-import cellprofiler.modules.measurecolocalization
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
-import tests.frontend.modules
+import numpy
+import pytest
+import six.moves
+from cellprofiler_core.constants.measurement import COLTYPE_FLOAT
 from cellprofiler_library.opts.measurecolocalization import (
-    TemplateMeasurementFormat,
-    Target,
     CostesMethod,
+    Target,
+    TemplateMeasurementFormat,
 )
+
+import tests.frontend.modules
 
 IMAGE1_NAME = "image1"
 IMAGE2_NAME = "image2"

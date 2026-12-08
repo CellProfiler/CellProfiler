@@ -1,5 +1,3 @@
-import numpy
-
 import cellprofiler_core.constants.measurement
 import cellprofiler_core.image
 import cellprofiler_core.measurement
@@ -8,6 +6,7 @@ import cellprofiler_core.module.image_segmentation._image_segmentation
 import cellprofiler_core.module.image_segmentation._object_processing
 import cellprofiler_core.object
 import cellprofiler_core.workspace
+import numpy
 
 
 class TestObjectProcessing:

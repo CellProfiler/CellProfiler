@@ -1,15 +1,10 @@
+import base64
 import hashlib
 import io
 import os
 import sys
 import tempfile
 import urllib.request
-
-import base64
-import imageio.v2 as imageio
-import numpy
-import pytest
-import skimage.morphology
 import zlib
 
 import cellprofiler_core.constants.image
@@ -21,6 +16,10 @@ import cellprofiler_core.pipeline
 import cellprofiler_core.utilities.image
 import cellprofiler_core.utilities.pathname
 import cellprofiler_core.workspace
+import imageio.v2 as imageio
+import numpy
+import pytest
+import skimage.morphology
 from cellprofiler_core.pipeline import ImageFile, ImagePlane
 
 import tests.core

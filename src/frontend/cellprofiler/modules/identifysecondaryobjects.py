@@ -1,20 +1,18 @@
+import cellprofiler_library.opts.threshold as ThresholdOpts
 import numpy
 import scipy.ndimage
-
-from cellprofiler.modules import _help, threshold
-
 from cellprofiler_core.constants.measurement import (
-    FF_CHILDREN_COUNT,
-    FF_PARENT,
-    FTR_CENTER_Z,
-    FTR_CENTER_Y,
-    FTR_CENTER_X,
-    C_LOCATION,
-    C_NUMBER,
-    FTR_OBJECT_NUMBER,
-    C_PARENT,
     C_CHILDREN,
     C_COUNT,
+    C_LOCATION,
+    C_NUMBER,
+    C_PARENT,
+    FF_CHILDREN_COUNT,
+    FF_PARENT,
+    FTR_CENTER_X,
+    FTR_CENTER_Y,
+    FTR_CENTER_Z,
+    FTR_OBJECT_NUMBER,
     R_PARENT,
 )
 from cellprofiler_core.module.image_segmentation import ObjectProcessing
@@ -22,14 +20,13 @@ from cellprofiler_core.object import Objects
 from cellprofiler_core.setting import Binary
 from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.subscriber import ImageSubscriber
-from cellprofiler_core.setting.text import Integer, Float, LabelName
-
+from cellprofiler_core.setting.text import Float, Integer, LabelName
 from cellprofiler_library.modules import identifysecondaryobjects
-import cellprofiler_library.opts.threshold as ThresholdOpts
 from cellprofiler_library.opts.identifysecondaryobjects import SecondaryObjectMethod
 
+from cellprofiler.modules import _help, threshold
 
-__doc__ = """\
+__doc__ = f"""\
 IdentifySecondaryObjects
 ========================
 
@@ -53,7 +50,7 @@ See also the other **Identify** modules.
 What is a secondary object?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-{DEFINITION_OBJECT}
+{_help.DEFINITION_OBJECT}
 
 We define an
 object as *secondary* when it can be found in an image by using another
@@ -138,7 +135,7 @@ modules might be needed):
    as well as those calculated by the module in order to produce
    the objects shown.
 
-{HELP_ON_SAVING_OBJECTS}
+{_help.HELP_ON_SAVING_OBJECTS}
 
 Measurements made by this module
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -163,12 +160,7 @@ Measurements made by this module
 -  *Location\\_X, Location\\_Y:* The pixel (X,Y) coordinates of the center
    of mass of the identified secondary objects.
 
-""".format(
-    **{
-        "DEFINITION_OBJECT": _help.DEFINITION_OBJECT,
-        "HELP_ON_SAVING_OBJECTS": _help.HELP_ON_SAVING_OBJECTS,
-    }
-)
+"""
 
 """# of setting values other than thresholding ones"""
 N_SETTING_VALUES = 10
@@ -184,13 +176,13 @@ class IdentifySecondaryObjects(ObjectProcessing):
     def __init__(self):
         self.threshold = threshold.Threshold()
 
-        super(IdentifySecondaryObjects, self).__init__()
+        super().__init__()
 
     def volumetric(self):
         return False
 
     def create_settings(self):
-        super(IdentifySecondaryObjects, self).create_settings()
+        super().create_settings()
 
         self.x_name.text = "Select the input objects"
 
@@ -213,11 +205,11 @@ secondary object and completely contained within it."""
                 SecondaryObjectMethod.DISTANCE_B.value,
             ],
             SecondaryObjectMethod.PROPAGATION.value,
-            doc="""\
+            doc=f"""\
 There are several methods available to find the dividing lines between
 secondary objects that touch each other:
 
--  *{M_PROPAGATION:s}:* This method will find dividing lines between
+-  *{SecondaryObjectMethod.PROPAGATION.value:s}:* This method will find dividing lines between
    clumped objects where the image stained for secondary objects shows a
    change in staining (i.e., either a dimmer or a brighter line).
    Smoother lines work better, but unlike the Watershed method, small
@@ -230,7 +222,7 @@ secondary objects that touch each other:
    appearance changes perpendicularly to the boundary (*Jones et al,
    2005*).
 
-   |image0| The {M_PROPAGATION:s} algorithm is the default approach for secondary object
+   |image0| The {SecondaryObjectMethod.PROPAGATION.value:s} algorithm is the default approach for secondary object
    creation. Each primary object is a "seed" for its corresponding
    secondary object, guided by the input
    image and limited to the foreground region as determined by the chosen
@@ -241,13 +233,13 @@ secondary objects that touch each other:
    as the sum of absolute differences in a 3x3 (8-connected) image
    neighborhood, combined with λ via sqrt(differences\\ :sup:`2` +
    λ\\ :sup:`2`).
--  *{M_WATERSHED_G:s}:* This method uses the watershed algorithm
+-  *{SecondaryObjectMethod.WATERSHED_GRADIENT.value:s}:* This method uses the watershed algorithm
    (*Vincent and Soille, 1991*) to assign pixels to the primary objects
    which act as seeds for the watershed. In this variant, the watershed
    algorithm operates on the Sobel transformed image which computes an
    intensity gradient. This method works best when the image intensity
    drops off or increases rapidly near the boundary between cells.
--  *{M_WATERSHED_I:s}:* This method is similar to the above, but it
+-  *{SecondaryObjectMethod.WATERSHED_IMAGE.value:s}:* This method is similar to the above, but it
    uses the inverted intensity of the image for the watershed. The areas
    of lowest intensity will be detected as the boundaries between cells. This
    method works best when there is a saddle of relatively low intensity
@@ -260,10 +252,10 @@ secondary objects that touch each other:
    or “ring” approach for identifying the cytoplasm. There are two
    methods that can be used:
 
-   -  *{M_DISTANCE_N:s}*: In this method, the image of the secondary
+   -  *{SecondaryObjectMethod.DISTANCE_N.value:s}*: In this method, the image of the secondary
       staining is not used at all; the expanded objects are the final
       secondary objects.
-   -  *{M_DISTANCE_B:s}*: Thresholding of the secondary staining image
+   -  *{SecondaryObjectMethod.DISTANCE_B.value:s}*: Thresholding of the secondary staining image
       is used to eliminate background regions from the secondary
       objects. This allows the extent of the secondary objects to be
       limited to a certain distance away from the edge of the primary
@@ -283,54 +275,40 @@ Analysis and Machine Intelligence*, Vol. 13, No. 6, 583-598 (`link2`_)
 .. _link1: http://people.csail.mit.edu/polina/papers/JonesCarpenterGolland_CVBIA2005.pdf
 .. _link2: http://www.cse.msu.edu/~cse902/S03/watershed.pdf
 
-.. |image0| image:: {TECH_NOTE_ICON}
-""".format(
-                **{
-                    "M_PROPAGATION": SecondaryObjectMethod.PROPAGATION.value,
-                    "M_WATERSHED_G": SecondaryObjectMethod.WATERSHED_GRADIENT.value,
-                    "M_WATERSHED_I": SecondaryObjectMethod.WATERSHED_IMAGE.value,
-                    "M_DISTANCE_N": SecondaryObjectMethod.DISTANCE_N.value,
-                    "M_DISTANCE_B": SecondaryObjectMethod.DISTANCE_B.value,
-                    "TECH_NOTE_ICON": _help.TECH_NOTE_ICON,
-                }
-            ),
+.. |image0| image:: {_help.TECH_NOTE_ICON}
+""",
         )
 
         self.image_name = ImageSubscriber(
             "Select the input image",
             "None",
-            doc="""\
+            doc=f"""\
 The selected image will be used to find the edges of the secondary
-objects. For *{M_DISTANCE_N:s}* this will not affect object
+objects. For *{SecondaryObjectMethod.DISTANCE_N.value:s}* this will not affect object
 identification, only the module's display.
-""".format(**{"M_DISTANCE_N": SecondaryObjectMethod.DISTANCE_N.value}),
+""",
         )
 
         self.distance_to_dilate = Integer(
             "Number of pixels by which to expand the primary objects",
             10,
             minval=1,
-            doc="""\
-*(Used only if "{M_DISTANCE_B:s}" or "{M_DISTANCE_N:s}" method is selected)*
+            doc=f"""\
+*(Used only if "{SecondaryObjectMethod.DISTANCE_B.value:s}" or "{SecondaryObjectMethod.DISTANCE_N.value:s}" method is selected)*
 
 This option allows you to define the number of pixels by which the primary objects
 will be expanded. This option becomes useful in situations when no staining was
 used to define cell cytoplasm but the cell edges must be defined for further
 measurements.
-""".format(
-                **{
-                    "M_DISTANCE_N": SecondaryObjectMethod.DISTANCE_N.value,
-                    "M_DISTANCE_B": SecondaryObjectMethod.DISTANCE_B.value,
-                }
-            ),
+""",
         )
 
         self.regularization_factor = Float(
             "Regularization factor",
             0.05,
             minval=0,
-            doc="""\
-*(Used only if "{M_PROPAGATION:s}" method is selected)*
+            doc=f"""\
+*(Used only if "{SecondaryObjectMethod.PROPAGATION.value:s}" method is selected)*
 
 The regularization factor λ can be anywhere in the range 0 to
 infinity. This method takes two factors into account when deciding
@@ -347,14 +325,9 @@ balance between these two considerations:
    will have fairly different results (e.g., 0.01 vs 0.001). However, the
    intensity image is almost completely ignored at λ much greater than
    1.
--  At infinity, the result will look like {M_DISTANCE_B:s}, masked to
+-  At infinity, the result will look like {SecondaryObjectMethod.DISTANCE_B.value:s}, masked to
    the secondary staining image.
-""".format(
-                **{
-                    "M_PROPAGATION": SecondaryObjectMethod.PROPAGATION.value,
-                    "M_DISTANCE_B": SecondaryObjectMethod.DISTANCE_B.value,
-                }
-            ),
+""",
         )
 
         self.wants_discard_edge = Binary(
@@ -369,7 +342,7 @@ Note: the objects are discarded with respect to downstream measurement
 modules, but they are retained in memory as “Unedited objects”; this
 allows them to be considered in downstream modules that modify the
 segmentation.
-""".format(**{"YES": "Yes", "NO": "No"}),
+""".format(YES="Yes", NO="No"),
         )
 
         self.fill_holes = Binary(
@@ -380,7 +353,7 @@ Select *{YES:s}* to fill any holes inside objects.
 
 Please note that if an object is located within a hole and this option is
 enabled, the object will be lost when the hole is filled in.
-""".format(**{"YES": "Yes"}),
+""".format(YES="Yes"),
         )
 
         self.wants_discard_primary = Binary(
@@ -396,7 +369,7 @@ secondary object that touches the edge of the image.
 Select *{YES:s}* to create a new set of objects that are identical to
 the original set of primary objects, minus the objects for which the
 associated secondary object touches the image edge.
-""".format(**{"YES": "Yes"}),
+""".format(YES="Yes"),
         )
 
         self.new_primary_objects_name = LabelName(
@@ -422,7 +395,7 @@ segmentation.""",
         self.threshold.threshold_smoothing_scale.value = 0
 
     def settings(self):
-        settings = super(IdentifySecondaryObjects, self).settings()
+        settings = super().settings()
 
         return (
             settings
@@ -443,7 +416,7 @@ segmentation.""",
     def visible_settings(self):
         visible_settings = [self.image_name]
 
-        visible_settings += super(IdentifySecondaryObjects, self).visible_settings()
+        visible_settings += super().visible_settings()
 
         visible_settings += [self.method]
 
@@ -656,7 +629,7 @@ segmentation.""",
         # Add measurements
         #
         measurements = workspace.measurements
-        super(IdentifySecondaryObjects, self).add_measurements(workspace)
+        super().add_measurements(workspace)
         #
         # Relate the secondary objects to the primary ones and record
         # the relationship.
@@ -694,7 +667,7 @@ segmentation.""",
             workspace.object_set.add_objects(
                 new_objects, self.new_primary_objects_name.value
             )
-            super(IdentifySecondaryObjects, self).add_measurements(
+            super().add_measurements(
                 workspace,
                 input_object_name=self.x_name.value,
                 output_object_name=self.new_primary_objects_name.value,
@@ -794,7 +767,7 @@ segmentation.""",
 
     def get_measurement_columns(self, pipeline):
         if self.wants_discard_edge and self.wants_discard_primary:
-            columns = super(IdentifySecondaryObjects, self).get_measurement_columns(
+            columns = super().get_measurement_columns(
                 pipeline,
                 additional_objects=[
                     (self.x_name.value, self.new_primary_objects_name.value)
@@ -814,9 +787,7 @@ segmentation.""",
                 ),
             ]
         else:
-            columns = super(IdentifySecondaryObjects, self).get_measurement_columns(
-                pipeline
-            )
+            columns = super().get_measurement_columns(pipeline)
 
         if self.method != SecondaryObjectMethod.DISTANCE_N.value:
             columns += self.threshold.get_measurement_columns(
@@ -826,9 +797,7 @@ segmentation.""",
         return columns
 
     def get_categories(self, pipeline, object_name):
-        categories = super(IdentifySecondaryObjects, self).get_categories(
-            pipeline, object_name
-        )
+        categories = super().get_categories(pipeline, object_name)
 
         if self.method != SecondaryObjectMethod.DISTANCE_N.value:
             categories += self.threshold.get_categories(pipeline, object_name)
@@ -836,18 +805,14 @@ segmentation.""",
         if self.wants_discard_edge and self.wants_discard_primary:
             if object_name == self.new_primary_objects_name.value:
                 # new_primary_objects_name objects has the same categories as y_name objects
-                categories += super(IdentifySecondaryObjects, self).get_categories(
-                    pipeline, self.y_name.value
-                )
+                categories += super().get_categories(pipeline, self.y_name.value)
 
                 categories += [C_CHILDREN]
 
         return categories
 
     def get_measurements(self, pipeline, object_name, category):
-        measurements = super(IdentifySecondaryObjects, self).get_measurements(
-            pipeline, object_name, category
-        )
+        measurements = super().get_measurements(pipeline, object_name, category)
 
         if self.method.value != SecondaryObjectMethod.DISTANCE_N.value:
             measurements += self.threshold.get_measurements(

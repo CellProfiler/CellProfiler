@@ -1,7 +1,9 @@
-from pydantic import validate_call, ConfigDict, Field
 from typing import Annotated
-from cellprofiler_library.types import ObjectSegmentation
+
+from pydantic import ConfigDict, Field, validate_call
+
 from cellprofiler_library.functions.object_processing import find_centroids
+from cellprofiler_library.types import ObjectSegmentation
 
 
 @validate_call(config=ConfigDict(arbitrary_types_allowed=True))

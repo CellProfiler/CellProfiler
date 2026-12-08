@@ -1,11 +1,11 @@
-import os
-import scyjava
-import numpy as np
 import logging
+import os
 
-from . import omexml
+import numpy as np
+import scyjava
+
 from ..utilities.java import jimport
-
+from . import omexml
 
 LOGGER = logging.getLogger(__name__)
 

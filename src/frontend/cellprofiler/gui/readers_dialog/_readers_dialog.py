@@ -3,17 +3,15 @@ import textwrap
 
 import wx
 import wx.lib.scrolledpanel
-from wx.lib.agw.infobar import AutoWrapStaticText
-
-from cellprofiler_core.preferences import config_write_typed, config_read_typed
-
-from cellprofiler_core.reader import activate_readers
-
 from cellprofiler_core.constants.reader import (
     ALL_READERS,
-    BAD_READERS,
     AVAILABLE_READERS,
+    BAD_READERS,
 )
+from cellprofiler_core.preferences import config_read_typed, config_write_typed
+from cellprofiler_core.reader import activate_readers
+from wx.lib.agw.infobar import AutoWrapStaticText
+
 from ..html.utils import rst_to_html_fragment
 from ..htmldialog import HTMLDialog
 

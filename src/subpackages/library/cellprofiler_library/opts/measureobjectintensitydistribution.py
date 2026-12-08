@@ -1,6 +1,6 @@
 from enum import Enum
 
-from centriole.zernike import get_zernike_indexes
+from centriole.zernike import get_zernike_indexes  # noqa: F401
 
 """Root module measurement category"""
 C_RADIAL_DISTRIBUTION = "RadialDistribution"

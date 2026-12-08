@@ -8,7 +8,7 @@ class Menu(wx.Menu):
     def __init__(self, frame):
         self.frame = frame
 
-        super(Menu, self).__init__()
+        super().__init__()
 
     def append(self, title, contents=None, event_fn=None):
         id = wx.NewIdRef()

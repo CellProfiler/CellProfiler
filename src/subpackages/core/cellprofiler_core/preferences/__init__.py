@@ -1,5 +1,3 @@
-# coding:utf-8
-
 """Preferences.py - singleton preferences for CellProfiler
 
 TO-DO - load the default preferences from somewhere.
@@ -23,11 +21,10 @@ import weakref
 
 import psutil
 
-from ._headless_configuration import HeadlessConfiguration
 from ..constants.reader import ALL_READERS
 from ..utilities.image import image_resource
 from ..utilities.logging import route_wx_logging
-
+from ._headless_configuration import HeadlessConfiguration
 
 LOGGER = logging.getLogger(__name__)
 
@@ -698,10 +695,8 @@ created according to the pathname you have typed.
 .. |image0| image:: {BROWSE_BUTTON}
 .. |image1| image:: {CREATE_BUTTON}\
 """.format(
-    **{
-        "CREATE_BUTTON": image_resource("folder_create.png"),
-        "BROWSE_BUTTON": image_resource("folder_browse.png"),
-    }
+    CREATE_BUTTON=image_resource("folder_create.png"),
+    BROWSE_BUTTON=image_resource("folder_browse.png"),
 )
 
 DEFAULT_OUTPUT_FOLDER_HELP = """\
@@ -902,7 +897,7 @@ If enabled, CellProfiler will check GitHub once per week for updates.\
 """
 
 
-NORMALIZATION_FACTOR_HELP = """\
+NORMALIZATION_FACTOR_HELP = f"""\
 Sets the normalization factor for intensity normalization methods:
 
 -  *{INTENSITY_MODE_LOG}*: Set the gain applied to the each pixel in the image during log normalization. Pixels are
@@ -914,14 +909,7 @@ Sets the normalization factor for intensity normalization methods:
 
 The normalization factor is ignored when the normalization method is *{INTENSITY_MODE_NORMAL}* or 
 *{INTENSITY_MODE_RAW}*.
-""".format(
-    **{
-        "INTENSITY_MODE_GAMMA": INTENSITY_MODE_GAMMA,
-        "INTENSITY_MODE_LOG": INTENSITY_MODE_LOG,
-        "INTENSITY_MODE_NORMAL": INTENSITY_MODE_NORMAL,
-        "INTENSITY_MODE_RAW": INTENSITY_MODE_RAW,
-    }
-)
+"""
 
 ALWAYS_CONTINUE_HELP = """\
 Determines whether CellProfiler should always skip images that 
@@ -1172,7 +1160,7 @@ def tuple_to_color(t, default=(0, 0, 0)):
 
     try:
         return wx.Colour(red=int(t[0]), green=int(t[1]), blue=int(t[2]))
-    except IndexError as ValueError:
+    except IndexError:
         return tuple_to_color(default)
 
 

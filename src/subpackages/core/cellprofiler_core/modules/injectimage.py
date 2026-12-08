@@ -28,7 +28,7 @@ class InjectImage(Module):
                for all image sets or a list or tuple of masks if one
                different mask per image set.
         """
-        super(InjectImage, self).__init__()
+        super().__init__()
         self.__image_name = image_name
         self.__image = image
         self.__mask = mask

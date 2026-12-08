@@ -1,6 +1,5 @@
 import numpy
 import pytest
-
 from cellprofiler_core.measurement import Measurements
 
 

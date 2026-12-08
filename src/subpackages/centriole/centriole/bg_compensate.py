@@ -1,5 +1,3 @@
-from __future__ import absolute_import
-from __future__ import print_function
 import warnings
 
 import numpy as np
@@ -26,7 +24,7 @@ def prcntiles(x, percents):
     xpcts = []
     lenlistx = len(listx)
     refs = []
-    for i in range(0, lenlistx):
+    for i in range(lenlistx):
         r = 100 * (
             (0.5 + i) / lenlistx
         )  # refs[i] is percentile of listx[i] in matrix x
@@ -39,7 +37,7 @@ def prcntiles(x, percents):
         elif p > refs[-1]:
             rpcts.append(listx[-1])
         else:
-            for j in range(0, lenlistx):  # lenlistx=len(refs)
+            for j in range(lenlistx):  # lenlistx=len(refs)
                 if refs[j] <= p and refs[j + 1] >= p:
                     my = listx[j + 1] - listx[j]
                     mx = refs[j + 1] - refs[j]
@@ -147,7 +145,7 @@ def gauss(x, m_y, sigma):
     calculated at the points of x."""
 
     e_y = [
-        np.exp((1.0 / (2 * float(sigma) ** 2) * -((n - m_y) ** 2))) for n in np.array(x)
+        np.exp(1.0 / (2 * float(sigma) ** 2) * -((n - m_y) ** 2)) for n in np.array(x)
     ]
     y = [1.0 / (float(sigma) * np.sqrt(2 * np.pi)) * e for e in e_y]
 
@@ -224,7 +222,7 @@ def splinefit2d(x, y, z, px, py, mask=None):
             pz = np.zeros((len(py), len(px)))
         # indices is empty when mask changes to all zeros
         else:
-            a = np.array((z.T.flatten()[indices[0]]))
+            a = np.array(z.T.flatten()[indices[0]])
             pz = np.linalg.lstsq(V.T, a.T, rcond=-1)[0].T
 
     pz = pz.reshape((len(py), len(px)))
@@ -403,6 +401,7 @@ def bg_compensate(img, sigma, splinepoints, scale):
     """Reads file, subtracts background. Returns [compensated image, background]."""
 
     from PIL import Image
+
     from centriole.filter import canny
 
     with Image.open(img) as image:

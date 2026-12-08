@@ -18,24 +18,23 @@ the analysis worker runs three threads:
                    stops the main thread's run loop.
 """
 
+import importlib.resources
 import logging
 import os
 import sys
-import psutil
 
-import importlib.resources
+import psutil
 
 from cellprofiler_core.constants.worker import (
     DEADMAN_START_ADDR,
     DEADMAN_START_MSG,
+    NOTIFY_ADDR,
     NOTIFY_STOP,
     all_measurements,
-    NOTIFY_ADDR,
 )
 from cellprofiler_core.preferences import set_always_continue, set_conserve_memory
-from cellprofiler_core.worker._worker import Worker
 from cellprofiler_core.utilities.logging import set_log_level
-
+from cellprofiler_core.worker._worker import Worker
 
 LOGGER = logging.getLogger(__name__)
 
@@ -50,12 +49,13 @@ work_server_address = None
 
 def aw_parse_args():
     """Parse the application arguments into setup parameters"""
+    import argparse
+
     from cellprofiler_core.preferences import (
-        set_headless,
         set_awt_headless,
+        set_headless,
         set_plugin_directory,
     )
-    import argparse
 
     global analysis_id
     global work_server_address
@@ -213,14 +213,14 @@ if __name__ == "__main__":
 
     aw_parse_args()
 
-import time
 import threading
-import zmq
+import time
 
 #
 # CellProfiler expects NaN as a result during calculation
 #
 import numpy as np
+import zmq
 
 np.seterr(all="ignore")
 

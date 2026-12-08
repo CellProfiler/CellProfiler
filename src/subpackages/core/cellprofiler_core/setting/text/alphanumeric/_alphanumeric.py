@@ -1,7 +1,7 @@
 import re
 
-from .._text import Text
 from ..._validation_error import ValidationError
+from .._text import Text
 
 
 class Alphanumeric(Text):
@@ -22,7 +22,7 @@ class Alphanumeric(Text):
         """
         kwargs = kwargs.copy()
         self.first_must_be_alpha = kwargs.pop("first_must_be_alpha", False)
-        super(Alphanumeric, self).__init__(text, value, *args, **kwargs)
+        super().__init__(text, value, *args, **kwargs)
 
     def test_valid(self, pipeline):
         """Restrict names to legal ascii C variables

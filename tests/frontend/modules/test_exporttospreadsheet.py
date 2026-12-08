@@ -5,38 +5,36 @@ import os
 import sys
 import tempfile
 
-import numpy
-import pytest
-import six
-import six.moves
-from cellprofiler_core.constants.measurement import (
-    EXPERIMENT,
-    AGG_NAMES,
-    AGG_MEAN,
-    GROUP_INDEX,
-    GROUP_NUMBER,
-    C_COUNT,
-    M_LOCATION_CENTER_X,
-    M_LOCATION_CENTER_Y,
-    AGG_STD_DEV,
-    AGG_MEDIAN,
-    COLTYPE_VARCHAR,
-    COLTYPE_FLOAT,
-    IMAGE_NUMBER,
-)
-
-import tests.frontend.modules
-import cellprofiler_core.image
-import cellprofiler_core.measurement
-import cellprofiler_core.measurement
 import cellprofiler.modules
 import cellprofiler.modules.exporttospreadsheet
 import cellprofiler.modules.identifyprimaryobjects
+import cellprofiler_core.image
+import cellprofiler_core.measurement
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.preferences
 import cellprofiler_core.setting
 import cellprofiler_core.workspace
+import numpy
+import pytest
+import six
+import six.moves
+from cellprofiler_core.constants.measurement import (
+    AGG_MEAN,
+    AGG_MEDIAN,
+    AGG_NAMES,
+    AGG_STD_DEV,
+    C_COUNT,
+    COLTYPE_FLOAT,
+    COLTYPE_VARCHAR,
+    EXPERIMENT,
+    GROUP_INDEX,
+    GROUP_NUMBER,
+    IMAGE_NUMBER,
+    M_LOCATION_CENTER_X,
+    M_LOCATION_CENTER_Y,
+)
+
 import tests.frontend.modules
 
 OBJECTS_NAME = "MyObjects"
@@ -2642,7 +2640,7 @@ def test_relationships_file(output_dir):
     module.object_groups[0].wants_automatic_file_name.value = False
     m = cellprofiler_core.measurement.Measurements()
     image_set_list = cellprofiler_core.image.ImageSetList()
-    for i in range(0, 10):
+    for i in range(10):
         image_set = image_set_list.get_image_set(i)
         m.add_image_measurement(IMAGE_NUMBER, i + 1)
         m.add_image_measurement(GROUP_NUMBER, 1)

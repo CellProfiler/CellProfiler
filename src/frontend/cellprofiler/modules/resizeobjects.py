@@ -5,11 +5,11 @@ from cellprofiler_core.module.image_segmentation import ObjectProcessing
 from cellprofiler_core.object import Objects
 from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.subscriber import ImageSubscriber
-from cellprofiler_core.setting.text import Integer, Float
+from cellprofiler_core.setting.text import Float, Integer
 
 from cellprofiler.modules import _help
 
-__doc__ = """\
+__doc__ = f"""\
 ResizeObjects
 =============
 
@@ -30,9 +30,9 @@ will alter the size of the objects within an image, but it will not change the s
 See also
 ^^^^^^^^
 
-{HELP_ON_SAVING_OBJECTS}
+{_help.HELP_ON_SAVING_OBJECTS}
 
-""".format(**{"HELP_ON_SAVING_OBJECTS": _help.HELP_ON_SAVING_OBJECTS})
+"""
 
 
 class ResizeObjects(ObjectProcessing):
@@ -41,7 +41,7 @@ class ResizeObjects(ObjectProcessing):
     variable_revision_number = 3
 
     def create_settings(self):
-        super(ResizeObjects, self).create_settings()
+        super().create_settings()
 
         self.method = Choice(
             "Method",
@@ -127,7 +127,7 @@ Enter the desired planes in the final objects.""",
         )
 
     def settings(self):
-        settings = super(ResizeObjects, self).settings()
+        settings = super().settings()
 
         settings += [
             self.method,
@@ -143,7 +143,7 @@ Enter the desired planes in the final objects.""",
         return settings
 
     def visible_settings(self):
-        visible_settings = super(ResizeObjects, self).visible_settings()
+        visible_settings = super().visible_settings()
 
         visible_settings += [self.method]
 

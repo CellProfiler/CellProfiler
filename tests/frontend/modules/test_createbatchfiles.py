@@ -1,12 +1,11 @@
 import sys
 
-import pytest
-import six.moves
-
-import cellprofiler_core.module
 import cellprofiler.modules.createbatchfiles
+import cellprofiler_core.module
 import cellprofiler_core.pipeline
 import cellprofiler_core.setting
+import pytest
+import six.moves
 
 import tests.frontend.modules
 

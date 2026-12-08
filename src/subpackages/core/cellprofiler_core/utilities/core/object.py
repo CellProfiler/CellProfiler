@@ -2,14 +2,14 @@ import matplotlib.cm
 import matplotlib.pyplot
 import numpy
 import skimage.color
-
-from ...preferences import get_default_colormap
-from cellprofiler_library.functions.object_processing import (
-    size_similarly as _size_similarly,
-)
 from cellprofiler_library.functions.object_processing import (
     crop_labels_and_image as _crop_labels_and_image,
 )
+from cellprofiler_library.functions.object_processing import (
+    size_similarly as _size_similarly,
+)
+
+from ...preferences import get_default_colormap
 
 
 def crop_labels_and_image(labels, image):

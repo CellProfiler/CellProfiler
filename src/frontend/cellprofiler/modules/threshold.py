@@ -16,32 +16,32 @@ YES          YES          YES
 ============ ============ ===============
 """
 
+import cellprofiler_library.opts.threshold as ThresholdOpts
 import centriole.threshold
 import numpy
 from cellprofiler_core.constants.measurement import (
-    FF_WEIGHTED_VARIANCE,
-    FF_FINAL_THRESHOLD,
-    FF_ORIG_THRESHOLD,
-    FF_GUIDE_THRESHOLD,
-    FF_SUM_OF_ENTROPIES,
-    COLTYPE_FLOAT,
     C_THRESHOLD,
+    COLTYPE_FLOAT,
+    FF_FINAL_THRESHOLD,
+    FF_GUIDE_THRESHOLD,
+    FF_ORIG_THRESHOLD,
+    FF_SUM_OF_ENTROPIES,
+    FF_WEIGHTED_VARIANCE,
     FTR_FINAL_THRESHOLD,
-    FTR_ORIG_THRESHOLD,
     FTR_GUIDE_THRESHOLD,
+    FTR_ORIG_THRESHOLD,
     FTR_SUM_OF_ENTROPIES,
     FTR_WEIGHTED_VARIANCE,
 )
 from cellprofiler_core.image import Image
 from cellprofiler_core.module import ImageProcessing
-from cellprofiler_core.setting import Measurement, ValidationError, Binary
+from cellprofiler_core.setting import Binary, Measurement, ValidationError
 from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.range import FloatRange
 from cellprofiler_core.setting.text import Float, Integer
+from cellprofiler_library.modules import threshold
 
 from cellprofiler.modules import _help
-from cellprofiler_library.modules import threshold
-import cellprofiler_library.opts.threshold as ThresholdOpts
 
 O_TWO_CLASS = "Two classes"
 O_THREE_CLASS = "Three classes"
@@ -77,27 +77,27 @@ class Threshold(ImageProcessing):
     variable_revision_number = 12
 
     def create_settings(self):
-        super(Threshold, self).create_settings()
+        super().create_settings()
 
         self.threshold_scope = Choice(
             "Threshold strategy",
             TS_ALL,
             value=ThresholdOpts.Scope.GLOBAL,
-            doc="""\
+            doc=f"""\
 The thresholding strategy determines the type of input that is used to
 calculate the threshold. These options allow you to calculate a
 threshold based on the whole image or based on image sub-regions.
 
 The choices for the threshold strategy are:
 
--  *{TS_GLOBAL}:* Calculates a single threshold value based on the
+-  *{ThresholdOpts.Scope.GLOBAL.value}:* Calculates a single threshold value based on the
    unmasked pixels of the input image and use that value to classify
    pixels above the threshold as foreground and below as background.
 
    |image0| This strategy is fast and robust, especially if the background is
    relatively uniform (for example, after illumination correction).
 
--  *{TS_ADAPTIVE}:* Calculates a different threshold for each pixel,
+-  *{ThresholdOpts.Scope.ADAPTIVE.value}:* Calculates a different threshold for each pixel,
    thus adapting to changes in foreground/background intensities
    across the image. For each pixel, the threshold is calculated based
    on the pixels within a given neighborhood (or window) surrounding
@@ -107,15 +107,9 @@ The choices for the threshold strategy are:
    non-uniform backgrounds. However, for significant illumination
    variation, using the **CorrectIllumination** modules is preferable.
 
-.. |image0| image:: {PROTIP_RECOMMEND_ICON}
-.. |image1| image:: {PROTIP_RECOMMEND_ICON}
-""".format(
-                **{
-                    "PROTIP_RECOMMEND_ICON": _help.PROTIP_RECOMMEND_ICON,
-                    "TS_ADAPTIVE": ThresholdOpts.Scope.ADAPTIVE.value,
-                    "TS_GLOBAL": ThresholdOpts.Scope.GLOBAL.value,
-                }
-            ),
+.. |image0| image:: {_help.PROTIP_RECOMMEND_ICON}
+.. |image1| image:: {_help.PROTIP_RECOMMEND_ICON}
+""",
         )
 
         self.global_operation = Choice(
@@ -128,8 +122,8 @@ The choices for the threshold strategy are:
                 ThresholdOpts.Method.MANUAL,
             ],
             value=ThresholdOpts.Method.MINIMUM_CROSS_ENTROPY,
-            doc="""\
-*(Used only if "{TS_GLOBAL}" is selected for thresholding strategy)*
+            doc=f"""\
+*(Used only if "{ThresholdOpts.Scope.GLOBAL.value}" is selected for thresholding strategy)*
 
 The intensity threshold affects the decision of whether each pixel
 will be considered foreground (objects/region(s) of interest) or background. A
@@ -151,7 +145,7 @@ a good sense for what the threshold should be across all images. To help
 determine the choice of threshold manually, you can inspect the pixel
 intensities in an image of your choice.
 
-{HELP_ON_PIXEL_INTENSITIES}
+{_help.HELP_ON_PIXEL_INTENSITIES}
 
 |image1| The manual method is not robust with regard to slight changes
 in lighting/staining conditions between images. The automatic methods
@@ -168,7 +162,7 @@ threshold value.
 
 There are a number of methods for finding thresholds automatically:
 
--  *{TM_LI}:* The distributions of intensities that define foreground and background are
+-  *{ThresholdOpts.Method.MINIMUM_CROSS_ENTROPY.value}:* The distributions of intensities that define foreground and background are
    used as estimates for probability distributions that produce the intensities of foreground
    and background pixels. For each possible threshold the cross-entropy between the foreground
    and background distributions is calculated and the lowest cross-entropy value is chosen as
@@ -176,7 +170,7 @@ There are a number of methods for finding thresholds automatically:
    shared between the two probability distributions is the highest. On average, given a pixel of an
    arbitrary intensity, the likelihood it came from the foreground or background would be at its highest.
 
--  *{TM_OTSU}:* This approach calculates the threshold separating the
+-  *{ThresholdOpts.Method.OTSU.value}:* This approach calculates the threshold separating the
    two classes of pixels (foreground and background) by minimizing the
    variance within the each class.
 
@@ -206,7 +200,7 @@ There are a number of methods for finding thresholds automatically:
    to the latest version to ensure that settings are still appropriate.
 
 
--  *{TM_ROBUST_BACKGROUND}:* This method assumes that the background
+-  *{ThresholdOpts.Method.ROBUST_BACKGROUND.value}:* This method assumes that the background
    distribution approximates a Gaussian by trimming the brightest and
    dimmest X% of pixel intensities, where you choose a suitable percentage.
    It then calculates the mean and
@@ -219,12 +213,12 @@ There are a number of methods for finding thresholds automatically:
    brightness, but the objects of interest are consistently *N* times
    brighter than the background level of the image.
 
--  *{TM_MEASUREMENT}:* Use a prior image measurement as the threshold.
+-  *{ThresholdOpts.Method.MEASUREMENT.value}:* Use a prior image measurement as the threshold.
    The measurement should have values between zero and one. This
    strategy can also be used to apply a pre-calculated threshold imported as
    per-image metadata.
 
--  *{TM_MANUAL}:* Enter a single value between zero and one that
+-  *{ThresholdOpts.Method.MANUAL.value}:* Enter a single value between zero and one that
    applies to all images and is thus independent of the input image.
 
    |image5|  This approach is useful if the input image has a stable or
@@ -242,26 +236,13 @@ There are a number of methods for finding thresholds automatically:
    Imaging*, 13(1), 146-165. (`link`_)
 
 .. _link: https://doi.org/10.1117/1.1631315
-.. |image0| image:: {PROTIP_RECOMMEND_ICON}
-.. |image1| image:: {PROTIP_AVOID_ICON}
-.. |image2| image:: {PROTIP_RECOMMEND_ICON}
-.. |image3| image:: {TECH_NOTE_ICON}
-.. |image4| image:: {PROTIP_RECOMMEND_ICON}
-.. |image5| image:: {PROTIP_RECOMMEND_ICON}
-""".format(
-                **{
-                    "HELP_ON_PIXEL_INTENSITIES": _help.HELP_ON_PIXEL_INTENSITIES,
-                    "PROTIP_AVOID_ICON": _help.PROTIP_AVOID_ICON,
-                    "PROTIP_RECOMMEND_ICON": _help.PROTIP_RECOMMEND_ICON,
-                    "TECH_NOTE_ICON": _help.TECH_NOTE_ICON,
-                    "TM_LI": ThresholdOpts.Method.MINIMUM_CROSS_ENTROPY.value,
-                    "TM_OTSU": ThresholdOpts.Method.OTSU.value,
-                    "TM_ROBUST_BACKGROUND": ThresholdOpts.Method.ROBUST_BACKGROUND.value,
-                    "TM_MANUAL": ThresholdOpts.Method.MANUAL.value,
-                    "TM_MEASUREMENT": ThresholdOpts.Method.MEASUREMENT.value,
-                    "TS_GLOBAL": ThresholdOpts.Scope.GLOBAL.value,
-                }
-            ),
+.. |image0| image:: {_help.PROTIP_RECOMMEND_ICON}
+.. |image1| image:: {_help.PROTIP_AVOID_ICON}
+.. |image2| image:: {_help.PROTIP_RECOMMEND_ICON}
+.. |image3| image:: {_help.TECH_NOTE_ICON}
+.. |image4| image:: {_help.PROTIP_RECOMMEND_ICON}
+.. |image5| image:: {_help.PROTIP_RECOMMEND_ICON}
+""",
         )
 
         self.local_operation = Choice(
@@ -273,8 +254,8 @@ There are a number of methods for finding thresholds automatically:
                 ThresholdOpts.Method.SAUVOLA,
             ],
             value=ThresholdOpts.Method.MINIMUM_CROSS_ENTROPY,
-            doc="""\
-*(Used only if "{TS_ADAPTIVE}" is selected for thresholding strategy)*
+            doc=f"""\
+*(Used only if "{ThresholdOpts.Scope.ADAPTIVE.value}" is selected for thresholding strategy)*
 
 The intensity threshold affects the decision of whether each pixel
 will be considered foreground (region(s) of interest) or background. A
@@ -287,7 +268,7 @@ thresholds for each pixel in the image, determined by local intensity.
 A block's threshold can be calculated using many of the methods available
 when using the "Global" strategy.
 
-{HELP_ON_PIXEL_INTENSITIES}
+{_help.HELP_ON_PIXEL_INTENSITIES}
 
 The threshold that is used for each image is recorded as a per-image
 measurement, so if you are surprised by unusual measurements from one of
@@ -296,7 +277,7 @@ threshold was unusually high or low compared to the other images. See
 the **FlagImage** module if you would like to flag an image based on the
 threshold value.
 
--  *{TM_LI}:* The distributions of intensities that define foreground and background are
+-  *{ThresholdOpts.Method.MINIMUM_CROSS_ENTROPY.value}:* The distributions of intensities that define foreground and background are
    used as estimates for probability distributions that produce the intensities of foreground
    and background pixels. For each possible threshold the cross-entropy between the foreground
    and background distributions is calculated and the lowest cross-entropy value is chosen as
@@ -304,7 +285,7 @@ threshold value.
    shared between the two probability distributions is the highest. On average, given a pixel of an
    arbitrary intensity, the likelihood it came from the foreground or background would be at its highest.
 
--  *{TM_OTSU}:* This approach calculates the threshold separating the
+-  *{ThresholdOpts.Method.OTSU.value}:* This approach calculates the threshold separating the
    two classes of pixels (foreground and background) by minimizing the
    variance within the each class.
 
@@ -334,7 +315,7 @@ threshold value.
    to the latest version to ensure that settings are still appropriate.
    
 
--  *{TM_ROBUST_BACKGROUND}:* This method assumes that the background
+-  *{ThresholdOpts.Method.ROBUST_BACKGROUND.value}:* This method assumes that the background
    distribution approximates a Gaussian by trimming the brightest and
    dimmest X% of pixel intensities, where you choose a suitable percentage.
    It then calculates the mean and
@@ -347,7 +328,7 @@ threshold value.
    brightness, but the objects of interest are consistently *N* times
    brighter than the background level of the image.
 
--  *{TM_SAUVOLA}:* This method is a modified variant of Niblack's per-pixel
+-  *{ThresholdOpts.Method.SAUVOLA.value}:* This method is a modified variant of Niblack's per-pixel
    thresholding strategy, originally developed for text recognition. A
    threshold is determined for every individual pixel, based on the mean and
    standard deviation of the surrounding pixels within a square window. The
@@ -378,24 +359,12 @@ threshold value.
    Imaging*, 13(1), 146-165. (`link`_)
 
 .. _link: https://doi.org/10.1117/1.1631315
-.. |image0| image:: {PROTIP_RECOMMEND_ICON}
-.. |image1| image:: {PROTIP_AVOID_ICON}
-.. |image2| image:: {PROTIP_RECOMMEND_ICON}
-.. |image3| image:: {TECH_NOTE_ICON}
-.. |image4| image:: {PROTIP_RECOMMEND_ICON}
-""".format(
-                **{
-                    "HELP_ON_PIXEL_INTENSITIES": _help.HELP_ON_PIXEL_INTENSITIES,
-                    "PROTIP_AVOID_ICON": _help.PROTIP_AVOID_ICON,
-                    "PROTIP_RECOMMEND_ICON": _help.PROTIP_RECOMMEND_ICON,
-                    "TECH_NOTE_ICON": _help.TECH_NOTE_ICON,
-                    "TM_OTSU": ThresholdOpts.Method.OTSU.value,
-                    "TM_LI": ThresholdOpts.Method.MINIMUM_CROSS_ENTROPY.value,
-                    "TM_ROBUST_BACKGROUND": ThresholdOpts.Method.ROBUST_BACKGROUND.value,
-                    "TM_SAUVOLA": ThresholdOpts.Method.SAUVOLA.value,
-                    "TS_ADAPTIVE": ThresholdOpts.Scope.ADAPTIVE.value,
-                }
-            ),
+.. |image0| image:: {_help.PROTIP_RECOMMEND_ICON}
+.. |image1| image:: {_help.PROTIP_AVOID_ICON}
+.. |image2| image:: {_help.PROTIP_RECOMMEND_ICON}
+.. |image3| image:: {_help.TECH_NOTE_ICON}
+.. |image4| image:: {_help.PROTIP_RECOMMEND_ICON}
+""",
         )
 
         self.threshold_smoothing_scale = Float(
@@ -422,7 +391,7 @@ with a sigma of 1.
         self.threshold_correction_factor = Float(
             "Threshold correction factor",
             1,
-            doc="""\
+            doc=f"""\
 This setting allows you to adjust the threshold as calculated by the
 above method. The value entered here adjusts the threshold either
 upwards or downwards, by multiplying it by this value. A value of 1
@@ -433,19 +402,14 @@ makes the threshold more stringent.
 calculated automatically, you may find that the value is consistently
 too stringent or too lenient across all images. This setting is helpful
 for adjusting the threshold to a value that you empirically determine is
-more suitable. For example, the {TM_OTSU} automatic thresholding
+more suitable. For example, the {ThresholdOpts.Method.OTSU.value} automatic thresholding
 inherently assumes that 50% of the image is covered by objects. If a
 larger percentage of the image is covered, the Otsu method will give a
 slightly biased threshold that may have to be corrected using this
 setting.
 
-.. |image0| image:: {PROTIP_RECOMMEND_ICON}
-""".format(
-                **{
-                    "PROTIP_RECOMMEND_ICON": _help.PROTIP_RECOMMEND_ICON,
-                    "TM_OTSU": ThresholdOpts.Method.OTSU.value,
-                }
-            ),
+.. |image0| image:: {_help.PROTIP_RECOMMEND_ICON}
+""",
         )
 
         self.threshold_range = FloatRange(
@@ -453,7 +417,7 @@ setting.
             (0, 1),
             minval=0,
             maxval=1,
-            doc="""\
+            doc=f"""\
 Enter the minimum and maximum allowable threshold, a value from 0 to 1.
 This is helpful as a safety precaution: when the threshold as calculated
 automatically is clearly outside a reasonable range, the min/max allowable
@@ -467,15 +431,10 @@ foreground regions. In such cases, you can estimate the background pixel
 intensity and set the lower bound according to this
 empirically-determined value.
 
-{HELP_ON_PIXEL_INTENSITIES}
+{_help.HELP_ON_PIXEL_INTENSITIES}
 
-.. |image0| image:: {PROTIP_RECOMMEND_ICON}
-            """.format(
-                **{
-                    "HELP_ON_PIXEL_INTENSITIES": _help.HELP_ON_PIXEL_INTENSITIES,
-                    "PROTIP_RECOMMEND_ICON": _help.PROTIP_RECOMMEND_ICON,
-                }
-            ),
+.. |image0| image:: {_help.PROTIP_RECOMMEND_ICON}
+            """,
         )
 
         self.manual_threshold = Float(
@@ -506,13 +465,13 @@ a prior module.
         self.two_class_otsu = Choice(
             "Two-class or three-class thresholding?",
             [ThresholdOpts.OtsuMethod.TWO_CLASS, ThresholdOpts.OtsuMethod.THREE_CLASS],
-            doc="""\
+            doc=f"""\
 *(Used only for the Otsu thresholding method)*
 
--  *{O_TWO_CLASS}:* Select this option if the grayscale levels are
+-  *{ThresholdOpts.OtsuMethod.TWO_CLASS.value}:* Select this option if the grayscale levels are
    readily distinguishable into only two classes: foreground (i.e.,
    regions of interest) and background.
--  *{O_THREE_CLASS}*: Choose this option if the grayscale levels fall
+-  *{ThresholdOpts.OtsuMethod.THREE_CLASS.value}*: Choose this option if the grayscale levels fall
    instead into three classes: foreground, background and a middle
    intensity between the two. You will then be asked whether the middle
    intensity class should be added to the foreground or background class
@@ -536,16 +495,9 @@ assigned as foreground.
 there are almost no objects or the entire field of view is covered with
 objects, three-class thresholding may perform worse than two-class.
 
-.. |image0| image:: {PROTIP_RECOMMEND_ICON}
-.. |image1| image:: {PROTIP_AVOID_ICON}
-""".format(
-                **{
-                    "O_THREE_CLASS": ThresholdOpts.OtsuMethod.THREE_CLASS.value,
-                    "O_TWO_CLASS": ThresholdOpts.OtsuMethod.TWO_CLASS.value,
-                    "PROTIP_AVOID_ICON": _help.PROTIP_AVOID_ICON,
-                    "PROTIP_RECOMMEND_ICON": _help.PROTIP_RECOMMEND_ICON,
-                }
-            ),
+.. |image0| image:: {_help.PROTIP_RECOMMEND_ICON}
+.. |image1| image:: {_help.PROTIP_AVOID_ICON}
+""",
         )
 
         self.assign_middle_to_foreground = Choice(
@@ -564,12 +516,12 @@ be assigned to the foreground class or the background class.
             0.05,
             minval=0,
             maxval=1,
-            doc="""\
-*(Used only when customizing the "{TM_ROBUST_BACKGROUND}" method)*
+            doc=f"""\
+*(Used only when customizing the "{ThresholdOpts.Method.ROBUST_BACKGROUND.value}" method)*
 
 Discard this fraction of the pixels in the image starting with those of
 the lowest intensity.
-""".format(**{"TM_ROBUST_BACKGROUND": ThresholdOpts.Method.ROBUST_BACKGROUND.value}),
+""",
         )
 
         self.upper_outlier_fraction = Float(
@@ -577,12 +529,12 @@ the lowest intensity.
             0.05,
             minval=0,
             maxval=1,
-            doc="""\
-*(Used only when customizing the "{TM_ROBUST_BACKGROUND}" method)*
+            doc=f"""\
+*(Used only when customizing the "{ThresholdOpts.Method.ROBUST_BACKGROUND.value}" method)*
 
 Discard this fraction of the pixels in the image starting with those of
 the highest intensity.
-""".format(**{"TM_ROBUST_BACKGROUND": ThresholdOpts.Method.ROBUST_BACKGROUND.value}),
+""",
         )
 
         self.averaging_method = Choice(
@@ -592,30 +544,23 @@ the highest intensity.
                 ThresholdOpts.AveragingMethod.MEDIAN,
                 ThresholdOpts.AveragingMethod.MODE,
             ],
-            doc="""\
-*(Used only when customizing the "{TM_ROBUST_BACKGROUND}" method)*
+            doc=f"""\
+*(Used only when customizing the "{ThresholdOpts.Method.ROBUST_BACKGROUND.value}" method)*
 
 This setting determines how the intensity midpoint is determined.
 
--  *{RB_MEAN}*: Use the mean of the pixels remaining after discarding
+-  *{ThresholdOpts.AveragingMethod.MEAN.value}*: Use the mean of the pixels remaining after discarding
    the outliers. This is a good choice if the cell density is variable
    or high.
--  *{RB_MEDIAN}*: Use the median of the pixels. This is a good choice
+-  *{ThresholdOpts.AveragingMethod.MEDIAN.value}*: Use the median of the pixels. This is a good choice
    if, for all images, more than half of the pixels are in the
    background after removing outliers.
--  *{RB_MODE}*: Use the most frequently occurring value from among the
-   pixel values. The {TM_ROBUST_BACKGROUND} method groups the
+-  *{ThresholdOpts.AveragingMethod.MODE.value}*: Use the most frequently occurring value from among the
+   pixel values. The {ThresholdOpts.Method.ROBUST_BACKGROUND.value} method groups the
    intensities into bins (the number of bins is the square root of the
    number of pixels in the unmasked portion of the image) and chooses
    the intensity associated with the bin with the most pixels.
-""".format(
-                **{
-                    "RB_MEAN": ThresholdOpts.AveragingMethod.MEAN.value,
-                    "RB_MEDIAN": ThresholdOpts.AveragingMethod.MEDIAN.value,
-                    "RB_MODE": ThresholdOpts.AveragingMethod.MODE.value,
-                    "TM_ROBUST_BACKGROUND": ThresholdOpts.Method.ROBUST_BACKGROUND.value,
-                }
-            ),
+""",
         )
 
         self.variance_method = Choice(
@@ -624,28 +569,22 @@ This setting determines how the intensity midpoint is determined.
                 ThresholdOpts.VarianceMethod.STANDARD_DEVIATION,
                 ThresholdOpts.VarianceMethod.MEDIAN_ABSOLUTE_DEVIATION,
             ],
-            doc="""\
-*(Used only when customizing the "{TM_ROBUST_BACKGROUND}" method)*
+            doc=f"""\
+*(Used only when customizing the "{ThresholdOpts.Method.ROBUST_BACKGROUND.value}" method)*
 
 Robust background adds a number of deviations (standard or MAD) to the
 average to get the final background. This setting chooses the method
 used to assess the variance in the pixels, after removing outliers.
-Choose one of *{RB_SD}* or *{RB_MAD}* (the median of the absolute
+Choose one of *{ThresholdOpts.VarianceMethod.STANDARD_DEVIATION.value}* or *{ThresholdOpts.VarianceMethod.MEDIAN_ABSOLUTE_DEVIATION.value}* (the median of the absolute
 difference of the pixel intensities from their median).
-""".format(
-                **{
-                    "RB_MAD": ThresholdOpts.VarianceMethod.MEDIAN_ABSOLUTE_DEVIATION.value,
-                    "RB_SD": ThresholdOpts.VarianceMethod.STANDARD_DEVIATION.value,
-                    "TM_ROBUST_BACKGROUND": ThresholdOpts.Method.ROBUST_BACKGROUND.value,
-                }
-            ),
+""",
         )
 
         self.number_of_deviations = Float(
             "# of deviations",
             2,
-            doc="""\
-*(Used only when customizing the "{TM_ROBUST_BACKGROUND}" method)*
+            doc=f"""\
+*(Used only when customizing the "{ThresholdOpts.Method.ROBUST_BACKGROUND.value}" method)*
 
 Robust background calculates the variance, multiplies it by the value
 given by this setting and adds it to the average. Adding several
@@ -654,18 +593,18 @@ Use a larger number to be more stringent about identifying foreground pixels.
 Use a smaller number to be less stringent. It’s even possible to
 use a negative number if you want the threshold to be lower than the average
 (e.g., for images that are densely covered by foreground).
-""".format(**{"TM_ROBUST_BACKGROUND": ThresholdOpts.Method.ROBUST_BACKGROUND.value}),
+""",
         )
 
         self.adaptive_window_size = Integer(
             "Size of adaptive window",
             50,
-            doc="""\
-*(Used only if "{TS_ADAPTIVE}" is selected for thresholding strategy)*
+            doc=f"""\
+*(Used only if "{ThresholdOpts.Scope.ADAPTIVE.value}" is selected for thresholding strategy)*
 
 Enter the size of the window (in pixels) to be used for the adaptive method.
 Often a good choice is some multiple of the largest expected object size.
-""".format(**{"TS_ADAPTIVE": ThresholdOpts.Scope.ADAPTIVE.value}),
+""",
         )
         self.log_transform = Binary(
             "Log transform before thresholding?",
@@ -697,7 +636,7 @@ staining.
         return self.local_operation.value
 
     def visible_settings(self):
-        visible_settings = super(Threshold, self).visible_settings()
+        visible_settings = super().visible_settings()
 
         visible_settings += [self.threshold_scope]
 
@@ -741,7 +680,7 @@ staining.
         return visible_settings
 
     def settings(self):
-        settings = super(Threshold, self).settings()
+        settings = super().settings()
 
         return settings + [
             self.threshold_scope,
@@ -925,14 +864,14 @@ staining.
             0,
             0,
             workspace.display_data.input_pixel_data,
-            title="Original image: {}".format(self.x_name.value),
+            title=f"Original image: {self.x_name.value}",
         )
 
         figure.subplot_imshow_grayscale(
             1,
             0,
             workspace.display_data.output_pixel_data,
-            title="Thresholded image: {}".format(self.y_name.value),
+            title=f"Thresholded image: {self.y_name.value}",
             sharexy=figure.subplot(0, 0),
         )
 
@@ -1229,11 +1168,9 @@ staining.
             >= 1
         ):
             raise ValidationError(
-                """
-                The sum of the lower robust background outlier fraction ({0:f}) and the upper fraction ({1:f}) must be
+                f"""
+                The sum of the lower robust background outlier fraction ({self.lower_outlier_fraction.value:f}) and the upper fraction ({self.upper_outlier_fraction.value:f}) must be
                 less than one.
-                """.format(
-                    self.lower_outlier_fraction.value, self.upper_outlier_fraction.value
-                ),
+                """,
                 self.upper_outlier_fraction,
             )

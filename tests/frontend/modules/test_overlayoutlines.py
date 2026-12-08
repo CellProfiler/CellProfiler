@@ -1,25 +1,24 @@
 import io
 
+import cellprofiler.modules.overlayoutlines
+import cellprofiler_core.image
+import cellprofiler_core.measurement
+import cellprofiler_core.module
+import cellprofiler_core.object
+import cellprofiler_core.pipeline
+import cellprofiler_core.workspace
 import numpy
 import numpy.testing
 import skimage.color
 import skimage.segmentation
-
-import cellprofiler_core.image
-import cellprofiler_core.measurement
-import cellprofiler_core.module
-import cellprofiler.modules.overlayoutlines
-import cellprofiler_core.object
-import cellprofiler_core.pipeline
-import cellprofiler_core.workspace
-import tests.frontend.modules
-
 from cellprofiler_library.opts.overlayoutlines import (
     BrightnessMode,
     LineMode,
-    SourceMode,
     OutlineMode,
+    SourceMode,
 )
+
+import tests.frontend.modules
 
 INPUT_IMAGE_NAME = "inputimage"
 OUTPUT_IMAGE_NAME = "outputimage"

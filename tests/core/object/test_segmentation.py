@@ -1,9 +1,8 @@
-import numpy
-import numpy.testing
-
 import cellprofiler_core.image
 import cellprofiler_core.object
 import cellprofiler_core.utilities.hdf5_dict
+import numpy
+import numpy.testing
 
 
 class TestSegmentation:

@@ -1,17 +1,18 @@
 import numpy
-import scipy.ndimage
+from cellprofiler_library.measurements.wrappers import (
+    wrap_object_count_measurements,
+    wrap_object_location_measurements,
+)
 
 from cellprofiler_core.constants.measurement import (
+    COLTYPE_FLOAT,
+    COLTYPE_INTEGER,
+    FF_COUNT,
+    IMAGE,
     M_LOCATION_CENTER_X,
     M_LOCATION_CENTER_Y,
     M_NUMBER_OBJECT_NUMBER,
-    FF_COUNT,
-    COLTYPE_FLOAT,
-    COLTYPE_INTEGER,
-    IMAGE,
 )
-from cellprofiler_library.measurements.wrappers import wrap_object_location_measurements
-from cellprofiler_library.measurements.wrappers import wrap_object_count_measurements
 from cellprofiler_core.utilities.core.workspace import (
     add_library_measurements_to_workspace_measurements,
 )

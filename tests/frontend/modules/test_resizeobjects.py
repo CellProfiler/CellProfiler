@@ -1,13 +1,11 @@
+import cellprofiler.modules.resizeobjects
+import cellprofiler_core.image
+import cellprofiler_core.measurement
+import cellprofiler_core.object
 import numpy
 import numpy.testing
 import pytest
-
-import cellprofiler_core.image
-import cellprofiler_core.measurement
 from cellprofiler_core.constants.measurement import FF_CHILDREN_COUNT, FF_PARENT
-
-import cellprofiler.modules.resizeobjects
-import cellprofiler_core.object
 
 instance = cellprofiler.modules.resizeobjects.ResizeObjects()
 

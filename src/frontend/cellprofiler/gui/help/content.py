@@ -1,10 +1,8 @@
-# coding: utf-8
-
+import base64
+import importlib.resources
 import os
 import os.path
 import re
-import base64
-import importlib.resources
 from pathlib import Path
 from urllib.parse import quote
 
@@ -23,7 +21,7 @@ def read_content(filename):
 
     return re.sub(
         r"image:: (.*\.png)",
-        lambda md: "image:: {}".format(image_resource(os.path.basename(md.group(0)))),
+        lambda md: f"image:: {image_resource(os.path.basename(md.group(0)))}",
         content,
     )
 
@@ -40,7 +38,7 @@ def image_resource_path(filename):
 
 def image_resource(filename):
     if os.environ.get("CELLPROFILER_BUILDING_DOCS") == "1":
-        return "/images/{}".format(quote(filename))
+        return f"/images/{quote(filename)}"
     return image_resource_path(filename).as_uri()
 
 
@@ -66,11 +64,7 @@ def image_resource_dataUrl(filename):
     return data_url
 
 
-MANUAL_URL = (
-    "http://cellprofiler-manual.s3.amazonaws.com/CellProfiler-{}/index.html".format(
-        Version(cellprofiler_version).base_version
-    )
-)
+MANUAL_URL = f"http://cellprofiler-manual.s3.amazonaws.com/CellProfiler-{Version(cellprofiler_version).base_version}/index.html"
 
 
 ####################

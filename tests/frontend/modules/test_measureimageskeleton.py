@@ -1,10 +1,8 @@
+import cellprofiler.modules.measureimageskeleton
+import cellprofiler_core.measurement
 import numpy
 import pytest
-
-import cellprofiler_core.measurement
 from cellprofiler_core.constants.measurement import COLTYPE_INTEGER
-
-import cellprofiler.modules.measureimageskeleton
 
 instance = cellprofiler.modules.measureimageskeleton.MeasureImageSkeleton()
 

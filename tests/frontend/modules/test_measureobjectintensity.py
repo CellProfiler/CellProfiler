@@ -1,29 +1,26 @@
 import math
 
+import cellprofiler.modules.measureobjectintensity
+import cellprofiler_core.image
+import cellprofiler_core.measurement
+import cellprofiler_core.object
+import cellprofiler_core.pipeline
+import cellprofiler_core.workspace
 import centriole.outline
 import numpy
 import numpy.testing
 import pytest
 import skimage.measure
 import skimage.segmentation
-
-import cellprofiler_core.image
-import cellprofiler_core.measurement
 from cellprofiler_core.constants.measurement import (
-    EXPERIMENT,
-    COLTYPE_FLOAT,
     C_LOCATION,
+    COLTYPE_FLOAT,
+    EXPERIMENT,
 )
-
-
-import cellprofiler.modules.measureobjectintensity
-import cellprofiler_core.object
-import cellprofiler_core.pipeline
-import cellprofiler_core.workspace
 from cellprofiler_library.opts.measureobjectintensity import (
-    C_INTENSITY,
     ALL_LOCATION_MEASUREMENTS,
     ALL_MEASUREMENTS,
+    C_INTENSITY,
     IntensityFeature,
 )
 
@@ -956,17 +953,15 @@ def test_ijv(image, module, objects, workspace):
         for mname, m0 in list(expected.items()):
             m1 = measurements1.get_measurement(OBJECT_NAME, mname)
 
-            assert len(m0) == 3, "{} feature expected 3 measurements, got {}".format(
-                mname, len(m0)
+            assert len(m0) == 3, (
+                f"{mname} feature expected 3 measurements, got {len(m0)}"
             )
 
-            assert len(m1) == 1, "{} feature expected 1 measurement, got {}".format(
-                mname, len(m1)
+            assert len(m1) == 1, (
+                f"{mname} feature expected 1 measurement, got {len(m1)}"
             )
 
-            assert m0[i] == m1[0], "{} feature expected {}, got {}".format(
-                mname, m0[i], m1[0]
-            )
+            assert m0[i] == m1[0], f"{mname} feature expected {m0[i]}, got {m1[0]}"
 
 
 def test_wrong_image_size(image, measurements, module, objects, workspace):
@@ -1071,7 +1066,7 @@ def test_image(measurements, module, objects, image, workspace):
         numpy.testing.assert_array_almost_equal(
             value,
             actual,
-            err_msg="{} expected {}, got {}".format(feature, value, actual),
+            err_msg=f"{feature} expected {value}, got {actual}",
         )
 
 
@@ -1131,7 +1126,7 @@ def test_image_masked(measurements, module, objects, image, workspace):
         numpy.testing.assert_array_almost_equal(
             value,
             actual,
-            err_msg="{} expected {}, got {}".format(feature, value, actual),
+            err_msg=f"{feature} expected {value}, got {actual}",
         )
 
 
@@ -1172,7 +1167,7 @@ def test_volume(measurements, module, objects, volume, workspace):
         numpy.testing.assert_array_almost_equal(
             value,
             actual,
-            err_msg="{} expected {}, got {}".format(feature, value, actual),
+            err_msg=f"{feature} expected {value}, got {actual}",
         )
 
 
@@ -1219,5 +1214,5 @@ def test_volume_masked(measurements, module, objects, volume, workspace):
         numpy.testing.assert_array_almost_equal(
             value,
             actual,
-            err_msg="{} expected {}, got {}".format(feature, value, actual),
+            err_msg=f"{feature} expected {value}, got {actual}",
         )

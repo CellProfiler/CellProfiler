@@ -1,10 +1,11 @@
 from enum import Enum
-import numpy as np
-from numpy.random.mtrand import RandomState
-import scipy.sparse
+
 import centriole.index
-from typing import Tuple
+import numpy as np
+import scipy.sparse
+from numpy.random.mtrand import RandomState
 from numpy.typing import NDArray
+
 from ..types import ObjectLabel, ObjectSegmentation
 
 
@@ -785,7 +786,7 @@ def center_of_labels_mass(labels, validate=True):
 
 def relate_labels(
     parent_labels: ObjectSegmentation, child_labels: ObjectSegmentation
-) -> Tuple[NDArray[ObjectLabel], NDArray[ObjectLabel]]:
+) -> tuple[NDArray[ObjectLabel], NDArray[ObjectLabel]]:
     """relate the object numbers in one label to those in another
 
     parent_labels - 2d label matrix of parent labels
@@ -817,7 +818,7 @@ def histogram_from_labels(
 
 def relate_histogram(
     histogram: scipy.sparse.coo_matrix,
-) -> Tuple[NDArray[ObjectLabel], NDArray[ObjectLabel]]:
+) -> tuple[NDArray[ObjectLabel], NDArray[ObjectLabel]]:
     """Return child counts and parents of children given a histogram
 
     histogram - histogram from histogram_from_ijv or histogram_from_labels

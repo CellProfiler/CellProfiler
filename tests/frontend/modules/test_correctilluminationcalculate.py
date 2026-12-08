@@ -1,26 +1,24 @@
-import numpy
-import pytest
-from six.moves import StringIO
-
+import cellprofiler.modules.correctilluminationcalculate
 import cellprofiler_core.image
 import cellprofiler_core.measurement
-import cellprofiler.modules.correctilluminationcalculate
 import cellprofiler_core.modules.injectimage
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.setting
 import cellprofiler_core.workspace
-
-import tests.frontend.modules
-
+import numpy
+import pytest
 from cellprofiler_library.opts.correctilluminationcalculate import (
+    CalculateFunctionTarget,
     IntensityChoice,
     RescaleIlluminationFunction,
-    CalculateFunctionTarget,
-    SmoothingMethod,
     SmoothingFilterSize,
+    SmoothingMethod,
     SplineBackgroundMode,
 )
+from six.moves import StringIO
+
+import tests.frontend.modules
 
 INPUT_IMAGE_NAME = "MyImage"
 OUTPUT_IMAGE_NAME = "MyResult"

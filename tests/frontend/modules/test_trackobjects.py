@@ -1,27 +1,26 @@
+import cellprofiler.modules.trackobjects
+import cellprofiler_core.measurement
 import centriole.filter
 import numpy
 import six.moves
-
 from cellprofiler_core.constants.measurement import (
-    GROUP_NUMBER,
-    GROUP_INDEX,
-    R_FIRST_IMAGE_NUMBER,
-    R_SECOND_IMAGE_NUMBER,
-    R_FIRST_OBJECT_NUMBER,
-    R_SECOND_OBJECT_NUMBER,
     C_COUNT,
-    MCA_AVAILABLE_POST_GROUP,
+    GROUP_INDEX,
+    GROUP_NUMBER,
     M_LOCATION_CENTER_X,
     M_LOCATION_CENTER_Y,
+    MCA_AVAILABLE_POST_GROUP,
+    R_FIRST_IMAGE_NUMBER,
+    R_FIRST_OBJECT_NUMBER,
+    R_SECOND_IMAGE_NUMBER,
+    R_SECOND_OBJECT_NUMBER,
 )
 from cellprofiler_core.image import ImageSetList
-import cellprofiler_core.measurement
-from cellprofiler_core.object import ObjectSet, Objects
-
-import cellprofiler.modules.trackobjects
-import tests.frontend.modules
-from cellprofiler_core.pipeline import Pipeline, LoadException, RunException
+from cellprofiler_core.object import Objects, ObjectSet
+from cellprofiler_core.pipeline import LoadException, Pipeline, RunException
 from cellprofiler_core.workspace import Workspace
+
+import tests.frontend.modules
 
 OBJECT_NAME = "objects"
 
@@ -1207,7 +1206,7 @@ def make_lap2_workspace(objs, nimages, group_numbers=None, group_indexes=None):
     #
     # New objects are ones without matching labels in the previous set
     #
-    for i in range(0, nimages):
+    for i in range(nimages):
         if group_indexes[i] == 1:
             new_objects = len(label_sets[i])
             lost_objects = 0
@@ -2506,7 +2505,7 @@ def test_alternate_parent_mitoses():
     )
 
 
-class MonkeyPatchedDelete(object):
+class MonkeyPatchedDelete:
     """Monkey patch np.delete inside of a scope
 
     For regression test of issue #1571 - negative

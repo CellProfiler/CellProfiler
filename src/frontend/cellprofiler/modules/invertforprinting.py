@@ -27,8 +27,7 @@ YES          NO           NO
 import numpy
 from cellprofiler_core.image import Image
 from cellprofiler_core.module import Module
-from cellprofiler_core.setting import Binary
-from cellprofiler_core.setting import ValidationError
+from cellprofiler_core.setting import Binary, ValidationError
 from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.subscriber import ImageSubscriber
 from cellprofiler_core.setting.text import ImageName
@@ -54,71 +53,71 @@ class InvertForPrinting(Module):
         self.wants_red_input = Binary(
             "Use a red image?",
             True,
-            doc="""\
+            doc=f"""\
 *(Used only if input image type is "{CC_GRAYSCALE}")*
 
 Select "*Yes*" to specify an image to use for the red channel.
-""".format(**{"CC_GRAYSCALE": CC_GRAYSCALE}),
+""",
         )
 
         self.red_input_image = ImageSubscriber(
             "Select the red image",
             "None",
-            doc="""\
+            doc=f"""\
 *(Used only if input image type is "{CC_GRAYSCALE}" and a red image is used)*
 
 Provide an image for the red channel.
-""".format(**{"CC_GRAYSCALE": CC_GRAYSCALE}),
+""",
         )
 
         self.wants_green_input = Binary(
             "Use a green image?",
             True,
-            doc="""\
+            doc=f"""\
 *(Used only if input image type is "{CC_GRAYSCALE}")*
 
 Select "*Yes*" to specify an image to use for the green channel.
-""".format(**{"CC_GRAYSCALE": CC_GRAYSCALE}),
+""",
         )
 
         self.green_input_image = ImageSubscriber(
             "Select the green image",
             "None",
-            doc="""\
+            doc=f"""\
 *(Used only if input image type is "{CC_GRAYSCALE}" and a green image is used)*
 
 Provide an image for the green channel.
-""".format(**{"CC_GRAYSCALE": CC_GRAYSCALE}),
+""",
         )
 
         self.wants_blue_input = Binary(
             "Use a blue image?",
             True,
-            doc="""\
+            doc=f"""\
 *(Used only if input image type is "{CC_GRAYSCALE}")*
 
 Select "*Yes*" to specify an image to use for the blue channel.
-""".format(**{"CC_GRAYSCALE": CC_GRAYSCALE}),
+""",
         )
 
         self.blue_input_image = ImageSubscriber(
             "Select the blue image",
             "None",
-            doc="""\
+            doc=f"""\
 *(Used only if input image type is "{CC_GRAYSCALE}" and a blue image is used)*
 
 Provide an image for the blue channel.
-""".format(**{"CC_GRAYSCALE": CC_GRAYSCALE}),
+""",
         )
 
         self.color_input_image = ImageSubscriber(
             "Select the color image",
             "None",
-            doc="""
+            doc=f"""
 *(Used only if input image type is "{CC_COLOR}")*
 
 Select the color image to use.
-""".format(**{"CC_COLOR": CC_COLOR}),
+""",
         )
 
         # Output settings
@@ -131,61 +130,61 @@ Select the color image to use.
         self.wants_red_output = Binary(
             'Select "*Yes*" to produce a red image.',
             True,
-            doc="""\
+            doc=f"""\
 *(Used only if output image type is "{CC_GRAYSCALE}")*
 
 Select "*Yes*" to produce a grayscale image corresponding to the inverted red channel.
-""".format(**{"CC_GRAYSCALE": CC_GRAYSCALE}),
+""",
         )
 
         self.red_output_image = ImageName(
             "Name the red image",
             "InvertedRed",
-            doc="""\
+            doc=f"""\
 *(Used only if output image type is "{CC_GRAYSCALE}" and a red image is output)*
 
 Provide a name for the inverted red channel image.
-""".format(**{"CC_GRAYSCALE": CC_GRAYSCALE}),
+""",
         )
 
         self.wants_green_output = Binary(
             'Select "*Yes*" to produce a green image.',
             True,
-            doc="""\
+            doc=f"""\
 *(Used only if output image type is "{CC_GRAYSCALE}")*
 
 Select "*Yes*" to produce a grayscale image corresponding to the inverted green channel.
-""".format(**{"CC_GRAYSCALE": CC_GRAYSCALE}),
+""",
         )
 
         self.green_output_image = ImageName(
             "Name the green image",
             "InvertedGreen",
-            doc="""\
+            doc=f"""\
 *(Used only if output image type is "{CC_GRAYSCALE}" and a green image is output)*
 
 Provide a name for the inverted green channel image.
-""".format(**{"CC_GRAYSCALE": CC_GRAYSCALE}),
+""",
         )
 
         self.wants_blue_output = Binary(
             'Select "*Yes*" to produce a blue image.',
             True,
-            doc="""\
+            doc=f"""\
 *(Used only if output image type is "{CC_GRAYSCALE}")*
 
 Select "*Yes*" to produce a grayscale image corresponding to the inverted blue channel.
-""".format(**{"CC_GRAYSCALE": CC_GRAYSCALE}),
+""",
         )
 
         self.blue_output_image = ImageName(
             "Name the blue image",
             "InvertedBlue",
-            doc="""\
+            doc=f"""\
 *(Used only if output image type is "{CC_GRAYSCALE}" and a blue image is output)*
 
 Provide a name for the inverted blue channel image.
-""".format(**{"CC_GRAYSCALE": CC_GRAYSCALE}),
+""",
         )
 
         self.color_output_image = ImageName(

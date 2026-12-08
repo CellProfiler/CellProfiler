@@ -1,7 +1,7 @@
 import wx
 from cellprofiler_core import pipeline
-from cellprofiler_core.pipeline.io._v6 import dump
 from cellprofiler_core.pipeline import PipelineLoadCancelledException
+from cellprofiler_core.pipeline.io._v6 import dump
 
 
 class Pipeline(pipeline.Pipeline):
@@ -26,11 +26,11 @@ class Pipeline(pipeline.Pipeline):
 
             dialog.Destroy()
         else:
-            super(Pipeline, self).respond_to_version_mismatch_error(message)
+            super().respond_to_version_mismatch_error(message)
 
     def save(self, fd_or_filename, save_image_plane_details=True):
         with open(fd_or_filename, "wt") as fd:
             if fd_or_filename.endswith(".json"):
                 dump(self, fd, save_image_plane_details=False)
             else:
-                super(Pipeline, self).dump(fd, save_image_plane_details)
+                super().dump(fd, save_image_plane_details)

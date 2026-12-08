@@ -1,18 +1,16 @@
-import numpy
-import pytest
-import six.moves
-
+import cellprofiler.modules.colortogray
 import cellprofiler_core.image
 import cellprofiler_core.measurement
-
-
-import cellprofiler.modules.colortogray
 import cellprofiler_core.modules.injectimage
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
-import tests.frontend.modules
+import numpy
+import pytest
+import six.moves
 from cellprofiler_library.opts.colortogray import ConversionMethod, ImageChannelType
+
+import tests.frontend.modules
 
 IMAGE_NAME = "image"
 OUTPUT_IMAGE_F = "outputimage%d"

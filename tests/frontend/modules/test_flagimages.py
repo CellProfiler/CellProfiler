@@ -2,6 +2,14 @@ import contextlib
 import os
 import tempfile
 
+import cellprofiler.modules.flagimage
+import cellprofiler_core.image
+import cellprofiler_core.measurement
+import cellprofiler_core.object
+import cellprofiler_core.pipeline
+import cellprofiler_core.preferences
+import cellprofiler_core.setting
+import cellprofiler_core.workspace
 import numpy
 import pytest
 import six.moves
@@ -9,14 +17,7 @@ from cellprofiler_core.constants.measurement import COLTYPE_INTEGER
 from cellprofiler_core.constants.workspace import DISPOSITION_CONTINUE, DISPOSITION_SKIP
 
 import tests.frontend.modules
-import cellprofiler_core.image
-import cellprofiler_core.measurement
-import cellprofiler.modules.flagimage
-import cellprofiler_core.object
-import cellprofiler_core.pipeline
-import cellprofiler_core.preferences
-import cellprofiler_core.setting
-import cellprofiler_core.workspace
+
 from . import test_filterobjects
 
 

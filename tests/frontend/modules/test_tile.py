@@ -1,12 +1,12 @@
-import numpy
-import six.moves
-
+import cellprofiler.modules.tile
 import cellprofiler_core.image
 import cellprofiler_core.measurement
-import cellprofiler.modules.tile
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
+import numpy
+import six.moves
+
 import tests.frontend.modules
 
 INPUT_IMAGE_NAME = "inputimage"

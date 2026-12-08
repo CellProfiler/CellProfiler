@@ -1,4 +1,4 @@
-from ..functions.object_processing import fill_object_holes, fill_convex_hulls
+from ..functions.object_processing import fill_convex_hulls, fill_object_holes
 
 
 def fillobjects(labels, mode="holes", diameter=64.0, planewise=False):

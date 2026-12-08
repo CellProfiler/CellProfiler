@@ -16,7 +16,6 @@ entries to the container within. Further instructions are within that file.
 """
 
 import uuid
-
 from abc import ABC, abstractmethod
 
 
@@ -89,7 +88,7 @@ class Reader(ABC):
 
         Should return a data array with channel order X, Y, (C)
         """
-        return None
+        return
 
     def read_volume(
         self,
@@ -172,7 +171,6 @@ class Reader(ABC):
         MD_SERIES_NAME - [Optional] list of human-readable series names, one string per series.
                                     Must not contain '|' as this is used as a separator for storage.
         """
-        pass
 
     @staticmethod
     def get_settings():

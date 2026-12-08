@@ -1,10 +1,9 @@
-import numpy
-
 import cellprofiler_core.image
 import cellprofiler_core.measurement
 import cellprofiler_core.modules.injectimage
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
+import numpy
 
 
 def test_init():

@@ -2,14 +2,12 @@ import logging
 import os
 import tempfile
 
-import h5py
-
 import cellprofiler_core.measurement
 import cellprofiler_core.pipeline
 import cellprofiler_core.utilities.core.workspace
 import cellprofiler_core.workspace
+import h5py
 from cellprofiler_core.utilities.hdf5_dict import FILE_LIST_GROUP, TOP_LEVEL_GROUP_NAME
-
 
 LOGGER = logging.getLogger(__name__)
 

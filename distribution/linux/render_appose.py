@@ -1,9 +1,9 @@
 import argparse
 import json
-from pathlib import Path
 import re
 import sys
 import tomllib
+from pathlib import Path
 
 
 def render_appose(template: str, manifest_path: Path) -> str:

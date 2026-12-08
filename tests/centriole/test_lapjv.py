@@ -1,8 +1,7 @@
-from __future__ import absolute_import
-import numpy as np
 import unittest
 
 import centriole.lapjv as LAPJV
+import numpy as np
 from centriole.filter import permutations
 
 

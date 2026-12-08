@@ -1,9 +1,9 @@
-from ._filter_predicate import FilterPredicate
-from ._does_predicate import DoesPredicate
-from ._does_not_predicate import DoesNotPredicate
-from .._file_collection_display import FileCollectionDisplay
 from ...constants.image import MD_SIZE_T, MD_SIZE_Z
-from ...constants.measurement import C_RGB, C_MONOCHROME
+from ...constants.measurement import C_MONOCHROME, C_RGB
+from .._file_collection_display import FileCollectionDisplay
+from ._does_not_predicate import DoesNotPredicate
+from ._does_predicate import DoesPredicate
+from ._filter_predicate import FilterPredicate
 
 
 class ImagePredicate(FilterPredicate):

@@ -1,35 +1,36 @@
-# coding=utf-8
 import itertools
 import logging
 
 from cellprofiler_core.constants.measurement import (
-    C_SERIES_NAME,
     C_C,
     C_SERIES,
-    C_Z,
+    C_SERIES_NAME,
     C_T,
+    C_Z,
 )
-from cellprofiler_core.pipeline import ImagePlane
 from cellprofiler_core.constants.module import FILTER_RULES_BUTTONS_HELP
-from cellprofiler_core.constants.modules.images import FILTER_CHOICE_ALL
-from cellprofiler_core.constants.modules.images import FILTER_CHOICE_CUSTOM
-from cellprofiler_core.constants.modules.images import FILTER_CHOICE_IMAGES
-from cellprofiler_core.constants.modules.images import FILTER_CHOICE_NONE
-from cellprofiler_core.constants.modules.images import FILTER_DEFAULT
+from cellprofiler_core.constants.modules.images import (
+    FILTER_CHOICE_ALL,
+    FILTER_CHOICE_CUSTOM,
+    FILTER_CHOICE_IMAGES,
+    FILTER_CHOICE_NONE,
+    FILTER_DEFAULT,
+)
 from cellprofiler_core.module import Module
-from cellprofiler_core.setting import FileCollectionDisplay
-from cellprofiler_core.setting import Binary
-from cellprofiler_core.setting import PathListDisplay
+from cellprofiler_core.pipeline import ImagePlane
+from cellprofiler_core.setting import Binary, FileCollectionDisplay, PathListDisplay
 from cellprofiler_core.setting.choice import Choice
-from cellprofiler_core.setting.do_something import PathListRefreshButton
-from cellprofiler_core.setting.do_something import PathListExtractButton
-from cellprofiler_core.setting.filter import DirectoryPredicate
-from cellprofiler_core.setting.filter import ExtensionPredicate
-from cellprofiler_core.setting.filter import FilePredicate
-from cellprofiler_core.setting.filter import Filter
-from cellprofiler_core.utilities.image import image_resource
-from cellprofiler_core.utilities.image import is_image
-
+from cellprofiler_core.setting.do_something import (
+    PathListExtractButton,
+    PathListRefreshButton,
+)
+from cellprofiler_core.setting.filter import (
+    DirectoryPredicate,
+    ExtensionPredicate,
+    FilePredicate,
+    Filter,
+)
+from cellprofiler_core.utilities.image import image_resource, is_image
 
 LOGGER = logging.getLogger(__name__)
 
@@ -159,10 +160,8 @@ particular wavelength.
 .. _“lossy”: http://www.techterms.com/definition/lossy
 .. _“lossless”: http://www.techterms.com/definition/lossless
 """.format(
-    **{
-        "IMG_PANEL_BLANK": image_resource("Images_FilelistPanel_Blank.png"),
-        "IMG_PANEL_FILLED": image_resource("Images_FilelistPanel_Filled.png"),
-    }
+    IMG_PANEL_BLANK=image_resource("Images_FilelistPanel_Blank.png"),
+    IMG_PANEL_FILLED=image_resource("Images_FilelistPanel_Filled.png"),
 )
 
 
@@ -225,11 +224,11 @@ Several options are available for this setting:
             "Select the rule criteria",
             predicates,
             FILTER_DEFAULT,
-            doc="""\
+            doc=f"""\
 Specify a set of rules to narrow down the files to be analyzed.
 
 {FILTER_RULES_BUTTONS_HELP}
-""".format(**{"FILTER_RULES_BUTTONS_HELP": FILTER_RULES_BUTTONS_HELP}),
+""",
         )
 
         self.update_button = PathListRefreshButton(

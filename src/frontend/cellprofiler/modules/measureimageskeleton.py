@@ -134,7 +134,7 @@ You can create a morphological skeleton with the
     def get_feature_name(self, name):
         image = self.skeleton_name.value
 
-        return "Skeleton_{}_{}".format(name, image)
+        return f"Skeleton_{name}_{image}"
 
     def get_measurements(self, pipeline, object_name, category):
         if object_name == "Image" and category == "Skeleton":

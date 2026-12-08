@@ -7,7 +7,7 @@ class DoSomething(Setting):
     save_to_pipeline = False
 
     def __init__(self, text, label, callback, *args, **kwargs):
-        super(DoSomething, self).__init__(text, "n/a", **kwargs)
+        super().__init__(text, "n/a", **kwargs)
         self.__label = label
         self.__callback = callback
         self.__args = args

@@ -1,25 +1,23 @@
-import numpy
-from numpy.typing import NDArray
-from typing import List, Tuple, Optional
-from pydantic import validate_call, ConfigDict
-from cellprofiler_library.opts.graytocolor import Scheme
-from cellprofiler_library.types import Image2DGrayscale, Image2DColor
+from pydantic import ConfigDict, validate_call
+
 from cellprofiler_library.functions.image_processing import (
-    gray_to_rgb,
     gray_to_cmyk,
     gray_to_composite_color,
+    gray_to_rgb,
     gray_to_stacked_color,
 )
+from cellprofiler_library.opts.graytocolor import Scheme
+from cellprofiler_library.types import Image2DColor, Image2DGrayscale
 
 
 @validate_call(config=ConfigDict(arbitrary_types_allowed=True))
 def gray_to_color(
-    pixel_data_arr: List[Optional[Image2DGrayscale]],
+    pixel_data_arr: list[Image2DGrayscale | None],
     scheme: Scheme,
-    color_array: Optional[List[Tuple[int, int, int]]] = None,
-    weight_array: Optional[List[float]] = None,
-    adjustment_factor_array: Optional[List[float]] = None,
-    intensities: List[Tuple[float, ...]] = [
+    color_array: list[tuple[int, int, int]] | None = None,
+    weight_array: list[float] | None = None,
+    adjustment_factor_array: list[float] | None = None,
+    intensities: list[tuple[float, ...]] = [
         (1.0, 0.0, 0.0),
         (0.0, 1.0, 0.0),
         (0.0, 0.0, 1.0),

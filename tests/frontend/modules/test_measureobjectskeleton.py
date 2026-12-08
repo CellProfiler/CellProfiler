@@ -2,29 +2,28 @@ import os
 import tempfile
 import traceback
 
-import numpy
-import six.moves
-
+import cellprofiler.modules.measureobjectskeleton
 import cellprofiler_core.image
 import cellprofiler_core.measurement
-from cellprofiler_core.constants.measurement import (
-    GROUP_NUMBER,
-    GROUP_INDEX,
-    COLTYPE_FLOAT,
-    COLTYPE_INTEGER,
-)
-
-import cellprofiler.modules.measureobjectskeleton
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.preferences
 import cellprofiler_core.workspace
-import tests.frontend.modules
+import numpy
+import six.moves
+from cellprofiler_core.constants.measurement import (
+    COLTYPE_FLOAT,
+    COLTYPE_INTEGER,
+    GROUP_INDEX,
+    GROUP_NUMBER,
+)
 from cellprofiler_library.opts.measureobjectskeleton import (
-    SkeletonMeasurements,
     C_OBJSKELETON,
     F_ALL,
+    SkeletonMeasurements,
 )
+
+import tests.frontend.modules
 
 IMAGE_NAME = "MyImage"
 INTENSITY_IMAGE_NAME = "MyIntensityImage"
@@ -44,7 +43,7 @@ def tearDown():
                 if os.path.exists(p):
                     os.remove(p)
             except:
-                print(("Failed to remove %s" % p))
+                print("Failed to remove %s" % p)
                 traceback.print_exc()
         os.rmdir(temp_dir)
 

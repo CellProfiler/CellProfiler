@@ -1,4 +1,11 @@
 import atexit
+
+# TODO: python update - this is needed for python < 3.10 only,
+#   remove when ugprading (and also "importlib_metadata" dependency from pyproject.toml, and core/readers/gcs_reader.py)
+# google tries to access importlib.metadata.packages_distributions which doesn't exist
+# and pinning it isn't a good idea for security reasons, so force the use of a backport instead
+import importlib.metadata
+import importlib.resources
 import logging
 import os
 import re
@@ -8,17 +15,10 @@ import urllib.request
 from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlparse
 from urllib.request import urlopen
+
 import boto3
 import numpy
-import importlib.resources
 import scipy.io
-
-
-# TODO: python update - this is needed for python < 3.10 only,
-#   remove when ugprading (and also "importlib_metadata" dependency from pyproject.toml, and core/readers/gcs_reader.py)
-# google tries to access importlib.metadata.packages_distributions which doesn't exist
-# and pinning it isn't a good idea for security reasons, so force the use of a backport instead
-import importlib.metadata
 
 if not hasattr(importlib.metadata, "packages_distributions"):
     from importlib_metadata import packages_distributions
@@ -30,9 +30,9 @@ import warnings
 # when using google packages
 warnings.simplefilter(action="ignore", category=FutureWarning)
 
+from google.auth.exceptions import DefaultCredentialsError
 from google.cloud import storage
 from google.cloud.exceptions import NotFound
-from google.auth.exceptions import DefaultCredentialsError
 
 from ..constants.image import (
     ALL_IMAGE_EXTENSIONS,
@@ -237,7 +237,7 @@ def make_dictionary_key(key):
 
 def image_resource(filename):
     if os.environ.get("CELLPROFILER_BUILDING_DOCS") == "1":
-        return "/images/{}".format(quote(filename))
+        return f"/images/{quote(filename)}"
     try:
         return (
             Path(
@@ -306,7 +306,7 @@ def _handle_gcs_url(netloc, ext, urlpath):
         # Get bucket from bucket name parsed from URL.
         bucket = client.get_bucket(netloc)
         # Create a blob object from the given filepath.
-        urlpath = urlpath[1:] if urlpath.startswith("/") else urlpath
+        urlpath = urlpath.removeprefix("/")
         blob = bucket.blob(urlpath)
         # Provision a temporary file to which to download the blob.
         dest_file = tempfile.NamedTemporaryFile(

@@ -38,10 +38,16 @@ year = {2009}
 }
 """
 
-from __future__ import absolute_import
 from ._fastemd import (
     EMD_NO_FLOW,
-    EMD_WITHOUT_TRANSHIPMENT_FLOW,
     EMD_WITHOUT_EXTRA_MASS_FLOW,
+    EMD_WITHOUT_TRANSHIPMENT_FLOW,
     emd_hat_int32,
 )
+
+__all__ = [
+    "EMD_NO_FLOW",
+    "EMD_WITHOUT_EXTRA_MASS_FLOW",
+    "EMD_WITHOUT_TRANSHIPMENT_FLOW",
+    "emd_hat_int32",
+]

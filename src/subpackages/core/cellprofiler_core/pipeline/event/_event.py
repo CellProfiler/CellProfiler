@@ -17,10 +17,6 @@ class CancelledException(Exception):
     This is here in order to solve some import dependency problems
     """
 
-    pass
-
 
 class PipelineLoadCancelledException(Exception):
     """Exception thrown if user cancels pipeline load"""
-
-    pass

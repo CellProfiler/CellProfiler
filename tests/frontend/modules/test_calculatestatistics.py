@@ -1,19 +1,16 @@
 import os
 import tempfile
 
-import numpy
-import six.moves
-
+import cellprofiler.modules.calculatestatistics
 import cellprofiler_core.image
 import cellprofiler_core.measurement
-
-
-import cellprofiler.modules.calculatestatistics
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.preferences
 import cellprofiler_core.setting
 import cellprofiler_core.workspace
+import numpy
+import six.moves
 
 import tests.frontend.modules
 

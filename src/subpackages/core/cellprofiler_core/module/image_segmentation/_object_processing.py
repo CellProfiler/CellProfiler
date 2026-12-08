@@ -1,20 +1,23 @@
-from cellprofiler_core.setting.subscriber import LabelSubscriber
-
-from ._image_segmentation import ImageSegmentation
-from ...constants.measurement import COLTYPE_INTEGER
-from ...constants.measurement import C_CHILDREN
-from ...constants.measurement import C_NUMBER
-from ...constants.measurement import C_PARENT
-from ...constants.measurement import FF_CHILDREN_COUNT
-from ...constants.measurement import FF_PARENT
-from ...constants.measurement import FTR_OBJECT_NUMBER
-from ...object import Objects
 from cellprofiler_library.measurements.wrappers import (
     wrap_object_processing_measurements,
 )
+
+from cellprofiler_core.setting.subscriber import LabelSubscriber
 from cellprofiler_core.utilities.core.workspace import (
     add_library_measurements_to_workspace_measurements,
 )
+
+from ...constants.measurement import (
+    C_CHILDREN,
+    C_NUMBER,
+    C_PARENT,
+    COLTYPE_INTEGER,
+    FF_CHILDREN_COUNT,
+    FF_PARENT,
+    FTR_OBJECT_NUMBER,
+)
+from ...object import Objects
+from ._image_segmentation import ImageSegmentation
 
 
 class ObjectProcessing(ImageSegmentation):
@@ -60,7 +63,7 @@ class ObjectProcessing(ImageSegmentation):
         )
 
     def create_settings(self):
-        super(ObjectProcessing, self).create_settings()
+        super().create_settings()
 
         self.x_name = LabelSubscriber(
             "Select the input object", doc="Select the object you want to use."
@@ -89,7 +92,7 @@ class ObjectProcessing(ImageSegmentation):
         if object_name == self.x_name.value:
             return [C_CHILDREN]
 
-        categories = super(ObjectProcessing, self).get_categories(pipeline, object_name)
+        categories = super().get_categories(pipeline, object_name)
 
         if object_name == self.y_name.value:
             return categories + [C_PARENT]
@@ -133,9 +136,7 @@ class ObjectProcessing(ImageSegmentation):
             if category == C_PARENT:
                 return [self.x_name.value]
 
-        return super(ObjectProcessing, self).get_measurements(
-            pipeline, object_name, category
-        )
+        return super().get_measurements(pipeline, object_name, category)
 
     def run(self, workspace):
         x_name = self.x_name.value

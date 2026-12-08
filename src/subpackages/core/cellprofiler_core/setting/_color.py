@@ -8,7 +8,7 @@ class Color(Setting):
     """
 
     def __init__(self, text, value="gray", *args, **kwargs):
-        super(Color, self).__init__(text, value, *args, **kwargs)
+        super().__init__(text, value, *args, **kwargs)
 
     def to_rgb(self):
         value = self.value.replace(" ", "")

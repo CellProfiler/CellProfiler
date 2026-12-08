@@ -1,13 +1,11 @@
-import numpy
-import pytest
-
-
 import cellprofiler.modules.combineobjects
 import cellprofiler_core.image
 import cellprofiler_core.measurement
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
+import numpy
+import pytest
 
 
 @pytest.fixture

@@ -3,15 +3,15 @@ import re
 import cellprofiler_core.object
 import numpy
 from cellprofiler_core.constants.measurement import (
-    MCA_AVAILABLE_EACH_CYCLE,
     C_COUNT,
     C_LOCATION,
     C_NUMBER,
+    COLTYPE_FLOAT,
     FTR_CENTER_X,
     FTR_CENTER_Y,
     FTR_CENTER_Z,
     FTR_OBJECT_NUMBER,
-    COLTYPE_FLOAT,
+    MCA_AVAILABLE_EACH_CYCLE,
 )
 from cellprofiler_core.module.image_segmentation import ObjectProcessing
 from cellprofiler_core.setting import Binary, SettingsGroup, ValidationError
@@ -19,26 +19,27 @@ from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.do_something import DoSomething, RemoveSettingButton
 from cellprofiler_core.setting.subscriber import LabelSubscriber
 from cellprofiler_core.setting.text import LabelName
-
-from cellprofiler.modules import _help
-
-from cellprofiler_library.opts.relateobjects import (
-    DistanceMethod,
-    TemplateMeasurementFormat,
-    Relationship,
-    C_PARENT,
-    C_CHILDREN,
-)
-from cellprofiler_library.modules._relateobjects import (
-    relate_objects,
-    should_aggregate_feature as _should_aggregate_feature,
-)
 from cellprofiler_library.measurements.measurement_model import (
     R_FIRST_OBJECT_NUMBER,
     R_SECOND_OBJECT_NUMBER,
 )
+from cellprofiler_library.modules._relateobjects import (
+    relate_objects,
+)
+from cellprofiler_library.modules._relateobjects import (
+    should_aggregate_feature as _should_aggregate_feature,
+)
+from cellprofiler_library.opts.relateobjects import (
+    C_CHILDREN,
+    C_PARENT,
+    DistanceMethod,
+    Relationship,
+    TemplateMeasurementFormat,
+)
 
-__doc__ = """\
+from cellprofiler.modules import _help
+
+__doc__ = f"""\
 RelateObjects
 =============
 
@@ -73,7 +74,7 @@ See also
 
 See also: **SplitOrMergeObjects**, **MaskObjects**.
 
-{HELP_ON_SAVING_OBJECTS}
+{_help.HELP_ON_SAVING_OBJECTS}
 
 Measurements made by this module
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -89,7 +90,7 @@ Measurements made by this module
 -  *Parent:* The label number of the parent object, as assigned by an
    **Identify** or **Watershed** module.
 -  *Distances:* The distance of each child object to its respective parent.
-""".format(**{"HELP_ON_SAVING_OBJECTS": _help.HELP_ON_SAVING_OBJECTS})
+"""
 
 """Distance category"""
 C_DISTANCE = "Distance"
@@ -110,7 +111,7 @@ class RelateObjects(ObjectProcessing):
     variable_revision_number = 5
 
     def create_settings(self):
-        super(RelateObjects, self).create_settings()
+        super().create_settings()
 
         self.x_name.text = "Parent objects"
 
@@ -136,26 +137,19 @@ speckles to the nuclei that contains them, the speckles are the children.
                 DistanceMethod.MINIMUM,
                 DistanceMethod.BOTH,
             ],
-            doc="""\
+            doc=f"""\
 Choose the method to calculate distances of each child to its parent.
 For example, these measurements can tell you whether nuclear speckles
 are located more closely to the center of the nucleus or to the nuclear
 periphery.
 
--  *{D_NONE}:* Do not calculate any distances. This saves computation time.
--  *{D_MINIMUM}:* The distance from the centroid of the child object to
+-  *{DistanceMethod.NONE.value}:* Do not calculate any distances. This saves computation time.
+-  *{DistanceMethod.MINIMUM.value}:* The distance from the centroid of the child object to
    the closest perimeter point on the parent object.
--  *{D_CENTROID}:* The distance from the centroid of the child object
+-  *{DistanceMethod.CENTROID.value}:* The distance from the centroid of the child object
    to the centroid of the parent.
--  *{D_BOTH}:* Calculate both the *{D_MINIMUM}* and *{D_CENTROID}*
-   distances.""".format(
-                **{
-                    "D_NONE": DistanceMethod.NONE.value,
-                    "D_MINIMUM": DistanceMethod.MINIMUM.value,
-                    "D_CENTROID": DistanceMethod.CENTROID.value,
-                    "D_BOTH": DistanceMethod.BOTH.value,
-                }
-            ),
+-  *{DistanceMethod.BOTH.value}:* Calculate both the *{DistanceMethod.MINIMUM.value}* and *{DistanceMethod.CENTROID.value}*
+   distances.""",
         )
 
         self.wants_step_parent_distances = Binary(
@@ -173,7 +167,7 @@ instance, you might find “Nuclei” using **IdentifyPrimaryObjects**, find
 to cells and then measure distances to nuclei and cytoplasm. You could
 not use **RelateObjects** to relate speckles to cytoplasm and then
 measure distances to nuclei, because nuclei are neither a direct parent
-nor child of cytoplasm.""".format(**{"YES": "Yes"}),
+nor child of cytoplasm.""".format(YES="Yes"),
         )
 
         self.step_parent_names = []
@@ -193,7 +187,7 @@ measurement made with the children objects and store them as a
 measurement for the parent; the nomenclature of this new measurement is
 “Mean_<child>_<category>_<feature>”. This module
 must be placed *after* all **Measure** modules that make measurements
-of the children objects.""".format(**{"YES": "Yes"}),
+of the children objects.""".format(YES="Yes"),
         )
 
         self.wants_child_objects_saved = Binary(
@@ -201,7 +195,7 @@ of the children objects.""".format(**{"YES": "Yes"}),
             False,
             doc="""\
 Select "*{YES}*" to save the children objects that do have parents as new
-object set. Objects with no parents will be discarded""".format(**{"YES": "Yes"}),
+object set. Objects with no parents will be discarded""".format(YES="Yes"),
         )
 
         self.output_child_objects_name = LabelName(
@@ -280,7 +274,7 @@ parents or children of the parent object.""",
         )
 
     def settings(self):
-        settings = super(RelateObjects, self).settings()
+        settings = super().settings()
 
         settings += [
             self.find_parent_child_distances,
@@ -295,7 +289,7 @@ parents or children of the parent object.""",
         return settings
 
     def visible_settings(self):
-        visible_settings = super(RelateObjects, self).visible_settings()
+        visible_settings = super().visible_settings()
 
         visible_settings += [
             self.wants_per_parent_means,
@@ -490,7 +484,7 @@ parents or children of the parent object.""",
             0,
             1,
             parent_labeled_children,
-            title="{} labeled by {}".format(self.y_name.value, self.x_name.value),
+            title=f"{self.y_name.value} labeled by {self.x_name.value}",
             sharexy=figure.subplot(0, 0),
             max_label=max_label,
             seed=seed,
@@ -529,9 +523,7 @@ parents or children of the parent object.""",
 
             if self.x_name.value in parent_features:
                 raise ValidationError(
-                    "{} and {} were related by the {} module".format(
-                        self.y_name.value, self.x_name.value, module.module_name
-                    ),
+                    f"{self.y_name.value} and {self.x_name.value} were related by the {module.module_name} module",
                     self.x_name,
                 )
 
@@ -540,9 +532,7 @@ parents or children of the parent object.""",
             for group in self.step_parent_names:
                 if group.step_parent_name.value in step_parents:
                     raise ValidationError(
-                        "{} has already been chosen".format(
-                            group.step_parent_name.value
-                        ),
+                        f"{group.step_parent_name.value} has already been chosen",
                         group.step_parent_name,
                     )
 
@@ -597,7 +587,7 @@ parents or children of the parent object.""",
         """Return measurements for saved child objects"""
         columns_to_return = []
         if self.wants_child_objects_saved:
-            columns = super(RelateObjects, self).get_measurement_columns(
+            columns = super().get_measurement_columns(
                 pipeline,
                 additional_objects=[
                     (self.y_name.value, self.output_child_objects_name.value)
@@ -672,7 +662,7 @@ parents or children of the parent object.""",
         result = []
         if object_name == self.x_name.value:
             if self.wants_per_parent_means:
-                result += ["Mean_{}".format(self.y_name.value), "Children"]
+                result += [f"Mean_{self.y_name.value}", "Children"]
             else:
                 result += ["Children"]
         elif object_name == self.y_name.value:
@@ -691,7 +681,7 @@ parents or children of the parent object.""",
 
     def get_measurements(self, pipeline, object_name, category):
         if object_name == self.x_name.value:
-            if category == "Mean_{}".format(self.y_name.value):
+            if category == f"Mean_{self.y_name.value}":
                 measurements = []
 
                 child_columns = self.get_child_columns(pipeline)
@@ -711,7 +701,7 @@ parents or children of the parent object.""",
                 DistanceMethod.CENTROID,
             ):
                 result += [
-                    "{}_{}".format(FEAT_CENTROID, parent_name)
+                    f"{FEAT_CENTROID}_{parent_name}"
                     for parent_name in self.get_parent_names()
                 ]
 
@@ -720,7 +710,7 @@ parents or children of the parent object.""",
                 DistanceMethod.MINIMUM,
             ):
                 result += [
-                    "{}_{}".format(FEAT_MINIMUM, parent_name)
+                    f"{FEAT_MINIMUM}_{parent_name}"
                     for parent_name in self.get_parent_names()
                 ]
 

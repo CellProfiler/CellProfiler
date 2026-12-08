@@ -201,7 +201,7 @@ class ImageTemplate(ImageProcessing):
         #    in your module.
         # -  y_name: an ImageName makes the image available to subsequent
         #    modules.
-        super(ImageTemplate, self).create_settings()
+        super().create_settings()
 
         #
         # reST help that gets displayed when the user presses the
@@ -239,7 +239,7 @@ that is made available by a prior module.
             # for the "GRADIENT_" names and paste them in where it sees
             # a matching {GRADIENT_...}.
             #
-            doc="""\
+            doc=f"""\
 Choose what to calculate:
 
 -  *{GRADIENT_MAGNITUDE}*: calculate the magnitude of the gradient at
@@ -250,13 +250,7 @@ Choose what to calculate:
    X).
 -  *{GRADIENT_DIRECTION_Y}*: get the relative contribution of the
    gradient in the Y direction.
-""".format(
-                **{
-                    "GRADIENT_MAGNITUDE": GRADIENT_MAGNITUDE,
-                    "GRADIENT_DIRECTION_X": GRADIENT_DIRECTION_X,
-                    "GRADIENT_DIRECTION_Y": GRADIENT_DIRECTION_Y,
-                }
-            ),
+""",
         )
 
         #
@@ -299,7 +293,7 @@ scales will give you short-range gradients.
         # The superclass's "settings" method returns [self.x_name, self.y_name],
         # which are the input and output image settings.
         #
-        settings = super(ImageTemplate, self).settings()
+        settings = super().settings()
 
         # Append additional settings here.
         return settings + [self.gradient_choice, self.automatic_smoothing, self.scale]
@@ -317,7 +311,7 @@ scales will give you short-range gradients.
         # The superclass's "visible_settings" method returns [self.x_name,
         # self.y_name], which are the input and output image settings.
         #
-        visible_settings = super(ImageTemplate, self).visible_settings()
+        visible_settings = super().visible_settings()
 
         # Configure the visibility of additional settings below.
         visible_settings += [self.gradient_choice, self.automatic_smoothing]
@@ -348,7 +342,7 @@ scales will give you short-range gradients.
         #
         self.function = gradient_image
 
-        super(ImageTemplate, self).run(workspace)
+        super().run(workspace)
 
     #
     # "volumetric" indicates whether or not this module supports 3D images.

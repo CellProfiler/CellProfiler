@@ -1,3 +1,5 @@
+import cellprofiler.modules.watershed
+import cellprofiler_core.image
 import mahotas
 import numpy
 import numpy.testing
@@ -9,9 +11,6 @@ import skimage.filters
 import skimage.filters.rank
 import skimage.segmentation
 import skimage.transform
-
-import cellprofiler_core.image
-import cellprofiler.modules.watershed
 
 instance = cellprofiler.modules.watershed.Watershed()
 

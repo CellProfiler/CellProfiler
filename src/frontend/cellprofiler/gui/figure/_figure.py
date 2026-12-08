@@ -31,72 +31,77 @@ import wx
 import wx.grid
 import wx.lib.intctrl
 import wx.lib.masked
-from cellprofiler_core.preferences import INTENSITY_MODE_GAMMA
-from cellprofiler_core.preferences import INTENSITY_MODE_LOG
-from cellprofiler_core.preferences import INTENSITY_MODE_RAW
-from cellprofiler_core.preferences import get_default_colormap
-from cellprofiler_core.preferences import get_intensity_mode
-from cellprofiler_core.preferences import get_next_cpfigure_position
-from cellprofiler_core.preferences import get_normalization_factor
-from cellprofiler_core.preferences import get_primary_outline_color
-from cellprofiler_core.preferences import get_secondary_outline_color
-from cellprofiler_core.preferences import get_tertiary_outline_color
-from cellprofiler_core.preferences import get_title_font_name
-from cellprofiler_core.preferences import get_title_font_size
-from cellprofiler_core.preferences import get_table_font_name
+from cellprofiler_core.preferences import (
+    INTENSITY_MODE_GAMMA,
+    INTENSITY_MODE_LOG,
+    INTENSITY_MODE_RAW,
+    get_default_colormap,
+    get_intensity_mode,
+    get_next_cpfigure_position,
+    get_normalization_factor,
+    get_primary_outline_color,
+    get_secondary_outline_color,
+    get_table_font_name,
+    get_tertiary_outline_color,
+    get_title_font_name,
+    get_title_font_size,
+)
 from cellprofiler_core.utilities.core.object import overlay_labels
 
-from ._navigation_toolbar import NavigationToolbar
-from ._outline_artist import OutlineArtist
 from ..artist import CPImageArtist
-from ..constants.figure import COLOR_NAMES
-from ..constants.figure import CPLDM_ALPHA
-from ..constants.figure import CPLDM_LINES
-from ..constants.figure import CPLDM_NONE
-from ..constants.figure import CPLDM_OUTLINES
-from ..constants.figure import CPLD_ALPHA_COLORMAP
-from ..constants.figure import CPLD_ALPHA_VALUE
-from ..constants.figure import CPLD_LABELS
-from ..constants.figure import CPLD_LINE_WIDTH
-from ..constants.figure import CPLD_MODE
-from ..constants.figure import CPLD_NAME
-from ..constants.figure import CPLD_OUTLINE_COLOR
-from ..constants.figure import CPLD_SHOW
-from ..constants.figure import EVT_NAV_MODE_CHANGE
-from ..constants.figure import MATPLOTLIB_FILETYPES
-from ..constants.figure import MATPLOTLIB_UNSUPPORTED_FILETYPES
-from ..constants.figure import MENU_CLOSE_ALL
-from ..constants.figure import MENU_CLOSE_WINDOW
-from ..constants.figure import MENU_FILE_SAVE
-from ..constants.figure import MENU_FILE_SAVE_TABLE
-from ..constants.figure import MENU_LABELS_ALPHA
-from ..constants.figure import MENU_LABELS_LINES
-from ..constants.figure import MENU_LABELS_OFF
-from ..constants.figure import MENU_LABELS_OUTLINE
-from ..constants.figure import MENU_LABELS_OVERLAY
-from ..constants.figure import MENU_RGB_CHANNELS
-from ..constants.figure import MENU_SAVE_SUBPLOT
-from ..constants.figure import MENU_TOOLS_MEASURE_LENGTH
-from ..constants.figure import MODE_MEASURE_LENGTH
-from ..constants.figure import MODE_NONE
-from ..constants.figure import NAV_MODE_NONE
-from ..constants.figure import WINDOW_IDS
-from ..constants.figure import MENU_INTERPOLATION_NEAREST
-from ..constants.figure import MENU_INTERPOLATION_BILINEAR
-from ..constants.figure import MENU_INTERPOLATION_BICUBIC
+from ..constants.figure import (
+    COLOR_NAMES,
+    CPLD_ALPHA_COLORMAP,
+    CPLD_ALPHA_VALUE,
+    CPLD_LABELS,
+    CPLD_LINE_WIDTH,
+    CPLD_MODE,
+    CPLD_NAME,
+    CPLD_OUTLINE_COLOR,
+    CPLD_SHOW,
+    CPLDM_ALPHA,
+    CPLDM_LINES,
+    CPLDM_NONE,
+    CPLDM_OUTLINES,
+    EVT_NAV_MODE_CHANGE,
+    MATPLOTLIB_FILETYPES,
+    MATPLOTLIB_UNSUPPORTED_FILETYPES,
+    MENU_CLOSE_ALL,
+    MENU_CLOSE_WINDOW,
+    MENU_FILE_SAVE,
+    MENU_FILE_SAVE_TABLE,
+    MENU_INTERPOLATION_BICUBIC,
+    MENU_INTERPOLATION_BILINEAR,
+    MENU_INTERPOLATION_NEAREST,
+    MENU_LABELS_ALPHA,
+    MENU_LABELS_LINES,
+    MENU_LABELS_OFF,
+    MENU_LABELS_OUTLINE,
+    MENU_LABELS_OVERLAY,
+    MENU_RGB_CHANNELS,
+    MENU_SAVE_SUBPLOT,
+    MENU_TOOLS_MEASURE_LENGTH,
+    MODE_MEASURE_LENGTH,
+    MODE_NONE,
+    WINDOW_IDS,
+)
 from ..help import make_help_menu
 from ..help.content import FIGURE_HELP
 from ..tools import renumber_labels_for_display
-from ..utilities.figure import allow_sharexy
-from ..utilities.figure import close_all
-from ..utilities.figure import create_or_find
-from ..utilities.figure import find_fig
-from ..utilities.figure import format_plate_data_as_array
-from ..utilities.figure import get_matplotlib_interpolation_preference
-from ..utilities.figure import get_menu_id
-from ..utilities.figure import match_rgbmask_to_image
-from ..utilities.figure import wraparound
+from ..utilities.figure import (
+    allow_sharexy,
+    close_all,
+    create_or_find,
+    find_fig,
+    format_plate_data_as_array,
+    get_matplotlib_interpolation_preference,
+    get_menu_id,
+    match_rgbmask_to_image,
+    wraparound,
+)
 from ..utilities.icon import get_cp_icon
+from ._navigation_toolbar import NavigationToolbar
+from ._outline_artist import OutlineArtist
 
 LOGGER = logging.getLogger(__name__)
 
@@ -141,7 +146,7 @@ class Figure(wx.Frame):
         """
         if pos == wx.DefaultPosition:
             pos = get_next_cpfigure_position()
-        super(Figure, self).__init__(parent, identifier, title, pos, size, style, name)
+        super().__init__(parent, identifier, title, pos, size, style, name)
         self.close_fn = on_close
         self.mouse_mode = MODE_NONE
         self.length_arrow = None
@@ -355,8 +360,7 @@ class Figure(wx.Frame):
         # the navtoolbar without an appropriate slider. Until this is refactored
         # to make it size properly, this check ensures the navtoolbar at least appears.
         # https://github.com/CellProfiler/CellProfiler/issues/2679
-        if nbheight < 40:
-            nbheight = 40
+        nbheight = max(nbheight, 40)
 
         self.navtoolbar.SetPosition((0, 0))
         self.navtoolbar.SetSize((available_width, nbheight))
@@ -458,10 +462,10 @@ class Figure(wx.Frame):
             image = image.astype(numpy.float32) / 255.0
         if image.ndim == 2:
             if is_float:
-                fields += ["Intensity: {:.4f}".format(image[y, x] or 0)]
+                fields += [f"Intensity: {image[y, x] or 0:.4f}"]
             # This is to allow intensity values to be displayed more intuitively
             else:
-                fields += ["Intensity: {:d}".format(image[y, x] or 0)]
+                fields += [f"Intensity: {image[y, x] or 0:d}"]
 
         elif image.ndim == 3 and image.shape[2] == 3:
             fields += [
@@ -559,7 +563,7 @@ class Figure(wx.Frame):
                 if len(axes_image_list):
                     axes_image = axes_image_list[0]
 
-                    fields += ["Z: {}".format(axes.get_label())]
+                    fields += [f"Z: {axes.get_label()}"]
 
                     im = axes_image.get_array().data
                 else:
@@ -1236,8 +1240,7 @@ class Figure(wx.Frame):
                     artist.kwargs["interpolation"] = params["interpolation"]
                     self.figure.canvas.draw()
                     return
-            else:
-                refresh_figure()
+            refresh_figure()
 
         def on_adjust_labels_alpha(labels):
             with wx.Dialog(self, title="Adjust labels transparency") as dlg:
@@ -1416,7 +1419,7 @@ class Figure(wx.Frame):
 
             ax.imshow(image[position * (z - 1) // 8], cmap=cmap, norm=norm)
 
-            ax.set_xlabel("Z: {:d}".format(position * (z - 1) // 8))
+            ax.set_xlabel(f"Z: {position * (z - 1) // 8:d}")
 
             self.figure.add_subplot(ax)
 
@@ -1488,9 +1491,7 @@ class Figure(wx.Frame):
         if normalize is None:
             normalize = get_intensity_mode()
 
-            if normalize == INTENSITY_MODE_RAW:
-                normalize = False
-            elif normalize == False:
+            if normalize == INTENSITY_MODE_RAW or normalize == False:
                 normalize = False
             elif normalize == INTENSITY_MODE_LOG:
                 normalize = "log"
@@ -1827,9 +1828,7 @@ class Figure(wx.Frame):
         if image.shape[chan_index] > 3:
             LOGGER.warning(
                 "Multichannel display is only supported for RGB (3-channel) data."
-                " Input image has {:d} channels. The first 3 channels are displayed as RGB.".format(
-                    image.shape[chan_index]
-                )
+                f" Input image has {image.shape[chan_index]:d} channels. The first 3 channels are displayed as RGB."
             )
 
             if not volumetric:
@@ -2603,9 +2602,7 @@ class Figure(wx.Frame):
                     destplate = dest[key]
                     srcplate = plates_dict[key]
                     for subkey in srcplate:
-                        if subkey not in destplate:
-                            destplate[subkey] = srcplate[subkey]
-                        elif not numpy.isnan(srcplate[subkey]):
+                        if subkey not in destplate or not numpy.isnan(srcplate[subkey]):
                             destplate[subkey] = srcplate[subkey]
 
         return self.draw_platemap()

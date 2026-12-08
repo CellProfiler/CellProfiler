@@ -1,31 +1,31 @@
+from typing import Annotated
+
 import numpy as np
+from pydantic import BaseModel, ConfigDict, Field, validate_call
 
-from typing import Tuple, Optional, List, Union, Annotated
-from pydantic import Field, validate_call, ConfigDict, BaseModel
-
-from cellprofiler_library.opts.align import (
-    CropMode,
-    AlignmentMethod,
-    AdditionalAlignmentChoice,
-    MEASUREMENT_FORMAT,
-)
-from cellprofiler_library.types import Image2D, Image2DMask, ImageBinary
-from cellprofiler_library.measurements.measurement_model import LibraryMeasurements
 from cellprofiler_library.functions.image_processing import (
     align_cross_correlation,
     align_mutual_information,
     offset_slice,
 )
+from cellprofiler_library.measurements.measurement_model import LibraryMeasurements
+from cellprofiler_library.opts.align import (
+    MEASUREMENT_FORMAT,
+    AdditionalAlignmentChoice,
+    AlignmentMethod,
+    CropMode,
+)
+from cellprofiler_library.types import Image2D, Image2DMask, ImageBinary
 
-ImageInfo = List[
-    Tuple[
+ImageInfo = list[
+    tuple[
         str,  # input image name
         Image2D,  # input image pixels
         str,  # output image name
         Image2D,  # output image pixels
         int,  # offset X
         int,  # offset Y
-        Tuple[int, int],  # image shape
+        tuple[int, int],  # image shape
     ]
 ]
 
@@ -36,10 +36,10 @@ class AlignDisplayData(BaseModel):
     image_info: ImageInfo
 
 
-AlignReturnData = Tuple[
-    List[Image2D],
-    List[Image2DMask],
-    List[Optional[Union[Image2DMask, ImageBinary]]],
+AlignReturnData = tuple[
+    list[Image2D],
+    list[Image2DMask],
+    list[Image2DMask | ImageBinary | None],
     LibraryMeasurements,
 ]
 
@@ -56,23 +56,23 @@ def align_images(
     alignment_method: Annotated[AlignmentMethod, Field(description="Alignment method")],
     crop_mode: Annotated[CropMode, Field(description="Crop mode")],
     additional_images: Annotated[
-        List[Image2D], Field(description="List of additonal images to align")
+        list[Image2D], Field(description="List of additonal images to align")
     ] = [],
     additional_image_masks: Annotated[
-        List[Image2DMask], Field(description="List of image masks for additonal images")
+        list[Image2DMask], Field(description="List of image masks for additonal images")
     ] = [],
     additional_image_alignments: Annotated[
-        List[AdditionalAlignmentChoice],
+        list[AdditionalAlignmentChoice],
         Field(description="List of alignment types for additonal images"),
     ] = [],
     input_image_names: Annotated[
-        Optional[List[str]],
+        list[str] | None,
         Field(
             description="List of input image names for visualization (if None name will be generated)"
         ),
     ] = None,
     output_image_names: Annotated[
-        Optional[List[str]],
+        list[str] | None,
         Field(
             description="List of output image names for visualization (if None name will be generated)"
         ),
@@ -80,7 +80,7 @@ def align_images(
     return_visualization_data: Annotated[
         bool, Field(description="Return GT_pixels and ID_pixels for visualization")
     ] = False,
-) -> Union[Tuple[AlignReturnData, AlignDisplayData], AlignReturnData]:
+) -> tuple[AlignReturnData, AlignDisplayData] | AlignReturnData:
     assert len(additional_images) == len(additional_image_masks), (
         "Must have same number of image masks as images"
     )
@@ -123,9 +123,9 @@ def align_images(
     ]
     offsets, shapes = adjust_offsets(offsets, shapes, crop_mode)
 
-    output_images: List[Image2D] = []
-    output_image_masks: List[Image2DMask] = []
-    crop_masks: List[Optional[Union[Image2DMask, ImageBinary]]] = []
+    output_images: list[Image2D] = []
+    output_image_masks: list[Image2DMask] = []
+    crop_masks: list[Image2DMask | ImageBinary | None] = []
 
     measurements = LibraryMeasurements()
     image_info: ImageInfo = []
@@ -220,7 +220,7 @@ def align_pair(
     image1_mask: Image2DMask,
     image2_mask: Image2DMask,
     alignment_method: AlignmentMethod,
-) -> Tuple[int, int]:
+) -> tuple[int, int]:
     """Align the second image with the first
     Calculate the alignment offset that must be added to indexes in the
     first image to arrive at indexes in the second image.
@@ -238,16 +238,16 @@ def align_pair(
 @validate_call(config=ConfigDict(arbitrary_types_allowed=True))
 def adjust_offsets(
     offsets: Annotated[
-        List[Tuple[int, int]], Field(description="Offsets to be adjusted")
+        list[tuple[int, int]], Field(description="Offsets to be adjusted")
     ],
-    shapes: Annotated[List[Tuple[int, int]], Field(description="Shapes of images")],
+    shapes: Annotated[list[tuple[int, int]], Field(description="Shapes of images")],
     crop_mode: Annotated[
         CropMode,
         Field(
             description="The crop mode determines how the output images are either cropped or padded after alignment"
         ),
     ],
-) -> Tuple[List[Tuple[int, int]], List[Tuple[int, int]]]:
+) -> tuple[list[tuple[int, int]], list[tuple[int, int]]]:
     """Adjust the offsets and shapes for output
 
     workspace - workspace passed to "run"
@@ -309,12 +309,12 @@ def apply_alignment(
         int, Field(description="Offset of the resultant image relative to the original")
     ],
     shape: Annotated[
-        Tuple[int, int], Field(description="Shape of the resultant image")
+        tuple[int, int], Field(description="Shape of the resultant image")
     ],
-) -> Tuple[
+) -> tuple[
     Image2D,
     Image2DMask,
-    Optional[Union[Image2DMask, ImageBinary]],
+    Image2DMask | ImageBinary | None,
 ]:
     if pixel_data.ndim == 2:
         output_shape = (shape[0], shape[1], 1)

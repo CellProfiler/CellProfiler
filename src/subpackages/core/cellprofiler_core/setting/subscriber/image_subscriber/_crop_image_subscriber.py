@@ -17,6 +17,4 @@ class CropImageSubscriber(ImageSubscriber):
         if "required_attributes" not in kwargs:
             kwargs["required_attributes"] = {}
         kwargs["required_attributes"]["cropping_image"] = True
-        super(CropImageSubscriber, self).__init__(
-            text, value, can_be_blank, blank_text, *args, **kwargs
-        )
+        super().__init__(text, value, can_be_blank, blank_text, *args, **kwargs)

@@ -89,20 +89,21 @@ References
    *2009 IEEE 12th International Conference on Computer Vision*.
 """
 
-from cellprofiler.modules import _help
-from cellprofiler_library.modules import measureimageoverlap
 from cellprofiler_core.constants.measurement import COLTYPE_FLOAT
 from cellprofiler_core.module import Module
 from cellprofiler_core.setting import Binary
 from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.subscriber import ImageSubscriber
 from cellprofiler_core.setting.text import Integer
+from cellprofiler_library.modules import measureimageoverlap
 from cellprofiler_library.opts.measureimageoverlap import (
-    DM,
-    Feature,
     ALL_FEATURES,
     C_IMAGE_OVERLAP,
+    DM,
+    Feature,
 )
+
+from cellprofiler.modules import _help
 
 O_OBJ = "Segmented objects"
 O_IMG = "Foreground/background segmentation"
@@ -168,32 +169,26 @@ image using the point selection method (see below).""",
         self.decimation_method = Choice(
             "Point selection method",
             choices=DM,
-            doc="""\
+            doc=f"""\
 *(Used only when computing the earth mover’s distance)*
 
 The point selection setting determines how the representative points
 are chosen.
 
--  *{DM_KMEANS}:* Select to pick representative points using a K-Means
+-  *{DM.KMEANS.value}:* Select to pick representative points using a K-Means
    clustering technique. The foregrounds of both images are combined and
    representatives are picked that minimize the distance to the nearest
    representative. The same representatives are then used for the test
    and reference images.
--  *{DM_SKEL}:* Select to skeletonize the image and pick points
+-  *{DM.SKELETON.value}:* Select to skeletonize the image and pick points
    equidistant along the skeleton.
 
-|image0|  *{DM_KMEANS}* is a choice that’s generally applicable to all
-images. *{DM_SKEL}* is best suited to long, skinny objects such as
+|image0|  *{DM.KMEANS.value}* is a choice that’s generally applicable to all
+images. *{DM.SKELETON.value}* is best suited to long, skinny objects such as
 worms or neurites.
 
-.. |image0| image:: {PROTIP_RECOMMEND_ICON}
-""".format(
-                **{
-                    "DM_KMEANS": DM.KMEANS.value,
-                    "DM_SKEL": DM.SKELETON.value,
-                    "PROTIP_RECOMMEND_ICON": _help.PROTIP_RECOMMEND_ICON,
-                }
-            ),
+.. |image0| image:: {_help.PROTIP_RECOMMEND_ICON}
+""",
         )
 
         self.max_distance = Integer(

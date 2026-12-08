@@ -33,7 +33,7 @@ def bind_data_class(data_class, color_select, fn_redraw):
 
     class bdc(data_class):
         def _on_color_changed(self):
-            super(bdc, self)._on_color_changed()
+            super()._on_color_changed()
             r, g, b = [int(x * 255) for x in self.color]
             rold, gold, bold, alpha = self.color_select.GetColour()
             if r != rold or g != gold or b != bold:

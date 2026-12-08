@@ -1,8 +1,7 @@
+import cellprofiler.modules.erodeobjects
 import numpy
 import numpy.testing
 import skimage.morphology
-
-import cellprofiler.modules.erodeobjects
 
 instance = cellprofiler.modules.erodeobjects.ErodeObjects()
 

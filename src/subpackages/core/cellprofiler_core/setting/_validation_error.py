@@ -3,7 +3,7 @@ class ValidationError(ValueError):
 
     def __init__(self, message, setting):
         """Initialize with an explanatory message and the setting that caused the problem"""
-        super(ValidationError, self).__init__(message)
+        super().__init__(message)
         self.message = message
         self.__setting = setting
 

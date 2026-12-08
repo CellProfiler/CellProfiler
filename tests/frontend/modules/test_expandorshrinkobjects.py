@@ -1,17 +1,13 @@
-import centriole.cpmorphology
-import centriole.outline
-import numpy
-
+import cellprofiler.modules.expandorshrinkobjects
 import cellprofiler_core.image
 import cellprofiler_core.measurement
 import cellprofiler_core.module
-
-
-import cellprofiler.modules.expandorshrinkobjects
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
-import cellprofiler_core.measurement
+import centriole.cpmorphology
+import centriole.outline
+import numpy
 
 INPUT_NAME = "input"
 OUTPUT_NAME = "output"

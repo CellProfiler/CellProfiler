@@ -451,8 +451,8 @@ C10,BRD041618,1.5,2
             cellprofiler_core.constants.modules.metadata.X_IMPORTED_EXTRACTION
         )
         directory, filename = os.path.split(path)
-        em.csv_location.value = "{}|{}".format(
-            cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME, directory
+        em.csv_location.value = (
+            f"{cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME}|{directory}"
         )
         em.csv_filename.value = filename
         em.csv_joiner.value = '[{"%s":"WellName","%s":"Well"}]' % (
@@ -564,8 +564,8 @@ C10,BRD041618
             cellprofiler_core.constants.modules.metadata.X_IMPORTED_EXTRACTION
         )
         directory, filename = os.path.split(path)
-        em.csv_location.value = "{}|{}".format(
-            cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME, directory
+        em.csv_location.value = (
+            f"{cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME}|{directory}"
         )
         em.csv_filename.value = filename
         em.csv_joiner.value = '[{"%s":"WellName","%s":"Well"}]' % (
@@ -648,8 +648,8 @@ C10,BRD041618
             cellprofiler_core.constants.modules.metadata.X_IMPORTED_EXTRACTION
         )
         directory, filename = os.path.split(path)
-        em.csv_location.value = "{}|{}".format(
-            cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME, directory
+        em.csv_location.value = (
+            f"{cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME}|{directory}"
         )
         em.csv_filename.value = filename
         em.csv_joiner.value = '[{"%s":"WellName","%s":"Well"}]' % (
@@ -732,8 +732,8 @@ def test_numeric_joining():
             cellprofiler_core.constants.modules.metadata.X_IMPORTED_EXTRACTION
         )
         directory, filename = os.path.split(path)
-        em.csv_location.value = "{}|{}".format(
-            cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME, directory
+        em.csv_location.value = (
+            f"{cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME}|{directory}"
         )
         em.csv_filename.value = filename
         em.csv_joiner.value = '[{"%s":"Site","%s":"Site"}]' % (
@@ -819,8 +819,8 @@ C10,BRD041618,bar
             cellprofiler_core.constants.modules.metadata.X_IMPORTED_EXTRACTION
         )
         directory, filename = os.path.split(path)
-        em.csv_location.value = "{}|{}".format(
-            cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME, directory
+        em.csv_location.value = (
+            f"{cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME}|{directory}"
         )
         em.csv_filename.value = filename
         em.csv_joiner.value = '[{"%s":"WellName","%s":"Well"}]' % (
@@ -963,8 +963,8 @@ C05,DMSO
             cellprofiler_core.constants.modules.metadata.X_IMPORTED_EXTRACTION
         )
         directory, filename = os.path.split(path)
-        em.csv_location.value = "{}|{}".format(
-            cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME, directory
+        em.csv_location.value = (
+            f"{cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME}|{directory}"
         )
         em.csv_filename.value = filename
         em.csv_joiner.value = '[{"%s":"WellName","%s":"Well"}]' % (

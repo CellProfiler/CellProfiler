@@ -1,29 +1,32 @@
-from cellprofiler_core.object import Objects
-
-from .._module import Module
-from ...constants.measurement import COLTYPE_FLOAT
-from ...constants.measurement import COLTYPE_INTEGER
-from ...constants.measurement import C_COUNT
-from ...constants.measurement import C_LOCATION
-from ...constants.measurement import C_NUMBER
-from ...constants.measurement import FF_COUNT
-from ...constants.measurement import FTR_CENTER_X
-from ...constants.measurement import FTR_CENTER_Y
-from ...constants.measurement import FTR_CENTER_Z
-from ...constants.measurement import FTR_OBJECT_NUMBER
-from ...constants.measurement import IMAGE
-from ...constants.measurement import M_LOCATION_CENTER_X
-from ...constants.measurement import M_LOCATION_CENTER_Y
-from ...constants.measurement import M_LOCATION_CENTER_Z
-from ...constants.measurement import M_NUMBER_OBJECT_NUMBER
-from ...setting.subscriber import ImageSubscriber
-from ...setting.text import LabelName
-from cellprofiler_core.utilities.core.workspace import (
-    add_library_measurements_to_workspace_measurements,
-)
 from cellprofiler_library.measurements.wrappers import (
     wrap_image_segmentation_measurements,
 )
+
+from cellprofiler_core.object import Objects
+from cellprofiler_core.utilities.core.workspace import (
+    add_library_measurements_to_workspace_measurements,
+)
+
+from ...constants.measurement import (
+    C_COUNT,
+    C_LOCATION,
+    C_NUMBER,
+    COLTYPE_FLOAT,
+    COLTYPE_INTEGER,
+    FF_COUNT,
+    FTR_CENTER_X,
+    FTR_CENTER_Y,
+    FTR_CENTER_Z,
+    FTR_OBJECT_NUMBER,
+    IMAGE,
+    M_LOCATION_CENTER_X,
+    M_LOCATION_CENTER_Y,
+    M_LOCATION_CENTER_Z,
+    M_NUMBER_OBJECT_NUMBER,
+)
+from ...setting.subscriber import ImageSubscriber
+from ...setting.text import LabelName
+from .._module import Module
 
 
 class ImageSegmentation(Module):

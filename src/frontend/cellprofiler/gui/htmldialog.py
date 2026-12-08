@@ -1,4 +1,3 @@
-# coding=utf-8
 """an htmldialog with an ok button"""
 
 import wx
@@ -26,7 +25,7 @@ object."""
 
 class HTMLDialog(wx.Dialog):
     def __init__(self, parent, title, contents):
-        super(HTMLDialog, self).__init__(
+        super().__init__(
             parent, -1, title, style=(wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         )
         html = cellprofiler.gui.html.htmlwindow.HtmlClickableWindow(parent=self)

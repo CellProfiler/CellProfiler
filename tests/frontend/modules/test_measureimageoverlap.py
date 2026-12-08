@@ -1,22 +1,19 @@
 import io
 
-import numpy
-import numpy.random
-import numpy.testing
-import scipy.ndimage
-
-import cellprofiler_library.opts.measureimageoverlap
-
+import cellprofiler.modules.measureimageoverlap
 import cellprofiler_core.image
 import cellprofiler_core.measurement
 import cellprofiler_core.module
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
+import cellprofiler_library.opts.measureimageoverlap
+import numpy
+import numpy.random
+import numpy.testing
+import scipy.ndimage
 from cellprofiler_core.constants.measurement import COLTYPE_FLOAT
-
-import cellprofiler.modules.measureimageoverlap
-from cellprofiler_library.opts.measureimageoverlap import Feature, ALL_FEATURES
+from cellprofiler_library.opts.measureimageoverlap import ALL_FEATURES, Feature
 
 import tests.frontend.modules
 

@@ -1,13 +1,15 @@
-from typing import Annotated, Optional, Tuple, List
-from pydantic import Field, validate_call, ConfigDict
+from typing import Annotated
+
 import numpy
-from cellprofiler_library.types import Image2D, Image2DMask
+from pydantic import ConfigDict, Field, validate_call
+
 from cellprofiler_library.functions.image_processing import (
-    get_cropped_mask,
     get_cropped_image_mask,
     get_cropped_image_pixels,
+    get_cropped_mask,
 )
-from cellprofiler_library.opts.crop import RemovalMethod, Measurement
+from cellprofiler_library.opts.crop import Measurement, RemovalMethod
+from cellprofiler_library.types import Image2D, Image2DMask
 
 
 @validate_call(config=ConfigDict(arbitrary_types_allowed=True))
@@ -21,15 +23,13 @@ def crop(
             description="The region of interest to be kept. 1 for pixels to keep, 0 for pixels to remove"
         ),
     ],
-    mask: Annotated[
-        Optional[Image2DMask], Field(description="Previous cropping's mask")
-    ],
+    mask: Annotated[Image2DMask | None, Field(description="Previous cropping's mask")],
     orig_image_mask: Annotated[
-        Optional[Image2DMask],
+        Image2DMask | None,
         Field(description="Mask that may have been set on the original image"),
     ],
     removal_method: Annotated[RemovalMethod, Field(description="Removal method")],
-) -> Tuple[Image2D, Image2DMask, Image2DMask]:
+) -> tuple[Image2D, Image2DMask, Image2DMask]:
     #
     # Crop the mask
     #
@@ -64,7 +64,7 @@ def get_measurements(
     cropping: Image2DMask,
     orig_image_pixels: Image2D,
     cropped_image_name: str = "CroppedImage",
-) -> List[Tuple[str, str, int]]:
+) -> list[tuple[str, str, int]]:
     orig_image_area = measure_original_image_area(orig_image_pixels)
     area_retained_after_cropping = measure_area_retained_after_cropping(cropping)
     return [

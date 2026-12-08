@@ -21,7 +21,7 @@ YES          YES          NO
 
 from cellprofiler_core.image import Image
 from cellprofiler_core.module import ImageProcessing
-from cellprofiler_core.setting.text import Integer, Float
+from cellprofiler_core.setting.text import Float, Integer
 from cellprofiler_library.modules import reducenoise
 
 
@@ -33,7 +33,7 @@ class ReduceNoise(ImageProcessing):
     variable_revision_number = 1
 
     def create_settings(self):
-        super(ReduceNoise, self).create_settings()
+        super().create_settings()
 
         self.size = Integer(
             text="Size", value=7, doc="Size of the patches to use for noise reduction."
@@ -56,12 +56,12 @@ image.
         )
 
     def settings(self):
-        __settings__ = super(ReduceNoise, self).settings()
+        __settings__ = super().settings()
 
         return __settings__ + [self.size, self.distance, self.cutoff_distance]
 
     def visible_settings(self):
-        __settings__ = super(ReduceNoise, self).visible_settings()
+        __settings__ = super().visible_settings()
 
         return __settings__ + [self.size, self.distance, self.cutoff_distance]
 

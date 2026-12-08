@@ -1,12 +1,13 @@
+import copy
+
 import numpy as np
 import pytest
-import copy
 from cellprofiler_library.measurements.measurement_model import (
-    RelationshipBase,
-    Relationship,
-    LibraryMeasurements,
     R_FIRST_OBJECT_NUMBER,
     R_SECOND_OBJECT_NUMBER,
+    LibraryMeasurements,
+    Relationship,
+    RelationshipBase,
 )
 
 

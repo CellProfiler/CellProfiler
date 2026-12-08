@@ -1,7 +1,6 @@
-import numpy
-
 import cellprofiler_core.image
 import cellprofiler_core.image.abstract_image._callback_image
+import numpy
 
 
 class TestImageSetList:

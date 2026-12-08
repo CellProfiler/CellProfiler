@@ -1,24 +1,25 @@
-from typing import Optional, Annotated, List, Tuple, Union
-from pydantic import BaseModel, validate_call, ConfigDict, Field
+from typing import Annotated
+
 import numpy
 import scipy.ndimage
+from pydantic import BaseModel, ConfigDict, Field, validate_call
 
-from cellprofiler_library.types import ObjectSegmentation, ObjectSegmentationIJV
-from cellprofiler_library.functions.segmentation import relate_children
-from cellprofiler_library.functions.object_processing import get_filtered_object
-from cellprofiler_library.measurements.measurement_model import LibraryMeasurements
-from cellprofiler_library.opts.relateobjects import (
-    TemplateMeasurementFormat,
-    Relationship,
-    C_MEAN,
-    C_PARENT,
-    M_NUMBER_OBJECT_NUMBER,
-)
 from cellprofiler_library.functions.measurement import (
     calculate_centroid_distances,
     calculate_minimum_distances,
     find_parents_of,
 )
+from cellprofiler_library.functions.object_processing import get_filtered_object
+from cellprofiler_library.functions.segmentation import relate_children
+from cellprofiler_library.measurements.measurement_model import LibraryMeasurements
+from cellprofiler_library.opts.relateobjects import (
+    C_MEAN,
+    C_PARENT,
+    M_NUMBER_OBJECT_NUMBER,
+    Relationship,
+    TemplateMeasurementFormat,
+)
+from cellprofiler_library.types import ObjectSegmentation, ObjectSegmentationIJV
 
 
 class RelateObjectsChildObjects(BaseModel):
@@ -36,11 +37,11 @@ def relate_objects(
         ObjectSegmentation, Field(description="Segmentation of children")
     ],
     parent_ijv: Annotated[
-        Optional[ObjectSegmentationIJV],
+        ObjectSegmentationIJV | None,
         Field(description="Segmentation of parent in IJV format"),
     ],
     child_ijv: Annotated[
-        Optional[ObjectSegmentationIJV],
+        ObjectSegmentationIJV | None,
         Field(description="Segmentation of children in IJV format"),
     ],
     parent_name: Annotated[
@@ -53,7 +54,7 @@ def relate_objects(
         bool, Field(description="Indicates whether objects are 3D")
     ] = False,
     parent_and_step_parent_names: Annotated[
-        List[str],
+        list[str],
         Field(
             description="List of parents and step-parent names for which to calculate distances"
         ),
@@ -76,7 +77,7 @@ def relate_objects(
         Field(description="Inidicates whether per-parent means should be calculated"),
     ] = False,
     measurements: Annotated[
-        Optional[LibraryMeasurements],
+        LibraryMeasurements | None,
         Field(
             description="Measurements object for which per-parent means will be calculated"
         ),
@@ -88,12 +89,12 @@ def relate_objects(
         ),
     ] = False,
     child_small_removed_segmented: Annotated[
-        Optional[ObjectSegmentation],
+        ObjectSegmentation | None,
         Field(
             description="Children's small-removed segmentation, required and updated in step with the relabeling when wants_child_objects_saved is True"
         ),
     ] = None,
-) -> Union[LibraryMeasurements, Tuple[LibraryMeasurements, RelateObjectsChildObjects]]:
+) -> LibraryMeasurements | tuple[LibraryMeasurements, RelateObjectsChildObjects]:
     """
     Relate child objects to parent objects, compute basic statistics, and optionally calculate distances between parent and child objects, and optionally calculate per-parent means.
 
@@ -259,7 +260,7 @@ def _filter_child_objects_by_parent(
     parent_labels: ObjectSegmentation,
     child_labels: ObjectSegmentation,
     child_small_removed_segmented: ObjectSegmentation,
-) -> Tuple[ObjectSegmentation, ObjectSegmentation]:
+) -> tuple[ObjectSegmentation, ObjectSegmentation]:
     """
     Keep only child objects that have a parent, relabeling the survivors contiguously starting at 1.
 

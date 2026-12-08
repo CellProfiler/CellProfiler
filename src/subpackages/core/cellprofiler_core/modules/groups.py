@@ -1,29 +1,27 @@
 import numpy
 
 from ..constants.image import CT_OBJECTS
-from ..constants.measurement import COLTYPE_INTEGER, COLTYPE_VARCHAR, IMAGE
-from ..constants.measurement import C_FILE_NAME
-from ..constants.measurement import C_METADATA
-from ..constants.measurement import C_OBJECTS_FILE_NAME
-from ..constants.measurement import C_OBJECTS_PATH_NAME
-from ..constants.measurement import C_PATH_NAME
-from ..constants.measurement import EXPERIMENT
-from ..constants.measurement import GROUP_INDEX
-from ..constants.measurement import GROUP_NUMBER
-from ..constants.measurement import GROUP_LENGTH
-from ..constants.measurement import M_GROUPING_TAGS
+from ..constants.measurement import (
+    C_FILE_NAME,
+    C_METADATA,
+    C_OBJECTS_FILE_NAME,
+    C_OBJECTS_PATH_NAME,
+    C_PATH_NAME,
+    COLTYPE_INTEGER,
+    COLTYPE_VARCHAR,
+    EXPERIMENT,
+    GROUP_INDEX,
+    GROUP_LENGTH,
+    GROUP_NUMBER,
+    IMAGE,
+    M_GROUPING_TAGS,
+)
 from ..measurement import Measurements
 from ..module import Module
 from ..pipeline import Pipeline
-from ..setting import Binary
-from ..setting import Divider
-from ..setting import HTMLText
-from ..setting import HiddenCount
-from ..setting import SettingsGroup
-from ..setting import Table
+from ..setting import Binary, Divider, HiddenCount, HTMLText, SettingsGroup, Table
 from ..setting.choice import Choice
-from ..setting.do_something import DoSomething
-from ..setting.do_something import RemoveSettingButton
+from ..setting.do_something import DoSomething, RemoveSettingButton
 from ..utilities.image import image_resource
 
 __doc__ = """\
@@ -154,7 +152,7 @@ CellProfiler) will be allocated to handle each group. This means that
 you may have multiple workers created (as set under the Preferences),
 but only a subset of them may actually be active, depending on the
 number of groups you have.
-""".format(**{"GROUPS_DISPLAY_TABLE": image_resource("Groups_ExampleDisplayTable.png")})
+""".format(GROUPS_DISPLAY_TABLE=image_resource("Groups_ExampleDisplayTable.png"))
 
 
 class Groups(Module):
@@ -183,7 +181,7 @@ class Groups(Module):
 Select "*{YES}*" if you need to split your images into image subsets (or
 *groups*) such that each group is processed independently of each other.
 See the main module help for more details.
-""".format(**{"YES": "Yes"}),
+""".format(YES="Yes"),
         )
 
         self.grouping_text = HTMLText(

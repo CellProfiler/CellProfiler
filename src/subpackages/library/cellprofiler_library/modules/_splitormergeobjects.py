@@ -1,27 +1,30 @@
+from typing import Annotated
+
 import numpy as np
-from pydantic import validate_call, Field, ConfigDict
-from typing import Annotated, Optional, Tuple, Union
-from cellprofiler_library.types import ObjectSegmentation, Image2DGrayscale, ParentsOf
-from cellprofiler_library.measurements.measurement_model import LibraryMeasurements
-from cellprofiler_library.opts.splitormergeobjects import (
-    RelabelOption,
-    MergeOption,
-    MergingMethod,
-    C_PARENT,
-    ObjectIntensityMethod,
-)
+from pydantic import ConfigDict, Field, validate_call
+
 from cellprofiler_library.functions.object_processing import (
-    split_objects,
     merge_unify_distance,
     merge_unify_parent,
+    split_objects,
 )
+from cellprofiler_library.functions.segmentation import (
+    convert_labels_to_ijv,
+    copy_labels,
+)
+from cellprofiler_library.measurements.measurement_model import LibraryMeasurements
 from cellprofiler_library.measurements.wrappers import (
     wrap_object_count_measurements,
     wrap_object_location_measurements,
     wrap_relate_object_measurements,
 )
-from cellprofiler_library.functions.segmentation import convert_labels_to_ijv
-from cellprofiler_library.functions.segmentation import copy_labels
+from cellprofiler_library.opts.splitormergeobjects import (
+    MergeOption,
+    MergingMethod,
+    ObjectIntensityMethod,
+    RelabelOption,
+)
+from cellprofiler_library.types import Image2DGrayscale, ObjectSegmentation, ParentsOf
 
 
 @validate_call(config=ConfigDict(arbitrary_types_allowed=True))
@@ -37,71 +40,71 @@ def split_or_merge_objects(
     ],
     objects_name: Annotated[str, Field(description="The name of the input objects.")],
     objects_small_removed_segmented: Annotated[
-        Optional[ObjectSegmentation],
+        ObjectSegmentation | None,
         Field(description="The input objects' small-removed segmentation, if present."),
     ],
     objects_unedited_segmented: Annotated[
-        Optional[ObjectSegmentation],
+        ObjectSegmentation | None,
         Field(description="The input objects' unedited segmentation, if present."),
     ],
     parent_name: Annotated[
-        Optional[str],
+        str | None,
         Field(
             description="The name of the parent object used to guide merging (if using 'Unify Parent')."
         ),
     ],
     merge_option: Annotated[
-        Optional[MergeOption],
+        MergeOption | None,
         Field(description="The method used to merge objects (Distance or Parent)."),
     ],
     merging_method: Annotated[
-        Optional[MergingMethod],
+        MergingMethod | None,
         Field(
             description="Whether to keep merged objects as disconnected pieces or create a convex hull."
         ),
     ],
     distance_threshold: Annotated[
-        Optional[float],
+        float | None,
         Field(
             description="The maximum distance (in pixels) within which to merge objects."
         ),
     ],
     image: Annotated[
-        Optional[Image2DGrayscale],
+        Image2DGrayscale | None,
         Field(
             description="The grayscale image used to guide merging. You must also pass the minimum intensity fraction and where algorithm if using this option."
         ),
     ],
     parents_of: Annotated[
-        Optional[ParentsOf],
+        ParentsOf | None,
         Field(description="1-base array containing the parent-child relationships."),
     ],
     merge_condition: Annotated[
-        Optional[ObjectIntensityMethod],
+        ObjectIntensityMethod | None,
         Field(
             description="The algorithm used to evaluate intensity between objects (Centroids or Closest Point)."
         ),
     ],
     minimum_intensity_fraction: Annotated[
-        Optional[float],
+        float | None,
         Field(
             description="The minimum intensity fraction required to merge objects when using an image."
         ),
     ],
     output_objects_name: Annotated[
-        Optional[str],
+        str | None,
         Field(
             description="The name of the output objects. Only used if returning measurements."
         ),
     ],
     output_object_volumetric: Annotated[
-        Optional[bool],
+        bool | None,
         Field(
             description="Whether the output objects are volumetric. Only used if returning measurements."
         ),
     ],
     labels_ijv: Annotated[
-        Optional[ObjectSegmentation],
+        ObjectSegmentation | None,
         Field(
             description="The ijv representation of the input objects. Only used if returning measurements."
         ),
@@ -112,17 +115,15 @@ def split_or_merge_objects(
             description="Whether to return the relabeled objects and their measurements."
         ),
     ] = False,
-) -> Union[
-    Tuple[
-        ObjectSegmentation, Optional[ObjectSegmentation], Optional[ObjectSegmentation]
-    ],
-    Tuple[
+) -> (
+    tuple[ObjectSegmentation, ObjectSegmentation | None, ObjectSegmentation | None]
+    | tuple[
         ObjectSegmentation,
-        Optional[ObjectSegmentation],
-        Optional[ObjectSegmentation],
+        ObjectSegmentation | None,
+        ObjectSegmentation | None,
         LibraryMeasurements,
-    ],
-]:
+    ]
+):
     """
     Returns:
         output_labels: The relabeled (split or merged) object segmentation.

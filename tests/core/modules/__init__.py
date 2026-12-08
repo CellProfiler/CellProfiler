@@ -1,14 +1,14 @@
-import os
-import tempfile
-import logging
 import functools
 import hashlib
-import numpy
+import logging
+import os
+import tempfile
 import unittest
 from urllib.request import urlretrieve
-import skimage.io
 
 import cellprofiler_core.utilities.legacy
+import numpy
+import skimage.io
 
 LOGGER = logging.getLogger(__name__)
 
@@ -227,7 +227,7 @@ def maybe_download_tesst_image(file_name):
         url = testimages_url() + "/" + file_name
         try:
             urlretrieve(url, local_path)
-        except IOError as e:
+        except OSError as e:
             # This raises the "expected failure" exception.
             def bad_url(e=e):
                 raise e

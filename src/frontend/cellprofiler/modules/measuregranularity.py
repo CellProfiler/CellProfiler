@@ -1,20 +1,21 @@
 import logging
+
 import numpy
 from cellprofiler_core.constants.measurement import COLTYPE_FLOAT
 from cellprofiler_core.module import Module
-from cellprofiler_core.setting import Divider, Binary, ValidationError
+from cellprofiler_core.setting import Binary, Divider, ValidationError
 from cellprofiler_core.setting.subscriber import (
     ImageListSubscriber,
     LabelListSubscriber,
 )
 from cellprofiler_core.setting.text import Float, Integer
-
-from cellprofiler.gui.help.content import image_resource
 from cellprofiler_library.modules._measuregranularity import (
-    measure_granularity,
     ObjectRecord,
+    measure_granularity,
 )
 from cellprofiler_library.opts.measuregranularity import TemplateMeasurementFormat
+
+from cellprofiler.gui.help.content import image_resource
 
 LOGGER = logging.getLogger(__name__)
 
@@ -83,9 +84,7 @@ References
    Statistics, Moskow, (in Russian)
 
 .. |MeasureGranularity_example| image:: {MEASUREGRANULARITY_EXAMPLE}
-""".format(
-    **{"MEASUREGRANULARITY_EXAMPLE": image_resource("MeasureGranularity_example.png")}
-)
+""".format(MEASUREGRANULARITY_EXAMPLE=image_resource("MeasureGranularity_example.png"))
 
 
 IMAGE_SETTING_COUNT_V2 = 5

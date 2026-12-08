@@ -17,11 +17,9 @@ YES          YES          NO
 
 """
 
-import numpy
-import skimage.color
-from cellprofiler_library.modules import medialaxis
 from cellprofiler_core.image import Image
 from cellprofiler_core.module import ImageProcessing
+from cellprofiler_library.modules import medialaxis
 
 
 class MedialAxis(ImageProcessing):

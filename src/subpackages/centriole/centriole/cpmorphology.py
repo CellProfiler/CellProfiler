@@ -1,28 +1,31 @@
-from __future__ import absolute_import
-from __future__ import division
 import logging
 
 import numpy as np
 import scipy.ndimage as scind
 import scipy.sparse
 
+from ._cpmorphology2 import (
+    _all_connected_components,
+    extract_from_image_lookup,
+    fill_labeled_holes_loop,
+    grey_reconstruction_loop,
+    index_lookup,
+    prepare_for_index_lookup,
+    skeletonize_loop,
+    table_lookup_index,
+    trace_outlines,
+)
+from .index import Indexes
 from .outline import outline
 from .rankorder import rank_order
-from .index import Indexes
-from ._cpmorphology2 import skeletonize_loop, table_lookup_index
-from ._cpmorphology2 import grey_reconstruction_loop
-from ._cpmorphology2 import _all_connected_components
-from ._cpmorphology2 import index_lookup, prepare_for_index_lookup
-from ._cpmorphology2 import extract_from_image_lookup, fill_labeled_holes_loop
-from ._cpmorphology2 import trace_outlines
 
 try:
-    from ._cpmorphology2 import ptrsize
+    pass
 except:
     pass
-from . import _convex_hull
+from centriole._np_compat import np_NaN, np_product, reshape_in_place
 
-from centriole._np_compat import np_Inf, np_product, np_NaN, reshape_in_place
+from . import _convex_hull
 
 logger = logging.getLogger(__name__)
 """A structuring element for eight-connecting a neigborhood"""

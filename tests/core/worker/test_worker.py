@@ -1,22 +1,20 @@
 """test_worker.py - test the analysis client framework"""
 
 import io
-import queue
-import time
 import os
-import pytest
 import pickle
+import queue
 import tempfile
 import threading
+import time
 import traceback
 import unittest
 import uuid
 import zlib
-import numpy
-import zmq
 
 import cellprofiler_core.analysis
 import cellprofiler_core.analysis.reply as anareply
+import cellprofiler_core.analysis.request as anarequest
 import cellprofiler_core.constants.measurement
 import cellprofiler_core.constants.worker
 import cellprofiler_core.measurement
@@ -29,10 +27,11 @@ import cellprofiler_core.utilities.measurement
 import cellprofiler_core.utilities.pathname
 import cellprofiler_core.utilities.zmq
 import cellprofiler_core.worker
-import cellprofiler_core.analysis.request as anarequest
+import numpy
+import pytest
+import zmq
 from cellprofiler_core.constants.modules.namesandtypes import M_IMAGE_SET_ZIP_DICTIONARY
-from cellprofiler_core.pipeline import ImageFile
-from cellprofiler_core.pipeline import ImagePlane
+from cellprofiler_core.pipeline import ImageFile, ImagePlane
 
 import tests.core
 import tests.core.modules

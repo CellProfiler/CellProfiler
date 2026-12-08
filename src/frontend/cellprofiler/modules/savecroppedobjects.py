@@ -38,20 +38,17 @@ YES          YES          YES
 
 import os.path
 
-import numpy
-import skimage.io
-import skimage.measure
+from cellprofiler_core.constants.measurement import C_FILE_NAME
 from cellprofiler_core.module import Module
 from cellprofiler_core.preferences import DEFAULT_OUTPUT_FOLDER_NAME
-from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting import Binary
+from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.subscriber import (
-    LabelSubscriber,
-    ImageSubscriber,
     FileImageSubscriber,
+    ImageSubscriber,
+    LabelSubscriber,
 )
 from cellprofiler_core.setting.text import Directory
-from cellprofiler_core.constants.measurement import C_FILE_NAME
 from cellprofiler_library.modules import savecroppedobjects
 
 O_PNG = "png"
@@ -72,16 +69,14 @@ class SaveCroppedObjects(Module):
         self.export_option = Choice(
             "Do you want to save cropped images or object masks?",
             [SAVE_PER_OBJECT, SAVE_MASK],
-            doc="""\
+            doc=f"""\
 Choose the way you want the per-object crops to be exported.
 
 The choices are:
 
 -  *{SAVE_PER_OBJECT}*: Save a per-object crop from the original image
    based on the object's bounding box.
--  *{SAVE_MASK}*: Export a per-object mask.""".format(
-                SAVE_PER_OBJECT=SAVE_PER_OBJECT, SAVE_MASK=SAVE_MASK
-            ),
+-  *{SAVE_MASK}*: Export a per-object mask.""",
         )
 
         self.objects_name = LabelSubscriber(
@@ -131,10 +126,8 @@ will be used as the prefix for the output filename.""",
             "Saved file format",
             [O_PNG, O_TIFF_8, O_TIFF_16],
             value=O_TIFF_8,
-            doc="""\
-**{O_PNG}** files do not support 3D. **{O_TIFF_8}** files use zlib compression level 6.""".format(
-                O_PNG=O_PNG, O_TIFF_8=O_TIFF_8, O_TIFF_16=O_TIFF_16
-            ),
+            doc=f"""\
+**{O_PNG}** files do not support 3D. **{O_TIFF_8}** files use zlib compression level 6.""",
         )
         self.nested_save = Binary(
             "Save output crops in nested folders?",

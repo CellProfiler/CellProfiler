@@ -1,4 +1,3 @@
-# coding=utf-8
 """editobjectsdlg.py - a dialog box that lets the user edit objects"""
 
 import logging
@@ -7,13 +6,13 @@ import sys
 import centriole.cpmorphology
 import centriole.index
 import matplotlib
-import matplotlib.pyplot
 import matplotlib.backend_bases
 import matplotlib.backends.backend_wxagg
 import matplotlib.cm
 import matplotlib.figure
 import matplotlib.lines
 import matplotlib.path
+import matplotlib.pyplot
 import numpy
 import scipy.ndimage
 import scipy.sparse
@@ -22,19 +21,19 @@ import wx.adv
 import wx.html
 from cellprofiler_core.object import Objects
 from cellprofiler_core.preferences import (
+    IM_BICUBIC,
+    IM_BILINEAR,
+    IM_NEAREST,
+    get_default_colormap,
     get_interpolation_mode,
     get_title_font_name,
-    get_default_colormap,
-    IM_NEAREST,
-    IM_BILINEAR,
-    IM_BICUBIC,
     get_title_font_size,
 )
 from cellprofiler_core.utilities.core.object import size_similarly
 
 import cellprofiler.gui.figure
-from cellprofiler.gui.figure import NavigationToolbar
 import cellprofiler.gui.tools
+from cellprofiler.gui.figure import NavigationToolbar
 
 LOGGER = logging.getLogger(__name__)
 

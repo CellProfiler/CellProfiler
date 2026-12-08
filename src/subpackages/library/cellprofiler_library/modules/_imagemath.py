@@ -1,20 +1,23 @@
+from collections.abc import Callable
+from typing import Annotated, cast
+
 import numpy
-from typing import Callable, Optional, List, Tuple, cast, Union, Annotated
 from numpy import isscalar as _isscalar
-from pydantic import validate_call, ConfigDict, Field
-from cellprofiler_library.opts.imagemath import (
-    Operator,
-    BINARY_OUTPUT_OPS,
-    UNARY_INPUT_OPS,
-    BINARY_INPUT_OPS,
-)
-from cellprofiler_library.types import ImageAny, ImageAnyMask
+from pydantic import ConfigDict, Field, validate_call
+
 from cellprofiler_library.functions.image_processing import (
     imagemath_apply_binary_operation,
     imagemath_apply_unary_operation,
 )
+from cellprofiler_library.opts.imagemath import (
+    BINARY_INPUT_OPS,
+    BINARY_OUTPUT_OPS,
+    UNARY_INPUT_OPS,
+    Operator,
+)
+from cellprofiler_library.types import ImageAny, ImageAnyMask
 
-isscalar = cast(Callable[[Optional[ImageAny]], bool], _isscalar)
+isscalar = cast(Callable[[ImageAny | None], bool], _isscalar)
 
 
 @validate_call(config=ConfigDict(arbitrary_types_allowed=True))
@@ -23,13 +26,13 @@ def image_math(
         Operator, Field(description=" Operator to apply to the images or measurements")
     ],
     operands: Annotated[
-        List[Union[ImageAny, float]],
+        list[ImageAny | float],
         Field(
             description=" List of images and/or measurements to apply the operator to"
         ),
     ],
     masks: Annotated[
-        Optional[List[Optional[Union[ImageAnyMask, bool]]]],
+        list[ImageAnyMask | bool | None] | None,
         Field(
             description=" List of masks for the images. Use `True` for measurement operands"
         ),
@@ -37,32 +40,30 @@ def image_math(
     output_pixel_data: Annotated[
         ImageAny, Field(description=" Output image or measurement")
     ],
-    output_mask: Annotated[Optional[ImageAnyMask], Field(description=" Output mask")],
+    output_mask: Annotated[ImageAnyMask | None, Field(description=" Output mask")],
     ignore_mask: Annotated[bool, Field(description=" Ignore the masks")],
     image_factors: Annotated[
-        Optional[List[float]],
+        list[float] | None,
         Field(description=" List of image factors to multiply the images by"),
     ],
     exponent: Annotated[
-        Optional[float], Field(description=" Exponent to raise the images by")
+        float | None, Field(description=" Exponent to raise the images by")
     ],
     after_factor: Annotated[
-        Optional[float],
+        float | None,
         Field(description=" Multiply the images by this value after the operation"),
     ],
-    addend: Annotated[
-        Optional[float], Field(description=" Add this value to the images")
-    ],
+    addend: Annotated[float | None, Field(description=" Add this value to the images")],
     truncate_low: Annotated[
-        Optional[bool], Field(description=" Truncate the images below 0")
+        bool | None, Field(description=" Truncate the images below 0")
     ],
     truncate_high: Annotated[
-        Optional[bool], Field(description=" Truncate the images above 0")
+        bool | None, Field(description=" Truncate the images above 0")
     ],
     replace_nan: Annotated[
-        Optional[bool], Field(description=" Replace invalid values with 0")
+        bool | None, Field(description=" Replace invalid values with 0")
     ],
-) -> Tuple[ImageAny, Optional[ImageAnyMask]]:
+) -> tuple[ImageAny, ImageAnyMask | None]:
     if opval in BINARY_INPUT_OPS:
         output_pixel_data, output_mask = imagemath_apply_binary_operation(
             opval,

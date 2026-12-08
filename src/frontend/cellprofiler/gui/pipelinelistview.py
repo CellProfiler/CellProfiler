@@ -1,4 +1,3 @@
-# coding=utf-8
 """PipelineListView.py"""
 
 import io
@@ -11,24 +10,26 @@ import time
 import wx
 from cellprofiler_core.constants.pipeline import DIRECTION_UP
 from cellprofiler_core.pipeline import (
-    ModuleShowWindow,
-    ModuleDisabled,
-    ModuleEnabled,
-    PipelineLoaded,
     ModuleAdded,
+    ModuleDisabled,
+    ModuleEdited,
+    ModuleEnabled,
     ModuleMoved,
     ModuleRemoved,
-    PipelineCleared,
-    ModuleEdited,
-    dump,
+    ModuleShowWindow,
     Pipeline,
+    PipelineCleared,
+    PipelineLoaded,
+    dump,
 )
-from cellprofiler_core.preferences import EXT_PROJECT_CHOICES, EXT_PIPELINE_CHOICES
-from cellprofiler_core.setting.subscriber import Subscriber
-from cellprofiler_core.setting.text import Name
-from cellprofiler_core.setting.subscriber import ImageListSubscriber
-from cellprofiler_core.setting.subscriber import LabelListSubscriber
+from cellprofiler_core.preferences import EXT_PIPELINE_CHOICES, EXT_PROJECT_CHOICES
 from cellprofiler_core.setting import Measurement
+from cellprofiler_core.setting.subscriber import (
+    ImageListSubscriber,
+    LabelListSubscriber,
+    Subscriber,
+)
+from cellprofiler_core.setting.text import Name
 from cellprofiler_core.utilities.core.plugins import get_module_display_name
 
 import cellprofiler.gui
@@ -38,7 +39,6 @@ import cellprofiler.gui.moduleview
 import cellprofiler.gui.pipeline
 import cellprofiler.gui.utilities.module_view
 import cellprofiler.icons
-
 
 LOGGER = logging.getLogger(__name__)
 
@@ -128,7 +128,7 @@ CHECK_TIMEOUT_SEC = 2
 CHECK_FAIL_SEC = 20
 
 
-class PipelineListView(object):
+class PipelineListView:
     """View on a set of modules
 
     Here is the window hierarchy within the panel:
@@ -338,8 +338,7 @@ class PipelineListView(object):
 
         earliest_module = module.module_num
         for stale_validation_request in self.validation_requests:
-            if stale_validation_request.module_num < earliest_module:
-                earliest_module = stale_validation_request.module_num
+            earliest_module = min(earliest_module, stale_validation_request.module_num)
             stale_validation_request.cancel()
         self.validation_requests = []
         settings_hash = self.__pipeline.settings_hash()
@@ -599,8 +598,7 @@ class PipelineListView(object):
 
     @staticmethod
     def find_module_figure_window(module):
-        from ..gui.utilities.figure import find_fig
-        from ..gui.utilities.figure import window_name
+        from ..gui.utilities.figure import find_fig, window_name
 
         name = window_name(module)
         return find_fig(name=name)
@@ -645,14 +643,14 @@ class PipelineListView(object):
 
     def __on_list_context_menu(self, event):
         from cellprofiler.gui.cpframe import (
-            ID_EDIT_DELETE,
-            ID_EDIT_DUPLICATE,
-            ID_HELP_MODULE,
-            ID_EDIT_ENABLE_MODULE,
-            ID_EDIT_DISPLAY_MODULE,
             ID_DEBUG_RUN_FROM_THIS_MODULE,
             ID_DEBUG_STEP_FROM_THIS_MODULE,
+            ID_EDIT_DELETE,
+            ID_EDIT_DISPLAY_MODULE,
+            ID_EDIT_DUPLICATE,
+            ID_EDIT_ENABLE_MODULE,
             ID_FIND_USAGES,
+            ID_HELP_MODULE,
         )
 
         if event.EventObject is not self.list_ctrl:
@@ -669,33 +667,23 @@ class PipelineListView(object):
                     menu.AppendSubMenu(sub_menu, "&Add")
                     menu.Append(
                         ID_EDIT_DELETE,
-                        "&Delete {} (#{})".format(
-                            module.module_name, module.module_num
-                        ),
+                        f"&Delete {module.module_name} (#{module.module_num})",
                     )
                     menu.Append(
                         ID_EDIT_DUPLICATE,
-                        "Duplicate {} (#{})".format(
-                            module.module_name, module.module_num
-                        ),
+                        f"Duplicate {module.module_name} (#{module.module_num})",
                     )
                     menu.Append(
                         ID_EDIT_ENABLE_MODULE,
-                        "Disable {} (#{})".format(
-                            module.module_name, module.module_num
-                        ),
+                        f"Disable {module.module_name} (#{module.module_num})",
                     )
                     menu.Append(
                         ID_EDIT_DISPLAY_MODULE,
-                        "Disable Display of {} (#{})".format(
-                            module.module_name, module.module_num
-                        ),
+                        f"Disable Display of {module.module_name} (#{module.module_num})",
                     )
                     menu.Append(
                         ID_HELP_MODULE,
-                        "&Help for {} (#{})".format(
-                            module.module_name, module.module_num
-                        ),
+                        f"&Help for {module.module_name} (#{module.module_num})",
                     )
                     if self.__debug_mode:
                         _, active_index = self.get_ctrl_and_index(module)
@@ -706,15 +694,11 @@ class PipelineListView(object):
                         if active_index <= debug_index and module.enabled:
                             menu.Append(
                                 ID_DEBUG_RUN_FROM_THIS_MODULE,
-                                "&Run from {} (#{})".format(
-                                    module.module_name, module.module_num
-                                ),
+                                f"&Run from {module.module_name} (#{module.module_num})",
                             )
                             menu.Append(
                                 ID_DEBUG_STEP_FROM_THIS_MODULE,
-                                "&Step from {} (#{})".format(
-                                    module.module_name, module.module_num
-                                ),
+                                f"&Step from {module.module_name} (#{module.module_num})",
                             )
                     elif module.enabled:
                         menu.Append(
@@ -733,19 +717,19 @@ class PipelineListView(object):
                     # Multiple modules are selected
                     menu.Append(
                         ID_EDIT_DELETE,
-                        "&Delete selected modules ({})".format(num_modules),
+                        f"&Delete selected modules ({num_modules})",
                     )
                     menu.Append(
                         ID_EDIT_DUPLICATE,
-                        "Duplicate selected modules ({})".format(num_modules),
+                        f"Duplicate selected modules ({num_modules})",
                     )
                     menu.Append(
                         ID_EDIT_ENABLE_MODULE,
-                        "Disable selected modules ({})".format(num_modules),
+                        f"Disable selected modules ({num_modules})",
                     )
                     menu.Append(
                         ID_EDIT_DISPLAY_MODULE,
-                        "Disable Display of selected modules ({})".format(num_modules),
+                        f"Disable Display of selected modules ({num_modules})",
                     )
 
             else:
@@ -1200,12 +1184,12 @@ PIPELINE_DATA_FORMAT = "application.cellprofiler.pipeline"
 
 class PipelineDataObject(wx.CustomDataObject):
     def __init__(self):
-        super(PipelineDataObject, self).__init__(wx.DataFormat(PIPELINE_DATA_FORMAT))
+        super().__init__(wx.DataFormat(PIPELINE_DATA_FORMAT))
 
 
 class PipelineDropTarget(wx.DropTarget):
     def __init__(self, window):
-        super(PipelineDropTarget, self).__init__()
+        super().__init__()
         self.window = window
         self.data_object = wx.DataObjectComposite()
         self.pipeline_data_object = PipelineDataObject()
@@ -1246,7 +1230,7 @@ class PipelineDropTarget(wx.DropTarget):
 class PipelineListCtrl(wx.ScrolledWindow):
     """A custom widget for the pipeline module list"""
 
-    class PipelineListCtrlItem(object):
+    class PipelineListCtrlItem:
         """An item in a pipeline list control"""
 
         def __init__(self, module):
@@ -1329,7 +1313,7 @@ class PipelineListCtrl(wx.ScrolledWindow):
             return bool(self.__state & PLV_STATE_UNAVAILABLE)
 
     def __init__(self, *args, **kwargs):
-        super(PipelineListCtrl, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         self.bmp_ok = plv_get_bitmap(IMG_OK)
         self.bmp_error = plv_get_bitmap(IMG_ERROR)
         self.bmp_eye = plv_get_bitmap(IMG_EYE)
@@ -1662,8 +1646,7 @@ class PipelineListCtrl(wx.ScrolledWindow):
     def set_running_item(self, idx):
         """The index of the next module to run in test mode"""
         self.running_item = idx
-        if self.running_item > self.last_running_item:
-            self.last_running_item = self.running_item
+        self.last_running_item = max(self.last_running_item, self.running_item)
         self.Refresh(eraseBackground=False)
 
     def DoGetBestSize(self):
@@ -2025,13 +2008,13 @@ class PipelineListCtrl(wx.ScrolledWindow):
                         status = item.get_io_status()
                         if status == "output":
                             tooltip_text = (
-                                f"This module produces images, objects or measurements needed by the "
-                                f"inspected module. "
+                                "This module produces images, objects or measurements needed by the "
+                                "inspected module. "
                             )
                         elif status == "input":
                             tooltip_text = (
-                                f"This module uses images, objects or measurements produced by the "
-                                f"inspected module. "
+                                "This module uses images, objects or measurements produced by the "
+                                "inspected module. "
                             )
                         elif status == "source":
                             tooltip_text = "This is the inspected module"

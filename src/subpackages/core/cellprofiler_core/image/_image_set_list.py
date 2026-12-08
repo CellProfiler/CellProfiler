@@ -1,8 +1,8 @@
 import io
 import pickle
 
-from ._image_set import ImageSet
 from ..utilities.image import make_dictionary_key
+from ._image_set import ImageSet
 
 
 class ImageSetList:

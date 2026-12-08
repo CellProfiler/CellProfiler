@@ -8,28 +8,25 @@ import sys
 import tempfile
 import traceback
 import unittest
-from pathlib import Path
 from importlib.util import find_spec
 
 import numpy
 import six
 import six.moves
-
-import tests.core.modules
 from cellprofiler_core.constants.measurement import (
+    COLTYPE_FLOAT,
     COLTYPE_INTEGER,
     EXPERIMENT,
-    MCA_AVAILABLE_POST_RUN,
-    GROUP_NUMBER,
-    COLTYPE_FLOAT,
     GROUP_INDEX,
+    GROUP_NUMBER,
+    MCA_AVAILABLE_POST_RUN,
 )
 from cellprofiler_core.constants.modules import all_modules
 from cellprofiler_core.constants.pipeline import (
-    M_PIPELINE,
-    M_VERSION,
-    M_TIMESTAMP,
     M_MODIFICATION_TIMESTAMP,
+    M_PIPELINE,
+    M_TIMESTAMP,
+    M_VERSION,
 )
 from cellprofiler_core.image import Image, ImageSetList
 from cellprofiler_core.measurement import Measurements
@@ -37,33 +34,34 @@ from cellprofiler_core.module import Module
 from cellprofiler_core.modules.injectimage import InjectImage
 from cellprofiler_core.modules.measurementfixture import MeasurementFixture
 from cellprofiler_core.pipeline import (
+    ImageDependency,
+    LoadException,
+    MeasurementDependency,
+    ObjectDependency,
     Pipeline,
     RunException,
-    ImageDependency,
-    ObjectDependency,
-    MeasurementDependency,
-    LoadException,
 )
 from cellprofiler_core.pipeline.io._v6 import dump, load
 from cellprofiler_core.preferences import (
-    set_default_output_directory,
+    get_default_image_directory,
     get_default_output_directory,
     set_default_image_directory,
-    get_default_image_directory,
+    set_default_output_directory,
 )
-from cellprofiler_core.setting.text import ImageName, LabelName
 from cellprofiler_core.setting import Measurement
 from cellprofiler_core.setting.choice import Choice
-from cellprofiler_core.setting.text import Text
+from cellprofiler_core.setting.text import ImageName, LabelName, Text
 from cellprofiler_core.utilities.core.modules import fill_modules, instantiate_module
 from cellprofiler_core.utilities.core.pipeline import (
+    encapsulate_string,
+    encapsulate_strings_in_arrays,
     read_file_list,
     write_file_list,
-    encapsulate_strings_in_arrays,
-    encapsulate_string,
 )
 from cellprofiler_core.utilities.pathname import pathname2url
 from cellprofiler_core.workspace import Workspace
+
+import tests.core.modules
 
 IMAGE_NAME = "myimage"
 ALT_IMAGE_NAME = "altimage"
@@ -597,7 +595,7 @@ HasImagePlaneDetails:False"""
             try:
                 v.module_name
             except:
-                print(("%s needs to define module_name as a class variable" % k))
+                print("%s needs to define module_name as a class variable" % k)
                 success = False
         assert success
 
@@ -1403,7 +1401,7 @@ def profile_pipeline(pipeline_filename, output_filename=None, always_run=True):
         )
 
     if not os.path.exists(output_filename) or always_run:
-        print(("Profiling %s" % pipeline_filename))
+        print("Profiling %s" % pipeline_filename)
         cProfile.runctx(
             "run_pipeline(pipeline_filename)", globals(), locals(), output_filename
         )
@@ -1549,17 +1547,17 @@ class GroupModule(Module):
     def display(self, workspace, figure):
         if self.display_callback is not None:
             return self.display_callback(workspace, figure)
-        return super(GroupModule, self).display(workspace, figure)
+        return super().display(workspace, figure)
 
     def display_post_group(self, workspace, figure):
         if self.display_post_group_callback is not None:
             return self.display_post_group_callback(workspace, figure)
-        return super(GroupModule, self).display_post_group(workspace, figure)
+        return super().display_post_group(workspace, figure)
 
     def display_post_run(self, workspace, figure):
         if self.display_post_run is not None:
             return self.display_post_run_callback(workspace, figure)
-        return super(GroupModule, self).display_post_run(workspace, figure)
+        return super().display_post_run(workspace, figure)
 
 
 class TestUtils(unittest.TestCase):

@@ -1,7 +1,8 @@
-import numpy
-from pydantic import ValidationError, validate_call, ConfigDict, Field
 from typing import Annotated
+
+import numpy
 from cellprofiler_library.types import Image2DColor
+from pydantic import ConfigDict, Field, ValidationError, validate_call
 
 
 @validate_call(config=ConfigDict(arbitrary_types_allowed=True))

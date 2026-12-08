@@ -1,4 +1,3 @@
-# coding=utf-8
 """PipelineController.py - controls (modifies) a pipeline"""
 
 import csv
@@ -13,62 +12,60 @@ import re
 import string
 import sys
 import threading
+from functools import cmp_to_key, reduce
+from queue import Empty, PriorityQueue, Queue
+from urllib.parse import urlparse
+from urllib.request import url2pathname, urlretrieve
+
 import h5py
 import numpy
-
-from functools import reduce, cmp_to_key
-from queue import PriorityQueue, Queue, Empty
-from urllib.request import urlretrieve, url2pathname
-from urllib.parse import urlparse
-
 import wx
 import wx.lib.buttons
 import wx.lib.mixins.listctrl
-
 from cellprofiler_core.analysis import DEBUG
 from cellprofiler_core.analysis._analysis import Analysis
 from cellprofiler_core.analysis._runner import Runner
 from cellprofiler_core.analysis.event import (
     Finished,
-    Resumed,
     Paused,
-    Started,
     Progress,
+    Resumed,
+    Started,
 )
 from cellprofiler_core.analysis.reply import (
+    Ack,
     DebugCancel,
     ExceptionPleaseDebug,
-    OmeroLogin,
     Interaction,
-    Ack,
+    OmeroLogin,
     ServerExited,
 )
 from cellprofiler_core.analysis.request import (
-    Display,
-    DisplayPostRun,
-    DisplayPostGroup,
     DebugComplete,
     DebugWaiting,
+    Display,
+    DisplayPostGroup,
+    DisplayPostRun,
     ExceptionReport,
 )
 from cellprofiler_core.analysis.request import Interaction as InteractionRequest
 from cellprofiler_core.analysis.request import OmeroLogin as OmeroLoginRequest
 from cellprofiler_core.constants.measurement import (
-    EXPERIMENT,
-    IMAGE,
-    C_URL,
+    C_FILE_NAME,
+    C_FRAME,
     C_METADATA,
     C_PATH_NAME,
-    C_FRAME,
-    C_FILE_NAME,
+    C_URL,
+    EXPERIMENT,
     GROUP_INDEX,
     GROUP_NUMBER,
+    IMAGE,
 )
 from cellprofiler_core.constants.pipeline import (
-    M_USER_PIPELINE,
-    M_PIPELINE,
     DIRECTION_DOWN,
     DIRECTION_UP,
+    M_PIPELINE,
+    M_USER_PIPELINE,
 )
 from cellprofiler_core.constants.reader import ALL_READERS, ZARR_FILETYPE
 from cellprofiler_core.constants.workspace import DISPOSITION_SKIP
@@ -77,66 +74,65 @@ from cellprofiler_core.measurement import Measurements
 from cellprofiler_core.module import Module
 from cellprofiler_core.object import ObjectSet
 from cellprofiler_core.pipeline import (
-    PipelineLoadCancelledException,
-    PostRunException,
-    PrepareRunException,
-    URLsAdded,
-    URLsCleared,
-    URLsRemoved,
+    ImageFile,
+    Listener,
     LoadException,
     ModuleAdded,
     ModuleMoved,
     ModuleRemoved,
     PipelineCleared,
+    PipelineLoadCancelledException,
     PipelineLoaded,
-    RunException,
-    Listener,
+    PostRunException,
     PrepareRunError,
-    ImageFile,
+    PrepareRunException,
+    RunException,
+    URLsAdded,
+    URLsCleared,
+    URLsRemoved,
 )
-from cellprofiler_core.pipeline.io._v6 import load
 from cellprofiler_core.preferences import (
-    RECENT_FILE_COUNT,
-    add_image_directory_listener,
-    get_image_set_file,
-    clear_image_set_file,
-    get_background_color,
-    get_current_workspace_path,
-    EXT_PROJECT_CHOICES,
-    set_workspace_file,
-    set_current_workspace_path,
-    add_progress_callback,
-    remove_progress_callback,
-    EXT_PROJECT,
-    get_save_pipeline_with_project,
-    SPP_PIPELINE_ONLY,
-    SPP_PIPELINE_AND_FILE_LIST,
     EXT_PIPELINE,
     EXT_PIPELINE_CHOICES,
-    cancel_progress,
-    add_output_directory_listener,
-    get_show_exiting_test_mode_dlg,
+    EXT_PROJECT,
+    EXT_PROJECT_CHOICES,
+    RECENT_FILE_COUNT,
     SPP_FILE_LIST_ONLY,
-    get_recent_files,
+    SPP_PIPELINE_AND_FILE_LIST,
+    SPP_PIPELINE_ONLY,
     WORKSPACE_FILE,
-    set_show_exiting_test_mode_dlg,
-    get_default_output_directory,
-    set_choose_image_set_frame_size,
+    add_image_directory_listener,
+    add_output_directory_listener,
+    add_progress_callback,
+    cancel_progress,
+    clear_image_set_file,
+    get_background_color,
     get_choose_image_set_frame_size,
-    get_show_analysis_complete_dlg,
-    get_wants_pony,
-    set_show_analysis_complete_dlg,
-    set_default_output_directory,
-    get_max_workers,
-    set_default_image_directory,
-    get_telemetry,
     get_conserve_memory,
+    get_current_workspace_path,
+    get_default_output_directory,
+    get_image_set_file,
+    get_max_workers,
+    get_recent_files,
+    get_save_pipeline_with_project,
+    get_show_analysis_complete_dlg,
+    get_show_exiting_test_mode_dlg,
+    get_telemetry,
+    get_wants_pony,
+    remove_progress_callback,
+    set_choose_image_set_frame_size,
+    set_current_workspace_path,
+    set_default_image_directory,
+    set_default_output_directory,
+    set_show_analysis_complete_dlg,
+    set_show_exiting_test_mode_dlg,
+    set_workspace_file,
 )
 from cellprofiler_core.setting import ValidationError
 from cellprofiler_core.utilities.core.modules import (
-    instantiate_module,
     get_module_class,
     get_module_names,
+    instantiate_module,
 )
 from cellprofiler_core.utilities.legacy import cmp
 from cellprofiler_core.utilities.pathname import pathname2url
@@ -150,7 +146,6 @@ import cellprofiler.gui.dialog
 import cellprofiler.gui.help
 import cellprofiler.gui.help.content
 import cellprofiler.gui.html.utils
-from cellprofiler.gui.htmldialog import HTMLDialog
 import cellprofiler.gui.module_view._setting_edited_event
 import cellprofiler.gui.moduleview
 import cellprofiler.gui.omerologin
@@ -159,8 +154,9 @@ import cellprofiler.gui.pathlist
 import cellprofiler.gui.pipeline
 import cellprofiler.gui.workspace_view
 import cellprofiler.icons
+from cellprofiler.gui.htmldialog import HTMLDialog
 from cellprofiler.gui.pipelinelistview import EVT_PLV_VALID_STEP_COLUMN_CLICKED
-from cellprofiler import __version__ as cellprofiler_version
+
 from .workspace_view import WorkspaceView
 
 LOGGER = logging.getLogger(__name__)
@@ -220,7 +216,7 @@ def make_accessible_proxy(button, handler):
     return proxy
 
 
-class PipelineController(object):
+class PipelineController:
     """Controls the pipeline through the UI"""
 
     def __init__(self, workspace, frame):
@@ -1555,7 +1551,7 @@ class PipelineController(object):
         data = pv.PlateData()
         try:
             self.__workspace.refresh_image_set()
-        except Exception as instance:
+        except Exception:
             extended_message = "Failed to make image sets"
 
             error = cellprofiler.gui.dialog.Error("Error", extended_message)
@@ -2149,8 +2145,9 @@ class PipelineController(object):
 
     def on_pathlist_show(self, event=None):
         """Show the focused item's image"""
-        from .utilities.figure import show_image
         from cellprofiler_core.utilities.pathname import url2pathname
+
+        from .utilities.figure import show_image
 
         paths = self.__path_list_ctrl.get_paths(
             self.__path_list_ctrl.FLAG_FOCUS_ITEM_ONLY
@@ -2391,7 +2388,7 @@ class PipelineController(object):
                             "\nAdding %d files to file list" % len(urls)
                         )
                         self.add_urls(urls)
-                except Empty as err:
+                except Empty:
                     if not thread.is_alive():
                         try:
                             self.add_urls(queue.get(block=False))
@@ -2784,19 +2781,15 @@ class PipelineController(object):
         active_module = self.__pipeline_list_view.get_active_module()
         if num_modules > 1:
             event.SetText(
-                "Disable selected modules ({})".format(num_modules)
+                f"Disable selected modules ({num_modules})"
                 if self.__pipeline_list_view.get_selected_modules()[0].enabled
-                else "Enable selected modules ({})".format(num_modules)
+                else f"Enable selected modules ({num_modules})"
             )
         elif active_module is not None:
             event.SetText(
-                "Disable {} (#{})".format(
-                    active_module.module_name, active_module.module_num
-                )
+                f"Disable {active_module.module_name} (#{active_module.module_num})"
                 if active_module.enabled
-                else "Enable {} (#{})".format(
-                    active_module.module_name, active_module.module_num
-                )
+                else f"Enable {active_module.module_name} (#{active_module.module_num})"
             )
         if active_module is None or active_module.is_input_module():
             event.Enable(False)
@@ -2840,19 +2833,15 @@ class PipelineController(object):
         active_module = self.__pipeline_list_view.get_active_module()
         if num_modules > 1:
             event.SetText(
-                "Disable Display of selected modules ({})".format(num_modules)
+                f"Disable Display of selected modules ({num_modules})"
                 if self.__pipeline_list_view.get_selected_modules()[0].show_window
-                else "Enable Display of selected modules ({})".format(num_modules)
+                else f"Enable Display of selected modules ({num_modules})"
             )
         elif active_module is not None:
             event.SetText(
-                "Disable Display of {} (#{})".format(
-                    active_module.module_name, active_module.module_num
-                )
+                f"Disable Display of {active_module.module_name} (#{active_module.module_num})"
                 if active_module.show_window
-                else "Enable Display of {} (#{})".format(
-                    active_module.module_name, active_module.module_num
-                )
+                else f"Enable Display of {active_module.module_name} (#{active_module.module_num})"
             )
         if active_module is None or active_module.is_input_module():
             event.Enable(False)
@@ -2943,9 +2932,7 @@ class PipelineController(object):
             remove_input_modules = True
 
         if self.__pipeline.volumetric() and not module.volumetric():
-            message = "{} does not support processing 3D data and will not be added to the pipeline.".format(
-                module.module_name
-            )
+            message = f"{module.module_name} does not support processing 3D data and will not be added to the pipeline."
 
             wx.MessageBox(message, caption="Warning", style=wx.OK)
 
@@ -3145,7 +3132,7 @@ class PipelineController(object):
                 completed,
             )
         elif isinstance(evt, Finished):
-            LOGGER.info(("Cancelled!" if evt.cancelled else "Finished!"))
+            LOGGER.info("Cancelled!" if evt.cancelled else "Finished!")
             # drop any interaction/display requests or exceptions
             while True:
                 try:
@@ -3432,7 +3419,7 @@ class PipelineController(object):
         wx.Yield()  # This allows cancel events to remove other exceptions from the queue.
 
     def sentry_pack_pipeline(self, err_module_name="", err_module_num=0):
-        from sentry_sdk import utils, serializer, isolation_scope
+        from sentry_sdk import isolation_scope, serializer, utils
 
         utils.MAX_STRING_LENGTH = 15000
         serializer.MAX_DATABAG_BREADTH = 25
@@ -3802,17 +3789,13 @@ class PipelineController(object):
 
     def on_debug_next_group(self, event):
         if self.__grouping_index is not None:
-            self.debug_choose_group(
-                ((self.__grouping_index + 1) % len(self.__groupings))
-            )
+            self.debug_choose_group((self.__grouping_index + 1) % len(self.__groupings))
 
     def on_debug_prev_group(self, event):
         if self.__grouping_index is not None:
             self.debug_choose_group(
-                (
-                    (self.__grouping_index + len(self.__groupings) - 1)
-                    % len(self.__groupings)
-                )
+                (self.__grouping_index + len(self.__groupings) - 1)
+                % len(self.__groupings)
             )
 
     def on_debug_random_image_set(self, event):
@@ -4027,8 +4010,7 @@ class PipelineController(object):
                     width = 0
                     for row in list(choices.values()):
                         w, h, _, _ = self.list_ctrl.GetFullTextExtent(str(row[i]))
-                        if w > width:
-                            width = w
+                        width = max(width, w)
                     self.list_ctrl.SetColumnWidth(i + 1, width + 15)
                     total_width += width + 25
                 total_width += 30

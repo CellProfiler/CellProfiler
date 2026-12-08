@@ -1,90 +1,93 @@
-import numpy
-from numpy import isscalar as _isscalar
-import skimage.color
-import skimage.morphology
-import skimage.segmentation
-import skimage.util
-from skimage.util import invert as _invert
-import skimage.transform
-import skimage
-import skimage.restoration
-import skimage.exposure
+import math
+from collections.abc import Callable
+from functools import reduce
+from operator import add
+from typing import Any, TypeVar, cast
+
 import centriole
-import centriole.threshold
-import centriole.filter
-import centriole.cpmorphology
 import centriole.bg_compensate
+import centriole.cpmorphology
+import centriole.filter
 import centriole.smooth
+import centriole.threshold
+import matplotlib
+import matplotlib.pyplot
+import numpy
 import scipy
 import scipy.interpolate
 import scipy.sparse
-import matplotlib
-import matplotlib.pyplot
-import math
-from functools import reduce
-from operator import add
-from numpy.typing import NDArray
+import skimage
+import skimage.color
+import skimage.exposure
+import skimage.morphology
+import skimage.restoration
+import skimage.segmentation
+import skimage.transform
+import skimage.util
 from centriole.cpmorphology import fixup_scipy_ndimage_result as fix
-from typing import Any, Optional, Tuple, Callable, Union, List, cast, Dict, TypeVar
-from skimage.restoration import denoise_bilateral
-from skimage.feature import peak_local_max
-from cellprofiler_library.functions.morphology import get_footprint, remove_small_holes
+from numpy import isscalar as _isscalar
+from numpy.typing import NDArray
 from scipy.fftpack import fft2, ifft2
-from cellprofiler_library.types import (
-    ImageGrayscale,
-    ImageGrayscaleMask,
-    Image2DColor,
-    Image2DGrayscale,
-    Image2DGrayscaleMask,
-    ImageAny,
-    ImageAnyMask,
-    ObjectSegmentation,
-    Image2D,
-    Image2DMask,
-    StructuringElement,
-    ObjectLabelSet,
-    ImageColor,
-    ImageBinaryMask,
-    ImageBinary,
-    Pixel,
-    PixelAny,
-)
+from skimage.feature import peak_local_max
+from skimage.restoration import denoise_bilateral
+from skimage.util import invert as _invert
+
+from cellprofiler_library.functions.morphology import get_footprint, remove_small_holes
 from cellprofiler_library.opts import threshold as Threshold
-from cellprofiler_library.opts.enhanceorsuppressfeatures import (
-    SpeckleAccuracy,
-    NeuriteMethod,
-)
-from cellprofiler_library.opts.overlayoutlines import BrightnessMode
-from cellprofiler_library.opts.crop import RemovalMethod
-from cellprofiler_library.opts.structuring_elements import (
-    StructuringElementShape2D,
-    StructuringElementShape3D,
-)
-from cellprofiler_library.opts.resize import (
-    ResizingMethod,
-    DimensionMethod,
-    InterpolationMethod,
-)
-from cellprofiler_library.opts.imagemath import Operator
-from cellprofiler_library.opts.flipandrotate import RotationCoordinateAlignmnet
-from cellprofiler_library.opts.enhanceedges import EdgeDirection
-from cellprofiler_library.opts.rescaleintensity import (
-    MaximumIntensityMethod,
-    MinimumIntensityMethod,
-)
 from cellprofiler_library.opts.correctilluminationcalculate import (
     SmoothingFilterSize,
     SmoothingMethod,
     SplineBackgroundMode,
 )
+from cellprofiler_library.opts.crop import RemovalMethod
+from cellprofiler_library.opts.enhanceedges import EdgeDirection
+from cellprofiler_library.opts.enhanceorsuppressfeatures import (
+    NeuriteMethod,
+    SpeckleAccuracy,
+)
+from cellprofiler_library.opts.flipandrotate import RotationCoordinateAlignmnet
+from cellprofiler_library.opts.imagemath import Operator
+from cellprofiler_library.opts.overlayoutlines import BrightnessMode
+from cellprofiler_library.opts.rescaleintensity import (
+    MaximumIntensityMethod,
+    MinimumIntensityMethod,
+)
+from cellprofiler_library.opts.resize import (
+    DimensionMethod,
+    InterpolationMethod,
+    ResizingMethod,
+)
+from cellprofiler_library.opts.structuring_elements import (
+    StructuringElementShape2D,
+    StructuringElementShape3D,
+)
+from cellprofiler_library.types import (
+    Image2D,
+    Image2DColor,
+    Image2DGrayscale,
+    Image2DGrayscaleMask,
+    Image2DMask,
+    ImageAny,
+    ImageAnyMask,
+    ImageBinary,
+    ImageBinaryMask,
+    ImageColor,
+    ImageGrayscale,
+    ImageGrayscaleMask,
+    ObjectLabelSet,
+    ObjectSegmentation,
+    Pixel,
+    PixelAny,
+    StructuringElement,
+)
 
 invert = cast(Callable[[ImageAny], ImageAny], _invert)
-isscalar = cast(Callable[[Optional[ImageAny]], bool], _isscalar)
+isscalar = cast(Callable[[ImageAny | None], bool], _isscalar)
 
 T = TypeVar("T", bound=ImageAny)
 MorphImageT = TypeVar(
     "Union[ImageGrayscale, ImageGrayscaleMask]",
-    bound=Union[ImageGrayscale, ImageGrayscaleMask],
+    bound=ImageGrayscale | ImageGrayscaleMask,
 )
 
 
@@ -111,7 +114,7 @@ def medial_axis(image):
 
 def enhance_edges_sobel(
     image: Image2DGrayscale,
-    mask: Optional[Image2DGrayscaleMask] = None,
+    mask: Image2DGrayscaleMask | None = None,
     direction: EdgeDirection = EdgeDirection.ALL,
 ):
     if direction == EdgeDirection.ALL:
@@ -129,7 +132,7 @@ def enhance_edges_sobel(
 
 def enhance_edges_log(
     image: Image2DGrayscale,
-    mask: Optional[Image2DGrayscaleMask] = None,
+    mask: Image2DGrayscaleMask | None = None,
     sigma: float = 2.0,
 ) -> Image2DGrayscale:
     size = int(sigma * 4) + 1
@@ -139,7 +142,7 @@ def enhance_edges_log(
 
 def enhance_edges_prewitt(
     image: Image2DGrayscale,
-    mask: Optional[Image2DGrayscaleMask] = None,
+    mask: Image2DGrayscaleMask | None = None,
     direction: EdgeDirection = EdgeDirection.ALL,
 ) -> Image2DGrayscale:
     if direction == EdgeDirection.ALL:
@@ -157,7 +160,7 @@ def enhance_edges_prewitt(
 
 def enhance_edges_canny(
     image: Image2DGrayscale,
-    mask: Optional[Image2DGrayscaleMask] = None,
+    mask: Image2DGrayscaleMask | None = None,
     auto_threshold: bool = True,
     auto_low_threshold: bool = True,
     sigma: float = 1.0,
@@ -183,8 +186,8 @@ def enhance_edges_canny(
 
 def stretched_rgb_from_components(
     r: Image2DGrayscale,
-    g: Optional[Image2DGrayscale] = None,
-    b: Optional[Image2DGrayscale] = None,
+    g: Image2DGrayscale | None = None,
+    b: Image2DGrayscale | None = None,
 ):
     if g:
         assert r.shape == g.shape
@@ -249,7 +252,7 @@ def morphological_skeleton_3d(image):
 
 
 def get_structuring_element(
-    shape: Union[StructuringElementShape2D, StructuringElementShape3D], size: int
+    shape: StructuringElementShape2D | StructuringElementShape3D, size: int
 ) -> StructuringElement:
     return get_footprint(shape.value.lower(), size)
 
@@ -355,12 +358,12 @@ def resized_shape(
     size_method: str,
     resizing_factor_x: float,
     resizing_factor_y: float,
-    resizing_factor_z: Optional[float],
+    resizing_factor_z: float | None,
     use_manual_or_image: DimensionMethod,
-    specific_width: Optional[int],
-    specific_height: Optional[int],
-    specific_planes: Optional[int],
-    reference_image_shape: Optional[Tuple[int, ...]] = None,
+    specific_width: int | None,
+    specific_height: int | None,
+    specific_planes: int | None,
+    reference_image_shape: tuple[int, ...] | None = None,
 ) -> NDArray[numpy.int_]:
     """Calculate target dimensions based on resize method."""
     im_volumetric = True if im_dimensions == 3 else False
@@ -440,18 +443,18 @@ def apply_resize(
     im_pixel_data: ImageAny,
     im_mask: ImageGrayscaleMask,
     im_dimensions: int,
-    im_crop_mask: Optional[ImageGrayscaleMask],
+    im_crop_mask: ImageGrayscaleMask | None,
     size_method: str,
     resizing_factor_x: float,
     resizing_factor_y: float,
-    resizing_factor_z: Optional[float],
+    resizing_factor_z: float | None,
     use_manual_or_image: DimensionMethod,
-    specific_width: Optional[int],
-    specific_height: Optional[int],
-    specific_planes: Optional[int],
-    reference_image_shape: Optional[Tuple[int, ...]] = None,
+    specific_width: int | None,
+    specific_height: int | None,
+    specific_planes: int | None,
+    reference_image_shape: tuple[int, ...] | None = None,
     interpolation_method: str = "bilinear",
-) -> Tuple[ImageAny, ImageGrayscaleMask, Optional[ImageBinaryMask]]:
+) -> tuple[ImageAny, ImageGrayscaleMask, ImageBinaryMask | None]:
 
     new_shape = resized_shape(
         im_pixel_data,
@@ -674,14 +677,14 @@ def __apply_threshold_function(
 
 def get_adaptive_threshold(
     image: ImageGrayscale,
-    mask: Optional[ImageGrayscaleMask] = None,
+    mask: ImageGrayscaleMask | None = None,
     threshold_method: Threshold.Method = Threshold.Method.OTSU,
     window_size: int = 50,
     threshold_min: float = 0,
     threshold_max: float = 1,
     threshold_correction_factor: float = 1,
     assign_middle_to_foreground: Threshold.Assignment = Threshold.Assignment.FOREGROUND,
-    global_limits: Tuple[float, float] = (0.7, 1.5),
+    global_limits: tuple[float, float] = (0.7, 1.5),
     log_transform: bool = False,
     volumetric: bool = False,
     **kwargs: Any,
@@ -805,7 +808,7 @@ def get_adaptive_threshold(
 
 def get_global_threshold(
     image: ImageGrayscale,
-    mask: Optional[ImageGrayscaleMask] = None,
+    mask: ImageGrayscaleMask | None = None,
     threshold_method: Threshold.Method = Threshold.Method.OTSU,
     threshold_min: float = 0,
     threshold_max: float = 1,
@@ -866,10 +869,10 @@ def get_global_threshold(
 
 def apply_threshold(
     image: ImageGrayscale,
-    threshold: Union[float, ImageGrayscale],
-    mask: Optional[ImageGrayscaleMask] = None,
+    threshold: float | ImageGrayscale,
+    mask: ImageGrayscaleMask | None = None,
     smoothing: float = 0,
-) -> Tuple[ImageGrayscaleMask, float]:
+) -> tuple[ImageGrayscaleMask, float]:
     if mask is None:
         # Create a fake mask if one isn't provided
         mask = numpy.full(image.shape, True)
@@ -961,8 +964,8 @@ def gaussian_filter(image, sigma):
 
 def combine_colortogray(
     image: Image2DColor,
-    channels: List[int],
-    contributions: List[float],
+    channels: list[int],
+    contributions: list[float],
 ) -> Image2DGrayscale:
     denominator = reduce(add, contributions, 0)
     _channels = numpy.array(channels, int)
@@ -976,16 +979,16 @@ def combine_colortogray(
 
 def split_hsv(
     input_image: Image2DColor,
-) -> List[Image2DGrayscale]:
+) -> list[Image2DGrayscale]:
     output_image = matplotlib.colors.rgb_to_hsv(input_image)
     return [i for i in output_image.transpose(2, 0, 1)]
 
 
-def split_rgb(input_image: Image2DColor) -> List[Image2DGrayscale]:
+def split_rgb(input_image: Image2DColor) -> list[Image2DGrayscale]:
     return [i for i in input_image.transpose(2, 0, 1)]
 
 
-def split_multichannel(input_image: Image2DColor) -> List[Image2DGrayscale]:
+def split_multichannel(input_image: Image2DColor) -> list[Image2DGrayscale]:
     return split_rgb(input_image)
 
 
@@ -999,7 +1002,7 @@ def image_to_objects(
     cast_to_bool: bool,
     preserve_label: bool,
     background: int,
-    connectivity: Union[int, None],
+    connectivity: int | None,
 ) -> ObjectSegmentation:
     # Compatibility with skimage
     connectivity = None if connectivity == 0 else connectivity
@@ -1046,8 +1049,8 @@ def clip_high(output_pixels: Image2D) -> Image2D:
 
 def get_ellipse_cropping(
     orig_image_pixels: Image2D,
-    ellipse_center: Tuple[float, float],
-    ellipse_radius: Tuple[float, float],
+    ellipse_center: tuple[float, float],
+    ellipse_radius: tuple[float, float],
 ) -> Image2DMask:
     x_center, y_center = ellipse_center
     x_radius, y_radius = ellipse_radius
@@ -1073,7 +1076,7 @@ def get_ellipse_cropping(
 
 def get_rectangle_cropping(
     orig_image_pixels: Image2D,
-    bounding_box: Tuple[Optional[int], Optional[int], Optional[int], Optional[int]],
+    bounding_box: tuple[int | None, int | None, int | None, int | None],
     validate_boundaries: bool = True,
 ) -> Image2DMask:
     cropping = numpy.ones(orig_image_pixels.shape[:2], bool)
@@ -1096,10 +1099,10 @@ def get_rectangle_cropping(
 
 
 def crop_image(
-    image: Union[ImageAny, ImageAnyMask],
+    image: ImageAny | ImageAnyMask,
     crop_mask: ImageAnyMask,
-    crop_internal: Optional[bool] = False,
-) -> Union[ImageAny, ImageAnyMask]:
+    crop_internal: bool | None = False,
+) -> ImageAny | ImageAnyMask:
     """Crop an image to the size of the nonzero portion of a crop mask"""
     i_histogram = crop_mask.sum(axis=1)
     i_cumsum = numpy.cumsum(i_histogram != 0)
@@ -1139,7 +1142,7 @@ def crop_image(
 
 def get_cropped_mask(
     cropping: Image2DMask,
-    mask: Optional[Image2DMask],
+    mask: Image2DMask | None,
     removal_method: RemovalMethod = RemovalMethod.NO,
 ) -> Image2DMask:
     if removal_method == RemovalMethod.NO:
@@ -1167,8 +1170,8 @@ def get_cropped_mask(
 
 def get_cropped_image_mask(
     cropping: Image2DMask,
-    mask: Optional[Image2DMask],
-    orig_image_mask: Optional[Image2DMask] = None,
+    mask: Image2DMask | None,
+    orig_image_mask: Image2DMask | None = None,
     removal_method: RemovalMethod = RemovalMethod.NO,
 ) -> Image2DMask:
     if mask is None:
@@ -1208,7 +1211,7 @@ def get_cropped_image_mask(
 def get_cropped_image_pixels(
     orig_image_pixels: Image2D,
     cropping: Image2DMask,
-    mask: Optional[Image2DMask],
+    mask: Image2DMask | None,
     removal_method: RemovalMethod = RemovalMethod.NO,
 ) -> Image2D:
     if removal_method == RemovalMethod.NO:
@@ -1238,7 +1241,7 @@ def apply_crop_keep_rows_and_columns(
 def apply_crop_remove_rows_and_columns(
     orig_image_pixels: Image2D,
     final_cropping: Image2DMask,
-    mask: Optional[Image2DMask],
+    mask: Image2DMask | None,
     removal_method: RemovalMethod = RemovalMethod.EDGES,
 ) -> Image2D:
     if mask is None:
@@ -1327,7 +1330,7 @@ def enhance_neurites(
     im_pixel_data: ImageGrayscale,
     im_mask: ImageGrayscaleMask,
     im_volumetric: bool,
-    im_spacing: Tuple[float, ...],
+    im_spacing: tuple[float, ...],
     smoothing_value: float,
     radius: float,
     method: NeuriteMethod,
@@ -1410,8 +1413,8 @@ def enhance_dark_holes(
     im_volumetric: bool,
     dark_hole_radius_min: int,
     dark_hole_radius_max: int,
-    min_radius: Optional[int] = None,
-    max_radius: Optional[int] = None,
+    min_radius: int | None = None,
+    max_radius: int | None = None,
 ) -> ImageGrayscale:
     if min_radius is None:
         min_radius = max(1, int(dark_hole_radius_min / 2))
@@ -1482,7 +1485,7 @@ def suppress(
 
 def apply_branchpoints(
     pixel_data: MorphImageT,
-    mask: Optional[ImageGrayscaleMask],
+    mask: ImageGrayscaleMask | None,
 ) -> MorphImageT:
     """Apply branchpoints morphological operation.
 
@@ -1494,7 +1497,7 @@ def apply_branchpoints(
 
 def apply_bridge(
     pixel_data: MorphImageT,
-    mask: Optional[ImageGrayscaleMask],
+    mask: ImageGrayscaleMask | None,
     count: int,
 ) -> MorphImageT:
     """Apply bridge morphological operation.
@@ -1507,7 +1510,7 @@ def apply_bridge(
 
 def apply_clean(
     pixel_data: MorphImageT,
-    mask: Optional[ImageGrayscaleMask],
+    mask: ImageGrayscaleMask | None,
     count: int,
 ) -> ImageGrayscale:
     """Apply clean morphological operation.
@@ -1519,7 +1522,7 @@ def apply_clean(
 
 def apply_convex_hull(
     pixel_data: MorphImageT,
-    mask: Optional[ImageGrayscaleMask],
+    mask: ImageGrayscaleMask | None,
 ) -> ImageGrayscale:
     """Apply convex hull morphological operation.
 
@@ -1533,7 +1536,7 @@ def apply_convex_hull(
 
 def apply_diag(
     pixel_data: MorphImageT,
-    mask: Optional[ImageGrayscaleMask],
+    mask: ImageGrayscaleMask | None,
     count: int,
 ) -> ImageGrayscale:
     """Apply diag morphological operation.
@@ -1560,7 +1563,7 @@ def apply_distance(
 
 def apply_endpoints(
     pixel_data: MorphImageT,
-    mask: Optional[ImageGrayscaleMask],
+    mask: ImageGrayscaleMask | None,
 ) -> ImageGrayscale:
     """Apply endpoints morphological operation.
 
@@ -1571,7 +1574,7 @@ def apply_endpoints(
 
 def apply_fill(
     pixel_data: MorphImageT,
-    mask: Optional[ImageGrayscaleMask],
+    mask: ImageGrayscaleMask | None,
     count: int,
 ) -> ImageGrayscale:
     """Apply fill morphological operation.
@@ -1583,7 +1586,7 @@ def apply_fill(
 
 def apply_hbreak(
     pixel_data: MorphImageT,
-    mask: Optional[ImageGrayscaleMask],
+    mask: ImageGrayscaleMask | None,
     count: int,
 ) -> ImageGrayscale:
     """Apply hbreak morphological operation.
@@ -1595,7 +1598,7 @@ def apply_hbreak(
 
 def apply_majority(
     pixel_data: MorphImageT,
-    mask: Optional[ImageGrayscaleMask],
+    mask: ImageGrayscaleMask | None,
     count: int,
 ) -> ImageGrayscale:
     """Apply majority morphological operation.
@@ -1607,7 +1610,7 @@ def apply_majority(
 
 def apply_openlines(
     pixel_data: MorphImageT,
-    mask: Optional[ImageGrayscaleMask],
+    mask: ImageGrayscaleMask | None,
     linelength: int,
 ) -> ImageGrayscale:
     """Apply openlines morphological operation.
@@ -1622,7 +1625,7 @@ def apply_openlines(
 
 def apply_remove(
     pixel_data: MorphImageT,
-    mask: Optional[ImageGrayscaleMask],
+    mask: ImageGrayscaleMask | None,
     count: int,
 ) -> ImageGrayscale:
     """Apply remove morphological operation.
@@ -1646,7 +1649,7 @@ def apply_shrink(
 
 def apply_skelpe(
     pixel_data: MorphImageT,
-    mask: Optional[ImageGrayscaleMask],
+    mask: ImageGrayscaleMask | None,
 ) -> ImageGrayscale:
     """Apply skelpe morphological operation.
 
@@ -1663,7 +1666,7 @@ def apply_skelpe(
 
 def apply_spur(
     pixel_data: MorphImageT,
-    mask: Optional[ImageGrayscaleMask],
+    mask: ImageGrayscaleMask | None,
     count: int,
 ) -> ImageGrayscale:
     """Apply spur morphological operation.
@@ -1675,7 +1678,7 @@ def apply_spur(
 
 def apply_thicken(
     pixel_data: MorphImageT,
-    mask: Optional[ImageGrayscaleMask],
+    mask: ImageGrayscaleMask | None,
     count: int,
 ) -> ImageGrayscale:
     """Apply thicken morphological operation.
@@ -1688,7 +1691,7 @@ def apply_thicken(
 
 def apply_thin(
     pixel_data: MorphImageT,
-    mask: Optional[ImageGrayscaleMask],
+    mask: ImageGrayscaleMask | None,
     count: int,
 ) -> ImageGrayscale:
     """Apply thin morphological operation.
@@ -1700,7 +1703,7 @@ def apply_thin(
 
 def apply_vbreak(
     pixel_data: MorphImageT,
-    mask: Optional[ImageGrayscaleMask],
+    mask: ImageGrayscaleMask | None,
 ) -> ImageGrayscale:
     """Apply vbreak morphological operation.
 
@@ -1715,12 +1718,12 @@ def apply_vbreak(
 
 
 def create_overlay_base_image(
-    obj_shape: Optional[Tuple[int, ...]] = None,
-    obj_dimensions: Optional[int] = None,
-    im_pixel_data: Optional[ImageAny] = None,
+    obj_shape: tuple[int, ...] | None = None,
+    obj_dimensions: int | None = None,
+    im_pixel_data: ImageAny | None = None,
     im_multichannel: bool = False,
-    im_dimensions: Optional[int] = None,
-) -> Tuple[ImageColor, Optional[int]]:
+    im_dimensions: int | None = None,
+) -> tuple[ImageColor, int | None]:
     """Creates base image for overlay outlines processing.
 
     This function creates the foundation image for outline overlay operations.
@@ -1750,9 +1753,9 @@ def create_overlay_base_image(
 
 
 def overlay_outlines_grayscale(
-    pixel_data: Optional[ImageColor],
+    pixel_data: ImageColor | None,
     brightness_mode: BrightnessMode,
-    object_labels_list: List[ObjectLabelSet],
+    object_labels_list: list[ObjectLabelSet],
     line_mode_value: str,
     is_volumetric: bool,
 ) -> ImageGrayscale:
@@ -1783,8 +1786,8 @@ def overlay_outlines_grayscale(
 
 def overlay_outlines_color(
     pixel_data: ImageColor,
-    object_labels_list: List[ObjectLabelSet],
-    colors_list: List[Tuple[int, int, int]],
+    object_labels_list: list[ObjectLabelSet],
+    colors_list: list[tuple[int, int, int]],
     line_mode_value: str,
     is_volumetric: bool,
 ) -> ImageColor:
@@ -1813,7 +1816,7 @@ def overlay_outlines_on_image(
     pixel_data: ImageAny,
     obj_labels_list: ObjectLabelSet,
     obj_volumetric: bool,
-    color: Union[float, Tuple[float, float, float]],
+    color: float | tuple[float, float, float],
     line_mode_value: str,
 ) -> ImageColor:
     """Draw object outlines on image.
@@ -1943,20 +1946,20 @@ def imagemath_apply_on_image(
 
 def imagemath_apply_binary_operation(
     opval: Operator,
-    operands: List[Union[ImageAny, float]],
-    masks: Optional[List[Optional[Union[ImageAnyMask, bool]]]],
+    operands: list[ImageAny | float],
+    masks: list[ImageAnyMask | bool | None] | None,
     output_pixel_data: ImageAny,
-    output_mask: Optional[ImageAnyMask],
-    image_factors: Optional[List[float]],  # TODO: can this be removed?
+    output_mask: ImageAnyMask | None,
+    image_factors: list[float] | None,  # TODO: can this be removed?
     ignore_mask: bool,  # TODO: can this be removed?
-) -> Tuple[
+) -> tuple[
     ImageAny,
-    Optional[ImageAnyMask],
+    ImageAnyMask | None,
 ]:
     #
     # Helper function to determine if logical operations should be used
     #
-    def use_logical_operation(pixel_data: List[ImageAny]) -> bool:
+    def use_logical_operation(pixel_data: list[ImageAny]) -> bool:
         return all([pd.dtype == bool for pd in pixel_data if not isscalar(pd)])
 
     #
@@ -1969,7 +1972,7 @@ def imagemath_apply_binary_operation(
 
     comparator = operands[0]  # fix pylance error
     use_logical = use_logical_operation(operands)
-    op_fn_dispatch: Dict[Operator, Callable[[ImageAny, ImageAny], ImageAny]] = {
+    op_fn_dispatch: dict[Operator, Callable[[ImageAny, ImageAny], ImageAny]] = {
         Operator.ADD: numpy.add,
         Operator.SUBTRACT: logical_subtract if use_logical else numpy.subtract,
         Operator.DIFFERENCE: numpy.logical_xor
@@ -2034,14 +2037,14 @@ def imagemath_apply_binary_operation(
 
 def imagemath_apply_unary_operation(
     opval: Operator,
-    operands: List[Union[ImageAny, float]],
-    masks: Optional[List[Optional[Union[ImageAnyMask, bool]]]],
+    operands: list[ImageAny | float],
+    masks: list[ImageAnyMask | bool | None] | None,
     output_pixel_data: ImageAny,
-    output_mask: Optional[ImageAnyMask],
+    output_mask: ImageAnyMask | None,
     ignore_mask: bool,
-) -> Tuple[
+) -> tuple[
     ImageAny,
-    Optional[ImageAnyMask],
+    ImageAnyMask | None,
 ]:
     if opval == Operator.STDEV:
         pixel_array = numpy.array(operands)
@@ -2070,9 +2073,9 @@ def imagemath_apply_unary_operation(
 
 
 def gray_to_rgb(
-    pixel_data_arr: List[Optional[Image2DGrayscale]],
-    adjustment_factor_array: List[float],
-    intensities: List[Tuple[float, ...]] = [
+    pixel_data_arr: list[Image2DGrayscale | None],
+    adjustment_factor_array: list[float],
+    intensities: list[tuple[float, ...]] = [
         (1.0, 0.0, 0.0),
         (0.0, 1.0, 0.0),
         (0.0, 0.0, 1.0),
@@ -2118,9 +2121,9 @@ def gray_to_cmyk(*args, **kwargs):
 
 
 def gray_to_composite_color(
-    pixel_data_arr: List[Optional[Image2DGrayscale]],
-    color_array: List[Tuple[int, int, int]],
-    weight_array: List[float],
+    pixel_data_arr: list[Image2DGrayscale | None],
+    color_array: list[tuple[int, int, int]],
+    weight_array: list[float],
     wants_rescale: bool,
 ) -> Image2DColor:
     source_channels = pixel_data_arr
@@ -2137,7 +2140,7 @@ def gray_to_composite_color(
                 )
             )
 
-    colors: List[NDArray[numpy.float32]] = []
+    colors: list[NDArray[numpy.float32]] = []
     pixel_data = parent_image
     if wants_rescale:
         pixel_data = pixel_data / numpy.max(pixel_data)
@@ -2154,7 +2157,7 @@ def gray_to_composite_color(
 
 
 def gray_to_stacked_color(
-    pixel_data_arr: List[Optional[Image2DGrayscale]],
+    pixel_data_arr: list[Image2DGrayscale | None],
 ) -> Image2DColor:
     source_channels = pixel_data_arr
     rgb_pixel_data = numpy.dstack(source_channels)
@@ -2185,7 +2188,7 @@ def flip_image_both(pixel_data: Image2D) -> NDArray[numpy.int_]:
 
 def rotate_image_angle(
     pixel_data: Image2D, mask: Image2DMask, rotate_angle: float, wants_crop: bool
-) -> Tuple[Image2D, Image2DMask, Optional[Image2DMask]]:
+) -> tuple[Image2D, Image2DMask, Image2DMask | None]:
     angle = rotate_angle
     mask = scipy.ndimage.rotate(mask.astype(float), angle, reshape=True) > 0.50
     crop = (
@@ -2241,8 +2244,8 @@ def rotate_image_angle(
 def rotate_image_coordinates(
     pixel_data: Image2D,
     mask: Image2DMask,
-    rotate_point_1: Tuple[float, float],
-    rotate_point_2: Tuple[float, float],
+    rotate_point_1: tuple[float, float],
+    rotate_point_2: tuple[float, float],
     rotate_coordinate_alignment: RotationCoordinateAlignmnet,
 ) -> float:
     xdiff = rotate_point_2[0] - rotate_point_1[0]
@@ -2265,7 +2268,7 @@ def rotate_image_coordinates(
 
 
 def smoothing_gaussian(
-    pixel_data: Image2D, mask: Optional[Image2DMask], sigma: float
+    pixel_data: Image2D, mask: Image2DMask | None, sigma: float
 ) -> Image2D:
     def fn(image: Image2D) -> Image2D:
         return scipy.ndimage.gaussian_filter(image, sigma, mode="constant", cval=0)
@@ -2274,7 +2277,7 @@ def smoothing_gaussian(
 
 
 def smoothing_median(
-    pixel_data: Image2D, mask: Optional[Image2DMask], obj_size: float
+    pixel_data: Image2D, mask: Image2DMask | None, obj_size: float
 ) -> Image2D:
     return centriole.filter.median_filter(pixel_data, mask, obj_size / 2 + 1)
 
@@ -2294,19 +2297,19 @@ def smoothing_keeping_edges(
 
 
 def smoothing_fit_polynomial(
-    pixel_data: Image2D, mask: Optional[Image2DMask], clip: bool
+    pixel_data: Image2D, mask: Image2DMask | None, clip: bool
 ) -> Image2D:
     return centriole.smooth.fit_polynomial(pixel_data, mask, clip)
 
 
 def smoothing_circular_average(
-    pixel_data: Image2D, mask: Optional[Image2DMask], obj_size: float
+    pixel_data: Image2D, mask: Image2DMask | None, obj_size: float
 ) -> Image2D:
     return centriole.filter.circular_average_filter(pixel_data, obj_size / 2 + 1, mask)
 
 
 def smoothing_smooth_to_average(
-    pixel_data: Image2D, mask: Optional[Image2DMask]
+    pixel_data: Image2D, mask: Image2DMask | None
 ) -> Image2D:
     if mask is not None:
         mean = numpy.mean(pixel_data[mask])
@@ -2323,7 +2326,7 @@ def smoothing_smooth_to_average(
 def crop_image_similarly(
     this_image: ImageAny,
     other_image: ImageAny,
-    this_crop_mask: Optional[ImageAny] = None,
+    this_crop_mask: ImageAny | None = None,
 ):
     """Crop a 2-d or 3-d image (other_image) using this image's crop mask
     crop mask is the binary image used to crop the parent image to the
@@ -2362,7 +2365,7 @@ def apply_threshold_to_objects(
     image: ImageGrayscale,
     segmented: ObjectSegmentation,
     threshold_value: float,
-    mask: Optional[ImageGrayscaleMask] = None,
+    mask: ImageGrayscaleMask | None = None,
 ) -> ImageGrayscaleMask:
     output_image_arr = numpy.zeros_like(image)
     if mask is None:
@@ -2399,12 +2402,12 @@ def apply_threshold_to_objects(
 
 
 def rescale_pixel_data_and_mask(
-    new_shape: Union[Tuple[int, ...], NDArray[numpy.float64]],
+    new_shape: tuple[int, ...] | NDArray[numpy.float64],
     subsample_size: float,
     im_pixel_data: ImageGrayscale,
     im_mask: ImageGrayscaleMask,
     dimensions: int,
-) -> Tuple[ImageGrayscale, ImageGrayscaleMask]:
+) -> tuple[ImageGrayscale, ImageGrayscaleMask]:
     if dimensions == 2:
         i, j = (
             numpy.mgrid[0 : new_shape[0], 0 : new_shape[1]].astype(float)
@@ -2467,7 +2470,7 @@ def downsample_image_and_mask(
     im_mask: ImageGrayscaleMask,
     dimensions: int,
     subsample_size: float,
-) -> Tuple[ImageGrayscale, ImageGrayscaleMask, NDArray[numpy.float64]]:
+) -> tuple[ImageGrayscale, ImageGrayscaleMask, NDArray[numpy.float64]]:
     #
     # Downsample the image and mask
     #
@@ -2532,7 +2535,7 @@ def get_morphology_footprint(radius, dimensions):
 ################################################################################
 
 
-def align_cross_correlation(pixels1: Image2D, pixels2: Image2D) -> Tuple[int, int]:
+def align_cross_correlation(pixels1: Image2D, pixels2: Image2D) -> tuple[int, int]:
     """Align the second image with the first using max cross-correlation
 
     returns the x,y offsets to add to image1's indexes to align it with
@@ -2659,7 +2662,7 @@ def align_cross_correlation(pixels1: Image2D, pixels2: Image2D) -> Tuple[int, in
 
 def align_mutual_information(
     pixels1: Image2D, pixels2: Image2D, mask1: Image2DMask, mask2: Image2DMask
-) -> Tuple[int, int]:
+) -> tuple[int, int]:
     """Align the second image with the first using mutual information
 
     returns the x,y offsets to add to image1's indexes to align it with
@@ -2718,13 +2721,12 @@ def align_mutual_information(
 
 
 def offset_slice(
-    pixels1: Union[
-        Image2D, ImageBinary
-    ],  # Union to support crop_mask (3 channel binary NDArray)
+    pixels1: Image2D
+    | ImageBinary,  # Union to support crop_mask (3 channel binary NDArray)
     pixels2: Image2D,
     i: int,
     j: int,
-) -> Tuple[Union[Image2D, ImageBinary], Image2D]:
+) -> tuple[Image2D | ImageBinary, Image2D]:
     """Return two sliced arrays where the first slice is offset by i,j
     relative to the second slice.
 
@@ -2815,12 +2817,12 @@ def entropy2(x: NDArray[Pixel], y: NDArray[Pixel]) -> float:
         return 0
 
 
-ReshapeImageInput = TypeVar("ReshapeImageInput", bound=Union[Image2D, Image2DMask])
+ReshapeImageInput = TypeVar("ReshapeImageInput", bound=Image2D | Image2DMask)
 
 
 def reshape_image(
     source: ReshapeImageInput,  # Union to support crop_mask (3 channel binary NDArray)
-    new_shape: Tuple[int, int],
+    new_shape: tuple[int, int],
 ) -> ReshapeImageInput:
     """Reshape an image to a larger shape, padding with zeros"""
     if tuple(source.shape) == tuple(new_shape):
@@ -2838,8 +2840,8 @@ def reshape_image(
 
 def rescale(
     image_pixel_data: ImageAny,
-    in_range: Tuple[float, float],
-    out_range: Tuple[float, float] = (0.0, 1.0),
+    in_range: tuple[float, float],
+    out_range: tuple[float, float] = (0.0, 1.0),
 ) -> ImageAny:
     data = 1.0 * image_pixel_data
 
@@ -2878,15 +2880,15 @@ def stretch_rescale(
 
 def manual_input_range(
     data: ImageAny,
-    mask: Optional[ImageAnyMask],
+    mask: ImageAnyMask | None,
     source_high: float,
     source_low: float,
     source_scale_min: float,
     source_scale_max: float,
     auto_high: MaximumIntensityMethod,
     auto_low: MinimumIntensityMethod,
-    global_min: Optional[PixelAny],
-    global_max: Optional[PixelAny],
+    global_min: PixelAny | None,
+    global_max: PixelAny | None,
 ) -> ImageAny:
     return manual_io_range(
         data,
@@ -2904,17 +2906,17 @@ def manual_input_range(
 
 def manual_io_range(
     data: ImageAny,
-    mask: Optional[ImageAnyMask],
+    mask: ImageAnyMask | None,
     source_high: float,
     source_low: float,
     source_scale_min: float,
     source_scale_max: float,
     auto_high: MaximumIntensityMethod,
     auto_low: MinimumIntensityMethod,
-    global_min: Optional[PixelAny],
-    global_max: Optional[PixelAny],
-    dest_scale_min: Optional[float] = None,
-    dest_scale_max: Optional[float] = None,
+    global_min: PixelAny | None,
+    global_max: PixelAny | None,
+    dest_scale_min: float | None = None,
+    dest_scale_max: float | None = None,
 ) -> ImageAny:
     in_range = get_source_range(
         data,
@@ -2996,16 +2998,16 @@ def scale_by_image_maximum(
 
 def get_source_range(
     data: ImageAny,
-    mask: Optional[ImageAnyMask],
+    mask: ImageAnyMask | None,
     source_high: float,
     source_low: float,
     source_scale_min: float,
     source_scale_max: float,
     auto_high: MaximumIntensityMethod,
     auto_low: MinimumIntensityMethod,
-    global_min: Optional[PixelAny],
-    global_max: Optional[PixelAny],
-) -> Tuple[float, float]:
+    global_min: PixelAny | None,
+    global_max: PixelAny | None,
+) -> tuple[float, float]:
     """Get the source range, accounting for automatically computed values"""
     input_pixels = None
     if (
@@ -3056,8 +3058,8 @@ def find_maxima_in_data(
     x_data: ImageAny,
     min_distance_value: int,
     label_maxima: bool,
-    th_abs: Optional[float] = None,
-) -> Union[ImageBinary, ObjectSegmentation]:
+    th_abs: float | None = None,
+) -> ImageBinary | ObjectSegmentation:
     maxima_coords = peak_local_max(
         x_data,
         min_distance=min_distance_value,
@@ -3077,7 +3079,7 @@ def find_maxima_threshold(x_data: ImageAny) -> ImageAny:
 
 
 def apply_target_mask(
-    x_data: ImageAny, masking_image: Union[ImageAny, ObjectSegmentation]
+    x_data: ImageAny, masking_image: ImageAny | ObjectSegmentation
 ) -> ImageAny:
     mask = masking_image.astype(bool)
     x_data[~mask] = 0
@@ -3091,9 +3093,9 @@ def apply_target_mask(
 
 def get_smoothing_filter_size(
     automatic_object_width: SmoothingFilterSize,
-    smoothing_filter_size: Optional[int],  # default to 10
-    object_width: Optional[int],  # default to 10
-    image_shape: Optional[Tuple[int, ...]],
+    smoothing_filter_size: int | None,  # default to 10
+    object_width: int | None,  # default to 10
+    image_shape: tuple[int, ...] | None,
 ) -> float:
     """Return the smoothing filter size based on the settings and image size"""
     filter_size = None
@@ -3121,17 +3123,17 @@ def smooth_plane(
     pixel_data: Image2D,
     mask: Image2DMask,
     smoothing_method: SmoothingMethod,
-    automatic_object_width: Optional[SmoothingFilterSize],
-    size_of_smoothing_filter: Optional[int],
-    object_width: Optional[int],
-    image_shape: Optional[Tuple[int, ...]],
-    automatic_splines: Optional[bool],
-    spline_bg_mode: Optional[SplineBackgroundMode],
-    spline_points: Optional[int],
-    spline_threshold: Optional[float],
-    spline_convergence: Optional[float],
-    spline_maximum_iterations: Optional[int],
-    spline_rescale: Optional[float],
+    automatic_object_width: SmoothingFilterSize | None,
+    size_of_smoothing_filter: int | None,
+    object_width: int | None,
+    image_shape: tuple[int, ...] | None,
+    automatic_splines: bool | None,
+    spline_bg_mode: SplineBackgroundMode | None,
+    spline_points: int | None,
+    spline_threshold: float | None,
+    spline_convergence: float | None,
+    spline_maximum_iterations: int | None,
+    spline_rescale: float | None,
 ) -> Image2D:
     """Smooth one 2-d color plane of an image"""
     if smoothing_method == SmoothingMethod.FIT_POLYNOMIAL.value:
@@ -3171,10 +3173,10 @@ def smooth_plane(
 
 
 def _get_sigma(
-    automatic_object_width: Optional[SmoothingFilterSize],
-    size_of_smoothing_filter: Optional[int],
-    object_width: Optional[int],
-    image_shape: Optional[Tuple[int, ...]],
+    automatic_object_width: SmoothingFilterSize | None,
+    size_of_smoothing_filter: int | None,
+    object_width: int | None,
+    image_shape: tuple[int, ...] | None,
 ) -> float:
     assert automatic_object_width is not None, (
         "automatic_object_width must be provided for Gaussian or Median smoothing"
@@ -3251,12 +3253,12 @@ def smooth_with_splines(
     pixel_data: Image2D,
     mask: Image2DMask,
     automatic_splines: bool,
-    spline_bg_mode: Optional[SplineBackgroundMode],
-    spline_points: Optional[int],
-    spline_threshold: Optional[float],
-    spline_convergence: Optional[float],
-    spline_maximum_iterations: Optional[int],
-    spline_rescale: Optional[float],
+    spline_bg_mode: SplineBackgroundMode | None,
+    spline_points: int | None,
+    spline_threshold: float | None,
+    spline_convergence: float | None,
+    spline_maximum_iterations: int | None,
+    spline_rescale: float | None,
 ) -> Image2D:
     assert automatic_splines is not None, (
         "automatic_splines must be provided for spline smoothing"

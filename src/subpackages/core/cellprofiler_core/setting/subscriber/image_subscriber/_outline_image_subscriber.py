@@ -13,9 +13,7 @@ class OutlineImageSubscriber(ImageSubscriber):
         *args,
         **kwargs,
     ):
-        super(OutlineImageSubscriber, self).__init__(
-            text, value, can_be_blank, blank_text, *args, **kwargs
-        )
+        super().__init__(text, value, can_be_blank, blank_text, *args, **kwargs)
 
     def matches(self, setting):
         """Only match OutlineNameProvider variables"""

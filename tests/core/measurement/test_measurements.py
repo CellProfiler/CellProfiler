@@ -1,15 +1,12 @@
-import base64
 import functools
 import os
 import tempfile
-import zlib
 import unittest
-
-import numpy
-import six.moves
 
 import cellprofiler_core.constants.measurement
 import cellprofiler_core.measurement
+import numpy
+import six.moves
 
 OBJECT_NAME = "myobjects"
 FEATURE_NAME = "feature"

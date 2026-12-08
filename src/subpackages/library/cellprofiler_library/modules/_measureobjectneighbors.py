@@ -1,22 +1,28 @@
+from typing import Annotated
+
 import numpy
 from numpy.typing import NDArray
-from typing import Optional, Tuple, Annotated, Union, List
-from pydantic import Field, validate_call, ConfigDict, BaseModel
+from pydantic import BaseModel, ConfigDict, Field, validate_call
 
-from cellprofiler_library.types import ObjectSegmentation, ObjectLabelMask
-from cellprofiler_library.measurements.measurement_model import LibraryMeasurements
-from cellprofiler_library.opts.measureobjectneighbors import (
-    DistanceMethod as NeighborsDistanceMethod,
-    Measurement as NeighborsMeasurement,
-    MeasurementScale as NeighborsMeasurementScale,
-    C_NEIGHBORS,
-)
 from cellprofiler_library.functions.measurement import (
     measure_object_neighbors as _measure_object_neighbors,
 )
+from cellprofiler_library.measurements.measurement_model import LibraryMeasurements
+from cellprofiler_library.opts.measureobjectneighbors import (
+    C_NEIGHBORS,
+)
+from cellprofiler_library.opts.measureobjectneighbors import (
+    DistanceMethod as NeighborsDistanceMethod,
+)
+from cellprofiler_library.opts.measureobjectneighbors import (
+    Measurement as NeighborsMeasurement,
+)
+from cellprofiler_library.opts.measureobjectneighbors import (
+    MeasurementScale as NeighborsMeasurementScale,
+)
+from cellprofiler_library.types import ObjectLabelMask, ObjectSegmentation
 
-
-ObjectNeighborsStatistics = List[None]
+ObjectNeighborsStatistics = list[None]
 
 
 class ObjectNeighborsDisplayData(BaseModel):
@@ -25,7 +31,7 @@ class ObjectNeighborsDisplayData(BaseModel):
     statistics: ObjectNeighborsStatistics
     first_objects: NDArray[numpy.int_]
     second_objects: NDArray[numpy.int_]
-    expanded_labels: Optional[NDArray[numpy.int_]]
+    expanded_labels: NDArray[numpy.int_] | None
     object_mask: ObjectLabelMask
     neighbor_count_image: NDArray[numpy.float64]
     percent_touching_image: NDArray[numpy.float64]
@@ -90,7 +96,7 @@ def measure_object_neighbors(
     return_visualization_data: Annotated[
         bool, Field(description="Return data for display")
     ] = False,
-) -> Union[LibraryMeasurements, Tuple[LibraryMeasurements, ObjectNeighborsDisplayData]]:
+) -> LibraryMeasurements | tuple[LibraryMeasurements, ObjectNeighborsDisplayData]:
     (
         neighbor_count,
         first_object_number,

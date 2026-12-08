@@ -1,15 +1,16 @@
 import numpy as np
-
-from cellprofiler_library.functions.segmentation import convert_dense_to_label_set
-from cellprofiler_library.functions.segmentation import convert_sparse_to_ijv
-from cellprofiler_library.functions.segmentation import indices_from_ijv
-from cellprofiler_library.functions.segmentation import count_from_ijv
-from cellprofiler_library.functions.segmentation import areas_from_ijv
-from cellprofiler_library.functions.segmentation import convert_labels_to_dense
-from cellprofiler_library.functions.segmentation import convert_ijv_to_sparse
-from cellprofiler_library.functions.segmentation import make_rgb_outlines
-from cellprofiler_library.functions.segmentation import find_ijv_overlaps
-from cellprofiler_library.functions.segmentation import center_of_labels_mass
+from cellprofiler_library.functions.segmentation import (
+    areas_from_ijv,
+    center_of_labels_mass,
+    convert_dense_to_label_set,
+    convert_ijv_to_sparse,
+    convert_labels_to_dense,
+    convert_sparse_to_ijv,
+    count_from_ijv,
+    find_ijv_overlaps,
+    indices_from_ijv,
+    make_rgb_outlines,
+)
 from cellprofiler_library.functions.segmentation import (
     histogram_from_labels as _histogram_from_labels,
 )

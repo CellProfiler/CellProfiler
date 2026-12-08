@@ -7,12 +7,10 @@ import sys
 import tempfile
 import unittest
 
+import cellprofiler_core.utilities.hdf5_dict as H5DICT
 import h5py
 import numpy
 import numpy as np
-import six
-
-import cellprofiler_core.utilities.hdf5_dict as H5DICT
 
 OBJECT_NAME = "objectname"
 FEATURE_NAME = "featurename"

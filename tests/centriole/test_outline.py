@@ -1,8 +1,7 @@
-from __future__ import absolute_import
-import numpy
 import unittest
 
 import centriole.outline as OL
+import numpy
 
 
 class TestOutline(unittest.TestCase):

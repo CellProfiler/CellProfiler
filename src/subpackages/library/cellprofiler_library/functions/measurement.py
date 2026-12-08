@@ -1,84 +1,86 @@
+from collections.abc import Callable, Sequence
+from functools import reduce
+from typing import Any
+
+import centriole
+import centriole.cpmorphology
+import centriole.fastemd
+import centriole.filter
+import centriole.haralick
+import centriole.index
+import centriole.propagate
+import centriole.radial_power_spectrum
+import centriole.threshold
+import centriole.zernike
+import mahotas.features
 import numpy
-from numpy.typing import NDArray
 import scipy
 import scipy.ndimage
 import scipy.sparse
 import skimage
-import mahotas.features
 import skimage.exposure
 import skimage.measure
-import centriole
-import centriole.filter
-import centriole.propagate
-import centriole.fastemd
-import centriole.index
-import centriole.cpmorphology
-import centriole.threshold
-import centriole.haralick
-import centriole.radial_power_spectrum
-import centriole.zernike
 from centriole.outline import outline
-from functools import reduce
-from sklearn.cluster import KMeans
-from typing import Tuple, Optional, Dict, Callable, List, Union, Any, Sequence
+from numpy.typing import NDArray
 from scipy.linalg import lstsq
 from scipy.ndimage import grey_dilation, grey_erosion
+from sklearn.cluster import KMeans
 
-
-from cellprofiler_library.opts import measureimageoverlap as mio
-from cellprofiler_library.functions.segmentation import count_from_ijv
-from cellprofiler_library.functions.segmentation import areas_from_ijv
-from cellprofiler_library.functions.segmentation import cast_labels_to_label_set
-from cellprofiler_library.functions.segmentation import convert_label_set_to_ijv
 from cellprofiler_library.functions.image_processing import (
+    get_morphology_footprint,
     masked_erode,
     restore_scale,
-    get_morphology_footprint,
 )
 from cellprofiler_library.functions.object_processing import size_similarly
-from cellprofiler_library.functions.segmentation import relate_labels
-
-from cellprofiler_library.types import (
-    Pixel,
-    ObjectLabel,
-    ImageGrayscale,
-    ImageGrayscaleMask,
-    ImageAny,
-    ImageBinary,
-    ImageBinaryMask,
-    ObjectSegmentation,
-    ObjectLabelsDense,
-    ObjectLabelSet,
-    ObjectSegmentationIJV,
-    Image2DBinary,
-    Image2DColor,
-    Image2DGrayscale,
-    ObjectLabelMask,
+from cellprofiler_library.functions.segmentation import (
+    areas_from_ijv,
+    cast_labels_to_label_set,
+    center_of_labels_mass,
+    convert_label_set_to_ijv,
+    count_from_ijv,
+    relate_labels,
 )
-from cellprofiler_library.opts.objectsizeshapefeatures import get_zernike_indexes
+from cellprofiler_library.measurements.measurement_model import LibraryMeasurements
+from cellprofiler_library.opts import measureimageoverlap as mio
 from cellprofiler_library.opts.measurecolocalization import CostesMethod
-from cellprofiler_library.opts.measureobjectoverlap import (
-    DecimationMethod as ObjectDecimationMethod,
-)
-from cellprofiler_library.opts.measureobjectskeleton import (
-    VF_I,
-    VF_J,
-    VF_LABELS,
-    VF_KIND,
-    EF_V1,
-    EF_V2,
-    EF_LENGTH,
-    EF_TOTAL_INTENSITY,
-)
+from cellprofiler_library.opts.measurement import FF_PARENT
 from cellprofiler_library.opts.measureobjectneighbors import (
     DistanceMethod as NeighborsDistanceMethod,
 )
 from cellprofiler_library.opts.measureobjectneighbors import (
     MeasurementScale as NeighborsMeasurementScale,
 )
-from cellprofiler_library.measurements.measurement_model import LibraryMeasurements
-from cellprofiler_library.functions.segmentation import center_of_labels_mass
-from cellprofiler_library.opts.measurement import FF_PARENT
+from cellprofiler_library.opts.measureobjectoverlap import (
+    DecimationMethod as ObjectDecimationMethod,
+)
+from cellprofiler_library.opts.measureobjectskeleton import (
+    EF_LENGTH,
+    EF_TOTAL_INTENSITY,
+    EF_V1,
+    EF_V2,
+    VF_I,
+    VF_J,
+    VF_KIND,
+    VF_LABELS,
+)
+from cellprofiler_library.opts.objectsizeshapefeatures import get_zernike_indexes
+from cellprofiler_library.types import (
+    Image2DBinary,
+    Image2DColor,
+    Image2DGrayscale,
+    ImageAny,
+    ImageBinary,
+    ImageBinaryMask,
+    ImageGrayscale,
+    ImageGrayscaleMask,
+    ObjectLabel,
+    ObjectLabelMask,
+    ObjectLabelsDense,
+    ObjectLabelSet,
+    ObjectSegmentation,
+    ObjectSegmentationIJV,
+    Pixel,
+)
 
 ###############################################################################
 # MeasureImageOverlap
@@ -88,8 +90,8 @@ from cellprofiler_library.opts.measurement import FF_PARENT
 def measure_image_overlap_statistics(
     ground_truth_image: ImageBinary,
     test_image: ImageBinary,
-    mask: Optional[ImageBinaryMask] = None,
-) -> Dict[str, numpy.float64]:
+    mask: ImageBinaryMask | None = None,
+) -> dict[str, numpy.float64]:
     # Check that the inputs are binary
     if not numpy.array_equal(ground_truth_image, ground_truth_image.astype(bool)):
         raise ValueError("ground_truth_image is not a binary image")
@@ -207,8 +209,8 @@ def measure_image_overlap_statistics(
 def compute_rand_index(
     test_labels: ObjectSegmentation,
     ground_truth_labels: ObjectSegmentation,
-    mask: Optional[ImageBinaryMask] = None,
-) -> Tuple[numpy.float64, numpy.float64]:
+    mask: ImageBinaryMask | None = None,
+) -> tuple[numpy.float64, numpy.float64]:
     """Calculate the Rand Index
 
     http://en.wikipedia.org/wiki/Rand_index
@@ -312,7 +314,7 @@ def compute_rand_index(
 def compute_earth_movers_distance(
     ground_truth_image: ImageBinary,
     test_image: ImageBinary,
-    mask: Optional[ImageBinary] = None,
+    mask: ImageBinary | None = None,
     decimation_method: mio.DM = mio.DM.KMEANS,
     max_distance: int = 250,
     max_points: int = 250,
@@ -374,9 +376,9 @@ def get_labels_mask(labelset, shape):
 
 def get_skeleton_points(
     labelset: ObjectLabelSet,
-    shape: Tuple[int, int],
+    shape: tuple[int, int],
     max_points: int = 250,
-) -> Tuple[NDArray[numpy.int32], NDArray[numpy.int32]]:
+) -> tuple[NDArray[numpy.int32], NDArray[numpy.int32]]:
     """Get points by skeletonizing the objects and decimating"""
     total_skel = numpy.zeros(shape, bool)
 
@@ -431,7 +433,7 @@ def get_kmeans_points(
     src_ijv: ObjectSegmentationIJV,
     dest_ijv: ObjectSegmentationIJV,
     max_points: int = 250,
-) -> Tuple[NDArray[numpy.int_], NDArray[numpy.int_]]:
+) -> tuple[NDArray[numpy.int_], NDArray[numpy.int_]]:
     """Get representative points in the objects using K means
 
     src_ijv - get some of the foreground points from the source ijv labeling
@@ -500,7 +502,7 @@ def get_weights(
 
 def get_object_derived_shape_features(
     area: NDArray[numpy.float64], perimeter: NDArray[numpy.float64]
-) -> Tuple[NDArray[numpy.float64], NDArray[numpy.float64]]:
+) -> tuple[NDArray[numpy.float64], NDArray[numpy.float64]]:
     """Compute derived shape features from area and perimeter.
 
     Args:
@@ -517,8 +519,8 @@ def get_object_derived_shape_features(
 
 
 def get_object_radius_features(
-    images: List[NDArray[numpy.bool_]],
-) -> Tuple[NDArray[numpy.float64], NDArray[numpy.float64], NDArray[numpy.float64]]:
+    images: list[NDArray[numpy.bool_]],
+) -> tuple[NDArray[numpy.float64], NDArray[numpy.float64], NDArray[numpy.float64]]:
     """Compute radius features for objects from their binary images.
 
     Args:
@@ -552,8 +554,8 @@ def get_object_radius_features(
 def get_object_zernike_features(
     labels: NDArray[ObjectLabel],
     label_indices: NDArray[numpy.int32],
-    zernike_numbers: List[Tuple[int, int]],
-) -> Dict[Tuple[int, int], NDArray[numpy.float64]]:
+    zernike_numbers: list[tuple[int, int]],
+) -> dict[tuple[int, int], NDArray[numpy.float64]]:
     """Compute Zernike features for objects.
 
     Args:
@@ -573,7 +575,7 @@ def get_object_zernike_features(
 
 def get_object_feret_features(
     labels: NDArray[ObjectLabel], label_indices: NDArray[numpy.int32]
-) -> Tuple[NDArray[numpy.float64], NDArray[numpy.float64]]:
+) -> tuple[NDArray[numpy.float64], NDArray[numpy.float64]]:
     """Compute Feret diameter features for objects.
 
     Args:
@@ -595,17 +597,17 @@ def get_object_feret_features(
 
 def measure_object_size_shape_2d(
     labels: NDArray[ObjectLabel],
-    desired_properties: List[str],
+    desired_properties: list[str],
     calculate_zernikes: bool,
-    spacing: Tuple[float, ...],
-) -> Tuple[
-    Dict[str, Any],  # props
-    Tuple[NDArray[numpy.float64], NDArray[numpy.float64]],  # formfactor, compactness
-    Tuple[
+    spacing: tuple[float, ...],
+) -> tuple[
+    dict[str, Any],  # props
+    tuple[NDArray[numpy.float64], NDArray[numpy.float64]],  # formfactor, compactness
+    tuple[
         NDArray[numpy.float64], NDArray[numpy.float64], NDArray[numpy.float64]
     ],  # max, mean, median radius
-    Dict[Tuple[int, int], NDArray[numpy.float64]],  # zernike
-    Tuple[NDArray[numpy.float64], NDArray[numpy.float64]],  # feret
+    dict[tuple[int, int], NDArray[numpy.float64]],  # zernike
+    tuple[NDArray[numpy.float64], NDArray[numpy.float64]],  # feret
 ]:
     """Compute 2D object size and shape measurements.
 
@@ -649,10 +651,10 @@ def measure_object_size_shape_2d(
 
 def measure_object_size_shape_3d(
     labels: NDArray[ObjectLabel],
-    desired_properties: List[str],
-    spacing: Tuple[float, ...],
-) -> Tuple[
-    Dict[str, Any],  # props
+    desired_properties: list[str],
+    spacing: tuple[float, ...],
+) -> tuple[
+    dict[str, Any],  # props
     NDArray[numpy.float64],  # surface_areas
 ]:
     props = skimage.measure.regionprops_table(labels, properties=desired_properties)
@@ -715,7 +717,7 @@ def get_threshold_values_for_objects(
     image_threshold_percentage: float,
     pixels: NDArray[Pixel],
     labels: NDArray[ObjectLabel],
-    lrange: Optional[NDArray[numpy.int32]] = None,
+    lrange: NDArray[numpy.int32] | None = None,
 ) -> NDArray[numpy.float64]:
     """Finds threshold values as a percentage of the maximum intensity for each object
 
@@ -745,7 +747,7 @@ def get_thresholded_sum(
     pixels: NDArray[Pixel],
     object_threshold_values: NDArray[numpy.float64],
     labels: NDArray[ObjectLabel],
-    lrange: Optional[NDArray[numpy.int32]] = None,
+    lrange: NDArray[numpy.int32] | None = None,
 ) -> NDArray[numpy.float64]:
     """Gets the sum of the pixels that are above the threshold value for each object grouped by label
 
@@ -774,8 +776,8 @@ def get_threshold_sum_and_mask(
     image_threshold_percentage: float,
     pixels: NDArray[Pixel],
     labels: NDArray[ObjectLabel],
-    lrange: Optional[NDArray[numpy.int32]] = None,
-) -> Tuple[NDArray[numpy.float64], NDArray[numpy.bool_]]:
+    lrange: NDArray[numpy.int32] | None = None,
+) -> tuple[NDArray[numpy.float64], NDArray[numpy.bool_]]:
     """Gets the sum of the thresholds and a mask of the pixels that are above the threshold value for each object
 
     Args:
@@ -807,8 +809,8 @@ def get_thresholded_images_and_counts(
     im2_pixels: NDArray[Pixel],
     im1_thr_percent: float,
     im2_thr_percent: float,
-    labels: Optional[NDArray[ObjectLabel]] = None,
-) -> Tuple[NDArray[numpy.float64], NDArray[numpy.float64], NDArray[numpy.bool_]]:
+    labels: NDArray[ObjectLabel] | None = None,
+) -> tuple[NDArray[numpy.float64], NDArray[numpy.float64], NDArray[numpy.bool_]]:
     """Finds the threshold sums and the intersection of the masks after thresholding each image
 
     Args:
@@ -844,7 +846,7 @@ def get_thresholded_images_and_counts(
 def measure_correlation_and_slope(
     im1_pixels: NDArray[Pixel],
     im2_pixels: NDArray[Pixel],
-) -> Tuple[numpy.float64, numpy.float64]:
+) -> tuple[numpy.float64, numpy.float64]:
     #
     # Perform the correlation, which returns:
     # [ [ii, ij],
@@ -927,7 +929,7 @@ def measure_manders_coefficient(
     im1_thr_sum: numpy.float64,
     im2_thr_sum: numpy.float64,
     thr_mask_intersection: NDArray[numpy.bool_],
-) -> Tuple[numpy.float64, numpy.float64]:
+) -> tuple[numpy.float64, numpy.float64]:
 
     im1_thr_common_pixels = im1_pixels[thr_mask_intersection]  # fi_thresh
     im2_thr_common_pixels = im2_pixels[thr_mask_intersection]  # si_thresh
@@ -948,7 +950,7 @@ def measure_manders_coefficient_from_objects(
     thr_mask_intersection: NDArray[numpy.bool_],
     labels: NDArray[ObjectLabel],
     lrange: NDArray[numpy.int32],
-) -> Tuple[NDArray[numpy.float64], NDArray[numpy.float64]]:
+) -> tuple[NDArray[numpy.float64], NDArray[numpy.float64]]:
 
     # TODO: Many methods use this. Should it be cached?
     im1_thr_common_pixels = im1_pixels[thr_mask_intersection]
@@ -972,7 +974,7 @@ def measure_manders_coefficient_from_objects(
 # Rank Weighted Coefficient
 #
 def get_image_rank(
-    im_pixels: NDArray[Pixel], labels: Optional[NDArray[ObjectLabel]] = None
+    im_pixels: NDArray[Pixel], labels: NDArray[ObjectLabel] | None = None
 ) -> NDArray[numpy.int32]:
 
     if labels is None:
@@ -1017,7 +1019,7 @@ def measure_rwc_coefficient(
     im1_thr_sum: numpy.float64,
     im2_thr_sum: numpy.float64,
     thr_mask_intersection: NDArray[numpy.bool_],
-) -> Tuple[numpy.float64, numpy.float64]:
+) -> tuple[numpy.float64, numpy.float64]:
 
     im1_thr_common_pixels = im1_pixels[thr_mask_intersection]
     im2_thr_common_pixels = im2_pixels[thr_mask_intersection]
@@ -1042,7 +1044,7 @@ def measure_rwc_coefficient_from_objects(
     thr_mask_intersection: NDArray[numpy.bool_],
     labels: NDArray[ObjectLabel],
     lrange: NDArray[numpy.int32],
-) -> Tuple[NDArray[numpy.float64], NDArray[numpy.float64]]:
+) -> tuple[NDArray[numpy.float64], NDArray[numpy.float64]]:
     # RWC Coefficient
     RWC1 = numpy.zeros(len(lrange))
     RWC2 = numpy.zeros(len(lrange))
@@ -1083,7 +1085,7 @@ def measure_overlap_coefficient(
     im1_pixels: NDArray[Pixel],
     im2_pixels: NDArray[Pixel],
     thr_mask_intersection: NDArray[numpy.bool_],
-) -> Tuple[numpy.float64, numpy.float64, numpy.float64]:
+) -> tuple[numpy.float64, numpy.float64, numpy.float64]:
 
     im1_thr_common_pixels = im1_pixels[thr_mask_intersection]
     im2_thr_common_pixels = im2_pixels[thr_mask_intersection]
@@ -1105,10 +1107,10 @@ def measure_overlap_coefficient(
 def measure_overlap_coefficient_from_objects(
     im1_pixels: NDArray[Pixel],
     im2_pixels: NDArray[Pixel],
-    thr_mask_intersection: Optional[NDArray[numpy.bool_]],
+    thr_mask_intersection: NDArray[numpy.bool_] | None,
     labels: NDArray[ObjectLabel],
     lrange: NDArray[numpy.int32],
-) -> Tuple[NDArray[numpy.float64], NDArray[numpy.float64], NDArray[numpy.float64]]:
+) -> tuple[NDArray[numpy.float64], NDArray[numpy.float64], NDArray[numpy.float64]]:
     # Overlap Coefficient
     if thr_mask_intersection is not None and numpy.any(thr_mask_intersection):
         im1_pixels_sq = im1_pixels[thr_mask_intersection] ** 2
@@ -1149,10 +1151,10 @@ def get_costes_thresholded_pixels_and_mask(
     im2_pixels: NDArray[Pixel],
     im1_costes_pixels: NDArray[Pixel],
     im2_costes_pixels: NDArray[Pixel],
-    im1_scale: Optional[numpy.float64],
-    im2_scale: Optional[numpy.float64],
+    im1_scale: numpy.float64 | None,
+    im2_scale: numpy.float64 | None,
     costes_method: CostesMethod,
-) -> Tuple[
+) -> tuple[
     NDArray[numpy.bool_],
     NDArray[numpy.bool_],
     NDArray[numpy.bool_],
@@ -1161,11 +1163,11 @@ def get_costes_thresholded_pixels_and_mask(
 ]:
     # Orthogonal Regression for Costes' automated threshold
     scale = get_scale_for_costes_threshold(im1_scale, im2_scale)
-    costes_function: Dict[
+    costes_function: dict[
         CostesMethod,
         Callable[
             [NDArray[Pixel], NDArray[Pixel], numpy.float64],
-            Tuple[numpy.float64, numpy.float64],
+            tuple[numpy.float64, numpy.float64],
         ],
     ] = {
         CostesMethod.FASTER: bisection_costes,
@@ -1225,10 +1227,10 @@ def get_costes_coefficient(
 def measure_costes_coefficient(
     im1_pixels: NDArray[Pixel],
     im2_pixels: NDArray[Pixel],
-    im1_scale: Optional[float] = None,
-    im2_scale: Optional[float] = None,
+    im1_scale: float | None = None,
+    im2_scale: float | None = None,
     costes_method: CostesMethod = CostesMethod.FAST,
-) -> Tuple[numpy.float64, numpy.float64]:
+) -> tuple[numpy.float64, numpy.float64]:
     #
     # Find the Costes threshold for each image
     #
@@ -1269,7 +1271,7 @@ def measure_costes_coefficient_from_objects(
     im1_scale: numpy.float64,
     im2_scale: numpy.float64,
     costes_method: CostesMethod = CostesMethod.FAST,
-) -> Tuple[NDArray[numpy.float64], NDArray[numpy.float64]]:
+) -> tuple[NDArray[numpy.float64], NDArray[numpy.float64]]:
     (
         im1_costes_thr_mask,
         im2_costes_thr_mask,
@@ -1315,7 +1317,7 @@ def measure_costes_coefficient_from_objects(
 
 
 def get_scale_for_costes_threshold(
-    scale_1: Optional[numpy.float64], scale_2: Optional[numpy.float64]
+    scale_1: numpy.float64 | None, scale_2: numpy.float64 | None
 ) -> numpy.float64:
     if scale_1 is not None and scale_2 is not None:
         return max(scale_1, scale_2)
@@ -1331,7 +1333,7 @@ def bisection_costes(
     im1_costes_pixels: NDArray[Pixel],
     im2_costes_pixels: NDArray[Pixel],
     scale_max: numpy.float64 = numpy.float64(255),
-) -> Tuple[numpy.float64, numpy.float64]:
+) -> tuple[numpy.float64, numpy.float64]:
     """
     Finds the Costes Automatic Threshold for colocalization using a bisection algorithm.
     Candidate thresholds are selected from within a window of possible intensities,
@@ -1407,7 +1409,7 @@ def linear_costes(
     im2_costes_pixels: NDArray[Pixel],
     scale_max: numpy.float64 = numpy.float64(255),
     costes_method: CostesMethod = CostesMethod.FAST,
-) -> Tuple[numpy.float64, numpy.float64]:
+) -> tuple[numpy.float64, numpy.float64]:
     """
     Finds the Costes Automatic Threshold for colocalization using a linear algorithm.
     Candiate thresholds are gradually decreased until Pearson R falls below 0.
@@ -1485,13 +1487,13 @@ def linear_costes(
 ###############################################################################
 
 
-class ObjectRecord(object):
+class ObjectRecord:
     def __init__(
         self,
         name: str,
         segmented: ObjectSegmentation,
-        im_mask: Optional[ImageGrayscaleMask],
-        im_pixel_data: Optional[ImageGrayscale],
+        im_mask: ImageGrayscaleMask | None,
+        im_pixel_data: ImageGrayscale | None,
     ):
         self.name = name
         self.labels = segmented
@@ -1515,8 +1517,8 @@ def get_granularity_measurements(
     new_shape: NDArray[numpy.float64],
     granular_spectrum_length: int,
     dimensions: int,
-    object_records: List[ObjectRecord],
-) -> Tuple[List[List[List[Union[str, NDArray[numpy.float64]]]]], List[float]]:
+    object_records: list[ObjectRecord],
+) -> tuple[list[list[list[str | NDArray[numpy.float64]]]], list[float]]:
     # Transcribed from the Matlab module: granspectr function
     #
     # CALCULATES GRANULAR SPECTRUM, ALSO KNOWN AS SIZE DISTRIBUTION,
@@ -1585,9 +1587,9 @@ def get_granularity_measurements(
 
 
 def measure_surface_area(
-    label_image: Union[ImageBinary, ObjectLabelsDense],
-    spacing: Optional[Tuple[float, ...]] = None,
-    index: Optional[NDArray[numpy.int32]] = None,
+    label_image: ImageBinary | ObjectLabelsDense,
+    spacing: tuple[float, ...] | None = None,
+    index: NDArray[numpy.int32] | None = None,
 ) -> NDArray[numpy.float64]:
     if spacing is None:
         spacing = (1.0,) * label_image.ndim
@@ -1610,7 +1612,7 @@ def measure_surface_area(
 def measure_perimeter(
     im_pixel_data: ImageBinary,
     im_volumetric: bool,
-    im_spacing: Optional[Tuple[float, ...]] = None,
+    im_spacing: tuple[float, ...] | None = None,
 ) -> numpy.float64:
     if im_volumetric:
         perimeter = measure_surface_area(im_pixel_data > 0, spacing=im_spacing)
@@ -1629,10 +1631,10 @@ def measure_total_area(im_pixel_data: ImageBinary) -> numpy.int_:
 
 def measure_object_perimeter(
     label_image: ObjectLabelsDense,
-    mask: Optional[ImageAny] = None,
-    regionprops: Optional[List[Any]] = None,
+    mask: ImageAny | None = None,
+    regionprops: list[Any] | None = None,
     volumetric: bool = False,
-    spacing: Optional[Tuple[float, ...]] = None,
+    spacing: tuple[float, ...] | None = None,
 ) -> numpy.float64:
     """Uses skimage.measure.regionprops to calculate the perimeter for 2D. Uses skimage.measure.mesh_surface_area to calculate the perimeter for 3D"""
     if regionprops is None:
@@ -1654,9 +1656,9 @@ def measure_object_perimeter(
 
 
 def measure_objects_area_occupied(
-    label_image: Optional[ObjectLabelsDense],
-    mask: Optional[ImageAny] = None,
-    regionprops: Optional[List[Any]] = None,
+    label_image: ObjectLabelsDense | None,
+    mask: ImageAny | None = None,
+    regionprops: list[Any] | None = None,
 ) -> numpy.float64:
     """Area occupied can either be calculated from the label image (with/without mask) or if regionprops are already computed, they can be passed in"""
     if regionprops is None:
@@ -1671,8 +1673,8 @@ def measure_objects_area_occupied(
 
 
 def measure_objects_total_area(
-    label_image: Optional[ObjectLabelsDense],
-    mask: Optional[ImageAny] = None,
+    label_image: ObjectLabelsDense | None,
+    mask: ImageAny | None = None,
 ) -> numpy.int_:
     """Total area can either be calculated from the label image or from the mask"""
     if mask is not None:
@@ -1683,7 +1685,7 @@ def measure_objects_total_area(
 
 
 def measure_label_surface_area(
-    label_image: ObjectLabelsDense, label: int, spacing: Tuple[float, ...]
+    label_image: ObjectLabelsDense, label: int, spacing: tuple[float, ...]
 ) -> float:
     verts, faces, _, _ = skimage.measure.marching_cubes(
         label_image == label, spacing=spacing, level=0, method="lorensen"
@@ -1698,8 +1700,8 @@ def measure_label_surface_area(
 
 
 def measure_image_intensities(
-    pixels: NDArray[numpy.float32], percentiles: List[int] = []
-) -> Tuple[List[float], Dict[int, float]]:
+    pixels: NDArray[numpy.float32], percentiles: list[int] = []
+) -> tuple[list[float], dict[int, float]]:
     pixel_count = numpy.prod(pixels.shape)
     percentile_measures = {}
     if pixel_count == 0:
@@ -1861,10 +1863,10 @@ def measure_center_of_mass_intensity(
 
 
 def measure_mass_displacement(
-    center_of_mass_binary: Tuple[
+    center_of_mass_binary: tuple[
         NDArray[numpy.float64], NDArray[numpy.float64], NDArray[numpy.float64]
     ],
-    center_of_mass_intensity: Tuple[
+    center_of_mass_intensity: tuple[
         NDArray[numpy.float64], NDArray[numpy.float64], NDArray[numpy.float64]
     ],
 ) -> NDArray[numpy.float64]:
@@ -1934,18 +1936,18 @@ def measure_mad_intensity(
 def calculate_overlap_measurements(
     objects_GT_labelset: ObjectLabelSet,
     objects_ID_labelset: ObjectLabelSet,
-    objects_GT_shape: Tuple[int, int],
-    objects_ID_shape: Tuple[int, int],
-) -> Tuple[
-    Union[numpy.float64, float],
-    Union[numpy.float64, float],
-    Union[numpy.float64, float],
-    Union[numpy.float64, float],
-    Union[numpy.float64, float],
-    Union[numpy.float64, float],
-    Union[numpy.float64, float],
-    Union[numpy.float64, float],
-    Union[numpy.float64, float],
+    objects_GT_shape: tuple[int, int],
+    objects_ID_shape: tuple[int, int],
+) -> tuple[
+    numpy.float64 | float,
+    numpy.float64 | float,
+    numpy.float64 | float,
+    numpy.float64 | float,
+    numpy.float64 | float,
+    numpy.float64 | float,
+    numpy.float64 | float,
+    numpy.float64 | float,
+    numpy.float64 | float,
     NDArray[numpy.float64],
     NDArray[numpy.float64],
     int,
@@ -1988,7 +1990,7 @@ def calculate_overlap_measurements(
         ID_obj, lID, iID, jID, ID_pixels, intersect_matrix
     )
 
-    for i in range(0, len(intersect_matrix.T)):
+    for i in range(len(intersect_matrix.T)):
         if len(numpy.where(dom_ID == i)[0]) > 1:
             final_id = numpy.where(intersect_matrix.T[i] == max(intersect_matrix.T[i]))
             final_id = final_id[0][0]
@@ -2042,10 +2044,10 @@ def calculate_overlap_measurements(
 def object_overlap_confusion_matrix(
     dom_ID: NDArray[numpy.int_],
     id_areas: NDArray[numpy.int_],
-    intersect_matrix: NDArray[Union[numpy.int_, numpy.float64]],
+    intersect_matrix: NDArray[numpy.int_ | numpy.float64],
     FN_area: NDArray[numpy.float64],
     total_pixels: int,
-) -> Tuple[
+) -> tuple[
     int,
     int,
     int,
@@ -2054,7 +2056,7 @@ def object_overlap_confusion_matrix(
     TP = 0
     FN = 0
     FP = 0
-    for i in range(0, len(dom_ID)):
+    for i in range(len(dom_ID)):
         d = dom_ID[i]
         if d == -1:
             tp = 0
@@ -2080,11 +2082,11 @@ def get_dominating_ID_objects(
     iID: NDArray[numpy.int_],
     jID: NDArray[numpy.int_],
     ID_pixels: NDArray[numpy.float64],
-    intersect_matrix: NDArray[Union[numpy.int_, numpy.float64]],
+    intersect_matrix: NDArray[numpy.int_ | numpy.float64],
 ) -> NDArray[numpy.int_]:
     dom_ID = []
 
-    for i in range(0, ID_obj):
+    for i in range(ID_obj):
         indices_jj = numpy.nonzero(lID == i)
         indices_jj = indices_jj[0]
         id_i = iID[indices_jj]
@@ -2112,7 +2114,7 @@ def get_intersect_matrix(
     lID: NDArray[numpy.int_],
     ID_obj: int,
     GT_obj: int,
-) -> NDArray[Union[numpy.int_, numpy.float64]]:
+) -> NDArray[numpy.int_ | numpy.float64]:
     if len(iGT) == 0 and len(iID) == 0:
         intersect_matrix = numpy.zeros((0, 0), int)
     else:
@@ -2167,8 +2169,8 @@ def get_intersect_matrix(
 def compute_rand_index_ijv(
     gt_ijv: ObjectSegmentationIJV,
     test_ijv: ObjectSegmentationIJV,
-    shape: Union[Tuple[int, int], NDArray[numpy.int_]],
-) -> Tuple[numpy.float64, numpy.float64]:
+    shape: tuple[int, int] | NDArray[numpy.int_],
+) -> tuple[numpy.float64, numpy.float64]:
     """Compute the Rand Index for an IJV matrix
 
     This is in part based on the Omega Index:
@@ -2341,9 +2343,7 @@ def compute_rand_index_ijv(
 def compute_earth_movers_distance_objects(
     src_objects_label_set: ObjectLabelSet,
     dest_objects_label_set: ObjectLabelSet,
-    decimation_method: Union[
-        ObjectDecimationMethod, mio.DM
-    ] = ObjectDecimationMethod.KMEANS,
+    decimation_method: ObjectDecimationMethod | mio.DM = ObjectDecimationMethod.KMEANS,
     max_points: int = 250,
     max_distance: int = 250,
     penalize_missing: bool = False,
@@ -2438,8 +2438,8 @@ def get_focus_score_for_scale_group(
     scale_groups: Sequence[int],
     pixel_data: ImageGrayscale,
     dimensions: int,
-    image_mask: Optional[ImageGrayscaleMask] = None,
-) -> Tuple[NDArray[numpy.float64], int, Sequence[numpy.float64]]:
+    image_mask: ImageGrayscaleMask | None = None,
+) -> tuple[NDArray[numpy.float64], int, Sequence[numpy.float64]]:
     if image_mask is not None:
         masked_pixel_data = pixel_data[image_mask]
     else:
@@ -2517,8 +2517,8 @@ def get_focus_score_for_scale_group(
 def get_correlation_for_scale_group(
     pixel_data: ImageGrayscale,
     scale_groups: Sequence[int],
-    image_mask: Optional[ImageGrayscaleMask] = None,
-) -> Dict[int, numpy.float64]:
+    image_mask: ImageGrayscaleMask | None = None,
+) -> dict[int, numpy.float64]:
     # Compute Haralick's correlation texture for the given scales
     image_labels = numpy.ones(pixel_data.shape, int)
     if image_mask is not None:
@@ -2545,8 +2545,8 @@ def get_correlation_for_scale(
 
 
 def get_saturation_value(
-    pixel_data: ImageGrayscale, image_mask: Optional[ImageGrayscaleMask] = None
-) -> Tuple[float, float]:
+    pixel_data: ImageGrayscale, image_mask: ImageGrayscaleMask | None = None
+) -> tuple[float, float]:
     if image_mask is not None:
         pixel_data = pixel_data[image_mask]
     pixel_count = numpy.prod(pixel_data.shape)
@@ -2562,8 +2562,8 @@ def get_saturation_value(
 
 
 def get_intensity_measurement_values(
-    pixels: ImageGrayscale, image_mask: Optional[ImageGrayscaleMask] = None
-) -> Tuple[
+    pixels: ImageGrayscale, image_mask: ImageGrayscaleMask | None = None
+) -> tuple[
     numpy.int_,
     numpy.float64,
     numpy.float64,
@@ -2607,7 +2607,7 @@ def get_intensity_measurement_values(
 
 def get_power_spectrum_measurement_values(
     pixel_data: ImageGrayscale,
-    image_mask: Optional[ImageGrayscaleMask] = None,
+    image_mask: ImageGrayscaleMask | None = None,
     dimensions: int = 2,
 ) -> float:
     if dimensions == 3:
@@ -2648,7 +2648,7 @@ def get_power_spectrum_measurement_values(
 
 def calculate_threshold_for_threshold_group(
     image_pixel_data: ImageGrayscale = numpy.ones((100, 100)),
-    mask: Optional[ImageGrayscaleMask] = None,
+    mask: ImageGrayscaleMask | None = None,
     algorithm: str = centriole.threshold.TM_OTSU,
     object_fraction: float = 0.1,
     two_class_otsu: bool = True,
@@ -2744,7 +2744,7 @@ def endpoints(image: ImageBinary):
 
 def get_ring_with_trunks(
     skeleton: Image2DBinary, labels: ObjectSegmentation
-) -> Tuple[ObjectSegmentation, Image2DBinary, Image2DBinary]:
+) -> tuple[ObjectSegmentation, Image2DBinary, Image2DBinary]:
     #
     # The following code makes a ring around the seed objects with
     # the skeleton trunks sticking out of it.
@@ -2775,18 +2775,18 @@ def calculate_object_skeleton(
     cropped_labels: ObjectSegmentation,
     labels_count: numpy.integer[Any],
     fill_small_holes: bool,
-    max_hole_size: Optional[int],
+    max_hole_size: int | None,
     wants_objskeleton_graph: bool,
-    intensity_image_pixel_data: Optional[Image2DGrayscale],
+    intensity_image_pixel_data: Image2DGrayscale | None,
     wants_branchpoint_image: bool,
-) -> Tuple[
+) -> tuple[
     NDArray[numpy.float64],  # trunk counts
     NDArray[numpy.float64],  # branch counts
     NDArray[numpy.float64],  # end counts
     NDArray[numpy.float64],  # total distance
-    Optional[Dict[str, NDArray[Union[numpy.float64, numpy.int_]]]],
-    Optional[Dict[str, NDArray[Union[numpy.float64, numpy.int_]]]],
-    Optional[Image2DColor],
+    dict[str, NDArray[numpy.float64 | numpy.int_]] | None,
+    dict[str, NDArray[numpy.float64 | numpy.int_]] | None,
+    Image2DColor | None,
 ]:
     #
     # The following code makes a ring around the seed objects with
@@ -2960,9 +2960,9 @@ def make_objskeleton_graph(
     branchpoints: Image2DBinary,
     endpoints: Image2DBinary,
     image: Image2DGrayscale,
-) -> Tuple[
-    Dict[str, NDArray[Union[numpy.float64, numpy.int_]]],
-    Dict[str, NDArray[Union[numpy.float64, numpy.int_]]],
+) -> tuple[
+    dict[str, NDArray[numpy.float64 | numpy.int_]],
+    dict[str, NDArray[numpy.float64 | numpy.int_]],
 ]:
     """Make a table that captures the graph relationship of the skeleton
 
@@ -3171,11 +3171,11 @@ def get_distance_and_labels(
     distance_method: NeighborsDistanceMethod,
     distance: int,
     dimensions: int,
-) -> Tuple[
+) -> tuple[
     int,
-    Union[str, NeighborsDistanceMethod, NeighborsMeasurementScale],
+    str | NeighborsDistanceMethod | NeighborsMeasurementScale,
     ObjectSegmentation,
-    Optional[ObjectSegmentation],
+    ObjectSegmentation | None,
     ObjectSegmentation,
 ]:
     expanded_labels = None
@@ -3212,7 +3212,7 @@ def get_distance_and_labels(
 
 def get_structuring_elements(
     distance: int, dimensions: int
-) -> Tuple[NDArray[numpy.float64], NDArray[numpy.float64]]:
+) -> tuple[NDArray[numpy.float64], NDArray[numpy.float64]]:
     # Make the structuring element for dilation
     if dimensions == 2:
         strel = centriole.cpmorphology.strel_disk(distance)
@@ -3236,7 +3236,7 @@ def get_mins_and_maxs(
     object_indexes: NDArray[numpy.int_],
     distance: int,
     max_limit: int,
-) -> Tuple[NDArray[numpy.int_], NDArray[numpy.int_]]:
+) -> tuple[NDArray[numpy.int_], NDArray[numpy.int_]]:
     minimums_i, maximums_i, _, _ = scipy.ndimage.extrema(idx, labels, object_indexes)
     minimums_i = numpy.maximum(
         centriole.cpmorphology.fixup_scipy_ndimage_result(minimums_i) - distance, 0
@@ -3254,17 +3254,17 @@ def get_extents(
     distance: int,
     dimensions: int,
 ) -> Sequence[
-    Tuple[
-        Optional[NDArray[numpy.int_]],
-        Optional[NDArray[numpy.int_]],
+    tuple[
+        NDArray[numpy.int_] | None,
+        NDArray[numpy.int_] | None,
     ]
 ]:
     #
     # Get the extents for each object and calculate the patch
     # that excises the part of the image that is "distance"
     # away
-    minimums_and_maximums: List[
-        Tuple[Optional[NDArray[numpy.int_]], Optional[NDArray[numpy.int_]]]
+    minimums_and_maximums: list[
+        tuple[NDArray[numpy.int_] | None, NDArray[numpy.int_] | None]
     ] = [(None, None), (None, None), (None, None)]
     if dimensions == 2:
         i, j = numpy.mgrid[0 : labels.shape[0], 0 : labels.shape[1]]
@@ -3293,13 +3293,13 @@ def get_extents(
 
 def get_patches_from_extents(
     ijk_extents: Sequence[
-        Tuple[Optional[NDArray[numpy.int_]], Optional[NDArray[numpy.int_]]]
+        tuple[NDArray[numpy.int_] | None, NDArray[numpy.int_] | None]
     ],
     labels: NDArray[ObjectLabel],
     neighbor_labels: NDArray[ObjectLabel],
     index: int,  # this is actual labels minus one
     dimensions: int,
-) -> Tuple[NDArray[ObjectLabel], NDArray[ObjectLabel]]:
+) -> tuple[NDArray[ObjectLabel], NDArray[ObjectLabel]]:
     (
         (minimums_i, maximums_i),
         (minimums_j, maximums_j),
@@ -3342,7 +3342,7 @@ def get_patches_from_extents(
 
 def get_outline_patch(
     ijk_extents: Sequence[
-        Tuple[Optional[NDArray[numpy.int_]], Optional[NDArray[numpy.int_]]]
+        tuple[NDArray[numpy.int_] | None, NDArray[numpy.int_] | None]
     ],
     perimeter_outlines: ObjectSegmentation,
     object_number,
@@ -3404,7 +3404,7 @@ def get_first_and_second_objects(
     second_objects: Sequence[NDArray[numpy.int_]],
     object_numbers: NDArray[ObjectLabel],
     neighbor_numbers: NDArray[ObjectLabel],
-) -> Tuple[NDArray[ObjectLabel], NDArray[ObjectLabel]]:
+) -> tuple[NDArray[ObjectLabel], NDArray[ObjectLabel]]:
     if sum([len(x) for x in first_objects]) > 0:
         _first_objects = renumber_labels(first_objects, object_numbers)
         _second_objects = renumber_labels(second_objects, neighbor_numbers)
@@ -3427,7 +3427,7 @@ def get_first_and_second_object_numbers(
     object_indexes: NDArray[numpy.int_],
     neighbor_indexes,
     neighbors_are_objects,
-) -> Tuple[NDArray[numpy.int_], NDArray[numpy.int_]]:
+) -> tuple[NDArray[numpy.int_], NDArray[numpy.int_]]:
     #
     # Have to recompute nearest
     #
@@ -3469,7 +3469,7 @@ def get_first_and_second_x_y_vectors_and_angle(
     ocenters: NDArray[numpy.int_],
     ncenters: NDArray[numpy.int_],
     object_indexes: NDArray[numpy.int_],
-) -> Tuple[NDArray[numpy.float64], NDArray[numpy.float64], NDArray[numpy.float64]]:
+) -> tuple[NDArray[numpy.float64], NDArray[numpy.float64], NDArray[numpy.float64]]:
     angle = numpy.zeros((nobjects,))
     first_x_vector = numpy.zeros((nobjects,))
     second_x_vector = numpy.zeros((nobjects,))
@@ -3545,7 +3545,7 @@ def measure_object_neighbors(
     kept_label_has_pixels: NDArray[numpy.bool_],
     nkept_objects: int,
     wants_excluded_objects: bool = True,
-) -> Tuple[
+) -> tuple[
     NDArray[numpy.float64],
     NDArray[numpy.int_],
     NDArray[numpy.int_],
@@ -3555,7 +3555,7 @@ def measure_object_neighbors(
     NDArray[numpy.float64],
     NDArray[numpy.int_],
     NDArray[numpy.int_],
-    Optional[NDArray[numpy.int_]],
+    NDArray[numpy.int_] | None,
 ]:
     labels: ObjectSegmentation = objects_small_removed_segmented.copy()
     neighbor_labels: ObjectSegmentation = neighbor_small_removed_segmented.copy()
@@ -3752,12 +3752,12 @@ def measure_object_neighbors(
 def compute_center_distances(
     labels: ObjectSegmentation,
     objects_indices: NDArray[numpy.int_],
-    center_objects_segmented: Optional[ObjectSegmentation],
+    center_objects_segmented: ObjectSegmentation | None,
     use_centers_of_other: bool,
     use_edges_of_other: bool,
     wants_scaled: bool,
     maximum_radius: int,
-) -> Tuple[
+) -> tuple[
     NDArray[numpy.float64],
     NDArray[numpy.float64],
     NDArray[numpy.float64],
@@ -3978,12 +3978,12 @@ def compute_per_bin_distributions(
     normalized_distance: NDArray[numpy.float64],
     bin_count: int,
     nobjects: int,
-) -> Tuple[
+) -> tuple[
     NDArray[numpy.int_],
-    NDArray[Union[numpy.float32, numpy.float64]],
-    NDArray[Union[numpy.float32, numpy.float64]],
-    NDArray[Union[numpy.float32, numpy.float64]],
-    NDArray[Union[numpy.float32, numpy.float64]],
+    NDArray[numpy.float32 | numpy.float64],
+    NDArray[numpy.float32 | numpy.float64],
+    NDArray[numpy.float32 | numpy.float64],
+    NDArray[numpy.float32 | numpy.float64],
 ]:
     """Compute per-(object, bin) intensity-fraction matrices.
 
@@ -4000,29 +4000,27 @@ def compute_per_bin_distributions(
 
     labels_and_bins = (good_labels - 1, bin_indexes[good_mask])
 
-    histogram: NDArray[Union[numpy.float32, numpy.float64]] = scipy.sparse.coo_matrix(
+    histogram: NDArray[numpy.float32 | numpy.float64] = scipy.sparse.coo_matrix(
         (pixel_data[good_mask], labels_and_bins), (nobjects, bin_count + 1)
     ).toarray()
 
-    sum_by_object: NDArray[Union[numpy.float32, numpy.float64]] = numpy.sum(
-        histogram, 1
-    )
+    sum_by_object: NDArray[numpy.float32 | numpy.float64] = numpy.sum(histogram, 1)
 
-    sum_by_object_per_bin: NDArray[Union[numpy.float32, numpy.float64]] = numpy.dstack(
+    sum_by_object_per_bin: NDArray[numpy.float32 | numpy.float64] = numpy.dstack(
         [sum_by_object] * (bin_count + 1)
     )[0]
 
-    fraction_at_distance: NDArray[Union[numpy.float32, numpy.float64]] = (
+    fraction_at_distance: NDArray[numpy.float32 | numpy.float64] = (
         histogram / sum_by_object_per_bin
     )
 
-    number_at_distance: NDArray[Union[numpy.float32, numpy.float64]] = (
+    number_at_distance: NDArray[numpy.float32 | numpy.float64] = (
         scipy.sparse.coo_matrix(
             (numpy.ones(ngood_pixels), labels_and_bins), (nobjects, bin_count + 1)
         ).toarray()
     )
 
-    object_mask: NDArray[Union[numpy.float32, numpy.float64]] = number_at_distance > 0
+    object_mask: NDArray[numpy.float32 | numpy.float64] = number_at_distance > 0
 
     sum_by_object = numpy.sum(number_at_distance, 1)
 
@@ -4079,7 +4077,7 @@ def compute_radial_indexes(
 def compute_minimum_enclosing_circles(
     label_indexes_pairs: ObjectLabelSet,
     n_objects: int,
-) -> Tuple[
+) -> tuple[
     NDArray[numpy.float64],
     NDArray[numpy.float64],
 ]:
@@ -4109,7 +4107,7 @@ def prepare_object_zernike_polynomials(
     n_objects: int,
     ijv: ObjectSegmentationIJV,
     zernike_degree: int,
-) -> Tuple[
+) -> tuple[
     NDArray[ObjectLabel],
     NDArray[numpy.complex128],
     NDArray[numpy.int32],
@@ -4149,10 +4147,10 @@ def compute_radial_cv_for_bin(
     bin_indexes: NDArray[numpy.int_],
     radial_index: NDArray[numpy.int_],
     nobjects: int,
-) -> Tuple[
+) -> tuple[
     NDArray[numpy.bool_],
     NDArray[numpy.int_],
-    NDArray[Union[numpy.float32, numpy.float64]],
+    NDArray[numpy.float32 | numpy.float64],
     NDArray[numpy.bool_],
 ]:
     """Compute the per-object radial coefficient of variation for one bin.
@@ -4230,7 +4228,7 @@ def measure_haralick_features_image(
 def measure_haralick_features_objects(
     labels: ObjectSegmentation,
     pixel_data: ImageGrayscale,
-    mask: Optional[ImageGrayscaleMask],
+    mask: ImageGrayscaleMask | None,
     gray_levels: int,
     max_label: int,
     scale: int,
@@ -4695,8 +4693,6 @@ def find_parents_of(
         if primary_parents_of.shape[0] > 0:
             parents_of = reverse_lookup[primary_parents_of]
     else:
-        raise ValueError(
-            "Don't know how to relate {} to {}".format(primary_parent, parent_name)
-        )
+        raise ValueError(f"Don't know how to relate {primary_parent} to {parent_name}")
 
     return parents_of

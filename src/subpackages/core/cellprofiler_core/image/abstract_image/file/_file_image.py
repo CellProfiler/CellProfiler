@@ -12,16 +12,20 @@ from skimage.exposure import rescale_intensity
 from skimage.util import img_as_float32
 
 import cellprofiler_core.preferences
-from .._abstract_image import AbstractImage
-from ..._image import Image
+
+from ....constants.image import FILE_SCHEME, NO_RESCALE, PASSTHROUGH_SCHEMES
 from ....reader import get_image_reader, get_image_reader_class
-from ....utilities.image import is_numpy_file, download_to_temp_file
-from ....utilities.image import is_matlab_file
-from ....utilities.image import loadmat
-from ....utilities.image import load_data_file
-from ....utilities.image import generate_presigned_url
-from ....constants.image import FILE_SCHEME, PASSTHROUGH_SCHEMES, NO_RESCALE
+from ....utilities.image import (
+    download_to_temp_file,
+    generate_presigned_url,
+    is_matlab_file,
+    is_numpy_file,
+    load_data_file,
+    loadmat,
+)
 from ....utilities.pathname import pathname2url, url2pathname
+from ..._image import Image
+from .._abstract_image import AbstractImage
 
 LOGGER = logging.getLogger(__name__)
 
@@ -114,9 +118,9 @@ class FileImage(AbstractImage):
         if volume:
             if z is not None and t is not None:
                 raise ValueError(
-                    f"T- and Z-plane indexes were specified while in 3D mode."
-                    f"If extracting planes you should disable separation of an axis to "
-                    f"work in 3D."
+                    "T- and Z-plane indexes were specified while in 3D mode."
+                    "If extracting planes you should disable separation of an axis to "
+                    "work in 3D."
                 )
             self.__z = z
             self.__t = t
@@ -326,7 +330,7 @@ class FileImage(AbstractImage):
 
         if self.__rescale_range != None:
             LOGGER.warning(
-                f"Rescale range was {str(self.__rescale_range)}, now {str(rescale_range)}"
+                f"Rescale range was {self.__rescale_range!s}, now {rescale_range!s}"
             )
         self.__rescale_range = rescale_range
 
@@ -376,7 +380,7 @@ class FileImage(AbstractImage):
             parsed_path = urllib.parse.urlparse(filename)
             url = filename
             if len(parsed_path.scheme) < 2:
-                raise IOError("Test for access to file failed. File: %s" % filename)
+                raise OSError("Test for access to file failed. File: %s" % filename)
         elif os.path.exists(path):
             return False
         else:
@@ -387,7 +391,7 @@ class FileImage(AbstractImage):
             # Scheme length == 1 - probably DOS drive letter
             #
             if len(parsed_path.scheme) < 2:
-                raise IOError(
+                raise OSError(
                     "Test for access to directory failed. Directory: %s" % path
                 )
         if parsed_path.scheme == "file":

@@ -26,7 +26,7 @@ INTENSITY_ALL = [
 ]
 MANUAL_INTENSITY_LABEL = "Maximum intensity"
 
-RESCALING_HELP_TEXT = """\
+RESCALING_HELP_TEXT = f"""\
 This option determines how the image intensity should be rescaled from
 0.0 – 1.0.
 
@@ -55,23 +55,16 @@ Please note that CellProfiler does not provide the option of loading the
 image as the raw, unscaled values. If you wish to make measurements on
 the unscaled image, use the **ImageMath** module to multiply the scaled
 image by the actual image bit-depth.
-""".format(
-    **{
-        "INTENSITY_RESCALING_BY_DATATYPE": INTENSITY_RESCALING_BY_DATATYPE,
-        "INTENSITY_RESCALING_BY_METADATA": INTENSITY_RESCALING_BY_METADATA,
-        "INTENSITY_MANUAL": INTENSITY_MANUAL,
-        "MANUAL_INTENSITY_LABEL": MANUAL_INTENSITY_LABEL,
-    }
-)
+"""
 
-MANUAL_RESCALE_HELP_TEXT = """\
+MANUAL_RESCALE_HELP_TEXT = f"""\
 *(Used only if “{INTENSITY_MANUAL}” is chosen)*
 
 **NamesAndTypes** divides the pixel value, as read from the image file,
 by this value to get the loaded image’s per-pixel intensity.
-""".format(**{"INTENSITY_MANUAL": INTENSITY_MANUAL})
+"""
 
-LOAD_AS_CHOICE_HELP_TEXT = """\
+LOAD_AS_CHOICE_HELP_TEXT = f"""\
 You can specify how these images should be treated:
 
 -  *{LOAD_AS_GRAYSCALE_IMAGE}:* An image in which each pixel
@@ -128,15 +121,7 @@ You can specify how these images should be treated:
       constructed so that objects that overlap are placed in different
       frames. CellProfiler currently does not support saving of overlapping
       objects, so these can only be used within the pipeline.
-""".format(
-    **{
-        "LOAD_AS_COLOR_IMAGE": LOAD_AS_COLOR_IMAGE,
-        "LOAD_AS_GRAYSCALE_IMAGE": LOAD_AS_GRAYSCALE_IMAGE,
-        "LOAD_AS_ILLUMINATION_FUNCTION": LOAD_AS_ILLUMINATION_FUNCTION,
-        "LOAD_AS_MASK": LOAD_AS_MASK,
-        "LOAD_AS_OBJECTS": LOAD_AS_OBJECTS,
-    }
-)
+"""
 
 IDX_ASSIGNMENTS_COUNT_V2 = 5
 IDX_ASSIGNMENTS_COUNT_V3 = 6

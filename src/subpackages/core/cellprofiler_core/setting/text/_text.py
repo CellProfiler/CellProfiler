@@ -8,4 +8,4 @@ class Text(Setting):
         kwargs = kwargs.copy()
         self.multiline_display = kwargs.pop("multiline", False)
         self.metadata_display = kwargs.pop("metadata", False)
-        super(Text, self).__init__(text, value, *args, **kwargs)
+        super().__init__(text, value, *args, **kwargs)

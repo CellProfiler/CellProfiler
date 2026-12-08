@@ -4,7 +4,6 @@ import builtins
 import sys
 import tempfile
 import unittest
-from urllib.request import urlopen
 
 from tests.frontend.modules import (
     example_images_directory,
@@ -79,8 +78,8 @@ class TestNoWX(unittest.TestCase):
         pipeline.load(fly_pipe)
 
     def test_01_06_run_pipeline(self):
-        import cellprofiler_core.pipeline as cpp
         import cellprofiler_core.module as cpm
+        import cellprofiler_core.pipeline as cpp
 
         def callback(caller, event):
             self.assertFalse(

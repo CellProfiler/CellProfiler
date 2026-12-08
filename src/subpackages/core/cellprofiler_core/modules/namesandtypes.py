@@ -1,4 +1,3 @@
-# coding=utf-8
 import ast
 import collections
 import logging
@@ -12,98 +11,102 @@ import skimage.morphology
 
 from ..constants.image import (
     C_FRAME,
+    C_HEIGHT,
+    C_MD5_DIGEST,
+    C_SCALING,
+    C_SERIES,
+    C_WIDTH,
     CT_COLOR,
-    CT_GRAYSCALE,
     CT_FUNCTION,
+    CT_GRAYSCALE,
     CT_MASK,
     CT_OBJECTS,
+    NO_RESCALE,
 )
-from ..constants.image import C_HEIGHT
-from ..constants.image import C_MD5_DIGEST
-from ..constants.image import C_SCALING
-from ..constants.image import C_SERIES
-from ..constants.image import C_WIDTH
-from ..constants.image import NO_RESCALE
 from ..constants.measurement import (
-    COLTYPE_FLOAT,
-    C_OBJECTS_Z,
-    C_OBJECTS_T,
-    C_Z,
-    C_T,
+    C_C,
+    C_COUNT,
+    C_FILE_NAME,
+    C_LOCATION,
+    C_METADATA,
+    C_NUMBER,
+    C_OBJECTS_CHANNEL,
+    C_OBJECTS_FILE_NAME,
+    C_OBJECTS_FRAME,
+    C_OBJECTS_PATH_NAME,
+    C_OBJECTS_SERIES,
     C_OBJECTS_SERIES_NAME,
+    C_OBJECTS_T,
+    C_OBJECTS_URL,
+    C_OBJECTS_Z,
+    C_PATH_NAME,
     C_SERIES_NAME,
+    C_T,
+    C_URL,
+    C_Z,
+    COLTYPE_FLOAT,
+    COLTYPE_INTEGER,
+    COLTYPE_VARCHAR,
+    COLTYPE_VARCHAR_FILE_NAME,
+    COLTYPE_VARCHAR_FORMAT,
+    COLTYPE_VARCHAR_PATH_NAME,
+    EXPERIMENT,
+    FTR_CENTER_X,
+    FTR_CENTER_Y,
+    FTR_CENTER_Z,
+    FTR_OBJECT_NUMBER,
+    IMAGE_NUMBER,
+    M_LOCATION_CENTER_Z,
 )
-from ..constants.measurement import FTR_CENTER_Z
-from ..constants.measurement import M_LOCATION_CENTER_Z
-from ..constants.measurement import COLTYPE_INTEGER
-from ..constants.measurement import COLTYPE_VARCHAR
-from ..constants.measurement import COLTYPE_VARCHAR_FILE_NAME
-from ..constants.measurement import COLTYPE_VARCHAR_FORMAT
-from ..constants.measurement import COLTYPE_VARCHAR_PATH_NAME
-from ..constants.measurement import C_C
-from ..constants.measurement import C_COUNT
-from ..constants.measurement import C_FILE_NAME
-from ..constants.measurement import C_LOCATION
-from ..constants.measurement import C_METADATA
-from ..constants.measurement import C_NUMBER
-from ..constants.measurement import C_OBJECTS_CHANNEL
-from ..constants.measurement import C_OBJECTS_FILE_NAME
-from ..constants.measurement import C_OBJECTS_FRAME
-from ..constants.measurement import C_OBJECTS_PATH_NAME
-from ..constants.measurement import C_OBJECTS_SERIES
-from ..constants.measurement import C_OBJECTS_URL
-from ..constants.measurement import C_PATH_NAME
-from ..constants.measurement import C_URL
-from ..constants.measurement import EXPERIMENT
-from ..constants.measurement import FTR_CENTER_X
-from ..constants.measurement import FTR_CENTER_Y
-from ..constants.measurement import FTR_OBJECT_NUMBER
-from ..constants.measurement import IMAGE_NUMBER
-from ..constants.module import FILTER_RULES_BUTTONS_HELP
-from ..constants.module import PROTIP_RECOMMEND_ICON
-from ..constants.module import USING_METADATA_HELP_REF
+from ..constants.module import (
+    FILTER_RULES_BUTTONS_HELP,
+    PROTIP_RECOMMEND_ICON,
+    USING_METADATA_HELP_REF,
+)
 from ..constants.modules.namesandtypes import *
-from ..image.abstract_image.file.url import ColorImage
-from ..image.abstract_image.file.url import MaskImage
-from ..image.abstract_image.file.url import MonochromeImage
-from ..image.abstract_image.file.url import ObjectsImage
+from ..image.abstract_image.file.url import (
+    ColorImage,
+    MaskImage,
+    MonochromeImage,
+    ObjectsImage,
+)
 from ..measurement import Measurements
 from ..module import Module
 from ..object import Objects
 from ..preferences import get_headless
-from ..setting import Binary, FileCollectionDisplay
-from ..setting import Divider
-from ..setting import DoThings
-from ..setting import HiddenCount
+from ..setting import (
+    Binary,
+    Divider,
+    DoThings,
+    FileCollectionDisplay,
+    HiddenCount,
+    Joiner,
+    SettingsGroup,
+    ValidationError,
+)
 from ..setting import ImagePlane as ImagePlaneSetting
-from ..setting import Joiner
-from ..setting import SettingsGroup
-from ..setting import ValidationError
 from ..setting.choice import Choice
-from ..setting.do_something import DoSomething
-from ..setting.do_something import ImageSetDisplay
-from ..setting.do_something import RemoveSettingButton
+from ..setting.do_something import DoSomething, ImageSetDisplay, RemoveSettingButton
 from ..setting.filter import (
-    Filter,
-    FilePredicate,
     DirectoryPredicate,
-    ExtensionPredicate,
-    ImagePredicate,
-    FilterPredicate,
     DoesNotPredicate,
     DoesPredicate,
+    ExtensionPredicate,
+    FilePredicate,
+    Filter,
+    FilterPredicate,
+    ImagePredicate,
+    MetadataPredicate,
 )
-from ..setting.filter import MetadataPredicate
-from ..setting.text import Float, FileImageName, LabelName
+from ..setting.text import FileImageName, Float, LabelName
 from ..utilities.channel_hasher import ChannelHasher
 from ..utilities.core.module.identify import (
+    add_object_count_measurements,
     add_object_location_measurements,
     add_object_location_measurements_ijv,
-    add_object_count_measurements,
     get_object_measurement_columns,
 )
 from ..utilities.image import image_resource
-
 
 LOGGER = logging.getLogger(__name__)
 
@@ -224,11 +227,9 @@ Measurements made by this module
 .. |NAT_image2| image:: {NAT_EXAMPLE_DISPLAY}
                 :width: 100%
 """.format(
-    **{
-        "DAPI": image_resource("dapi.png"),
-        "GFP": image_resource("gfp.png"),
-        "NAT_EXAMPLE_DISPLAY": image_resource("NamesAndTypes_ExampleDisplayTable.png"),
-    }
+    DAPI=image_resource("dapi.png"),
+    GFP=image_resource("gfp.png"),
+    NAT_EXAMPLE_DISPLAY=image_resource("NamesAndTypes_ExampleDisplayTable.png"),
 )
 
 
@@ -252,7 +253,7 @@ class NamesAndTypes(Module):
         self.assignment_method = Choice(
             "Assign a name to",
             [ASSIGN_ALL, ASSIGN_RULES],
-            doc="""\
+            doc=f"""\
 This setting allows you to specify a name for types of images or subsets of
 images so they can be treated separately by downstream modules. For
 example, giving a different name to a GFP stain image and a brightfield
@@ -272,7 +273,7 @@ The choices are:
    channels were acquired at each site). You will be asked for distinctive
    criteria for each image and will be able to assign each category of image
    a name that can be referred to in downstream modules.
-""".format(**{"ASSIGN_ALL": ASSIGN_ALL, "ASSIGN_RULES": ASSIGN_RULES}),
+""",
         )
 
         self.single_load_as_choice = Choice(
@@ -379,7 +380,7 @@ See help for *Relative pixel spacing in X* for details.
         self.matching_choice = Choice(
             "Image set matching method",
             [MATCH_BY_ORDER, MATCH_BY_METADATA],
-            doc="""\
+            doc=f"""\
 Choose how you want to match the image from one channel with the images
 from other channels.
 
@@ -520,13 +521,7 @@ You can match corresponding channels to each other in one of two ways:
    combination in question.
 
 {USING_METADATA_HELP_REF}
-""".format(
-                **{
-                    "MATCH_BY_METADATA": MATCH_BY_METADATA,
-                    "MATCH_BY_ORDER": MATCH_BY_ORDER,
-                    "USING_METADATA_HELP_REF": USING_METADATA_HELP_REF,
-                }
-            ),
+""",
         )
 
         self.join = Joiner(
@@ -574,11 +569,11 @@ keys across images.
                     mp,
                 ],
                 'and (file does contain "")',
-                doc="""\
+                doc=f"""\
 Specify a filter using rules to narrow down the files to be analyzed.
 
 {FILTER_RULES_BUTTONS_HELP}
-""".format(**{"FILTER_RULES_BUTTONS_HELP": FILTER_RULES_BUTTONS_HELP}),
+""",
             ),
         )
 
@@ -650,7 +645,7 @@ by ASCII letters, underbars or digits.
                 "",
                 "Duplicate this image",
                 copy_assignment,
-                doc="""\
+                doc=f"""\
 Duplicate the channel specification, creating a new image assignment
 with the same settings as this one.
 
@@ -661,7 +656,7 @@ help avoid the tedium of having to select the same settings multiple
 times.
 
 .. |NAT_CopyAssignment_image0| image:: {PROTIP_RECOMMEND_ICON}
-""".format(**{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}),
+""",
             ),
         )
 
@@ -702,11 +697,10 @@ times.
         for image_name in IMAGE_NAMES:
             if image_name not in all_image_names:
                 return image_name
-        else:
-            for i in range(1, 1000):
-                image_name = "Channel%d" % i
-                if image_name not in all_image_names:
-                    return image_name
+        for i in range(1, 1000):
+            image_name = "Channel%d" % i
+            if image_name not in all_image_names:
+                return image_name
 
     def get_unique_object_name(self):
         """Return an unused name for naming objects"""
@@ -717,11 +711,10 @@ times.
         for object_name in OBJECT_NAMES:
             if object_name not in all_object_names:
                 return object_name
-        else:
-            for i in range(1, 1000):
-                object_name = "Object%d" % i
-                if object_name not in all_object_names:
-                    return object_name
+        for i in range(1, 1000):
+            object_name = "Object%d" % i
+            if object_name not in all_object_names:
+                return object_name
 
     def add_single_image(self):
         """Add another single image group to the settings"""
@@ -1173,7 +1166,7 @@ requests an object selection.
         required = dict(
             [(x[1], x[2]) for x in measurement_columns if x[1].startswith(C_METADATA)]
         )
-        aggregated = {key: [] for key in required.keys()}
+        aggregated = {key: [] for key in required}
         offset = len(C_METADATA) + 1
         for image_set in image_sets:
             for key, key_type in required.items():

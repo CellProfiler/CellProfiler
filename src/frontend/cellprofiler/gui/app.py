@@ -1,5 +1,3 @@
-# coding=utf-8
-
 import logging
 import platform
 import sys
@@ -7,15 +5,18 @@ import sys
 import sentry_sdk
 import wx
 import wx.lib.inspection
-from cellprofiler_core.preferences import APP_NAME
-from cellprofiler_core.preferences import get_telemetry_prompt
-from cellprofiler_core.preferences import get_telemetry
-from cellprofiler_core.preferences import set_telemetry
-from cellprofiler_core.preferences import set_telemetry_prompt
+from cellprofiler_core.preferences import (
+    APP_NAME,
+    get_telemetry,
+    get_telemetry_prompt,
+    set_telemetry,
+    set_telemetry_prompt,
+)
 from cellprofiler_core.utilities.java import stop_java
 from cellprofiler_core.utilities.logging import route_wx_logging
 
 from cellprofiler import __version__ as cellprofiler_version
+
 from .dialog import Telemetry
 
 LOGGER = logging.getLogger(__name__)
@@ -61,7 +62,7 @@ class App(wx.App):
 
         self.dock_icon = None
 
-        super(App, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
     def OnPreInit(self):
         route_wx_logging()
@@ -80,10 +81,9 @@ class App(wx.App):
                     f"Python rejected the system locale detected by WX ('{self.locale.GetName()}').\n"
                     "This shouldn't cause problems, but please let us know if you encounter errors."
                 )
-        from .cpframe import CPFrame
-
         # This import is needed to populate the modules list
-        import cellprofiler_core.modules
+
+        from .cpframe import CPFrame
 
         # wx.lib.inspection.InspectionTool().Show()
 
@@ -95,7 +95,7 @@ class App(wx.App):
         # Be careful changing this, as it will change the config file location,
         # and where official plugins live.
         self.SetAppName(APP_NAME)
-        self.SetAppDisplayName("{0:s} {1:s}".format(APP_NAME, cellprofiler_version))
+        self.SetAppDisplayName(f"{APP_NAME:s} {cellprofiler_version:s}")
         # useful for Linux - e.g. window manager's "class hint"
         self.SetClassName(APP_NAME)
 
@@ -143,6 +143,7 @@ class App(wx.App):
 
     def set_dock_icon(self):
         import wx.adv
+
         from .utilities.icon import get_cp_icon
 
         try:

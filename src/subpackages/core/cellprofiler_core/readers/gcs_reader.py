@@ -1,21 +1,21 @@
-import io
-from urllib.parse import urlparse
-import logging
-
-import imageio.v2 as imageio
-from cellprofiler_core.readers.imageio_reader import ImageIOReader
-from cellprofiler_core.readers.imageio_reader import (
-    SUPPORTED_EXTENSIONS as IMAGEIO_SUPPORTED_EXTENSIONS,
-)
-from cellprofiler_core.readers.imageio_reader import (
-    SEMI_SUPPORTED_EXTENSIONS as IMAGEIO_SEMI_SUPPORTED_EXTENSIONS,
-)
-
 # TODO: python update - this is needed for python < 3.10 only,
 #   remove when ugprading (and also "importlib_metadata" dependency from pyproject.toml, and core/utilities/image.py)
 # google tries to access importlib.metadata.packages_distributions which doesn't exist
 # and pinning it isn't a good idea for security reasons, so force the use of a backport instead
 import importlib.metadata
+import io
+import logging
+from urllib.parse import urlparse
+
+import imageio.v2 as imageio
+
+from cellprofiler_core.readers.imageio_reader import (
+    SEMI_SUPPORTED_EXTENSIONS as IMAGEIO_SEMI_SUPPORTED_EXTENSIONS,
+)
+from cellprofiler_core.readers.imageio_reader import (
+    SUPPORTED_EXTENSIONS as IMAGEIO_SUPPORTED_EXTENSIONS,
+)
+from cellprofiler_core.readers.imageio_reader import ImageIOReader
 
 if not hasattr(importlib.metadata, "packages_distributions"):
     from importlib_metadata import packages_distributions
@@ -27,8 +27,8 @@ import warnings
 # when using google packages
 warnings.simplefilter(action="ignore", category=FutureWarning)
 
-from google.cloud import storage
 from google.auth.exceptions import DefaultCredentialsError
+from google.cloud import storage
 from google.cloud.exceptions import NotFound
 
 LOGGER = logging.getLogger(__name__)
@@ -109,7 +109,7 @@ class GcsReader(ImageIOReader):
 
     def __decode_gcs_url(self, url):
         p = urlparse(url)
-        file_path = p.path[1:] if p.path.startswith("/") else p.path
+        file_path = p.path.removeprefix("/")
         bucket_id = p.netloc
         return bucket_id, file_path
 

@@ -40,25 +40,27 @@ import logging
 import os
 
 import numpy
-from cellprofiler_core.constants.measurement import IMAGE, COLTYPE_INTEGER
+from cellprofiler_core.constants.measurement import COLTYPE_INTEGER, IMAGE
 from cellprofiler_core.constants.module import IO_FOLDER_CHOICE_HELP_TEXT
 from cellprofiler_core.constants.workspace import DISPOSITION_CONTINUE, DISPOSITION_SKIP
 from cellprofiler_core.measurement import Measurements
 from cellprofiler_core.module import Module
 from cellprofiler_core.preferences import DEFAULT_INPUT_FOLDER_NAME
-from cellprofiler_core.setting import Binary
-from cellprofiler_core.setting import Divider
-from cellprofiler_core.setting import HiddenCount
-from cellprofiler_core.setting import Measurement
-from cellprofiler_core.setting import SettingsGroup
-from cellprofiler_core.setting import ValidationError
+from cellprofiler_core.setting import (
+    Binary,
+    Divider,
+    HiddenCount,
+    Measurement,
+    SettingsGroup,
+    ValidationError,
+)
 from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.do_something import DoSomething, RemoveSettingButton
 from cellprofiler_core.setting.multichoice import MultiChoice
 from cellprofiler_core.setting.subscriber import LabelSubscriber
-from cellprofiler_core.setting.text import Text, Filename, Directory, Float
+from cellprofiler_core.setting.text import Directory, Filename, Float, Text
 
-from cellprofiler.utilities.rules import Rules, Rule, scores_from_measurements
+from cellprofiler.utilities.rules import Rule, Rules, scores_from_measurements
 
 LOGGER = logging.getLogger(__name__)
 
@@ -93,7 +95,7 @@ class FlagImage(Module):
     def __init__(self):
         self.rules = Rules()
 
-        super(FlagImage, self).__init__()
+        super().__init__()
 
     def create_settings(self):
         self.flags = []
@@ -109,7 +111,7 @@ When set to *{YES}*, this option allows you to bypass skipping on the last
 cycle of an image group.  This behavior is usually not desired, but may be 
 useful when using SaveImages 'Save on last cycle' option for an image made
 by any other module than MakeProjection, CorrectIlluminationCalculate, and Tile.
-""".format(**{"YES": "Yes"}),
+""".format(YES="Yes"),
         )
 
     def add_flag(self, can_delete=True):
@@ -263,12 +265,12 @@ Select the objects whose measurements you want to use for flagging.
             "rules_directory",
             Directory(
                 "Rules file location",
-                doc="""\
-*(Used only when flagging using "{rules}")*
+                doc=f"""\
+*(Used only when flagging using "{S_RULES}")*
 
 Select the location of the rules file that will be used for flagging images.
-{folder_choice}
-""".format(rules=S_RULES, folder_choice=IO_FOLDER_CHOICE_HELP_TEXT),
+{IO_FOLDER_CHOICE_HELP_TEXT}
+""",
             ),
         )
 
@@ -556,7 +558,7 @@ image is not flagged.
                         self.get_classifier(measurement_setting)
                         self.get_classifier_features(measurement_setting)
                         self.get_bin_labels(measurement_setting)
-                    except IOError:
+                    except OSError:
                         raise ValidationError(
                             "Failed to load classifier file %s"
                             % measurement_setting.rules_file_name.value,
@@ -618,7 +620,8 @@ image is not flagged.
         self.show_window = False
         if image_set_count > 0:
             import wx
-            from wx.grid import Grid, PyGridTableBase, EVT_GRID_LABEL_LEFT_CLICK
+            from wx.grid import EVT_GRID_LABEL_LEFT_CLICK, Grid, PyGridTableBase
+
             from cellprofiler.gui.utilities.icon import get_cp_icon
 
             frame = wx.Frame(workspace.frame, -1, "Flag image results")

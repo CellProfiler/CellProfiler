@@ -2,7 +2,6 @@ import datetime
 import os
 
 import pytest
-
 from cellprofiler.gui.utilities.icon import (
     DEFAULT_ICON_NAME,
     ICON_MONTH_ENV,

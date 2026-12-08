@@ -22,8 +22,6 @@ YES          YES          NO
 ============ ============ ===============
 """
 
-import numpy
-import skimage.morphology
 from cellprofiler_core.module import ImageProcessing
 from cellprofiler_core.setting.text import Float
 from cellprofiler_library.modules._removeholes import remove_holes
@@ -37,7 +35,7 @@ class RemoveHoles(ImageProcessing):
     variable_revision_number = 1
 
     def create_settings(self):
-        super(RemoveHoles, self).create_settings()
+        super().create_settings()
 
         self.size = Float(
             text="Size of holes to fill",
@@ -47,16 +45,16 @@ class RemoveHoles(ImageProcessing):
         )
 
     def settings(self):
-        __settings__ = super(RemoveHoles, self).settings()
+        __settings__ = super().settings()
 
         return __settings__ + [self.size]
 
     def visible_settings(self):
-        __settings__ = super(RemoveHoles, self).visible_settings()
+        __settings__ = super().visible_settings()
 
         return __settings__ + [self.size]
 
     def run(self, workspace):
         self.function = remove_holes
 
-        super(RemoveHoles, self).run(workspace)
+        super().run(workspace)

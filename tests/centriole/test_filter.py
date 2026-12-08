@@ -1,14 +1,10 @@
-from __future__ import absolute_import
-from __future__ import division
-import base64
 import sys
-
-import numpy as np
-from scipy.ndimage import binary_dilation, binary_erosion, convolve
 import unittest
-import pytest
 
 import centriole.filter as F
+import numpy as np
+import pytest
+from scipy.ndimage import binary_dilation, binary_erosion, convolve
 
 """Perform line-integration per-column of the image"""
 VERTICAL = "vertical"

@@ -2,6 +2,7 @@ import re
 
 from cellprofiler_core.setting import _setting
 from cellprofiler_core.setting._validation_error import ValidationError
+
 from ._compound_filter_predicate import CompoundFilterPredicate
 from ._filter_predicate import FilterPredicate
 from ._regexp_filter_predicate import RegexpFilterPredicate
@@ -271,7 +272,7 @@ class Filter(_setting.Setting):
 
     def test_setting_warnings(self, pipeline):
         """Warn on empty literal token"""
-        super(Filter, self).test_setting_warnings(pipeline)
+        super().test_setting_warnings(pipeline)
         self.__warn_if_blank(self.parse())
 
     def __warn_if_blank(self, l):

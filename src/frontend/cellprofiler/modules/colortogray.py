@@ -31,24 +31,22 @@ import re
 import numpy
 from cellprofiler_core.image import Image
 from cellprofiler_core.module import Module
-from cellprofiler_core.setting import Binary
-from cellprofiler_core.setting import HiddenCount
-from cellprofiler_core.setting import SettingsGroup
-from cellprofiler_core.setting import ValidationError
+from cellprofiler_core.setting import (
+    Binary,
+    HiddenCount,
+    SettingsGroup,
+    ValidationError,
+)
 from cellprofiler_core.setting.choice import Choice
-from cellprofiler_core.setting.do_something import DoSomething
-from cellprofiler_core.setting.do_something import RemoveSettingButton
+from cellprofiler_core.setting.do_something import DoSomething, RemoveSettingButton
 from cellprofiler_core.setting.subscriber import ImageSubscriber
-from cellprofiler_core.setting.text import Float
-from cellprofiler_core.setting.text import ImageName
-from cellprofiler_core.setting.text import Integer
+from cellprofiler_core.setting.text import Float, ImageName, Integer
 from cellprofiler_library.modules._colortogray import color_to_gray
 from cellprofiler_library.opts.colortogray import (
+    Channel,
     ConversionMethod,
     ImageChannelType,
-    Channel,
 )
-
 
 SLOT_CHANNEL_COUNT = 19
 SLOT_FIXED_COUNT = 20
@@ -72,46 +70,35 @@ class ColorToGray(Module):
         self.combine_or_split = Choice(
             "Conversion method",
             [ConversionMethod.COMBINE, ConversionMethod.SPLIT],
-            doc="""\
+            doc=f"""\
 How do you want to convert the color image?
 
--  *{SPLIT}:* Splits the channels of a color
+-  *{ConversionMethod.SPLIT.value}:* Splits the channels of a color
    image (e.g., red, green, blue) into separate grayscale images.
--  *{COMBINE}:* Converts a color image to a grayscale image by
-   combining channels together (e.g., red, green, blue).""".format(
-                **{
-                    "SPLIT": ConversionMethod.SPLIT.value,
-                    "COMBINE": ConversionMethod.COMBINE.value,
-                }
-            ),
+-  *{ConversionMethod.COMBINE.value}:* Converts a color image to a grayscale image by
+   combining channels together (e.g., red, green, blue).""",
         )
 
         self.rgb_or_channels = Choice(
             "Image type",
             [ImageChannelType.RGB, ImageChannelType.HSV, ImageChannelType.CHANNELS],
-            doc="""\
+            doc=f"""\
 This setting provides three options to choose from:
 
--  *{CH_RGB}:* The RGB (red, green, blue) color space is the typical
+-  *{ImageChannelType.RGB.value}:* The RGB (red, green, blue) color space is the typical
    model in which color images are stored. Choosing this option will
    split the image into red, green, and blue component images.
--  *{CH_HSV}:* The HSV (hue, saturation, value) color space is based
+-  *{ImageChannelType.HSV.value}:* The HSV (hue, saturation, value) color space is based
    on color characteristics such as tint, shade, and tone.
    Choosing this option will split the image into the hue,
    saturation, and value component images.
--  *{CH_CHANNELS}:* Many images contain color channels other than RGB
+-  *{ImageChannelType.CHANNELS.value}:* Many images contain color channels other than RGB
    or HSV. For instance, GIF and PNG formats can have an alpha
    channel that encodes transparency. TIF formats can have an arbitrary
    number of channels which represent pixel measurements made by
    different detectors, filters or lighting conditions. This setting
    allows you to handle a more complex model for images that
-   have more than three channels.""".format(
-                **{
-                    "CH_RGB": ImageChannelType.RGB.value,
-                    "CH_HSV": ImageChannelType.HSV.value,
-                    "CH_CHANNELS": ImageChannelType.CHANNELS.value,
-                }
-            ),
+   have more than three channels.""",
         )
 
         # The following settings are used for the combine option

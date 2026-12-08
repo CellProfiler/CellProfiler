@@ -1,4 +1,3 @@
-# coding=utf-8
 """errordialog - dialog box for reporting error."""
 
 import functools
@@ -14,8 +13,9 @@ import urllib.request
 from urllib.error import HTTPError, URLError
 from urllib.request import urlopen
 
-from cellprofiler import __version__ as cellprofiler_version
 from cellprofiler_core.preferences import get_headless
+
+from cellprofiler import __version__ as cellprofiler_version
 
 LOGGER = logging.getLogger(__name__)
 
@@ -66,7 +66,6 @@ def display_error_dialog(*args, **kwargs):
             sys.stderr.write(
                 "Exception logging exception in display_error_dialog().  Everything probably broken.\n"
             )
-            pass
     finally:
         __inside_display_error_dialog = False
 

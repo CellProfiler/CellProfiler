@@ -3,10 +3,10 @@ import logging
 import os
 import re
 import shutil
-import sys
 import tempfile
 import urllib.request
-from urllib.parse import parse_qs, unquote, urlparse
+from pathlib import Path
+from urllib.parse import parse_qs, quote, unquote, urlparse
 from urllib.request import urlopen
 import boto3
 import numpy
@@ -227,32 +227,20 @@ def make_dictionary_key(key):
 
 
 def image_resource(filename):
+    if os.environ.get("CELLPROFILER_BUILDING_DOCS") == "1":
+        return "/images/{}".format(quote(filename))
     try:
-        if os.path.join("cellprofiler", "docs", "frontend") in os.path.abspath(os.curdir).lower():
-            # We're probably trying to buld the manual
-            thepath = os.path.relpath(
-                os.path.abspath(
+        return (
+            Path(
+                os.fspath(
                     importlib.resources.files("cellprofiler").joinpath(
-                        "..", "images", filename
+                        "data", "images", filename
                     )
-                ),
-                os.path.abspath(os.curdir),
+                )
             )
-        else:
-            if hasattr(sys, "frozen"):
-                # Use relative paths if we're frozen.
-                thepath = os.path.relpath(
-                    importlib.resources.files("cellprofiler").joinpath(
-                        "data", "images", filename
-                    )
-                )
-            else:
-                thepath = os.path.abspath(
-                    importlib.resources.files("cellprofiler").joinpath(
-                        "data", "images", filename
-                    )
-                )
-        return thepath.replace("\\", "/")
+            .resolve()
+            .as_uri()
+        )
     except ModuleNotFoundError:
         # CellProfiler is not installed so the assets are missing.
         # In theory an icon should never be called without the GUI anyway

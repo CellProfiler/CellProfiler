@@ -19,6 +19,13 @@ dbtest = "$PIXI_PROJECT_ROOT/scripts/mysql_test.sh run"
 # run all tests, pass in args if you want them to pass through
 tests = "$PIXI_PROJECT_ROOT/scripts/mysql_test.sh run-all"
 
+[feature.build.tasks]
+# build sphinx docs into docs/frontend/build
+# can pass a different sphinx builder as an arg, e.g. `pixi run -e build docs latexpdf`
+# this task is redundant with / supersedes `cd docs/frontend; make html`
+docs = { cmd = ["python", "$PIXI_PROJECT_ROOT/scripts/docs.py"] }
+docs-clean = { cmd = ["python", "$PIXI_PROJECT_ROOT/scripts/docs.py", "clean"] }
+
 [target.osx.tasks]
 cp = { cmd = ["python", "-m", "cellprofiler", "-L", "10"] }
 cpd = { cmd = ["python", "-Wd", "-m", "cellprofiler", "-L", "10"] }

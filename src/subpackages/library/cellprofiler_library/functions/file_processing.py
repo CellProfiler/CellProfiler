@@ -19,7 +19,9 @@ def save_tiff(filename, pixels, check_contrast=True, **kwargs):
         pixels = pixels.astype("uint8") * 255
     if check_contrast and skimage.exposure.is_low_contrast(pixels):
         warnings.warn(f"{filename} is a low contrast image", stacklevel=2)
-    if pixels.shape[0] in (3, 4):
+    if kwargs.get("imagej"):
+        rgb = False
+    elif pixels.shape[0] in (3, 4):
         kwargs.setdefault("planarconfig", "SEPARATE")
         rgb = True
     else:
@@ -35,11 +37,15 @@ def save_object_image_crops(
     file_format="tiff8",
     nested_save=False,
     save_names = {"input_filename": None, "input_objects_name": None},
-    volumetric=False
+    volumetric=False,
+    channelstack=False,
     ):
     """
-    For a given input_objects array, save crops for each 
+    For a given input_objects array, save crops for each
     object of the provided input_image.
+
+    If channelstack is True, a 2D multichannel input_image is saved as an
+    ImageJ hyperstack with one plane per channel when saving as TIFF.
     """
     # Build save paths
     if nested_save:
@@ -89,25 +95,26 @@ def save_object_image_crops(
                 skimage.img_as_ubyte(mask),
                 check_contrast=False
             )
-        elif file_format.casefold() == "tiff8":
+        elif file_format.casefold() in ("tiff8", "tiff16"):
+            if file_format.casefold() == "tiff8":
+                pixels = skimage.img_as_ubyte(mask)
+            else:
+                pixels = skimage.img_as_uint(mask)
+
+            save_kwargs = {"compression": 8, "compressionargs": {"level": 6}}
+            if channelstack and not volumetric and pixels.ndim == 3:
+                pixels = numpy.transpose(pixels, (2, 0, 1))
+                save_kwargs["imagej"] = True
+
             save_tiff(
                 label_save_filename,
-                skimage.img_as_ubyte(mask),
-                compression=8,
-                compressionargs={"level": 6},
+                pixels,
                 check_contrast=False,
-            )
-        elif file_format.casefold() == "tiff16":
-            save_tiff(
-                label_save_filename,
-                skimage.img_as_uint(mask),
-                compression=8,
-                compressionargs={"level": 6},
-                check_contrast=False,
+                **save_kwargs,
             )
         else:
             raise ValueError(f"{file_format} not in 'png', 'tiff8', or 'tiff16'")
-    
+
     return save_filenames
 
 def save_object_masks(

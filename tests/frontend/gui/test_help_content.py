@@ -1,38 +1,36 @@
-import ntpath
-from pathlib import PureWindowsPath
+from pathlib import Path
+from urllib.parse import unquote, urlparse
+from urllib.request import url2pathname
 
-import pytest
 from cellprofiler.gui.help import content
 
 
-@pytest.mark.parametrize(
-    "working_directory, expected",
-    [
-        ("C:/work", "D:/CellProfiler/cellprofiler/data/images/UnmixColors.png"),
-        ("D:/CellProfiler", "cellprofiler/data/images/UnmixColors.png"),
-    ],
-)
-def test_image_resource_windows_paths(monkeypatch, working_directory, expected):
-    windows_relpath = ntpath.relpath
-    monkeypatch.setattr(
-        content.importlib.resources,
-        "files",
-        lambda package: PureWindowsPath("D:/CellProfiler/cellprofiler"),
-    )
-    monkeypatch.setattr(
-        content.os.path,
-        "relpath",
-        lambda path: windows_relpath(path, working_directory),
-    )
-    assert content.image_resource("UnmixColors.png") == expected
+def test_image_resource_is_absolute_file_uri_independent_of_cwd(
+    monkeypatch, tmp_path
+):
+    monkeypatch.delenv("CELLPROFILER_BUILDING_DOCS", raising=False)
+    monkeypatch.chdir(tmp_path)
+
+    uri = content.image_resource("UnmixColors.png")
+
+    parsed = urlparse(uri)
+    assert parsed.scheme == "file"
+    path = Path(url2pathname(unquote(parsed.path)))
+    assert path.is_absolute()
+    assert path.is_file()
+    assert path == content.image_resource_path("UnmixColors.png")
 
 
-def test_image_resource_documentation_path(monkeypatch, tmp_path):
-    documentation_directory = tmp_path / "docs"
-    documentation_directory.mkdir()
-    monkeypatch.chdir(documentation_directory)
-    monkeypatch.setattr(
-        content.importlib.resources, "files", lambda package: tmp_path / "cellprofiler"
-    )
+def test_image_resource_documentation_path(monkeypatch):
+    monkeypatch.setenv("CELLPROFILER_BUILDING_DOCS", "1")
 
-    assert content.image_resource("UnmixColors.png") == "../images/UnmixColors.png"
+    assert content.image_resource("UnmixColors.png") == "/images/UnmixColors.png"
+    assert content.image_resource("a b.png") == "/images/a%20b.png"
+
+
+def test_image_resource_dataUrl(monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)
+
+    data_url = content.image_resource_dataUrl("UnmixColors.png")
+
+    assert data_url.startswith("data:image/png;base64,")

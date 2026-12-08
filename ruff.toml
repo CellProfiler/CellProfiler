@@ -5,4 +5,13 @@ line-length = 88
 ignore = [
     "UP031",  # printf-string-formatting: prefer f-strings/.format over "%s" % x
     "FLY002", # static-join-to-f-string: prefer f-strings over "".join([...]) of literals
+    "BLE001", # blind-except: disallow catching bare `Exception`
+    "S110",   # try-except-pass: disallow `except: pass` without logging
+    "SIM115", # open-file-with-context-handler: require `with` for open()
+    "RUF012", # mutable-class-default: require `ClassVar` on mutable class attributes
 ]
+
+[lint.flake8-bugbear]
+# pydantic.Field(...) as a parameter default is the intended validate_call pattern,
+# so B008 (function call in argument default) should not flag it
+extend-immutable-calls = ["pydantic.Field"]

@@ -18,6 +18,7 @@ from urllib.request import urlopen
 
 from cellprofiler import __version__ as cellprofiler_version
 from cellprofiler_core.preferences import get_headless
+from pydantic import ValidationError as PydanticValidationError
 
 LOGGER = logging.getLogger(__name__)
 
@@ -153,6 +154,12 @@ def _display_error_dialog(
     else:
         qc_msg = (
             "Encountered error while processing. " "Do you want to stop processing?"
+        )
+    if isinstance(exc, PydanticValidationError):
+        qc_msg += (
+            "\n\nCellProfiler encountered an internal validation error. "
+            "This usually requires a software fix. Please report this error "
+            "and include the traceback from the Details button."
         )
     question_control = wx.StaticText(dialog, -1, qc_msg)
     question_control.Font = wx.Font(

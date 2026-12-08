@@ -995,7 +995,7 @@ to unexpected behavior like saving in the original input file directory. For saf
             variable_revision_number = 15
         if variable_revision_number == 15:
             setting_values.append(False)
-            variable_revision_number == 16
+            variable_revision_number = 16
 
         return setting_values, variable_revision_number
 

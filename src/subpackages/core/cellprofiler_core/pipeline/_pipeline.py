@@ -892,8 +892,8 @@ class Pipeline:
                         group_number,
                         group_index,
                         image_number,
-                        lambda: self.prepare_group(
-                            workspace, grouping_keys, image_numbers
+                        lambda grouping_keys=grouping_keys, image_numbers=image_numbers: (
+                            self.prepare_group(workspace, grouping_keys, image_numbers)
                         ),
                     )
                 else:
@@ -906,7 +906,9 @@ class Pipeline:
                     None,
                     None,
                     None,
-                    lambda workspace: self.post_group(workspace, grouping_keys),
+                    lambda workspace, grouping_keys=grouping_keys: self.post_group(
+                        workspace, grouping_keys
+                    ),
                 )
 
     def run_with_yield(

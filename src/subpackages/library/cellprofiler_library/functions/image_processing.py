@@ -723,7 +723,7 @@ def get_adaptive_threshold(
     thresh_out = None
     threshold_fn = lambda x: None
 
-    if len(image) == 0 or numpy.all(image == numpy.nan):
+    if len(image) == 0 or numpy.all(numpy.isnan(image)):
         thresh_out = numpy.zeros_like(image)
 
     elif numpy.all(image == image.ravel()[0]):

@@ -410,7 +410,7 @@ def test_Background():
     module.image_name.value = "MyImage"
     module.illumination_image_name.value = "OutputImage"
     module.intensity_choice.value = IntensityChoice.BACKGROUND.value
-    module.each_or_all.value == CalculateFunctionTarget.EACH.value
+    module.each_or_all.value = CalculateFunctionTarget.EACH.value
     module.block_size.value = 20
     module.rescale_option.value = RescaleIlluminationFunction.NO.value
     module.dilate_objects.value = False
@@ -456,7 +456,7 @@ def test_no_smoothing():
     module.image_name.value = image_name
     module.illumination_image_name.value = "OutputImage"
     module.intensity_choice.value = IntensityChoice.REGULAR.value
-    module.each_or_all.value == CalculateFunctionTarget.EACH.value
+    module.each_or_all.value = CalculateFunctionTarget.EACH.value
     module.smoothing_method.value = SmoothingMethod.NONE.value
     module.rescale_option.value = RescaleIlluminationFunction.NO.value
     module.dilate_objects.value = False
@@ -510,7 +510,7 @@ def test_FitPolynomial():
         module.image_name.value = image_name
         module.illumination_image_name.value = "OutputImage"
         module.intensity_choice.value = IntensityChoice.REGULAR.value
-        module.each_or_all.value == CalculateFunctionTarget.EACH.value
+        module.each_or_all.value = CalculateFunctionTarget.EACH.value
         module.smoothing_method.value = SmoothingMethod.FIT_POLYNOMIAL.value
         module.rescale_option.value = RescaleIlluminationFunction.NO.value
         module.dilate_objects.value = False
@@ -557,7 +557,7 @@ def test_gaussian_filter():
     module.image_name.value = image_name
     module.illumination_image_name.value = "OutputImage"
     module.intensity_choice.value = IntensityChoice.REGULAR.value
-    module.each_or_all.value == CalculateFunctionTarget.EACH.value
+    module.each_or_all.value = CalculateFunctionTarget.EACH.value
     module.smoothing_method.value = SmoothingMethod.GAUSSIAN_FILTER.value
     module.automatic_object_width.value = SmoothingFilterSize.MANUALLY.value
     module.size_of_smoothing_filter.value = 10
@@ -611,7 +611,7 @@ def test_median_filter():
     module.image_name.value = image_name
     module.illumination_image_name.value = "OutputImage"
     module.intensity_choice.value = IntensityChoice.REGULAR.value
-    module.each_or_all.value == CalculateFunctionTarget.EACH.value
+    module.each_or_all.value = CalculateFunctionTarget.EACH.value
     module.smoothing_method.value = SmoothingMethod.MEDIAN_FILTER.value
     module.automatic_object_width.value = SmoothingFilterSize.MANUALLY.value
     module.size_of_smoothing_filter.value = 10
@@ -657,7 +657,7 @@ def test_smooth_to_average():
     module.image_name.value = image_name
     module.illumination_image_name.value = "OutputImage"
     module.intensity_choice.value = IntensityChoice.REGULAR.value
-    module.each_or_all.value == CalculateFunctionTarget.EACH.value
+    module.each_or_all.value = CalculateFunctionTarget.EACH.value
     module.smoothing_method.value = SmoothingMethod.TO_AVERAGE.value
     module.automatic_object_width.value = SmoothingFilterSize.MANUALLY.value
     module.size_of_smoothing_filter.value = 10
@@ -1114,7 +1114,7 @@ def test_rescale():
     module.image_name.value = image_name
     module.illumination_image_name.value = "OutputImage"
     module.intensity_choice.value = IntensityChoice.REGULAR.value
-    module.each_or_all.value == CalculateFunctionTarget.EACH.value
+    module.each_or_all.value = CalculateFunctionTarget.EACH.value
     module.smoothing_method.value = SmoothingMethod.NONE.value
     module.automatic_object_width.value = SmoothingFilterSize.MANUALLY.value
     module.size_of_smoothing_filter.value = 10
@@ -1162,7 +1162,7 @@ def test_rescale_outlier():
     module.image_name.value = image_name
     module.illumination_image_name.value = "OutputImage"
     module.intensity_choice.value = IntensityChoice.REGULAR.value
-    module.each_or_all.value == CalculateFunctionTarget.EACH.value
+    module.each_or_all.value = CalculateFunctionTarget.EACH.value
     module.smoothing_method.value = SmoothingMethod.NONE.value
     module.automatic_object_width.value = SmoothingFilterSize.MANUALLY.value
     module.size_of_smoothing_filter.value = 10

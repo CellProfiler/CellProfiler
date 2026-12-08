@@ -4443,58 +4443,6 @@ def compute_minimum_distances(
     return dist
 
 
-def measure_centroid_distances(
-    parent_labels: ObjectSegmentation,
-    child_labels: ObjectSegmentation,
-    parents_of: NDArray[ObjectLabel],
-) -> NDArray[numpy.float64]:
-    """Calculate the centroid-centroid distance between parent & child
-
-    Args:
-        parent_labels: Label matrix of parent objects
-        child_labels: Label matrix of child objects
-        parents_of: Array mapping child index to parent label (from relate_children)
-
-    Returns:
-        Array of distances for each child
-    """
-    # Calculate centers of mass
-    # centers_of_labels returns (N, 2) or (N, 3) array. Row i corresponds to label i+1.
-    pcenters = centers_of_labels(parent_labels)
-    ccenters = centers_of_labels(child_labels)
-
-    if pcenters.shape[0] == 0 or ccenters.shape[0] == 0:
-        dist = numpy.array([numpy.nan] * len(parents_of))
-    else:
-        #
-        # Make indexing of parents_of be same as pcenters
-        # parents_of contains label numbers (1-based). pcenters is 0-indexed (row 0 is label 1).
-        # So we subtract 1.
-        #
-        parents_of_idx = parents_of - 1
-
-        # mask for children that have a valid parent (parent label > 0 and within range)
-        # Note: parents_of == 0 means no parent.
-        mask = (parents_of_idx != -1) & (parents_of_idx < pcenters.shape[0])
-
-        # Also need to check if parents_of indices are valid for pcenters array size
-        # (Though relate_children should ensure parents_of contains valid parent labels)
-
-        dist = numpy.array([numpy.nan] * ccenters.shape[0])
-
-        if numpy.any(mask):
-            # ccenters has shape (n_children, dims).
-            # pcenters[parents_of_idx[mask], :] has shape (n_masked_children, dims)
-            # We calculate Euclidean distance between child center and its parent center
-            dist[mask] = numpy.sqrt(
-                numpy.sum(
-                    (ccenters[mask, :] - pcenters[parents_of_idx[mask], :]) ** 2, 1
-                )
-            )
-
-    return dist
-
-
 def calculate_centroid_distances(
     parents: ObjectSegmentation,
     children: ObjectSegmentation,

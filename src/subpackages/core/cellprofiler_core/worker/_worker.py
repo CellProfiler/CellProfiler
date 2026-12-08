@@ -515,7 +515,7 @@ class Worker:
                     #
                     debug_reply = [None]
 
-                    def pc(port):
+                    def pc(port, debug_reply=debug_reply):
                         print("GOT PORT ", port)
                         debug_reply[0] = self.send(
                             DebugWaiting(self.current_analysis_id, port),

@@ -3687,10 +3687,13 @@ class PipelineController(object):
         if first_module is None:
             return
         count = 1
-        for module in self.__pipeline.modules()[first_module.module_num :]:
+        pause_at = None
+        for module in self.__pipeline.modules(exclude_disabled=False)[first_module.module_num :]:
             if module.wants_pause:
+                pause_at = module.module_num
                 break
-            count += 1
+            if module.enabled:
+                count += 1
         message_format = "Running module %d of %d: %s"
         index = 0
         with wx.GenericProgressDialog(
@@ -3724,7 +3727,7 @@ class PipelineController(object):
                     return
                 if not self.next_debug_module():
                     return
-                if self.current_debug_module().wants_pause:
+                if pause_at is not None and self.current_debug_module().module_num >= pause_at:
                     return
 
     def on_debug_next_image_set(self, event):

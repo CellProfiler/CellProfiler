@@ -332,16 +332,24 @@ scales will give you short-range gradients.
     #
     def run(self, workspace):
         #
-        # The superclass's "run" method handles retreiving the input image
-        # and saving the output image. Module-specific behavior is defined
-        # by setting "self.function", defined in this module. "self.function"
-        # is called after retrieving the input image and before saving
-        # the output image.
+        # ImageProcessing.run is defined in
+        # src/subpackages/core/cellprofiler_core/module/_image_processing.py.
+        # It fetches self.x_name from workspace.image_set, calls self.function
+        # with the input pixels and the values from self.settings()[2:], and
+        # adds the returned image to the same image set as self.y_name.
         #
-        # The first argument of "self.function" is always the input image
-        # data (as a numpy array). The remaining arguments are the values of
-        # the module settings as they are returned from "settings" (excluding
-        # "self.y_data", or the output image).
+        # Use this shortcut for modules that take one array and return one
+        # array. If you need additional images, objects, or measurements,
+        # replace the self.function assignment and superclass call below
+        # with your own processing steps here in run(workspace). Read images
+        # from workspace.image_set, objects from workspace.object_set, and
+        # measurements from workspace.measurements. Add the results to the
+        # workspace before returning. Populate workspace.display_data if
+        # the module displays its output.
+        #
+        # For a small example that fetches the input image and adds the
+        # result itself, see run() in
+        # src/frontend/cellprofiler/modules/gaussianfilter.py.
         #
         self.function = gradient_image
 

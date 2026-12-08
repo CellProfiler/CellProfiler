@@ -2,16 +2,7 @@ class TestFileImage:
     def test_series(self):
         pass
 
-    def test_series(self):
-        pass
-
     def test_channel(self):
-        pass
-
-    def test_channel(self):
-        pass
-
-    def test_index(self):
         pass
 
     def test_index(self):

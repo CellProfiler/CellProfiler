@@ -441,7 +441,7 @@ resized with the same settings as the first image.""",
                 output_image_pixels,
                 input_image_name,
                 output_image_name,
-                multichannel,
+                is_multichannel,
             ),
         ) in enumerate(
             zip(
@@ -452,7 +452,7 @@ resized with the same settings as the first image.""",
                 multichannel,
             )
         ):
-            if multichannel:
+            if is_multichannel:
                 figure.subplot_imshow_color(
                     0,
                     i,

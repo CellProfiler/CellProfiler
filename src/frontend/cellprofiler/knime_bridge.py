@@ -732,13 +732,13 @@ __all__ = ["KnimeBridgeServer"]
 # For testing only
 #
 __all__ += [
-    CONNECT_REQ_1,
-    CONNECT_REPLY_1,
-    PIPELINE_INFO_REQ_1,
-    PIPELINE_INFO_REPLY_1,
-    RUN_REQ_1,
-    RUN_GROUP_REQ_1,
-    RUN_REPLY_1,
-    PIPELINE_EXCEPTION_1,
-    CELLPROFILER_EXCEPTION_1,
+    "CONNECT_REQ_1",
+    "CONNECT_REPLY_1",
+    "PIPELINE_INFO_REQ_1",
+    "PIPELINE_INFO_REPLY_1",
+    "RUN_REQ_1",
+    "RUN_GROUP_REQ_1",
+    "RUN_REPLY_1",
+    "PIPELINE_EXCEPTION_1",
+    "CELLPROFILER_EXCEPTION_1",
 ]

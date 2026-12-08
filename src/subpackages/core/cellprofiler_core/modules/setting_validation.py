@@ -2,7 +2,7 @@ import os.path
 import urllib.parse
 
 from ..module import Module
-from ..pipeline import ImagePlane as ImagePlane
+from ..pipeline import ImageFile, ImagePlane
 from ..utilities.pathname import pathname2url
 
 

@@ -1693,7 +1693,7 @@ class TestExportToDatabase(unittest.TestCase):
             finally_fn()
             self.drop_tables(module, ("Per_Image", "Per_Object", "Per_Experiment"))
 
-    def test_mysql_direct(self):
+    def test_mysql_direct_combine(self):
         """Write directly to the mysql DB, not to a file"""
         workspace, module = self.make_workspace(False)
         try:
@@ -2227,7 +2227,7 @@ class TestExportToDatabase(unittest.TestCase):
         finally:
             self.drop_tables(module, ("Per_Image", "Per_Object", "Per_Experiment"))
 
-    def test_write_direct_wierd_colname(self):
+    def test_write_direct_wierd_colname_combine(self):
         """Write to MySQL, even if illegal characters are in the column name"""
         workspace, module = self.make_workspace(False, wierd_measurement=True)
         try:
@@ -2303,7 +2303,7 @@ class TestExportToDatabase(unittest.TestCase):
         finally:
             self.drop_tables(module, ("Per_Image", "Per_Object", "Per_Experiment"))
 
-    def test_write_direct_50_char_colname(self):
+    def test_write_direct_50_char_colname_combine(self):
         """Write to MySQL, ensuring some columns have long names"""
         workspace, module = self.make_workspace(False, long_measurement=True)
         try:
@@ -2497,7 +2497,7 @@ class TestExportToDatabase(unittest.TestCase):
 
         return interaction_handler
 
-    def test_write_sqlite_direct(self):
+    def test_write_sqlite_direct_interaction_handler(self):
         """Write directly to a SQLite database"""
         for with_interaction_handler in (False, True):
             workspace, module, output_dir, finally_fn = self.make_workspace(True)
@@ -2547,8 +2547,8 @@ class TestExportToDatabase(unittest.TestCase):
                         image_table,
                     )
                 )
-                self.cursor.execute(statement)
-                row = self.cursor.fetchone()
+                cursor.execute(statement)
+                row = cursor.fetchone()
                 assert len(row) == 5
                 assert row[0] == 1
                 assert round(abs(row[1] - INT_VALUE), 7) == 0
@@ -2556,24 +2556,24 @@ class TestExportToDatabase(unittest.TestCase):
                 assert row[3] == STRING_VALUE
                 assert row[4] == len(OBJ_VALUE)
                 with pytest.raises(StopIteration):
-                    self.cursor.__next__()
+                    cursor.__next__()
                 statement = (
                     "select ImageNumber, ObjectNumber, %s_%s "
                     "from %sPer_Object order by ImageNumber, ObjectNumber"
                     % (OBJECT_NAME, OBJ_MEASUREMENT, module.table_prefix.value)
                 )
-                self.cursor.execute(statement)
+                cursor.execute(statement)
                 for i, value in enumerate(OBJ_VALUE):
-                    row = self.cursor.fetchone()
+                    row = cursor.fetchone()
                     assert len(row) == 3
                     assert row[0] == 1
                     assert row[1] == i + 1
                     assert round(abs(row[2] - value), 7) == 0
                 with pytest.raises(StopIteration):
-                    self.cursor.__next__()
+                    cursor.__next__()
             finally:
-                if self.cursor is not None:
-                    self.cursor.close()
+                if cursor is not None:
+                    cursor.close()
                 if connection is not None:
                     connection.close()
                 if hasattr(module, "cursor") and module.cursor is not None:
@@ -3751,7 +3751,7 @@ class TestExportToDatabase(unittest.TestCase):
             finally_fn()
             self.drop_tables(module, ("Per_Image", "Per_%s" % OBJECT_NAME))
 
-    def test_data_tool_and_get_measurement_columns(self):
+    def test_data_tool_and_get_measurement_columns_new_measurement(self):
         # Regression test of issue #444
         #
         # Old measurements might not conform to get_measurement_columns

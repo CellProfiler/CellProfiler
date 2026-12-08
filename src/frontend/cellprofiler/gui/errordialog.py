@@ -220,7 +220,7 @@ def _display_error_dialog(
             aux_button_box.Add(pdb_button, 0, wx.EXPAND | wx.BOTTOM, 5)
 
             def handle_pdb(event):
-                import pdb
+                import pdb  # noqa: T100
 
                 pdb.post_mortem(tb)
                 # This level of interest seems to indicate the user might

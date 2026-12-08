@@ -11,12 +11,6 @@ class TestStructuringElement:
     def test_shape(self):
         pass
 
-    def test_shape(self):
-        pass
-
-    def test_size(self):
-        pass
-
     def test_size(self):
         pass
 

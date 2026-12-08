@@ -46,10 +46,10 @@ class ChannelHasher:
 
     def __getitem__(self, key):
         real_key = []
-        for key, mapped_key in zip(key, self.keymap):
+        for k, mapped_key in zip(key, self.keymap):
             if mapped_key is None:
                 continue
-            real_key.append(key)
+            real_key.append(k)
         return self.mapper[tuple(real_key)]
 
     def __setitem__(self, key, value):
@@ -57,8 +57,8 @@ class ChannelHasher:
             self.mapper[key].append(value)
         else:
             real_key = []
-            for key, mapped_key in zip(key, self.keymap):
+            for k, mapped_key in zip(key, self.keymap):
                 if mapped_key is None:
                     continue
-                real_key.append(key)
+                real_key.append(k)
             self.mapper[tuple(real_key)] = value

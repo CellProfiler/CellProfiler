@@ -1,6 +1,5 @@
 import os
 import tempfile
-import traceback
 
 import cellprofiler.modules.measureobjectskeleton
 import cellprofiler_core.image
@@ -35,17 +34,11 @@ VERTEX_FILE = "my_vertices.csv"
 temp_dir = tempfile.mkdtemp()
 
 
-def tearDown():
-    if hasattr("temp_dir"):
-        for file_name in (EDGE_FILE, VERTEX_FILE):
-            p = os.path.join(temp_dir, file_name)
-            try:
-                if os.path.exists(p):
-                    os.remove(p)
-            except:
-                print("Failed to remove %s" % p)
-                traceback.print_exc()
-        os.rmdir(temp_dir)
+def teardown_function(function):
+    for file_name in (EDGE_FILE, VERTEX_FILE):
+        p = os.path.join(temp_dir, file_name)
+        if os.path.exists(p):
+            os.remove(p)
 
 
 def test_load_v1():
@@ -134,10 +127,8 @@ def test_empty():
     columns = module.get_measurement_columns(None)
     features = [c[1] for c in columns]
     features.sort()
-    expected = F_ALL
-    expected.sort()
     coltypes = {}
-    for feature, expected in zip(features, expected):
+    for feature, expected in zip(features, sorted(F_ALL)):
         expected_feature = "_".join(
             (
                 C_OBJSKELETON,
@@ -439,7 +430,7 @@ def read_graph_file(file_name):
         return numpy.loadtxt(fd, dt, delimiter=",")
 
 
-def test_graph():
+def test_graph_empty_image():
     """Does graph neurons work on an empty image?"""
     workspace, module = make_workspace(
         numpy.zeros((20, 10), int),

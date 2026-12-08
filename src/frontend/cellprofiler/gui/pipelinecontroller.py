@@ -3115,7 +3115,7 @@ class PipelineController:
         if isinstance(evt, Started):
             wx.CallAfter(self.show_analysis_controls)
         elif isinstance(evt, Progress):
-            LOGGER.info("Progress", evt.counts)
+            LOGGER.info("Progress %s", evt.counts)
             total_jobs = sum(evt.counts.values())
             completed = sum(
                 map(
@@ -3453,7 +3453,7 @@ class PipelineController:
                         buffer_dict = {}
                         index += 1
             # Log step needs to be here since this triggers sentry
-            LOGGER.error("Failed to run module %s", err_module_name, exc_info=True)
+            LOGGER.error("Failed to run module %s", err_module_name, exc_info=True)  # noqa: LOG014
 
     def on_pause(self, event):
         self.__frame.preferences_view.pause(True)

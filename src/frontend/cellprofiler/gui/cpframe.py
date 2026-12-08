@@ -3,7 +3,7 @@
 import codecs
 import logging
 import os
-import pdb
+import pdb  # noqa: T100
 import sys
 
 import wx
@@ -1166,7 +1166,7 @@ class CPFrame(wx.Frame):
 
     @staticmethod
     def __debug_pdb(event):
-        pdb.set_trace()
+        pdb.set_trace()  # noqa: T100
 
     def do_help_modules(self, modules):
         for module in modules:

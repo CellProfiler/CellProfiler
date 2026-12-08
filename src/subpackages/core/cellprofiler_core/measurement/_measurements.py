@@ -714,7 +714,7 @@ class Measurements:
                 data = [data]
             data = [
                 d
-                if d is None or d is numpy.nan
+                if d is None
                 else Measurements.wrap_string(d)
                 if numpy.isscalar(d)
                 else Measurements.wrap_string(d[0])
@@ -1442,7 +1442,7 @@ class Measurements:
         for i, image_number in enumerate(image_numbers):
             for j, column in enumerate(columns):
                 field = column[i]
-                if field is numpy.nan or field is None:
+                if field is None or (isinstance(field, float) and numpy.isnan(field)):
                     field = ""
                 if isinstance(field, str):
                     if isinstance(field, str):

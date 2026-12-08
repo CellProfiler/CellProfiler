@@ -364,7 +364,7 @@ def test_bottom_right():
         assert numpy.all(pixel_data[iii : (iii + 20), jjj : (jjj + 10)] == image)
 
 
-def test_different_sizes():
+def test_tile_different_sizes():
     numpy.random.seed(10)
     images = [
         numpy.random.uniform(size=(20, 10)).astype(numpy.float32),

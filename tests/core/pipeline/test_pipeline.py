@@ -1448,7 +1448,7 @@ class ATestModule(Module):
             pipeline
         ):
             ccategory, measurement = cfeature_name.split("_", 1)
-            if cobject_name == object_name and category == category:
+            if cobject_name == object_name and ccategory == category:
                 measurements.add(measurement)
         return list(measurements)
 

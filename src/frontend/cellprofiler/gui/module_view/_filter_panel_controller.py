@@ -289,21 +289,21 @@ class FilterPanelController:
         #
         # Make sure following predicates are legal
         #
-        for index in range(index + 1, len(sequence)):
-            if isinstance(sequence[index], str):
+        for idx in range(index + 1, len(sequence)):
+            if isinstance(sequence[idx], str):
                 is_good = LITERAL_PREDICATE in predicates
             else:
-                matches = [p for p in predicates if sequence[index].symbol == p.symbol]
+                matches = [p for p in predicates if sequence[idx].symbol == p.symbol]
                 is_good = len(matches) == 1
                 if is_good:
-                    sequence[index] = matches[0]
+                    sequence[idx] = matches[0]
             if not is_good:
-                del sequence[index:]
+                del sequence[idx:]
                 sequence += self.v.default(predicates)
                 break
-            if not isinstance(sequence[index], FilterPredicate):
+            if not isinstance(sequence[idx], FilterPredicate):
                 break
-            predicates = sequence[index].subpredicates
+            predicates = sequence[idx].subpredicates
         new_text = self.v.build_string(structure)
         self.on_value_change(event, new_text)
 

@@ -1569,7 +1569,7 @@ def test_get_measurement_columns():
         )
 
 
-def test_regression_holes():
+def test_regression_holes_nested_objects():
     """Regression test - fill holes caused by filtered object
 
     This was created as a regression test for the bug, IMG-191, but

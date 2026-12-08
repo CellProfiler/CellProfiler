@@ -274,16 +274,16 @@ executed.
 
             # Construct a dict mapping plates and wells to lists of measurements
             pm_dict = {}
-            for plate, well, data in zip(plates, wells, data):
-                if data is None:
+            for plate, well, value in zip(plates, wells, data):
+                if value is None:
                     continue
                 if plate in pm_dict:
                     if well in pm_dict[plate]:
-                        pm_dict[plate][well] += [data]
+                        pm_dict[plate][well] += [value]
                     else:
-                        pm_dict[plate].update({well: [data]})
+                        pm_dict[plate].update({well: [value]})
                 else:
-                    pm_dict[plate] = {well: [data]}
+                    pm_dict[plate] = {well: [value]}
 
             for plate, sub_dict in list(pm_dict.items()):
                 for well, vals in list(sub_dict.items()):

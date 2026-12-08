@@ -102,13 +102,13 @@ to use the labelled maxima as markers in the *Watershed* module.
 
         self.maxima_color = Color(
             "Select maxima preview color",
-            "Red",
+            "Lime",
             doc="Maxima will be displayed in this color.",
         )
 
         self.maxima_size = Integer(
             "Select maxima preview size",
-            value=1,
+            value=3,
             minval=1,
             doc="""\
 Size of the markers for each maxima in the preview. Positive pixels will be

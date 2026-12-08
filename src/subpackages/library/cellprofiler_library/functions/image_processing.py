@@ -1215,7 +1215,13 @@ def enhance_speckles(
         #              = img - dilate(erode)
         #              = img - maximum_filter(minimum_filter)
         #
-        minimum = scipy.ndimage.minimum_filter(data, footprint=footprint)
+        # adjust origin to account for radius parity:
+        # a non-integer radius produces an even-sized footprint, whose center scipy places at index n//2,
+        # while skimage (>=0.25) pads even footprints at the start, centering them at n//2 - 1
+        # shift the erosion to match white_tophat - see issue #4840
+        origin = [-1 if s % 2 == 0 else 0 for s in footprint.shape]
+
+        minimum = scipy.ndimage.minimum_filter(data, footprint=footprint, origin=origin)
         maximum = scipy.ndimage.maximum_filter(minimum, footprint=footprint)
         result = data - maximum
         

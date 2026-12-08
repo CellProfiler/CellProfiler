@@ -1,0 +1,15 @@
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check
+        entry: pixi run --frozen -e lint ruff check --fix --force-exclude
+        language: system
+        types_or: [python, pyi]
+        require_serial: true
+      - id: ruff-format
+        name: ruff format
+        entry: pixi run --frozen -e lint ruff format --force-exclude
+        language: system
+        types_or: [python, pyi]
+        require_serial: true

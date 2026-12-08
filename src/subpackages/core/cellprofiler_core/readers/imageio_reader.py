@@ -1,6 +1,7 @@
 import collections
 import numpy
 import imageio.v2 as imageio
+import tifffile
 
 from ..constants.image import MD_SIZE_S, MD_SIZE_C, MD_SIZE_Z, MD_SIZE_T, MD_SIZE_Y, MD_SIZE_X
 from ..preferences import config_read_typed
@@ -90,17 +91,31 @@ class ImageIOReader(Reader):
                     xywh=None,
                     channel_names=None,
                     ):
-        reader = self.get_reader(volume=True)
         if series is None:
             series = 0
-        img = reader.get_data(series)
-        data = numpy.asarray(img)
+        bits = None
+        if self.file.scheme == 'file' and self.file.file_extension in ('.tif', '.tiff'):
+            with tifffile.TiffFile(self.file.path) as tiff:
+                image_series = tiff.series[series]
+                data = image_series.asarray()
+                axes = image_series.axes
+                if data.ndim == 4:
+                    channel_axis = 'S' if 'S' in axes else 'C'
+                    if channel_axis in axes:
+                        data = numpy.moveaxis(data, axes.index(channel_axis), -1)
+                if wants_metadata_rescale:
+                    bits = image_series.keyframe.bitspersample
+        else:
+            img = self.get_reader(volume=True).get_data(series)
+            data = numpy.asarray(img)
+            if wants_metadata_rescale:
+                bits = getattr(img.meta, "BitsPerSample", None)
         if c is not None and len(data.shape) > 3:
             data = data[:, :, :,  c, ...]
-        if wants_metadata_rescale == True:
-            # tiff-specific
-            scale = getattr(img.meta, "BitsPerSample", None)
-            return data, (0.0, float(2**scale-1)) if scale else None
+        if wants_metadata_rescale:
+            if bits and numpy.issubdtype(data.dtype, numpy.unsignedinteger):
+                return data, (0.0, float(2**bits - 1))
+            return data, None
         return data
 
     @classmethod

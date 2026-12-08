@@ -3012,7 +3012,7 @@ def get_structuring_elements(
     if dimensions == 2:
         strel_touching = centriole.cpmorphology.strel_disk(distance + 0.5)
     else:
-        strel_touching = skimage.morphology.ball(distance + 0.5)
+        strel_touching = skimage.morphology.ball(distance, strict_radius=False)
 
     return strel, strel_touching
 
@@ -3057,9 +3057,9 @@ def get_extents(
         minimums_and_maximums[1] = get_mins_and_maxs(j, labels, object_indexes, distance, labels.shape[1])
     else:
         k, i, j = numpy.mgrid[0 : labels.shape[0], 0 : labels.shape[1], 0 : labels.shape[2]]
-        minimums_and_maximums[2] = get_mins_and_maxs(k, labels, object_indexes, distance, labels.shape[2])
-        minimums_and_maximums[0] = get_mins_and_maxs(i, labels, object_indexes, distance, labels.shape[0])
-        minimums_and_maximums[1] = get_mins_and_maxs(j ,labels, object_indexes, distance, labels.shape[1])
+        minimums_and_maximums[2] = get_mins_and_maxs(k, labels, object_indexes, distance, labels.shape[0])
+        minimums_and_maximums[0] = get_mins_and_maxs(i, labels, object_indexes, distance, labels.shape[1])
+        minimums_and_maximums[1] = get_mins_and_maxs(j, labels, object_indexes, distance, labels.shape[2])
 
     return minimums_and_maximums
 
@@ -3362,7 +3362,12 @@ def measure_object_neighbors(
         ncenters = centriole.cpmorphology.centers_of_labels(neighbor_small_removed_segmented).transpose()
         first_closest_distance, second_closest_distance, angle = get_first_and_second_x_y_vectors_and_angle(nobjects.astype(int), nneighbors.astype(int), neighbors_are_objects, ocenters, ncenters, object_numbers - 1)
 
-        perimeter_outlines: ObjectSegmentation = outline(labels)
+        if dimensions == 3:
+            local_min = scipy.ndimage.minimum_filter(labels, size=3, mode="constant", cval=0)
+            local_max = scipy.ndimage.maximum_filter(labels, size=3, mode="constant", cval=0)
+            perimeter_outlines: ObjectSegmentation = numpy.where(local_min != local_max, labels, 0)
+        else:
+            perimeter_outlines = outline(labels)
         perimeters = centriole.cpmorphology.fixup_scipy_ndimage_result(scipy.ndimage.sum(numpy.ones(labels.shape), perimeter_outlines, object_indexes))
 
         strel, strel_touching = get_structuring_elements(distance, dimensions)

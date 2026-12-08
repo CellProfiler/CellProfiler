@@ -428,6 +428,26 @@ def test_maximal_mask():
     )
 
 
+def test_weighted_otsu_measurement_matches_default_threshold():
+    from cellprofiler_library.functions.image_processing import get_global_threshold
+
+    generator = numpy.random.default_rng(55)
+    pixels = (generator.integers(0, 255, (16, 16)) / 255).astype(numpy.float32)
+    mask = numpy.indices(pixels.shape)[1] % 2 == 0
+    workspace = make_workspace(pixels, mask=mask)
+    group = workspace.module.image_groups[0]
+    group.calculate_threshold.value = True
+    threshold_group = group.threshold_groups[0]
+    threshold_group.threshold_method.value = centriole.threshold.TM_OTSU
+    threshold_group.two_class_otsu.value = O_TWO_CLASS
+    threshold_group.use_weighted_variance.value = O_WEIGHTED_VARIANCE
+
+    workspace.module.run(workspace)
+
+    measured = workspace.measurements.get_current_image_measurement("ImageQuality_ThresholdOtsu_my_image_2W")
+    assert measured == get_global_threshold(pixels, mask)
+
+
 def test_threshold():
     """Test all thresholding methods
 

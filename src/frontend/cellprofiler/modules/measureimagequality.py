@@ -532,6 +532,10 @@ distinguishable into foreground (i.e., objects) and background. Select
 *{O_THREE_CLASS}* if there is a middle set of grayscale levels
 that belongs to neither the foreground nor background.
 
+Weighted Otsu uses the same global method as Threshold with log
+transformation disabled. Threshold values can differ from values
+reported by earlier versions of MeasureImageQuality.
+
 For example, three-class thresholding may be useful for images in which
 you have nuclear staining along with a low-intensity non-specific cell
 staining. Where two-class thresholding might incorrectly assign this

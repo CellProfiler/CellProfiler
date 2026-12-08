@@ -30,7 +30,7 @@ from cellprofiler_library.functions.segmentation import count_from_ijv
 from cellprofiler_library.functions.segmentation import areas_from_ijv
 from cellprofiler_library.functions.segmentation import cast_labels_to_label_set
 from cellprofiler_library.functions.segmentation import convert_label_set_to_ijv
-from cellprofiler_library.functions.image_processing import masked_erode, restore_scale, get_morphology_footprint
+from cellprofiler_library.functions.image_processing import masked_erode, restore_scale, get_global_threshold, get_morphology_footprint
 from cellprofiler_library.functions.object_processing import size_similarly
 from cellprofiler_library.functions.segmentation import relate_labels
 
@@ -44,6 +44,7 @@ from cellprofiler_library.opts.measureobjectneighbors import MeasurementScale as
 from cellprofiler_library.measurements.measurement_model import LibraryMeasurements
 from cellprofiler_library.functions.segmentation import center_of_labels_mass
 from cellprofiler_library.opts.measurement import FF_PARENT
+from cellprofiler_library.opts.threshold import Assignment, Method
 
 ###############################################################################
 # MeasureImageOverlap
@@ -2446,6 +2447,27 @@ def calculate_threshold_for_threshold_group(
         use_weighted_variance: bool = True,
         assign_middle_to_foreground: bool = True,
 ) -> float:
+    if algorithm == centriole.threshold.TM_OTSU and use_weighted_variance:
+        pixels = image_pixel_data.ravel() if mask is None else image_pixel_data[mask]
+        pixels = pixels[numpy.isfinite(pixels) & (pixels >= 0)]
+        if pixels.size == 0:
+            return 1.0
+
+        method = Method.OTSU if two_class_otsu else Method.MULTI_OTSU
+        assignment = Assignment.FOREGROUND if assign_middle_to_foreground else Assignment.BACKGROUND
+        try:
+            return get_global_threshold(
+                pixels, threshold_method=method, threshold_min=-numpy.inf,
+                threshold_max=numpy.inf, assign_middle_to_foreground=assignment,
+            )
+        except ValueError:
+            if two_class_otsu:
+                raise
+            # Preserve the legacy calculation when there are too few bins
+            # to compute a three-class threshold.
+            image_pixel_data = pixels
+            mask = None
+
     if mask is not None:
         _, global_threshold = centriole.threshold.get_threshold(
             algorithm,

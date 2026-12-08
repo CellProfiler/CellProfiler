@@ -17,6 +17,7 @@ import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
 from cellprofiler_library.opts.imagemath import Operator, Operand
+from cellprofiler_library.modules._imagemath import image_math
 
 MEASUREMENT_NAME = "mymeasurement"
 
@@ -804,6 +805,47 @@ def test_log_transform_legacy():
     expected = numpy.log2(image)
     output = run_imagemath([{"pixel_data": image}], fn)
     check_expected(output, expected)
+
+
+@pytest.mark.parametrize(
+    ("operation", "expected"),
+    [(Operator.ARGMAX, [[2, 0, 0], [2, 1, 2]]), (Operator.ARGMIN, [[0, 1, 1], [0, 2, 0]])],
+)
+def test_image_class_index(operation, expected):
+    def fn(module):
+        module.operation.value = operation
+        # These settings are meaningful for intensity output only.
+        module.truncate_high.value = True
+        module.after_factor.value = 10
+
+    mask = numpy.array([[True, False, True], [True, True, True]])
+    images = [
+        {"pixel_data": numpy.array([[0.1, 0.8, 0.6], [0.1, 0.5, 0.2]]), "mask": mask},
+        {"pixel_data": numpy.array([[0.2, 0.2, 0.1], [0.2, 0.8, 0.3]])},
+        {"pixel_data": numpy.array([[0.3, 0.8, 0.6], [0.3, 0.1, 0.7]])},
+    ]
+    out = run_imagemath(images, fn)
+
+    check_expected(out, numpy.array(expected), mask)
+    assert numpy.issubdtype(out.pixel_data.dtype, numpy.integer)
+
+
+def test_image_class_index_library_initial_mask():
+    first = numpy.zeros((2, 2), dtype=float)
+    second = numpy.ones((2, 2), dtype=float)
+    mask = numpy.array([[True, False], [True, True]])
+    operands = [first, second]
+    masks = [mask, None]
+    for ignore_mask in (False, True):
+        result, result_mask = image_math(
+            Operator.ARGMAX, operands, masks, first, None,
+            ignore_mask, None, None, None, None, None, None, None,
+        )
+        numpy.testing.assert_array_equal(result, numpy.ones((2, 2), dtype=int))
+        if ignore_mask:
+            assert result_mask is None
+        else:
+            numpy.testing.assert_array_equal(result_mask, mask)
 
 
 def test_with_measurement():

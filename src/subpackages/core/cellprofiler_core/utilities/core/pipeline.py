@@ -236,7 +236,7 @@ def write_file_list(file_or_fd, file_list):
         fd.write('"' + '","'.join([H_URL, H_SERIES, H_INDEX, H_CHANNEL]) + '"\n')
         for url in file_list:
             # url = url.encode("string_escape").replace('"', r"\"")
-            line = '"%s",,,\n' % url
+            line = '"%s",,,\n' % getattr(url, "url", url)
             fd.write(line)
     finally:
         if needs_close:

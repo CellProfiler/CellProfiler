@@ -704,13 +704,13 @@ example, to be saved by a **SaveImages** module).
         self.model_directory = Directory(
             "Select the location of the classifier model file",
             doc=f"""\
-            *(Used only when using {BY_MODEL} mode)*
+*(Used only when using {BY_MODEL} mode)*
 
-            Select the location of the classifier file that will be used for
-            classification.
+Select the location of the classifier file that will be used for
+classification.
 
-            {_help.IO_FOLDER_CHOICE_HELP_TEXT}
-            """,
+{_help.IO_FOLDER_CHOICE_HELP_TEXT}
+""",
         )
 
         self.create_class_sets = Binary(

@@ -65,6 +65,11 @@ class Boundary:
         )
         self.keepalive_address = f"tcp://127.0.0.1:{self.keepalive_socket_port}"
 
+        # Set once the boundary thread has been asked to stop. Replies and
+        # wakeups that arrive after that point have no thread to reach and
+        # no socket that can send them, so they are dropped.
+        self.stopped = False
+
         self.thread = threading.Thread(
             target=self.spin,
             name="Boundary spin() thread",
@@ -139,7 +144,10 @@ class Boundary:
         Note that this should only be done at a point where no worker truly
         expects a reply to its requests.
         """
+        if self.stopped:
+            return
         self.send_to_boundary_thread(self.NOTIFY_STOP, None)
+        self.stopped = True
         self.thread.join()
         self.close_thread_socket()
 
@@ -295,14 +303,32 @@ class Boundary:
         args - supplementary arguments passed to the boundary thread via
                the downward queue.
         """
-        if not hasattr(self.threadlocal, "notify_socket"):
-            self.threadlocal.notify_socket = self.zmq_context.socket(zmq.PUB)
-            self.threadlocal.notify_socket.setsockopt(zmq.LINGER, 0)
-            self.threadlocal.notify_socket.connect(
-                cellprofiler_core.utilities.zmq.NOTIFY_SOCKET_ADDR
+        # A late reply (for example a module display callback queued with
+        # wx.CallAfter) can arrive after the analysis has stopped and the
+        # boundary's context has been destroyed.  There is nobody left to
+        # receive it, so drop it instead of raising from socket creation.
+        if self.stopped:
+            LOGGER.debug("Boundary has stopped, dropping %s", msg)
+            return
+        try:
+            if not hasattr(self.threadlocal, "notify_socket"):
+                notify_socket = self.zmq_context.socket(zmq.PUB)
+                notify_socket.setsockopt(zmq.LINGER, 0)
+                notify_socket.connect(
+                    cellprofiler_core.utilities.zmq.NOTIFY_SOCKET_ADDR
+                )
+                self.threadlocal.notify_socket = notify_socket
+            self.downward_queue.put((msg, arg))
+            self.threadlocal.notify_socket.send(b"WAKE UP!")
+        except zmq.ZMQError as error:
+            # ENOTSUP is what a terminated context raises; EFAULT and ETERM
+            # are the other shapes of the same "context is gone" state.
+            if error.errno not in (zmq.ENOTSUP, zmq.EFAULT, zmq.ETERM):
+                raise
+            LOGGER.debug(
+                "Boundary context is closed, dropping %s", msg, exc_info=True
             )
-        self.downward_queue.put((msg, arg))
-        self.threadlocal.notify_socket.send(b"WAKE UP!")
+            self.stopped = True
 
     def handle_reply(self, req, rep):
         if not isinstance(req, AnalysisRequest):

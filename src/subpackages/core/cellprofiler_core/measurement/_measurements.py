@@ -77,18 +77,19 @@ LOGGER = logging.getLogger(__name__)
 
 
 def _source_url2pathname(url_path, windows_source):
-    if windows_source:
-        try:
-            with warnings.catch_warnings():
-                warnings.simplefilter("ignore", DeprecationWarning)
-                import nturl2path
-        except ImportError:
-            return urllib.request.url2pathname(url_path)
-        return nturl2path.url2pathname(url_path)
     if url_path.startswith("///"):
         url_path = url_path[2:]
     elif url_path.startswith("//localhost/"):
         url_path = url_path[11:]
+    if windows_source:
+        if url_path.startswith("///"):
+            url_path = url_path[1:]
+        else:
+            if url_path[:1] == "/" and url_path[2:3] in (":", "|"):
+                url_path = url_path[1:]
+            if url_path[1:2] == "|":
+                url_path = url_path[:1] + ":" + url_path[2:]
+        url_path = url_path.replace("/", "\\")
     return urllib.parse.unquote(
         url_path,
         encoding=sys.getfilesystemencoding(),
@@ -1569,7 +1570,7 @@ class Measurements:
         source_separator = d[K_LOCAL_SEPARATOR]
         try:
             full_name = _source_url2pathname(url[5:], source_separator == "\\")
-        except (OSError, ValueError):
+        except ValueError:
             return url
 
         def normalize_separators(path):

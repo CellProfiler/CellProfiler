@@ -6,6 +6,7 @@ import nturl2path
 import os
 import pathlib
 import posixpath
+import sys
 import urllib.parse
 import urllib.request
 from types import SimpleNamespace
@@ -114,31 +115,36 @@ def test_legacy_and_unknown_codec(measurements, target, windows, package):
 
 
 def test_undecodable_windows_url_unchanged(measurements, target, monkeypatch):
-    def bad_url(url_path):
-        raise OSError("Bad URL: " + url_path)
-
-    monkeypatch.setattr(nturl2path, "url2pathname", bad_url)
+    monkeypatch.setattr(sys, "getfilesystemencoding", lambda: "utf-8")
+    monkeypatch.setattr(sys, "getfilesystemencodeerrors", lambda: "strict")
     set_mappings(measurements, [(LOCAL_ROOT, target.root)])
-    url = "file:///C|/a|b/image.tif"
+    url = "file:///D:/%24PROJECT/images/image%FF.tif"
     assert measurements.alter_url_post_create_batch(url) == url
 
 
-def test_windows_decoder_without_nturl2path(measurements, target, monkeypatch):
-    import builtins
-
-    real_import = builtins.__import__
-
-    def no_nturl2path(name, *args, **kwargs):
-        if name == "nturl2path":
-            raise ImportError(name)
-        return real_import(name, *args, **kwargs)
-
-    monkeypatch.setattr(builtins, "__import__", no_nturl2path)
-    monkeypatch.setattr(urllib.request, "url2pathname", nturl2path.url2pathname)
-    set_mappings(measurements, [(LOCAL_ROOT, target.root)])
-    url = "file:" + nturl2path.pathname2url(LOCAL_ROOT + "\\" + FILENAME)
-    result = measurements.alter_url_post_create_batch(url)
-    assert result == "file:" + target.encode(target.path.join(target.root, FILENAME))
+@pytest.mark.parametrize(
+    "url_path",
+    [
+        "///C:/foo/bar/spam.foo",
+        "///C|/foo/bar/spam.foo",
+        "/C:/foo/bar/spam.foo",
+        "/C|/foo/bar/spam.foo",
+        "C:/foo/bar/spam.foo",
+        "C|/foo/bar/spam.foo",
+        "//localhost/C:/foo/bar/spam.foo",
+        "//server/share/image%20one.tif",
+        "////server/share/image%20one.tif",
+        "/////server/share/image%20one.tif",
+        "///D:/%24PROJECT/caf%C3%A9%2050%25%20%231.tif",
+        "relative/image%20one.tif",
+        "/rooted/image.tif",
+        "",
+    ],
+)
+def test_windows_decoder_matches_nturl2path(url_path):
+    assert measurements_module._source_url2pathname(
+        url_path, True
+    ) == nturl2path.url2pathname(url_path)
 
 
 @pytest.mark.parametrize(

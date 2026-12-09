@@ -139,6 +139,8 @@ jobs:
           gpg-sign: ${{ steps.gpg.outputs.fingerprint }}
           # build-bundle
           upload-bundles: true
+          flatpak-build-bundle-args: |
+            --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo
           # repo
           upload-pages-artifact: false
           upload-pages-includes: |

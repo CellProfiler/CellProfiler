@@ -916,9 +916,17 @@ not being applied, your choice on this setting may be the culprit.
         col = metadata[col_key]
         if isinstance(row, str) and row.isdigit():
             row = int(row)
-        if isinstance(row, int) and 0 < row <= 24:
-            row = string.ascii_uppercase[row - 1]
+        if isinstance(row, int) and row > 0:
+            row = cls.row_number_to_letters(row)
         file_object.set_metadata(FTR_WELL, f"{row}{col}")
+
+    @staticmethod
+    def row_number_to_letters(row):
+        letters = []
+        while row > 0:
+            row, remainder = divmod(row - 1, 26)
+            letters.append(string.ascii_uppercase[remainder])
+        return "".join(reversed(letters))
 
     def import_csv_dict(self, group):
         csv_path = self.csv_path(group)

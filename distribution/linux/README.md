@@ -2,7 +2,7 @@
 
 Linux distributions of CellProfiler are done via Flatpak.
 
-The Pixi Linux environments use the upstream wxPython 4.3.2 wheel built for
+The Pixi Linux environments use the upstream wxPython wheel built for
 CPython 3.14 on Ubuntu 24.04, downloaded from the versioned GitHub release URL.
 The wheel includes wxWidgets and WebView support and requires compatible native
 GTK 3, libnotify, WebKitGTK 4.1 and JavaScriptCoreGTK 4.1 libraries. The GNOME 49 Flatpak

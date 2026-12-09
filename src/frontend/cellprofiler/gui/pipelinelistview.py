@@ -1512,6 +1512,7 @@ class PipelineListCtrl(wx.ScrolledWindow):
         self.running_item = None
         self.pressed_row = None
         self.pressed_column = None
+        self.fit_to_items()
         self.Refresh(eraseBackground=False)
 
     def DeleteItem(self, index):
@@ -1533,8 +1534,7 @@ class PipelineListCtrl(wx.ScrolledWindow):
         if self.running_item and self.running_item > index:
             self.running_item -= 1
 
-        self.AdjustScrollbars()
-
+        self.fit_to_items()
         self.Refresh(eraseBackground=False)
 
     def InsertItem(self, index, item):
@@ -1555,10 +1555,13 @@ class PipelineListCtrl(wx.ScrolledWindow):
         if self.running_item and self.running_item >= index:
             self.running_item += 1
 
-        self.AdjustScrollbars()
-
-        self.SetInitialSize(self.GetBestSize())
+        self.fit_to_items()
         self.Refresh(eraseBackground=False)
+
+    def fit_to_items(self):
+        self.AdjustScrollbars()
+        self.InvalidateBestSize()
+        self.SetInitialSize(self.DoGetBestSize())
 
     def get_insert_index(self, position):
         """Return the index for an insert into the item list, based on position
@@ -1649,7 +1652,7 @@ class PipelineListCtrl(wx.ScrolledWindow):
             width, height, _, _ = self.GetFullTextExtent(item.display_name)
             max_width = max(width, max_width)
         total_width = x0 + max_width + self.border * 2 + self.gap + self.text_gap
-        height = max((len(self.items) - 1) * self.line_height, 0)
+        height = len(self.items) * self.line_height
         return total_width, height
 
     def DoGetVirtualSize(self):

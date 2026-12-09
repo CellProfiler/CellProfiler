@@ -424,7 +424,7 @@ of interest. To decide between these methods, you can run Test mode to
 see the results of each.
 
    +--------------------------------------+--------------------------------------+
-   | *{UnclumpMethod.INTENSITY.value}:* For objects that   | |image1|                             |
+   | *Intensity:* For objects that        | |image1|                             |
    | tend to have only a single peak of   |                                      |
    | brightness (e.g., objects that are   |                                      |
    | brighter towards their interiors and |                                      |
@@ -433,7 +433,7 @@ see the results of each.
    | a separate object. The objects can   |                                      |
    | be any shape, so they need not be    |                                      |
    | round and uniform in size as would   |                                      |
-   | be required for the *{UnclumpMethod.SHAPE.value}*     |                                      |
+   | be required for the *Shape*          |                                      |
    | option.                              |                                      |
    |                                      |                                      |
    | |image0|  This choice is more        |                                      |
@@ -450,7 +450,7 @@ see the results of each.
    | defined as local intensity maxima in |                                      |
    | the smoothed image.                  |                                      |
    +--------------------------------------+--------------------------------------+
-   | *{UnclumpMethod.SHAPE.value}:* For cases when there   | |image4|                             |
+   | *Shape:* For cases when there        | |image4|                             |
    | are definite indentations separating |                                      |
    | objects. The image is converted to   |                                      |
    | black and white (binary) and the     |                                      |
@@ -468,7 +468,7 @@ see the results of each.
    | irrelevant. Therefore, the cells     |                                      |
    | need not be brighter towards the     |                                      |
    | interior as is required for the      |                                      |
-   | *{UnclumpMethod.INTENSITY.value}* option.             |                                      |
+   | *Intensity* option.                  |                                      |
    |                                      |                                      |
    | |image5|  The binary thresholded     |                                      |
    | image is distance-transformed and    |                                      |
@@ -477,11 +477,11 @@ see the results of each.
    | gives each pixel a value equal to    |                                      |
    | the nearest pixel below a certain    |                                      |
    | threshold, so it indicates the       |                                      |
-   | *{UnclumpMethod.SHAPE.value}* of the object.          |                                      |
+   | *Shape* of the object.               |                                      |
    +--------------------------------------+--------------------------------------+
-   | *{UnclumpMethod.NONE.value}:* If objects are well separated and bright relative to the       |
+   | *None:* If objects are well separated and bright relative to the            |
    | background, it may be unnecessary to attempt to separate clumped objects.   |
-   | Using the very fast *{UnclumpMethod.NONE.value}* option, a simple threshold will be used to  |
+   | Using the very fast *None* option, a simple threshold will be used to       |
    | identify objects.                                                           |
    +--------------------------------------+--------------------------------------+
 

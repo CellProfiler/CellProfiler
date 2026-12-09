@@ -13,7 +13,6 @@ import cellprofiler_core.pipeline
 import cellprofiler_core.preferences
 import cellprofiler_core.setting
 import cellprofiler_core.workspace
-import pytest
 
 import tests.core
 
@@ -922,10 +921,6 @@ def test_well_row_column():
         ]
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Well is not built from Row/Column before imported-CSV joins run (#1347)",
-)
 def test_well_row_column_before_import():
     # Regression test for issue #1347
     # WellRow and WellColumn must be united asap so they can

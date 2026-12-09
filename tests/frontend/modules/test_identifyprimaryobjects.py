@@ -2149,3 +2149,9 @@ def test_020_all_zero():
         numpy.zeros((4, 2)), numpy.ones((4, 2), bool), numpy.ones((4, 2), bool)
     )
     assert round(abs(output - 0), 7) == 0
+
+
+@pytest.mark.parametrize("method", list(UnclumpMethod), ids=lambda m: m.name)
+def test_unclump_method_doc_names_each_method(method):
+    module = cellprofiler.modules.identifyprimaryobjects.IdentifyPrimaryObjects()
+    assert f"*{method.value}:*" in module.unclump_method.doc

@@ -50,3 +50,40 @@ def test_invalid_env_override_ignored(monkeypatch, override):
 @pytest.mark.parametrize("extension", [".png", ".ico", ".icns"])
 def test_icon_assets_exist(name, extension):
     assert os.path.isfile(icon_path(name, extension))
+
+
+def test_rounded_rect_alpha():
+    from cellprofiler.gui.utilities.icon import rounded_rect_alpha
+
+    mask = rounded_rect_alpha(100, 20)
+    assert mask.shape == (100, 100)
+    assert mask[50, 50] == 1
+    assert mask[50, 0] == 1
+    assert mask[0, 50] == 1
+    assert mask[0, 0] == 0
+    assert mask[99, 99] == 0
+    assert (mask == mask.T).all()
+    assert (mask == mask[::-1, ::-1]).all()
+
+
+@pytest.mark.parametrize("month", ["5", "12"])
+def test_dock_image_fits_macos_grid(monkeypatch, month):
+    import numpy
+    import wx
+    from cellprofiler.gui.utilities import icon
+
+    monkeypatch.setenv(ICON_MONTH_ENV, month)
+    monkeypatch.setattr(icon, "cp_image", None)
+    app = wx.App.Get() or wx.App(False)
+    img = icon.get_cp_dock_image()
+    assert app is not None
+    assert img.GetWidth() == img.GetHeight() == icon.MACOS_ICON_CANVAS
+    alpha = numpy.frombuffer(bytes(img.GetAlpha()), numpy.uint8).reshape(
+        img.GetHeight(), img.GetWidth()
+    )
+    ys, xs = numpy.nonzero(alpha)
+    offset = (icon.MACOS_ICON_CANVAS - icon.MACOS_ICON_BODY) // 2
+    last = offset + icon.MACOS_ICON_BODY - 1
+    assert (xs.min(), xs.max(), ys.min(), ys.max()) == (offset, last, offset, last)
+    assert alpha[offset, offset] == 0
+    assert alpha[icon.MACOS_ICON_CANVAS // 2, offset] > 127

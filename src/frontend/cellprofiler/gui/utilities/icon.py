@@ -100,6 +100,83 @@ def get_cp_icon(size=None):
     return icon
 
 
+MACOS_ICON_CANVAS = 1024
+MACOS_ICON_BODY = 824
+MACOS_ICON_CORNER_RADIUS = 185.4
+
+
+def rounded_rect_alpha(size, radius):
+    """An antialiased rounded-rectangle coverage mask of shape (size, size)"""
+    import numpy
+
+    half = size / 2.0
+    coords = numpy.abs(numpy.arange(size) + 0.5 - half)
+    qx = coords[numpy.newaxis, :] - (half - radius)
+    qy = coords[:, numpy.newaxis] - (half - radius)
+    outside = numpy.hypot(numpy.maximum(qx, 0), numpy.maximum(qy, 0))
+    inside = numpy.minimum(numpy.maximum(qx, qy), 0)
+    distance = outside + inside - radius
+    return numpy.clip(0.5 - distance, 0, 1)
+
+
+def get_cp_dock_image():
+    """The CellProfiler icon fit to the macOS app icon grid as a wx.Image
+
+    macOS draws a runtime Dock icon as-is, so the full-bleed artwork is
+    cropped to its opaque extent, scaled to the grid's icon body, masked to
+    its rounded rectangle, and centered on a transparent canvas.
+    """
+    import numpy
+    import wx
+
+    img = get_cp_image()
+    if img.HasAlpha():
+        alpha = numpy.frombuffer(bytes(img.GetAlpha()), numpy.uint8).reshape(
+            img.GetHeight(), img.GetWidth()
+        )
+        ys, xs = numpy.nonzero(alpha > 127)
+        if len(xs) > 0:
+            img = img.GetSubImage(
+                wx.Rect(
+                    int(xs.min()),
+                    int(ys.min()),
+                    int(xs.max() - xs.min() + 1),
+                    int(ys.max() - ys.min() + 1),
+                )
+            )
+
+    body = MACOS_ICON_BODY
+    img = img.Scale(body, body, wx.IMAGE_QUALITY_HIGH)
+    if not img.HasAlpha():
+        img.InitAlpha()
+
+    rgb = numpy.frombuffer(bytes(img.GetData()), numpy.uint8).reshape(body, body, 3)
+    alpha = numpy.frombuffer(bytes(img.GetAlpha()), numpy.uint8).reshape(body, body)
+    mask = rounded_rect_alpha(body, MACOS_ICON_CORNER_RADIUS)
+    alpha = (alpha * mask).round().astype(numpy.uint8)
+
+    canvas = MACOS_ICON_CANVAS
+    offset = (canvas - body) // 2
+    out_rgb = numpy.zeros((canvas, canvas, 3), numpy.uint8)
+    out_alpha = numpy.zeros((canvas, canvas), numpy.uint8)
+    out_rgb[offset : offset + body, offset : offset + body] = rgb
+    out_alpha[offset : offset + body, offset : offset + body] = alpha
+
+    result = wx.Image(canvas, canvas)
+    result.SetData(out_rgb.tobytes())
+    result.SetAlpha(out_alpha.tobytes())
+    return result
+
+
+def get_cp_dock_icon():
+    """The CellProfiler icon fit to the macOS app icon grid as a wx.Icon"""
+    import wx
+
+    icon = wx.Icon()
+    icon.CopyFromBitmap(wx.Bitmap(get_cp_dock_image()))
+    return icon
+
+
 def get_cp_icon_bundle():
     """The CellProfiler icon at multiple sizes as a wx.IconBundle"""
     import wx

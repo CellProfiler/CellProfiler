@@ -45,20 +45,6 @@ def test_boundary_closes_notification_socket_in_owning_thread(fails):
         context.destroy(linger=0)
 
 
-def _stopped_boundary(terminate_context):
-    """Stop a real boundary and, optionally, kill its zmq context too.
-
-    The GUI does both when an analysis is stopped: ``join()`` closes the
-    caller's notify socket, and the analysis teardown destroys the context.
-    """
-    boundary = Boundary("tcp://127.0.0.1")
-    boundary.register_analysis("analysis-id", queue.Queue())
-    boundary.join()
-    if terminate_context:
-        boundary.zmq_context.destroy(linger=0)
-    return boundary
-
-
 @pytest.mark.parametrize("terminate_context", [False, True])
 def test_reply_after_stop_is_dropped(terminate_context):
     """A display reply that lands after shutdown must not raise (#5299).
@@ -67,7 +53,10 @@ def test_reply_after_stop_is_dropped(terminate_context):
     closed the notify socket.  Its ``evt.reply(Ack())`` used to build a new
     socket on the dead context and raise ``ZMQError: Operation not supported``.
     """
-    boundary = _stopped_boundary(terminate_context)
+    boundary = _bare_boundary()
+    boundary.stopped = True
+    if terminate_context:
+        boundary.zmq_context.destroy(linger=0)
     try:
         boundary.enqueue_reply(Reply(), Reply())
         assert boundary.downward_queue.empty()
@@ -75,13 +64,35 @@ def test_reply_after_stop_is_dropped(terminate_context):
         boundary.zmq_context.destroy(linger=0)
 
 
+def _bare_boundary():
+    """A boundary with no spin thread, so a queued message is never handled."""
+    boundary = Boundary.__new__(Boundary)
+    boundary.threadlocal = threading.local()
+    boundary.downward_queue = queue.Queue()
+    boundary.zmq_context = zmq.Context()
+    boundary.stopped = False
+    boundary.stopped_lock = threading.Lock()
+    return boundary
+
+
 def test_reply_before_stop_still_creates_the_notify_socket():
     """The new guard must not weaken the live path."""
-    boundary = Boundary("tcp://127.0.0.1")
-    boundary.register_analysis("analysis-id", queue.Queue())
+    boundary = _bare_boundary()
     try:
-        boundary.enqueue_reply(Reply(), Reply())
+        assert boundary.enqueue_reply(Reply(), Reply()) is None
         assert hasattr(boundary.threadlocal, "notify_socket")
+        assert boundary.downward_queue.qsize() == 1
     finally:
-        boundary.join()
+        boundary.close_thread_socket()
         boundary.zmq_context.destroy(linger=0)
+
+
+def test_reply_to_a_dead_context_is_dropped():
+    """The closed-context path drops the message even before ``join()``."""
+    boundary = _bare_boundary()
+    boundary.zmq_context.destroy(linger=0)
+    boundary.send_to_boundary_thread(
+        boundary.NOTIFY_REPLY_READY, (Reply(), Reply())
+    )
+    assert boundary.downward_queue.empty()
+    assert boundary.stopped

@@ -636,6 +636,7 @@ to unexpected behavior like saving in the original input file directory. For saf
                 z=current_frame,
                 size_z=frames,
             )
+        self.save_filename_measurements(workspace, out_file)
 
     def post_group(self, workspace, *args):
         if self.when_to_save == WS_LAST_CYCLE and self.save_image_or_figure != IF_MOVIE:
@@ -805,11 +806,12 @@ to unexpected behavior like saving in the original input file directory. For saf
             result = dlg.ShowModal() == wx.ID_YES
         return "Yes" if result else "No"
 
-    def save_filename_measurements(self, workspace):
+    def save_filename_measurements(self, workspace, filename=None):
         if self.update_file_names.value:
-            filename = self.get_filename(
-                workspace, make_dirs=False, check_overwrite=False
-            )
+            if filename is None:
+                filename = self.get_filename(
+                    workspace, make_dirs=False, check_overwrite=False
+                )
             pn, fn = os.path.split(filename)
             url = cellprofiler_core.utilities.pathname.pathname2url(filename)
             workspace.measurements.add_measurement(

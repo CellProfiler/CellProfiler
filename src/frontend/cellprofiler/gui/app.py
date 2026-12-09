@@ -145,11 +145,16 @@ class App(wx.App):
     def set_dock_icon(self):
         import wx.adv
 
-        from .utilities.icon import get_cp_dock_icon
+        from .utilities.icon import (
+            get_cp_dock_icon,
+            get_cp_icon,
+            macos_uses_liquid_glass,
+        )
 
         try:
+            icon = get_cp_dock_icon() if macos_uses_liquid_glass() else get_cp_icon()
             self.dock_icon = wx.adv.TaskBarIcon(wx.adv.TBI_DOCK)
-            self.dock_icon.SetIcon(get_cp_dock_icon(), APP_NAME)
+            self.dock_icon.SetIcon(icon, APP_NAME)
         except Exception:
             LOGGER.warning("Failed to set the Dock icon", exc_info=True)
 

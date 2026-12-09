@@ -87,3 +87,29 @@ def test_dock_image_fits_macos_grid(monkeypatch, month):
     assert (xs.min(), xs.max(), ys.min(), ys.max()) == (offset, last, offset, last)
     assert alpha[offset, offset] == 0
     assert alpha[icon.MACOS_ICON_CANVAS // 2, offset] > 127
+
+
+@pytest.mark.parametrize(
+    "version,expected",
+    [
+        ("26.0", True),
+        ("26.7.3", True),
+        ("27.1", True),
+        ("16.0", True),
+        ("15.6.1", False),
+        ("14.0", False),
+        ("10.15.7", False),
+        ("", False),
+    ],
+)
+def test_macos_uses_liquid_glass(version, expected):
+    from cellprofiler.gui.utilities.icon import macos_uses_liquid_glass
+
+    assert macos_uses_liquid_glass(version) is expected
+
+
+def test_macos_uses_liquid_glass_off_macos(monkeypatch):
+    from cellprofiler.gui.utilities import icon
+
+    monkeypatch.setattr(icon.sys, "platform", "linux")
+    assert icon.macos_uses_liquid_glass() is False

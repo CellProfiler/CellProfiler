@@ -104,6 +104,31 @@ MACOS_ICON_CANVAS = 1024
 MACOS_ICON_BODY = 824
 MACOS_ICON_CORNER_RADIUS = 185.4
 
+MACOS_LIQUID_GLASS_VERSION = 26
+MACOS_LIQUID_GLASS_COMPAT_VERSION = 16
+
+
+def macos_uses_liquid_glass(version=None):
+    """Whether the running (or given) macOS version uses the Liquid Glass design
+
+    Binaries linked against an SDK older than macOS 26 are told the system
+    is version 16, so that is treated as macOS 26 too.
+    """
+    if version is None:
+        if sys.platform != "darwin":
+            return False
+        import platform
+
+        version = platform.mac_ver()[0]
+    try:
+        major = int(version.split(".")[0])
+    except ValueError:
+        return False
+    return (
+        major >= MACOS_LIQUID_GLASS_VERSION
+        or major == MACOS_LIQUID_GLASS_COMPAT_VERSION
+    )
+
 
 def rounded_rect_alpha(size, radius):
     """An antialiased rounded-rectangle coverage mask of shape (size, size)"""

@@ -1,8 +1,11 @@
+import queue
 import threading
 
 import pytest
 import zmq
+from cellprofiler_core.analysis.reply import Ack
 from cellprofiler_core.utilities.zmq._boundary import Boundary
+from cellprofiler_core.utilities.zmq.communicable.request import Request
 
 
 @pytest.mark.parametrize("fails", [False, True])
@@ -40,3 +43,39 @@ def test_boundary_closes_notification_socket_in_owning_thread(fails):
         assert parent_socket.closed
     finally:
         context.destroy(linger=0)
+
+
+def test_boundary_drops_reply_after_shutdown():
+    boundary = Boundary("tcp://127.0.0.1")
+    boundary.register_analysis("analysis", queue.Queue())
+    boundary.join()
+    boundary.zmq_context.destroy(0)
+    errors = []
+
+    def reply():
+        try:
+            boundary.enqueue_reply(Request(), Ack())
+        except Exception as error:
+            errors.append(error)
+
+    thread = threading.Thread(target=reply)
+    thread.start()
+    thread.join()
+    assert errors == []
+    assert boundary.downward_queue.empty()
+
+
+def test_boundary_cancel_after_shutdown_returns():
+    boundary = Boundary("tcp://127.0.0.1")
+    boundary.register_analysis("analysis", queue.Queue())
+    boundary.join()
+    try:
+        boundary.analysis_context.cancelled = False
+        thread = threading.Thread(
+            target=boundary.cancel, args=("analysis",), daemon=True
+        )
+        thread.start()
+        thread.join(timeout=5)
+        assert not thread.is_alive()
+    finally:
+        boundary.zmq_context.destroy(0)

@@ -40,6 +40,8 @@ class Boundary:
         # (not including AnalysisRequest)
         #
         self.request_dictionary = {}
+        self.stopped = False
+        self.stop_lock = threading.Lock()
         self.zmq_context = zmq.Context()
         # Set linger to 0 so that all sockets close without
         # waiting for transmission during shutdown.
@@ -109,8 +111,19 @@ class Boundary:
 
         req - original request
         rep - the reply to the request
+
+        Replies enqueued after the boundary has been stopped are dropped,
+        since no requester is waiting for them anymore.
         """
-        self.send_to_boundary_thread(self.NOTIFY_REPLY_READY, (req, rep))
+        if self.stopped:
+            LOGGER.debug(f"Dropping {type(rep).__name__} reply after boundary stopped")
+            return
+        try:
+            self.send_to_boundary_thread(self.NOTIFY_REPLY_READY, (req, rep))
+        except zmq.ZMQError:
+            if not self.stopped:
+                raise
+            LOGGER.debug(f"Dropping {type(rep).__name__} reply after boundary stopped")
 
     def cancel(self, analysis_id):
         """Cancel an analysis
@@ -123,9 +136,12 @@ class Boundary:
                 return
             self.analysis_context.cancel()
         response_queue = queue.Queue()
-        self.send_to_boundary_thread(
-            self.NOTIFY_CANCEL_ANALYSIS, (analysis_id, response_queue)
-        )
+        with self.stop_lock:
+            if self.stopped:
+                return
+            self.send_to_boundary_thread(
+                self.NOTIFY_CANCEL_ANALYSIS, (analysis_id, response_queue)
+            )
         response_queue.get()
 
     def handle_cancel(self, analysis_id, response_queue):
@@ -140,7 +156,9 @@ class Boundary:
         Note that this should only be done at a point where no worker truly
         expects a reply to its requests.
         """
-        self.send_to_boundary_thread(self.NOTIFY_STOP, None)
+        with self.stop_lock:
+            self.stopped = True
+            self.send_to_boundary_thread(self.NOTIFY_STOP, None)
         self.thread.join()
         self.close_thread_socket()
 

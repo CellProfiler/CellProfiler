@@ -889,18 +889,7 @@ not being applied, your choice on this setting may be the culprit.
                     raise NotImplementedError(
                         f"Invalid extraction method '{group.extraction_method}'"
                     )
-            if FTR_WELL not in file_object.metadata:
-                row_key = next((x for x in ROW_KEYS if x in file_object.metadata), None)
-                col_key = next((x for x in COL_KEYS if x in file_object.metadata), None)
-                if row_key is not None and col_key is not None:
-                    col = file_object.metadata[col_key]
-                    row = file_object.metadata[row_key]
-                    if row.isdigit():
-                        row = int(row)
-                    if isinstance(row, int) and 0 < row <= 24:
-                        row = string.ascii_uppercase[row - 1]
-                    well = row + col
-                    file_object.set_metadata(FTR_WELL, well)
+                self.derive_well(file_object)
         for group in self.extraction_methods:
             if group.extraction_method == X_IMPORTED_EXTRACTION:
                 # Extraction is done, clear the dict list to save memory.
@@ -908,6 +897,28 @@ not being applied, your choice on this setting may be the culprit.
                 group.imported_metadata_dicts = None
                 group.imported_metadata_dicts_timestamp = 0
                 group.imported_metadata_dicts_path = None
+
+    @staticmethod
+    def find_well_key(keys, candidates):
+        lowered = {key.lower(): key for key in keys if isinstance(key, str)}
+        return next((lowered[c] for c in candidates if c in lowered), None)
+
+    @classmethod
+    def derive_well(cls, file_object):
+        metadata = file_object.metadata
+        if FTR_WELL in metadata:
+            return
+        row_key = cls.find_well_key(metadata, ROW_KEYS)
+        col_key = cls.find_well_key(metadata, COL_KEYS)
+        if row_key is None or col_key is None:
+            return
+        row = metadata[row_key]
+        col = metadata[col_key]
+        if isinstance(row, str) and row.isdigit():
+            row = int(row)
+        if isinstance(row, int) and 0 < row <= 24:
+            row = string.ascii_uppercase[row - 1]
+        file_object.set_metadata(FTR_WELL, f"{row}{col}")
 
     def import_csv_dict(self, group):
         csv_path = self.csv_path(group)
@@ -1071,8 +1082,8 @@ not being applied, your choice on this setting may be the culprit.
                 keys.update(self.get_csv_header(extract_group) or "")
         if (
             FTR_WELL not in keys
-            and any(k in keys for k in ROW_KEYS)
-            and any(k in keys for k in COL_KEYS)
+            and self.find_well_key(keys, ROW_KEYS) is not None
+            and self.find_well_key(keys, COL_KEYS) is not None
         ):
             keys.add(FTR_WELL)
         return keys

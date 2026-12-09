@@ -6,7 +6,6 @@ import sys
 import urllib.parse
 import urllib.request
 import warnings
-from urllib.request import url2pathname as os_url2pathname
 
 import h5py
 import numpy
@@ -75,6 +74,26 @@ from ._metadata_group import MetadataGroup
 from ._relationship_key import RelationshipKey
 
 LOGGER = logging.getLogger(__name__)
+
+
+def _source_url2pathname(url_path, windows_source):
+    if windows_source:
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", DeprecationWarning)
+                import nturl2path
+        except ImportError:
+            return urllib.request.url2pathname(url_path)
+        return nturl2path.url2pathname(url_path)
+    if url_path.startswith("///"):
+        url_path = url_path[2:]
+    elif url_path.startswith("//localhost/"):
+        url_path = url_path[11:]
+    return urllib.parse.unquote(
+        url_path,
+        encoding=sys.getfilesystemencoding(),
+        errors=sys.getfilesystemencodeerrors(),
+    )
 
 
 class Measurements:
@@ -1548,31 +1567,10 @@ class Measurements:
             return url
         d = json.loads(self.get_experiment_measurement(M_PATH_MAPPINGS))
         source_separator = d[K_LOCAL_SEPARATOR]
-        package = d.get(
-            K_URL2PATHNAME_PACKAGE_NAME,
-            "nturl2path" if source_separator == "\\" else "urllib.request",
-        )
-        # Decode using the author's platform, not the machine running the batch.
-        # Never import a module named by an untrusted measurements file.
-        if package not in ("nturl2path", "urllib.request", "urllib"):
+        try:
+            full_name = _source_url2pathname(url[5:], source_separator == "\\")
+        except (OSError, ValueError):
             return url
-        # Since Python 3.14, urllib.request implements both platforms' codecs.
-        if package == "nturl2path" or source_separator == "\\":
-            import nturl2path
-
-            full_name = nturl2path.url2pathname(url[5:])
-        else:
-            # POSIX url2pathname semantics, also when running on Windows.
-            path = url[5:]
-            if path.startswith("///"):
-                path = path[2:]  # Empty URI authority; retain the root slash.
-            elif path.startswith("//localhost/"):
-                path = path[11:]
-            full_name = urllib.parse.unquote(
-                path,
-                encoding=sys.getfilesystemencoding(),
-                errors=sys.getfilesystemencodeerrors(),
-            )
 
         def normalize_separators(path):
             if source_separator == "\\":

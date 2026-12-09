@@ -110,14 +110,35 @@ def test_legacy_and_unknown_codec(measurements, target, windows, package):
     measurements.add_experiment_measurement(M_PATH_MAPPINGS, json.dumps(metadata))
     url = "file:" + encode(source_path)
     result = measurements.alter_url_post_create_batch(url)
-    # Python 3.14 records urllib.request on Windows as well as POSIX.
-    # The saved separator disambiguates the generic codec name.
-    if package == "untrusted.module":
-        assert result == url
-    else:
-        assert result == "file:" + target.encode(
-            target.path.join(target.root, FILENAME)
-        )
+    assert result == "file:" + target.encode(target.path.join(target.root, FILENAME))
+
+
+def test_undecodable_windows_url_unchanged(measurements, target, monkeypatch):
+    def bad_url(url_path):
+        raise OSError("Bad URL: " + url_path)
+
+    monkeypatch.setattr(nturl2path, "url2pathname", bad_url)
+    set_mappings(measurements, [(LOCAL_ROOT, target.root)])
+    url = "file:///C|/a|b/image.tif"
+    assert measurements.alter_url_post_create_batch(url) == url
+
+
+def test_windows_decoder_without_nturl2path(measurements, target, monkeypatch):
+    import builtins
+
+    real_import = builtins.__import__
+
+    def no_nturl2path(name, *args, **kwargs):
+        if name == "nturl2path":
+            raise ImportError(name)
+        return real_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", no_nturl2path)
+    monkeypatch.setattr(urllib.request, "url2pathname", nturl2path.url2pathname)
+    set_mappings(measurements, [(LOCAL_ROOT, target.root)])
+    url = "file:" + nturl2path.pathname2url(LOCAL_ROOT + "\\" + FILENAME)
+    result = measurements.alter_url_post_create_batch(url)
+    assert result == "file:" + target.encode(target.path.join(target.root, FILENAME))
 
 
 @pytest.mark.parametrize(

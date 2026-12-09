@@ -175,9 +175,10 @@ def get_module_names():
 
 def reload_modules():
     for m in pymodules:
-        try:
-            del sys.modules[m.__name__]
-        except Exception:
-            pass
+        sys.modules.pop(m.__name__, None)
+        parent_name, _, child_name = m.__name__.rpartition(".")
+        parent = sys.modules.get(parent_name)
+        if parent is not None and getattr(parent, child_name, None) is m:
+            delattr(parent, child_name)
     fill_modules()
     load_plugins(modules_only=True)

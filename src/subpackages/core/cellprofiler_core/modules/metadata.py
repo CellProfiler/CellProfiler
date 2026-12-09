@@ -899,19 +899,8 @@ not being applied, your choice on this setting may be the culprit.
                     pass
                 else:
                     raise NotImplementedError(f"Invalid extraction method '{group.extraction_method}'")
-            if FTR_WELL not in file_object.metadata:
-                row_key = next((x for x in ROW_KEYS if x in file_object.metadata), None)
-                col_key = next((x for x in COL_KEYS if x in file_object.metadata), None)
-                if row_key is not None and col_key is not None:
-                    col = file_object.metadata[col_key]
-                    row = file_object.metadata[row_key]
-                    if row.isdigit():
-                        row = int(row)
-                    if isinstance(row, int):
-                        if 0 < row <= 24:
-                            row = string.ascii_uppercase[row - 1]
-                    well = row + col
-                    file_object.set_metadata(FTR_WELL, well)
+                # Build Well after every method, so a later imported-CSV join can use it.
+                self.derive_well(file_object)
         for group in self.extraction_methods:
             if group.extraction_method == X_IMPORTED_EXTRACTION:
                 # Extraction is done, clear the dict list to save memory.
@@ -919,6 +908,25 @@ not being applied, your choice on this setting may be the culprit.
                 group.imported_metadata_dicts = None
                 group.imported_metadata_dicts_timestamp = 0
                 group.imported_metadata_dicts_path = None
+
+    def derive_well(self, file_object):
+        """Set FTR_WELL from row and column metadata when both are present."""
+        if FTR_WELL in file_object.metadata:
+            return
+        # Metadata keys keep the regex's own capitalisation ("Row", "WellColumn"),
+        # while ROW_KEYS/COL_KEYS are lowercase, so compare the keys case-insensitively.
+        metadata_keys = {key.lower(): key for key in file_object.metadata}
+        row_key = next((metadata_keys[key] for key in ROW_KEYS if key in metadata_keys), None)
+        col_key = next((metadata_keys[key] for key in COL_KEYS if key in metadata_keys), None)
+        if row_key is None or col_key is None:
+            return
+        col = file_object.metadata[col_key]
+        row = file_object.metadata[row_key]
+        if isinstance(row, str) and row.isdigit():
+            row = int(row)
+        if isinstance(row, int) and 0 < row <= 24:
+            row = string.ascii_uppercase[row - 1]
+        file_object.set_metadata(FTR_WELL, str(row) + str(col))
 
     def import_csv_dict(self, group):
         csv_path = self.csv_path(group)
@@ -1077,7 +1085,12 @@ not being applied, your choice on this setting may be the culprit.
                 keys.update(extract_group.regex_pattern.groupindex.keys())
             elif extract_group.extraction_method == X_IMPORTED_EXTRACTION:
                 keys.update(self.get_csv_header(extract_group) or '')
-        if FTR_WELL not in keys and any(k in keys for k in ROW_KEYS) and any(k in keys for k in COL_KEYS):
+        lowered_keys = {key.lower() for key in keys}
+        if (
+            FTR_WELL.lower() not in lowered_keys
+            and any(k in lowered_keys for k in ROW_KEYS)
+            and any(k in lowered_keys for k in COL_KEYS)
+        ):
             keys.add(FTR_WELL)
         return keys
 

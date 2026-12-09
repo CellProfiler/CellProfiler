@@ -985,6 +985,27 @@ C05,DMSO
                 }
             ],
         )
-    except:
+    finally:
         os.remove(path)
+
+
+def test_get_metadata_keys_offers_well_for_capitalised_row_and_column():
+    module = cellprofiler_core.modules.metadata.Metadata()
+    module.wants_metadata.value = True
+    em = module.extraction_methods[0]
+    em.filter_choice.value = cellprofiler_core.constants.modules.metadata.F_ALL_IMAGES
+    em.extraction_method.value = (
+        cellprofiler_core.constants.modules.metadata.X_MANUAL_EXTRACTION
+    )
+    em.source.value = cellprofiler_core.constants.modules.metadata.XM_FILE_NAME
+    em.file_regexp.value = (
+        "^Channel(?P<Wavelength>[1-2])-" "(?P<%s>[A-H])-" "(?P<%s>[0-9]{2}).tif$"
+    ) % (
+        cellprofiler_core.constants.measurement.FTR_ROW,
+        cellprofiler_core.constants.measurement.FTR_COLUMN,
+    )
+    assert (
+        cellprofiler_core.constants.measurement.FTR_WELL
+        in module.get_metadata_keys()
+    )
 

@@ -1444,17 +1444,40 @@ requests an object selection.
                     msg += f"Channel {error_chan} had {error_type}.\n"
                 else:
                     msg += f"Channel {error_chan} had {error_type} in {count} sets.\n"
-            msg += "\n \nDo you want to continue?"
 
             import wx
 
-            result = wx.MessageBox(
-                msg,
-                caption="NamesAndTypes: image set matching error",
-                style=wx.YES_NO | wx.ICON_QUESTION,
-            )
-            if result == wx.NO:
-                return False
+            parent = wx.GetApp().GetTopWindow()
+            display = wx.Display(parent) if parent is not None else wx.Display()
+            area = display.GetClientArea()
+            with wx.Dialog(
+                parent,
+                title="NamesAndTypes: image set matching error",
+                style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
+            ) as dialog:
+                padding = dialog.FromDIP(8)
+                sizer = wx.BoxSizer(wx.VERTICAL)
+                summary = wx.TextCtrl(
+                    dialog, value=msg, style=wx.TE_MULTILINE | wx.TE_READONLY
+                )
+                summary.SetMinSize(dialog.FromDIP(wx.Size(100, 60)))
+                sizer.Add(summary, 1, wx.EXPAND | wx.ALL, padding)
+                question = wx.StaticText(dialog, label="Do you want to continue?")
+                sizer.Add(question, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, padding)
+                buttons = dialog.CreateSeparatedButtonSizer(wx.YES | wx.NO)
+                sizer.Add(buttons, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, padding)
+                dialog.SetSizer(sizer)
+                dialog.SetMinClientSize(sizer.GetMinSize())
+                width, height = dialog.FromDIP(wx.Size(520, 300))
+                width, height = min(width, area.width), min(height, area.height)
+                dialog.SetSize(
+                    area.x + (area.width - width) // 2,
+                    area.y + (area.height - height) // 2,
+                    width,
+                    height,
+                )
+                dialog.SetEscapeId(wx.ID_NO)
+                return dialog.ShowModal() == wx.ID_YES
         return True
 
     @staticmethod

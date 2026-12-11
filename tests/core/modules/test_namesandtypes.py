@@ -1072,6 +1072,94 @@ def test_by_order_bad():
     )
 
 
+@pytest.mark.parametrize("response", ["yes", "no", "close"])
+def test_matching_warning_keeps_buttons_visible(monkeypatch, response):
+    wx = pytest.importorskip("wx")
+    if not wx.App.IsDisplayAvailable():
+        pytest.skip("A display is required for native wx tests")
+    app = wx.GetApp() or wx.App()
+    namesandtypes = cellprofiler_core.modules.namesandtypes
+    monkeypatch.setattr(namesandtypes, "get_headless", lambda: False)
+
+    module = namesandtypes.NamesAndTypes()
+    module.assignment_method.value = namesandtypes.ASSIGN_RULES
+    module.matching_choice.value = namesandtypes.MATCH_BY_ORDER
+    for _ in range(89):
+        module.add_assignment()
+    for index, assignment in enumerate(module.assignments):
+        name = f"Channel{index:02}"
+        assignment.image_name.value = name
+        assignment.rule_filter.value = f'file does contain "{name}.tif"'
+    pipeline = cellprofiler_core.pipeline.Pipeline()
+    pipeline.set_image_plane_list(
+        [ImagePlane(ImageFile(f"file:///Channel{index:02}.tif")) for index in range(2)]
+    )
+    workspace = cellprofiler_core.workspace.Workspace(
+        pipeline, module, None, None, None, None
+    )
+
+    show_modal = wx.Dialog.ShowModal
+    errors = []
+
+    def check_dialog(dialog):
+        def on_timeout():
+            errors.append(AssertionError("The matching warning did not close"))
+            dialog.EndModal(wx.ID_CANCEL)
+
+        def respond():
+            try:
+                dialog_rect = dialog.GetScreenRect()
+                assert wx.Display(dialog).GetClientArea().Contains(dialog_rect)
+                assert dialog.GetWindowStyle() & wx.RESIZE_BORDER
+                summary = next(
+                    child
+                    for child in dialog.GetChildren()
+                    if isinstance(child, wx.TextCtrl)
+                )
+                assert summary.IsMultiLine() and not summary.IsEditable()
+                text_height = summary.GetNumberOfLines() * summary.GetCharHeight()
+                assert text_height > summary.GetClientSize().height
+                assert "Channel89 had missing images." in summary.GetValue()
+                buttons = {
+                    "yes": dialog.FindWindowById(wx.ID_YES, dialog),
+                    "no": dialog.FindWindowById(wx.ID_NO, dialog),
+                }
+                for button in buttons.values():
+                    assert button.IsShownOnScreen()
+                    assert dialog_rect.Contains(button.GetScreenRect())
+                if response == "close":
+                    assert dialog.Close()
+                else:
+                    button = buttons[response]
+                    event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())
+                    event.SetEventObject(button)
+                    button.Command(event)
+            except Exception as error:
+                errors.append(error)
+                dialog.EndModal(wx.ID_CANCEL)
+
+        wx.CallAfter(respond)
+        watchdog = wx.CallLater(3000, on_timeout)
+        try:
+            return show_modal(dialog)
+        finally:
+            watchdog.Stop()
+
+    def unexpected_message_box(*args, **kwargs):
+        pytest.fail("The native message box cannot scroll the matching warning")
+
+    monkeypatch.setattr(wx, "MessageBox", unexpected_message_box)
+    monkeypatch.setattr(wx.Dialog, "ShowModal", check_dialog)
+    image_sets = module.make_image_sets(workspace)
+    app.ProcessPendingEvents()
+    if errors:
+        raise errors[0]
+    if response == "yes":
+        assert len(image_sets) == 1
+    else:
+        assert image_sets is None
+
+
 def test_single_image_by_order():
     n = cellprofiler_core.modules.namesandtypes.NamesAndTypes()
     n.assignment_method.value = cellprofiler_core.modules.namesandtypes.ASSIGN_RULES

@@ -3,6 +3,9 @@ import re
 
 import cellprofiler.__main__
 import pytest
+from cellprofiler_core.constants.measurement import EXPERIMENT
+from cellprofiler_core.constants.pipeline import EXIT_STATUS
+from cellprofiler_core.measurement import Measurements
 
 import tests.frontend
 
@@ -108,3 +111,29 @@ def test_prefer_xwayland(platform, environ, expected):
     cellprofiler.__main__.prefer_xwayland(environ, platform)
 
     assert environ.get("GDK_BACKEND") == expected
+
+
+def test_exit_code_from_measurements_without_a_run():
+    assert cellprofiler.__main__.exit_code_from_measurements(None) == 1
+
+
+def test_exit_code_from_measurements_complete():
+    measurements = Measurements()
+    measurements.add_experiment_measurement(EXIT_STATUS, "Complete")
+
+    assert measurements.has_feature(EXPERIMENT, EXIT_STATUS)
+
+    assert cellprofiler.__main__.exit_code_from_measurements(measurements) == 0
+
+
+def test_exit_code_from_measurements_failure():
+    """Regression test for CellProfiler#5310
+
+    A run whose post_run failed was recorded as Complete by Pipeline.post_run,
+    and the headless runner ignored the recorded status entirely, so the
+    process exited 0 after failing to write its last-cycle output.
+    """
+    measurements = Measurements()
+    measurements.add_experiment_measurement(EXIT_STATUS, "Failure")
+
+    assert cellprofiler.__main__.exit_code_from_measurements(measurements) == 1

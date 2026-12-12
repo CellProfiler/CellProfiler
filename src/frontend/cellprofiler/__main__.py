@@ -917,6 +917,21 @@ def write_schema(pipeline_filename):
     module.prepare_run(workspace)
 
 
+def exit_code_from_measurements(measurements):
+    """Return the process exit code recorded by a pipeline run
+
+    Measurements are None when the run never got as far as producing any, and
+    the EXIT_STATUS measurement is absent when the pipeline failed before it
+    could record a status. Either way, a run without "Complete" is a failure.
+    """
+    if measurements is None or not measurements.has_feature(EXPERIMENT, EXIT_STATUS):
+        return 1
+
+    return (
+        0 if measurements.get_experiment_measurement(EXIT_STATUS) == "Complete" else 1
+    )
+
+
 def run_pipeline_headless(args):
     """
     Run a CellProfiler pipeline in headless mode
@@ -1045,11 +1060,8 @@ def run_pipeline_headless(args):
         fd = open(args.done_file, "wt")
         fd.write("%s\n" % done_text)
         fd.close()
-    elif not measurements.has_feature(EXPERIMENT, EXIT_STATUS):
-        # The pipeline probably failed
-        exit_code = 1
     else:
-        exit_code = 0
+        exit_code = exit_code_from_measurements(measurements)
 
     if measurements is not None:
         measurements.close()

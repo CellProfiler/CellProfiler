@@ -38,16 +38,11 @@ packages useful:
 
 -  `Photomerge Feature in Photoshop`_
 -  `PTGui`_
--  `Autostitch`_
 -  `ImageJ with the MosaicJ plugin`_
-
-Other packages are referenced `here`_.
 
 .. _Photomerge Feature in Photoshop: https://helpx.adobe.com/photoshop/using/create-panoramic-images-photomerge.html
 .. _PTGui: http://www.ptgui.com/
-.. _Autostitch: http://matthewalunbrown.com/autostitch/autostitch.html
 .. _ImageJ with the MosaicJ plugin: http://bigwww.epfl.ch/thevenaz/mosaicj/
-.. _here: http://graphicssoft.about.com/od/panorama/Panorama_Creation_and_Stitching_Tools.htm
 
 |
 

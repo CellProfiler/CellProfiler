@@ -62,16 +62,23 @@ See also
 Measurements made by this module
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+**Image measurements:**
+
+-  *Count:* The number of masked objects in the image. If you retain the
+   original numbering, objects that were removed are still counted.
+
 **Parent object measurements:**
 
--  *Count:* The number of new masked objects created from each parent
-   object.
+-  *Children Count:* The number of new masked objects created from each
+   parent object. This is 1 if any part of the object was kept and 0 if
+   it was removed.
 
 **Masked object measurements:**
 
 -  *Parent:* The label number of the parent object.
 -  *Location_X, Location_Y:* The pixel (X,Y) coordinates of the center
    of mass of the masked objects.
+-  *Number:* The label number of each masked object.
 """
 
 MC_OBJECTS = "Objects"

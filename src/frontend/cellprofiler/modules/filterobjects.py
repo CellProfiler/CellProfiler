@@ -84,12 +84,23 @@ Measurements made by this module
 
 -  *Count:* The number of objects remaining after filtering.
 
-**Object measurements:**
+**Input object measurements:**
+
+-  *Children Count:* The number of filtered (remaining) objects created
+   from each input object. This is 1 if the object was kept and 0 if it
+   was removed.
+
+**Filtered (remaining) object measurements:**
 
 -  *Parent:* The identity of the input object associated with each
    filtered (remaining) object.
 -  *Location\\_X, Location\\_Y, Location\\_Z:* The pixel (X,Y,Z)
    coordinates of the center of mass of the filtered (remaining) objects.
+-  *Number:* The label number of each filtered (remaining) object.
+
+The same measurements are made for any additional objects that are
+relabeled to match the filtered objects, and for the removed objects if
+you choose to keep them as a separate object set.
 """
 
 import functools

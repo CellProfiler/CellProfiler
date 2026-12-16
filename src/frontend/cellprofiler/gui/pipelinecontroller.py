@@ -366,6 +366,16 @@ class PipelineController:
         )
         frame.Bind(
             wx.EVT_MENU,
+            self.on_remove_disabled_modules,
+            id=cellprofiler.gui.cpframe.ID_EDIT_DELETE_DISABLED,
+        )
+        frame.Bind(
+            wx.EVT_UPDATE_UI,
+            self.on_update_remove_disabled_modules,
+            id=cellprofiler.gui.cpframe.ID_EDIT_DELETE_DISABLED,
+        )
+        frame.Bind(
+            wx.EVT_MENU,
             self.on_duplicate_module,
             id=cellprofiler.gui.cpframe.ID_EDIT_DUPLICATE,
         )
@@ -2684,12 +2694,38 @@ class PipelineController:
     def on_remove_module(self, event):
         self.remove_selected_modules()
 
+    def on_remove_disabled_modules(self, event):
+        self.remove_modules(self.__get_disabled_modules(), "Remove disabled modules")
+
+    def on_update_remove_disabled_modules(self, event):
+        has_disabled = len(self.__get_disabled_modules()) > 0
+        event.Enable(has_disabled and not self.is_running())  # greyed out otherwise
+
+    def __get_disabled_modules(self):
+        return [
+            module
+            for module in self.__pipeline.modules(exclude_disabled=False)
+            if not (module.enabled or module.is_input_module())  # skip input modules
+        ]
+
     def remove_selected_modules(self):
+        self.remove_modules(self.__get_selected_modules(), "Remove modules")
+
+    def remove_modules(self, modules, action_name):
+        """Remove modules from the pipeline as a single undoable action
+
+        modules - the modules to remove, as a list separate from the
+                  pipeline's own since that one changes during removal
+        action_name - the name shown for the action in the undo menu
+
+        Clears any setting errors that belong to the removed modules, restores
+        the input modules if the pipeline has no way left to load images, and
+        leaves test mode. Does nothing while an analysis is running.
+        """
         if not self.ok_to_edit_pipeline():
             return
-        with self.__pipeline.undoable_action("Remove modules"):
-            selected_modules = self.__get_selected_modules()
-            for module in selected_modules:
+        with self.__pipeline.undoable_action(action_name):
+            for module in modules:
                 for setting in module.settings():
                     if setting.key() in self.__setting_errors:
                         self.__frame.preferences_view.pop_error_text(

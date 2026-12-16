@@ -1062,61 +1062,57 @@ measurement is not available at this stage of the pipeline. Consider adding modu
     def get_classifier_features(self):
         return self.load_classifier()[3]
 
+    def __get_object_pairs(self):
+        """List the (source, output) names of every object set this module makes
+
+        The filtered objects come first, then any additional objects, then the
+        removed objects if they are kept.
+        """
+        pairs = [(self.x_name.value, self.y_name.value)]
+        pairs += [
+            (x.object_name.value, x.target_name.value) for x in self.additional_objects
+        ]
+        if self.keep_removed_objects.value:
+            pairs.append((self.x_name.value, self.removed_objects_name.value))
+        return pairs
+
     def get_measurement_columns(self, pipeline):
         return super().get_measurement_columns(
             pipeline,
-            additional_objects=[
-                (
-                    x.object_name.value,
-                    x.target_name.valu,
-                    x.keep_unassociated_objects.value,
-                )
-                for x in self.additional_objects
-            ]
-            + [(self.x_name.value, self.removed_objects_name.value)]
-            if self.keep_removed_objects.value
-            else [],
+            additional_objects=self.__get_object_pairs()[1:],  # base adds the first
         )
 
     def get_categories(self, pipeline, object_name):
-        categories = super().get_categories(pipeline, object_name)
-        if (
-            self.keep_removed_objects.value
-            and object_name == self.removed_objects_name.value
-        ):
+        if object_name == "Image":
+            return [C_COUNT]
+        categories = []
+        pairs = self.__get_object_pairs()
+        if object_name in [source for source, _ in pairs]:
+            categories += [C_CHILDREN]
+        if object_name in [output for _, output in pairs]:
             categories += [C_PARENT, C_LOCATION, C_NUMBER]
         return categories
 
     def get_measurements(self, pipeline, object_name, category):
-        if object_name == self.x_name.value and category == C_CHILDREN:
-            measures = ["%s_Count" % self.y_name.value]
-            if (
-                self.keep_removed_objects.value
-                and object_name == self.removed_objects_name.value
-            ):
-                measures += ["%s_Count" % self.removed_objects_name.value]
-            return measures
+        pairs = self.__get_object_pairs()
+        if object_name == "Image" and category == C_COUNT:
+            return [output for _, output in pairs]
+        if category == C_CHILDREN:
+            return [
+                f"{output}_Count" for source, output in pairs if source == object_name
+            ]
+        if category == C_PARENT:
+            return [source for source, output in pairs if output == object_name]
 
-        if object_name == self.y_name.value or (
-            self.keep_removed_objects.value
-            and object_name == self.removed_objects_name.value
-        ):
+        if object_name in [output for _, output in pairs]:
             if category == C_NUMBER:
                 return [FTR_OBJECT_NUMBER]
-            if category == C_PARENT:
-                return [self.x_name.value]
             if category == C_LOCATION:
                 return [
                     FTR_CENTER_X,
                     FTR_CENTER_Y,
                     FTR_CENTER_Z,
                 ]
-
-        if object_name == "Image" and category == C_COUNT:
-            measures = [self.y_name.value]
-            if self.keep_removed_objects.value:
-                measures.append(self.removed_objects_name.value)
-            return measures
         return []
 
     def prepare_to_create_batch(self, workspace, fn_alter_path):

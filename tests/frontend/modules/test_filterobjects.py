@@ -1481,6 +1481,47 @@ def test_keep_removed_volume():
     assert numpy.all(removed_labels.segmented == expected_removed)
 
 
+@pytest.mark.parametrize("keep_removed", [False, True])
+def test_additional_objects_measurements(keep_removed):
+    # ref: issues/4730
+    labels = numpy.zeros((10, 10), int)
+    labels[1:3, 1:3] = 1
+    labels[6:8, 6:8] = 2
+    workspace, module = make_workspace({INPUT_OBJECTS: labels, "cells": labels.copy()})
+    module.x_name.value = INPUT_OBJECTS
+    module.y_name.value = OUTPUT_OBJECTS
+    module.filter_choice.value = FilterMethod.MAXIMAL.value
+    module.measurements[0].measurement.value = TEST_FTR
+    module.add_additional_object()
+    module.additional_objects[0].object_name.value = "cells"
+    module.additional_objects[0].target_name.value = "filtered_cells"
+    module.keep_removed_objects.value = keep_removed
+    module.removed_objects_name.value = "removed"
+    m = workspace.measurements
+    m.add_measurement(INPUT_OBJECTS, TEST_FTR, numpy.array([1, 2]))
+    m.add_measurement("cells", M_NUMBER_OBJECT_NUMBER, numpy.array([1, 2]))
+    before = {
+        (name, f) for name in m.get_object_names() for f in m.get_feature_names(name)
+    }
+    module.run(workspace)
+    after = {
+        (name, f) for name in m.get_object_names() for f in m.get_feature_names(name)
+    }
+    made = {x for x in after - before if x[0] != "Experiment"}  # run bookkeeping
+
+    columns = [c[:2] for c in module.get_measurement_columns(workspace.pipeline)]
+    assert len(columns) == len(set(columns))
+    assert set(columns) == made
+
+    listed = {
+        (name, f"{category}_{feature}")
+        for name in {column[0] for column in columns}
+        for category in module.get_categories(workspace.pipeline, name)
+        for feature in module.get_measurements(workspace.pipeline, name, category)
+    }
+    assert listed == made
+
+
 class FakeClassifier:
     def __init__(self, answers, classes):
         """initializer

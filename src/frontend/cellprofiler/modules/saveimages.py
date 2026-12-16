@@ -1019,6 +1019,21 @@ to unexpected behavior like saving in the original input file directory. For saf
                         self.when_to_save,
                     )
 
+        # fixed names still take the folder from the hidden file image
+        if (
+            self.pathname.dir_choice == PC_WITH_IMAGE
+            and self.file_name_method != FN_FROM_IMAGE
+        ):
+            path_feature = f"{C_PATH_NAME}_{self.file_image_name.value}"
+            columns = pipeline.get_measurement_columns(self)
+            if not any(c[:2] == ("Image", path_feature) for c in columns):
+                raise ValidationError(
+                    f'Cannot use "{PC_WITH_IMAGE}" because no image loaded from a '
+                    f'file is selected. Choose "{FN_FROM_IMAGE}" to select one, or '
+                    "choose a different output file location.",
+                    self.pathname,
+                )
+
         # XXX - should check that if file_name_method is
         # FN_FROM_IMAGE, that the named image actually has the
         # required path measurement

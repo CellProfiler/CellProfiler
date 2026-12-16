@@ -3,6 +3,8 @@ import os.path
 
 import cellprofiler.modules.saveimages
 import cellprofiler_core.image
+import cellprofiler_core.modules.injectimage
+import cellprofiler_core.modules.namesandtypes
 import cellprofiler_core.pipeline
 import cellprofiler_core.preferences
 import cellprofiler_core.setting
@@ -192,6 +194,42 @@ SaveImages:[module_num:4|svn_version:\'Unknown\'|variable_revision_number:11|sho
     module = pipeline.modules()[3]
 
     assert module.file_format.value == "tiff"
+
+
+@pytest.mark.parametrize(
+    "file_name_method",
+    [
+        cellprofiler.modules.saveimages.FN_SINGLE_NAME,
+        cellprofiler.modules.saveimages.FN_SEQUENTIAL,
+    ],
+)
+@pytest.mark.parametrize(
+    "file_image, valid", [("None", False), ("Derived", False), ("DNA", True)]
+)
+def test_same_folder_needs_file_image(file_name_method, file_image, valid):
+    # ref: issues/4979
+    pipeline = cellprofiler_core.pipeline.Pipeline()
+    names = cellprofiler_core.modules.namesandtypes.NamesAndTypes()
+    names.single_image_provider.value = "DNA"
+    derived = cellprofiler_core.modules.injectimage.InjectImage(
+        "Derived", numpy.zeros((5, 5))
+    )
+    save = cellprofiler.modules.saveimages.SaveImages()
+    for i, m in enumerate((names, derived, save), 1):
+        m.set_module_num(i)
+        pipeline.add_module(m)
+    save.image_name.value = "Derived"
+    save.file_name_method.value = file_name_method
+    save.file_image_name.value = file_image
+    save.test_valid(pipeline)  # default folder is always fine
+
+    save.pathname.dir_choice = cellprofiler.modules.saveimages.PC_WITH_IMAGE
+    if valid:
+        save.test_valid(pipeline)
+    else:
+        with pytest.raises(cellprofiler_core.setting.ValidationError) as e:
+            save.test_valid(pipeline)
+        assert e.value.setting is save.pathname
 
 
 def test_save_image_png_8(tmpdir, image, module, workspace):

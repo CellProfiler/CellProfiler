@@ -103,6 +103,7 @@ ID_EDIT_UNDO = wx.ID_UNDO
 ID_EDIT_MOVE_UP = wx.NewIdRef()
 ID_EDIT_MOVE_DOWN = wx.NewIdRef()
 ID_EDIT_DELETE = wx.NewIdRef()
+ID_EDIT_DELETE_DISABLED = wx.NewIdRef()
 
 ID_EDIT_EXPAND_ALL = wx.NewIdRef()
 ID_EDIT_COLLAPSE_ALL = wx.NewIdRef()
@@ -747,6 +748,11 @@ class CPFrame(wx.Frame):
         )
         self.menu_edit.Append(
             ID_EDIT_DELETE, "&Delete Selected Modules", "Delete selected modules"
+        )
+        self.menu_edit.Append(
+            ID_EDIT_DELETE_DISABLED,
+            "Delete All Disabled Modules",
+            "Delete every unchecked module from the pipeline",
         )
         self.menu_edit.Append(
             ID_EDIT_DUPLICATE,

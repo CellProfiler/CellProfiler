@@ -21,6 +21,8 @@ pipeline.
 -  **Delete Selected Modules:** Remove the currently selected module(s). Pressing
    the Delete key also removes the module(s). You can also use the
    |image2| button located under the Pipeline panel.
+-  **Delete All Disabled Modules:** Remove every disabled (unchecked) module
+   from the pipeline. Use **Undo** to restore them.
 -  **Duplicate Selected Modules:** Duplicate the currently selected module(s) in
    the pipeline. The current settings of the selected module(s) are
    retained in the duplicate.

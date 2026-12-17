@@ -853,22 +853,18 @@ the *classification\\_type* field.
         self.create_workspace_file = Binary(
             "Create a CellProfiler Analyst workspace file?",
             False,
-            doc=f"""\
-*(Used only if creating a properties file)*
+            doc="""\
+Select "*{YES}*" to create a workspace file for CellProfiler Analyst.
+A workspace file stores a set of display tools (such as a scatter plot
+or histogram) along with the measurements each one shows. Loading it in
+CellProfiler Analyst opens those tools already set up, so you do not
+have to choose the plots and measurements again each time.
 
-Choose the type of classification this properties file will be used
-for. This setting will create and set a field called
-*classification\\_type*. Note that if you are not using the classifier
-tool, this setting will be ignored.
-
--  *{CT_OBJECT}:* Object-based classification, i.e., set
-   *classification\\_type* to “object” (or leave it blank).
--  *{CT_IMAGE}:* Image-based classification, e.g., set
-   *classification\\_type* to “image”.
-
-You can manually change this choice in the properties file by editing
-the *classification\\_type* field.
-""",
+You choose each display tool and its measurements in the settings that
+appear below. The file is named after the database (plus the table
+prefix, if any) with a *.workspace* extension, and it is saved to the
+output file location.
+""".format(YES="Yes"),
         )
 
         self.divider = Divider(line=True)

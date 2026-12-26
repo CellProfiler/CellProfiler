@@ -6,42 +6,51 @@ import traceback
 
 import zmq
 
-from ._pipeline_event_listener import PipelineEventListener
-from ..analysis.reply import ImageSetSuccess, ServerExited
-from ..analysis.reply import ImageSetSuccessWithDictionary
-from ..analysis.reply import NoWork
-from ..analysis.request import AnalysisCancel, Display, DisplayPostGroup, OmeroLogin
-from ..analysis.request import DebugComplete
-from ..analysis.request import DebugWaiting
-from ..analysis.request import ExceptionReport
-from ..analysis.request import InitialMeasurements
-from ..analysis.request import Interaction
-from ..analysis.request import MeasurementsReport
-from ..analysis.request import PipelinePreferences
-from ..analysis.request import SharedDictionary
-from ..analysis.request import Work
-from ..constants.worker import ED_STOP
-from ..constants.worker import NOTIFY_STOP
-from ..constants.worker import all_measurements
+from ..analysis.reply import (
+    ImageSetSuccess,
+    ImageSetSuccessWithDictionary,
+    NoWork,
+    ServerExited,
+)
+from ..analysis.request import (
+    AnalysisCancel,
+    DebugComplete,
+    DebugWaiting,
+    Display,
+    DisplayPostGroup,
+    ExceptionReport,
+    InitialMeasurements,
+    Interaction,
+    MeasurementsReport,
+    PipelinePreferences,
+    SharedDictionary,
+    Work,
+)
+from ..constants.worker import ED_STOP, NOTIFY_STOP, all_measurements
 from ..measurement import Measurements
+from ..pipeline import CancelledException
+from ..preferences import set_preferences_from_dict
+from ..reader import fill_readers
 from ..utilities.measurement import load_measurements_from_buffer
 from ..utilities.zmq import PollTimeoutException
-from ..pipeline import CancelledException
-from ..preferences import get_awt_headless
-from ..preferences import set_preferences_from_dict
 from ..utilities.zmq.communicable.reply.upstream_exit import UpstreamExit
 from ..workspace import Workspace
-from ..reader import fill_readers
-
+from ._pipeline_event_listener import PipelineEventListener
 
 LOGGER = logging.getLogger(__name__)
 
+
 class Worker:
-    """An analysis worker processing work at a given address
+    """An analysis worker processing work at a given address"""
 
-    """
-
-    def __init__(self, context: zmq.Context, analysis_id, work_request_address, keepalive_address, with_stop_run_loop=True):
+    def __init__(
+        self,
+        context: zmq.Context,
+        analysis_id,
+        work_request_address,
+        keepalive_address,
+        with_stop_run_loop=True,
+    ):
 
         self.context = context
         self.work_request_address = work_request_address
@@ -53,7 +62,7 @@ class Worker:
         self.preferences = None
         self.initial_measurements = None
 
-        #TODO: disabled until CellProfiler/CellProfiler#4684 is resolved
+        # TODO: disabled until CellProfiler/CellProfiler#4684 is resolved
         # from ..bioformats.formatreader import set_omero_login_hook
         # set_omero_login_hook(self.omero_login_handler)
 
@@ -81,10 +90,8 @@ class Worker:
         self.keepalive_socket.close()
         self.work_socket.close()
 
-    class AnalysisWorkerThreadObject(object):
-        """Provide the scope needed by the analysis worker thread
-
-        """
+    class AnalysisWorkerThreadObject:
+        """Provide the scope needed by the analysis worker thread"""
 
         def __init__(self, worker):
             self.worker = worker
@@ -102,6 +109,7 @@ class Worker:
 
     def exit_thread(self):
         from cellprofiler_core.constants.reader import ALL_READERS
+
         for reader in ALL_READERS.values():
             reader.clear_cached_readers()
 
@@ -263,19 +271,17 @@ class Worker:
                     except CancelledException:
                         LOGGER.info("Aborting job after cancellation")
                         abort = True
-                    except Exception as e:
+                    except Exception:
                         try:
-                            LOGGER.error("Error in pipeline", exc_info=True)
+                            LOGGER.exception("Error in pipeline")
                             if (
                                 self.handle_exception(image_set_number=image_set_number)
                                 == ED_STOP
                             ):
                                 abort = True
                                 break
-                        except:
-                            LOGGER.error(
-                                "Error in handling of pipeline exception", exc_info=True
-                            )
+                        except BaseException:
+                            LOGGER.exception("Error in handling of pipeline exception")
                             # this is bad.  We can't handle nested exceptions
                             # remotely so we just fail on this run.
                             abort = True
@@ -300,7 +306,9 @@ class Worker:
                         )
                         del last_workspace
                     else:
-                        LOGGER.error("No workspace from last image set, cannot run post group")
+                        LOGGER.error(
+                            "No workspace from last image set, cannot run post group"
+                        )
 
             # send measurements back to server
             req = MeasurementsReport(
@@ -313,7 +321,9 @@ class Worker:
                     rep = self.send(req, timeout=4000)
                     break
                 except PollTimeoutException:
-                    LOGGER.debug(f"Worker timeout on sending MeasurementsReport; reconstructing socket and retry for job {str(job.image_set_numbers)}")
+                    LOGGER.debug(
+                        f"Worker timeout on sending MeasurementsReport; reconstructing socket and retry for job {job.image_set_numbers!s}"
+                    )
                     self.work_socket.close(linger=0)
                     self.work_socket = self.context.socket(zmq.REQ)
                     self.work_socket.set_hwm(2000)
@@ -325,7 +335,7 @@ class Worker:
             raise
 
         except Exception:
-            LOGGER.error("Error in worker", exc_info=True)
+            LOGGER.exception("Error in worker")
             if self.handle_exception() == ED_STOP:
                 raise CancelledException("Cancelling after user-requested stop")
         finally:
@@ -352,9 +362,7 @@ class Worker:
         return rep.result
 
     def cancel_handler(self):
-        """Handle a cancel request by sending AnalysisCancelRequest
-
-        """
+        """Handle a cancel request by sending AnalysisCancelRequest"""
         self.send(AnalysisCancel(self.current_analysis_id))
 
     def display_handler(self, module, display_data, image_set_number):
@@ -365,7 +373,7 @@ class Worker:
             display_data_dict=display_data.__dict__,
             image_set_number=image_set_number,
         )
-        rep = self.send(req)
+        self.send(req)
 
     def post_group_display_handler(self, module, display_data, image_set_number):
         req = DisplayPostGroup(
@@ -374,9 +382,9 @@ class Worker:
             display_data.__dict__,
             image_set_number,
         )
-        rep = self.send(req)
+        self.send(req)
 
-    #TODO: disabled until CellProfiler/CellProfiler#4684 is resolved
+    # TODO: disabled until CellProfiler/CellProfiler#4684 is resolved
     # def omero_login_handler(self):
     #     """Handle requests for an Omero login"""
     #     from cellprofiler_core.bioformats.formatreader import use_omero_credentials
@@ -433,7 +441,9 @@ class Worker:
                             "response from %s" % str(req)
                         )
                     else:
-                        LOGGER.error("Unexpected message on keepalive: " + notify_msg.decode())
+                        LOGGER.error(
+                            "Unexpected message on keepalive: " + notify_msg.decode()
+                        )
                 elif socket == work_socket:
                     response = req.recv(work_socket)
         if isinstance(response, (UpstreamExit, ServerExited)):
@@ -482,7 +492,7 @@ class Worker:
         report_socket = self.context.socket(zmq.REQ)
         try:
             report_socket.connect(self.work_request_address)
-        except:
+        except Exception:
             return ED_STOP  # nothing to do but give up
         try:
             req = ExceptionReport(
@@ -503,10 +513,11 @@ class Worker:
                     #
                     debug_reply = [None]
 
-                    def pc(port):
+                    def pc(port, debug_reply=debug_reply):
                         print("GOT PORT ", port)
                         debug_reply[0] = self.send(
-                            DebugWaiting(self.current_analysis_id, port), report_socket,
+                            DebugWaiting(self.current_analysis_id, port),
+                            report_socket,
                         )
 
                     print("HASH", reply.verification_hash)

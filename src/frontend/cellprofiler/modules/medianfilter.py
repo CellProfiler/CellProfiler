@@ -14,7 +14,6 @@ YES          YES          NO
 ============ ============ ===============
 """
 
-
 from cellprofiler_core.image import Image
 from cellprofiler_core.module import ImageProcessing
 from cellprofiler_core.setting.text import Integer
@@ -29,7 +28,7 @@ class MedianFilter(ImageProcessing):
     variable_revision_number = 1
 
     def create_settings(self):
-        super(MedianFilter, self).create_settings()
+        super().create_settings()
 
         self.window = Integer(
             text="Window",
@@ -43,12 +42,12 @@ risk of blurring other features.
         )
 
     def settings(self):
-        __settings__ = super(MedianFilter, self).settings()
+        __settings__ = super().settings()
 
         return __settings__ + [self.window]
 
     def visible_settings(self):
-        __settings__ = super(MedianFilter, self).visible_settings()
+        __settings__ = super().visible_settings()
 
         return __settings__ + [self.window]
 
@@ -78,4 +77,3 @@ risk of blurring other features.
             workspace.display_data.y_data = y_data
 
             workspace.display_data.dimensions = dimensions
-

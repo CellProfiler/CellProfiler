@@ -1,14 +1,10 @@
-from __future__ import absolute_import
-from __future__ import division
-import base64
 import sys
-
-import numpy as np
-from scipy.ndimage import binary_dilation, binary_erosion, convolve
 import unittest
-import pytest
 
 import centriole.filter as F
+import numpy as np
+import pytest
+from scipy.ndimage import binary_dilation, binary_erosion
 
 """Perform line-integration per-column of the image"""
 VERTICAL = "vertical"
@@ -84,7 +80,7 @@ class TestMedianFilter(unittest.TestCase):
     def test_00_02_all_but_one_masked(self):
         mask = np.zeros((10, 10), bool)
         mask[5, 5] = True
-        result = F.median_filter(np.zeros((10, 10)), mask, 3)
+        F.median_filter(np.zeros((10, 10)), mask, 3)
 
     def test_01_01_mask(self):
         """The median filter, masking a single value"""
@@ -190,7 +186,7 @@ class TestLaplacianOfGaussian(unittest.TestCase):
         """The LoG should have its lowest value in the center of the ring"""
         i, j = np.mgrid[-20:21, -20:21].astype(float)
         # A ring of radius 3, more or less
-        image = (np.abs(i ** 2 + j ** 2 - 3) < 2).astype(float)
+        image = (np.abs(i**2 + j**2 - 3) < 2).astype(float)
         result = F.laplacian_of_gaussian(image, None, 9, 3)
         self.assertTrue(
             (np.argmin(result) % 41, int(np.argmin(result) / 41)) == (20, 20)
@@ -347,7 +343,7 @@ class TestHSobel(unittest.TestCase):
 
     def test_01_02_vertical(self):
         """Horizontal Sobel on a vertical edge should be zero"""
-        i, j = np.mgrid[-5:6, -5:6]
+        _i, j = np.mgrid[-5:6, -5:6]
         image = (j >= 0).astype(float)
         result = F.hsobel(image)
         self.assertTrue(np.all(result == 0))
@@ -377,7 +373,7 @@ class TestVSobel(unittest.TestCase):
 
     def test_01_02_horizontal(self):
         """vertical Sobel on a horizontal edge should be zero"""
-        i, j = np.mgrid[-5:6, -5:6]
+        i, _j = np.mgrid[-5:6, -5:6]
         image = (i >= 0).astype(float)
         result = F.vsobel(image)
         eps = 0.000001
@@ -445,7 +441,7 @@ class TestHPrewitt(unittest.TestCase):
 
     def test_01_02_vertical(self):
         """Horizontal prewitt on a vertical edge should be zero"""
-        i, j = np.mgrid[-5:6, -5:6]
+        _i, j = np.mgrid[-5:6, -5:6]
         image = (j >= 0).astype(float)
         result = F.hprewitt(image)
         eps = 0.000001
@@ -477,7 +473,7 @@ class TestVPrewitt(unittest.TestCase):
 
     def test_01_02_horizontal(self):
         """vertical prewitt on a horizontal edge should be zero"""
-        i, j = np.mgrid[-5:6, -5:6]
+        i, _j = np.mgrid[-5:6, -5:6]
         image = (i >= 0).astype(float)
         result = F.vprewitt(image)
         eps = 0.000001
@@ -494,16 +490,16 @@ class TestEnhanceDarkHoles(unittest.TestCase):
 
         i, j = np.mgrid[-25:26, -25:26].astype(float)
         for r in range(5, 11):
-            image = (np.abs(np.sqrt(i ** 2 + j ** 2) - r) <= 0.5).astype(float)
+            image = (np.abs(np.sqrt(i**2 + j**2) - r) <= 0.5).astype(float)
             eimg = F.enhance_dark_holes(image, r - 1, r)
-            self.assertTrue(np.all(eimg[np.sqrt(i ** 2 + j ** 2) < r - 1] == 1))
-            self.assertTrue(np.all(eimg[np.sqrt(i ** 2 + j ** 2) >= r] == 0))
+            self.assertTrue(np.all(eimg[np.sqrt(i**2 + j**2) < r - 1] == 1))
+            self.assertTrue(np.all(eimg[np.sqrt(i**2 + j**2) >= r] == 0))
 
     def test_01_01_negative(self):
         """See if we miss holes of the wrong size"""
         i, j = np.mgrid[-25:26, -25:26].astype(float)
         for r in range(5, 11):
-            image = (np.abs(np.sqrt(i ** 2 + j ** 2) - r) <= 0.5).astype(float)
+            image = (np.abs(np.sqrt(i**2 + j**2) - r) <= 0.5).astype(float)
             for lo, hi in ((r - 3, r - 2), (r + 1, r + 2)):
                 eimg = F.enhance_dark_holes(image, lo, hi)
                 self.assertTrue(np.all(eimg == 0))
@@ -1073,7 +1069,7 @@ class TestConvexHullTransform(unittest.TestCase):
         # Make an image that monotonically decreases from the center
         #
         i, j = np.mgrid[-50:51, -50:51].astype(float) / 100.0
-        image = 1 - np.sqrt(i ** 2 + j ** 2)
+        image = 1 - np.sqrt(i**2 + j**2)
         expected = image.copy()
         #
         # Riddle it with holes
@@ -1095,7 +1091,7 @@ class TestConvexHullTransform(unittest.TestCase):
         # Make an image that monotonically decreases from the center
         #
         i, j = np.mgrid[-50:51, -50:51].astype(float) / 100.0
-        image = 1 - np.sqrt(i ** 2 + j ** 2)
+        image = 1 - np.sqrt(i**2 + j**2)
         #
         # Riddle it with holes
         #
@@ -1117,7 +1113,6 @@ class TestCircularHough(unittest.TestCase):
     def test_01_02_circle(self):
         i, j = np.mgrid[-15:16, -15:16]
         circle = np.abs(np.sqrt(i * i + j * j) - 6) <= 1.5
-        expected = convolve(circle.astype(float), circle.astype(float)) / np.sum(circle)
         img = F.circular_hough(circle, 6)
         self.assertEqual(img[15, 15], 1)
         self.assertTrue(np.all(img[np.abs(np.sqrt(i * i + j * j) - 6) < 1.5] < 0.25))

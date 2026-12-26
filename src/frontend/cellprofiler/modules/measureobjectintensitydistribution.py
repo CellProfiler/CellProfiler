@@ -1,4 +1,3 @@
-from typing import Dict
 import matplotlib.cm
 import numpy
 import numpy.ma
@@ -7,22 +6,21 @@ from cellprofiler_core.image import Image
 from cellprofiler_core.module import Module
 from cellprofiler_core.preferences import get_default_colormap
 from cellprofiler_core.setting import (
-    HiddenCount,
-    Divider,
-    SettingsGroup,
     Binary,
+    Divider,
+    HiddenCount,
+    SettingsGroup,
     ValidationError,
 )
 from cellprofiler_core.setting.choice import Choice, Colormap
 from cellprofiler_core.setting.do_something import DoSomething, RemoveSettingButton
 from cellprofiler_core.setting.subscriber import (
-    LabelSubscriber,
     ImageListSubscriber,
     ImageSubscriber,
+    LabelSubscriber,
 )
-from cellprofiler_core.setting.text import Integer, ImageName
+from cellprofiler_core.setting.text import ImageName, Integer
 from cellprofiler_core.utilities.core.object import crop_labels_and_image
-
 from cellprofiler_library.modules._measureobjectintensitydistribution import (
     calculate_zernikes_for_image,
     get_zernike_magnitude_name,
@@ -31,32 +29,36 @@ from cellprofiler_library.modules._measureobjectintensitydistribution import (
     prepare_object_zernike_polynomials,
 )
 from cellprofiler_library.opts.measureobjectintensitydistribution import (
-    C_RADIAL_DISTRIBUTION,
-    CenterChoice,
-    C_CENTERS_OF_OTHER_V2,
     C_ALL,
-    ZernikeMode,
-    Z_ALL,
-    Feature,
+    C_CENTERS_OF_OTHER_V2,
+    C_RADIAL_DISTRIBUTION,
     F_ALL,
-    MEASUREMENT_CHOICES,
-    MEASUREMENT_ALIASES,
-    FF_SCALE,
     FF_OVERFLOW,
+    FF_SCALE,
+    MEASUREMENT_ALIASES,
+    MEASUREMENT_CHOICES,
+    Z_ALL,
+    CenterChoice,
+    Feature,
     TemplateMeasurementFormat,
+    ZernikeMode,
     get_zernike_indexes,
 )
 
 import cellprofiler.gui.help.content
 
-MeasureObjectIntensityDistribution_Magnitude_Phase = cellprofiler.gui.help.content.image_resource(
-    "MeasureObjectIntensityDistribution_Magnitude_Phase.png"
+MeasureObjectIntensityDistribution_Magnitude_Phase = (
+    cellprofiler.gui.help.content.image_resource(
+        "MeasureObjectIntensityDistribution_Magnitude_Phase.png"
+    )
 )
-MeasureObjectIntensityDistribution_Edges_Centers = cellprofiler.gui.help.content.image_resource(
-    "MeasureObjectIntensityDistribution_Edges_Centers.png"
+MeasureObjectIntensityDistribution_Edges_Centers = (
+    cellprofiler.gui.help.content.image_resource(
+        "MeasureObjectIntensityDistribution_Edges_Centers.png"
+    )
 )
 
-__doc__ = """
+__doc__ = f"""
 MeasureObjectIntensityDistribution
 ==================================
 
@@ -114,12 +116,7 @@ Measurements made by this module
 .. |MeasureObjectIntensityDistribution_image0| image:: {MeasureObjectIntensityDistribution_Magnitude_Phase}
 .. |MeasureObjectIntensityDistribution_image1| image:: {MeasureObjectIntensityDistribution_Edges_Centers}
 
-""".format(
-    **{
-        "MeasureObjectIntensityDistribution_Magnitude_Phase": MeasureObjectIntensityDistribution_Magnitude_Phase,
-        "MeasureObjectIntensityDistribution_Edges_Centers": MeasureObjectIntensityDistribution_Edges_Centers,
-    }
-)
+"""
 
 """# of settings aside from groups"""
 SETTINGS_STATIC_COUNT = 3
@@ -166,12 +163,12 @@ class MeasureObjectIntensityDistribution(Module):
         self.wants_zernikes = Choice(
             "Calculate intensity Zernikes?",
             Z_ALL,
-            doc="""\
+            doc=f"""\
 This setting determines whether the intensity Zernike moments are
-calculated. Choose *{Z_NONE}* to save computation time by not
-calculating the Zernike moments. Choose *{Z_MAGNITUDES}* to only save
+calculated. Choose *{ZernikeMode.NONE.value}* to save computation time by not
+calculating the Zernike moments. Choose *{ZernikeMode.MAGNITUDES.value}* to only save
 the magnitude information and discard information related to the
-object’s angular orientation. Choose *{Z_MAGNITUDES_AND_PHASE}* to
+object’s angular orientation. Choose *{ZernikeMode.MAGNITUDES_AND_PHASE.value}* to
 save the phase information as well. The last option lets you recover
 each object’s rough appearance from the Zernikes but may not contribute
 useful information for classifying phenotypes.
@@ -179,14 +176,7 @@ useful information for classifying phenotypes.
 |MeasureObjectIntensityDistribution_image0|
 
 .. |MeasureObjectIntensityDistribution_image0| image:: {MeasureObjectIntensityDistribution_Magnitude_Phase}
-""".format(
-                **{
-                    "Z_NONE": ZernikeMode.NONE.value,
-                    "Z_MAGNITUDES": ZernikeMode.MAGNITUDES.value,
-                    "Z_MAGNITUDES_AND_PHASE": ZernikeMode.MAGNITUDES_AND_PHASE.value,
-                    "MeasureObjectIntensityDistribution_Magnitude_Phase": MeasureObjectIntensityDistribution_Magnitude_Phase,
-                }
-            ),
+""",
         )
 
         self.zernike_degree = Integer(
@@ -194,19 +184,13 @@ useful information for classifying phenotypes.
             value=9,
             minval=1,
             maxval=20,
-            doc="""\
-(*Only if "{wants_zernikes}" is "{Z_MAGNITUDES}" or "{Z_MAGNITUDES_AND_PHASE}"*)
+            doc=f"""\
+(*Only if "{self.wants_zernikes.text}" is "{ZernikeMode.MAGNITUDES.value}" or "{ZernikeMode.MAGNITUDES_AND_PHASE.value}"*)
 
 This is the maximum radial moment that will be calculated. There are
 increasing numbers of azimuthal moments as you increase the radial
 moment, so higher values are increasingly expensive to calculate.
-""".format(
-                **{
-                    "wants_zernikes": self.wants_zernikes.text,
-                    "Z_MAGNITUDES": ZernikeMode.MAGNITUDES.value,
-                    "Z_MAGNITUDES_AND_PHASE": ZernikeMode.MAGNITUDES_AND_PHASE.value,
-                }
-            ),
+""",
         )
 
         self.spacer_1 = Divider()
@@ -256,34 +240,27 @@ heatmap according to the measurement value for that band.
             Choice(
                 "Object to use as center?",
                 C_ALL,
-                doc="""\
+                doc=f"""\
 There are three ways to specify the center of the radial measurement:
 
--  *{C_SELF}:* Use the centers of these objects for the radial
+-  *{CenterChoice.SELF.value}:* Use the centers of these objects for the radial
    measurement.
--  *{C_CENTERS_OF_OTHER}:* Use the centers of other objects for the
+-  *{CenterChoice.CENTERS_OF_OTHER.value}:* Use the centers of other objects for the
    radial measurement.
--  *{C_EDGES_OF_OTHER}:* Measure distances from the edge of the other
+-  *{CenterChoice.EDGES_OF_OTHER.value}:* Measure distances from the edge of the other
    object to each pixel outside of the centering object. Do not include
    pixels within the centering object in the radial measurement
    calculations.
 
 For example, if measuring the radial distribution in a Cell object, you
-can use the center of the Cell objects (*{C_SELF}*) or you can use
+can use the center of the Cell objects (*{CenterChoice.SELF.value}*) or you can use
 previously identified Nuclei objects as the centers
-(*{C_CENTERS_OF_OTHER}*).
+(*{CenterChoice.CENTERS_OF_OTHER.value}*).
 
 |MeasureObjectIntensityDistribution_image1|
 
 .. |MeasureObjectIntensityDistribution_image1| image:: {MeasureObjectIntensityDistribution_Edges_Centers}
-""".format(
-                    **{
-                        "C_SELF": CenterChoice.SELF.value,
-                        "C_CENTERS_OF_OTHER": CenterChoice.CENTERS_OF_OTHER.value,
-                        "C_EDGES_OF_OTHER": CenterChoice.EDGES_OF_OTHER.value,
-                        "MeasureObjectIntensityDistribution_Edges_Centers": MeasureObjectIntensityDistribution_Edges_Centers,
-                    }
-                ),
+""",
             ),
         )
 
@@ -292,18 +269,13 @@ previously identified Nuclei objects as the centers
             LabelSubscriber(
                 "Select objects to use as centers",
                 "None",
-                doc="""\
-*(Used only if “{C_CENTERS_OF_OTHER}” are selected for centers)*
+                doc=f"""\
+*(Used only if “{CenterChoice.CENTERS_OF_OTHER.value}” are selected for centers)*
 
 Select the object to use as the center, or select *None* to use the
-input object centers (which is the same as selecting *{C_SELF}* for the
+input object centers (which is the same as selecting *{CenterChoice.SELF.value}* for the
 object centers).
-""".format(
-                    **{
-                        "C_CENTERS_OF_OTHER": CenterChoice.CENTERS_OF_OTHER.value,
-                        "C_SELF": CenterChoice.SELF.value,
-                    }
-                ),
+""",
             ),
         )
 
@@ -335,9 +307,7 @@ distance. For this option, you will be asked to specify a maximum
 distance so that each object will have the same measurements (which
 might be zero for small objects) and so that the measurements can be
 taken without knowing the maximum object radius before the run starts.
-""".format(
-                    **{"YES": "Yes", "NO": "No"}
-                ),
+""".format(YES="Yes", NO="No"),
             ),
         )
 
@@ -470,9 +440,7 @@ actual image measurement.""",
 This setting allows you to save the heatmap display as an image that can
 be output using the **SaveImages** module. Choose *{YES}* to save the
 display or *{NO}* if the display is not needed.
-""".format(
-                    **{"YES": "Yes", "NO": "No"}
-                ),
+""".format(YES="Yes", NO="No"),
             ),
         )
 
@@ -486,9 +454,7 @@ display or *{NO}* if the display is not needed.
 
 This setting names the heatmap image so that the name you enter here can
 be selected in a later **SaveImages** or other module.
-""".format(
-                    **{"YES": "Yes"}
-                ),
+""".format(YES="Yes"),
             ),
         )
 
@@ -516,7 +482,7 @@ be selected in a later **SaveImages** or other module.
         for group in self.objects:
             if group.object_name.value in objects:
                 raise ValidationError(
-                    "{} has already been selected".format(group.object_name.value),
+                    f"{group.object_name.value} has already been selected",
                     group.object_name,
                 )
             objects.add(group.object_name.value)
@@ -525,7 +491,7 @@ be selected in a later **SaveImages** or other module.
         for group in self.bin_counts:
             if group.bin_count.value in bins:
                 raise ValidationError(
-                    "{} has already been selected".format(group.bin_count.value),
+                    f"{group.bin_count.value} has already been selected",
                     group.bin_count,
                 )
             bins.add(group.bin_count.value)
@@ -729,15 +695,10 @@ be selected in a later **SaveImages** or other module.
         for heatmap, (heatmap_img, mask) in zip(
             self.heatmaps, workspace.display_data.heatmaps
         ):
-
             heatmap_img = numpy.ma.array(heatmap_img, mask=~mask)
 
             if heatmap_img is not None:
-                title = "{} {} {}".format(
-                    heatmap.image_name.get_image_name(),
-                    heatmap.object_name.get_objects_name(),
-                    heatmap.measurement.value,
-                )
+                title = f"{heatmap.image_name.get_image_name()} {heatmap.object_name.get_objects_name()} {heatmap.measurement.value}"
 
                 x = idx % n_horiz
 
@@ -811,20 +772,22 @@ be selected in a later **SaveImages** or other module.
         else:
             center_object_labels = None
 
-        heatmap_template_to_id: Dict[TemplateMeasurementFormat, int] = {}
+        heatmap_template_to_id: dict[TemplateMeasurementFormat, int] = {}
         for heatmap in self.heatmaps:
             if (
                 heatmap.object_name.get_objects_name() == object_name
                 and heatmap.image_name.get_image_name() == image_name
                 and heatmap.get_number_of_bins() == bin_count
             ):
-                template: TemplateMeasurementFormat = MEASUREMENT_ALIASES[heatmap.measurement.value]
+                template: TemplateMeasurementFormat = MEASUREMENT_ALIASES[
+                    heatmap.measurement.value
+                ]
                 heatmap_template_to_id[template] = id(heatmap)
 
         cache_key = (
             object_name
             if center_object_name is None
-            else "{}_{}".format(object_name, center_object_name)
+            else f"{object_name}_{center_object_name}"
         )
 
         wants_lib_display = self.show_window or any(
@@ -859,7 +822,9 @@ be selected in a later **SaveImages** or other module.
         distance_cache[cache_key] = cached
 
         m = workspace.measurements
-        for feature_name, value in lib_measurements.objects.get(object_name, {}).items():
+        for feature_name, value in lib_measurements.objects.get(
+            object_name, {}
+        ).items():
             m.add_measurement(object_name, feature_name, value)
 
         for template, heatmap_id in heatmap_template_to_id.items():
@@ -871,9 +836,7 @@ be selected in a later **SaveImages** or other module.
     def calculate_zernikes(self, workspace):
         meas = workspace.measurements
 
-        wants_phase = (
-            self.wants_zernikes == ZernikeMode.MAGNITUDES_AND_PHASE.value
-        )
+        wants_phase = self.wants_zernikes == ZernikeMode.MAGNITUDES_AND_PHASE.value
 
         for o in self.objects:
             object_name = o.object_name.value
@@ -882,11 +845,13 @@ be selected in a later **SaveImages** or other module.
 
             ijv = objects.ijv
 
-            label_vec, zernike_polynomials, zernike_indexes = prepare_object_zernike_polynomials(
-                list(objects.get_labels()),
-                objects.count,
-                ijv,
-                self.zernike_degree.value,
+            label_vec, zernike_polynomials, zernike_indexes = (
+                prepare_object_zernike_polynomials(
+                    list(objects.get_labels()),
+                    objects.count,
+                    ijv,
+                    self.zernike_degree.value,
+                )
             )
 
             for image_name in self.images_list.value:
@@ -907,7 +872,9 @@ be selected in a later **SaveImages** or other module.
                     wants_phase,
                 )
 
-                for feature_name, value in lib_measurements.objects.get(object_name, {}).items():
+                for feature_name, value in lib_measurements.objects.get(
+                    object_name, {}
+                ).items():
                     meas.add_measurement(object_name, feature_name, value)
 
     def get_measurement_columns(self, pipeline):
@@ -947,13 +914,20 @@ be selected in a later **SaveImages** or other module.
 
                         if not wants_scaling:
                             columns.append(
-                                (object_name, ofeature % image_name, COLTYPE_FLOAT,)
+                                (
+                                    object_name,
+                                    ofeature % image_name,
+                                    COLTYPE_FLOAT,
+                                )
                             )
 
                     if self.wants_zernikes != ZernikeMode.NONE.value:
                         name_fns = [get_zernike_magnitude_name]
 
-                        if self.wants_zernikes == ZernikeMode.MAGNITUDES_AND_PHASE.value:
+                        if (
+                            self.wants_zernikes
+                            == ZernikeMode.MAGNITUDES_AND_PHASE.value
+                        ):
                             name_fns.append(get_zernike_phase_name)
 
                         max_n = self.zernike_degree.value
@@ -962,7 +936,13 @@ be selected in a later **SaveImages** or other module.
                             for n, m in get_zernike_indexes(max_n + 1):
                                 ftr = name_fn(image_name, n, m)
 
-                                columns.append((object_name, ftr, COLTYPE_FLOAT,))
+                                columns.append(
+                                    (
+                                        object_name,
+                                        ftr,
+                                        COLTYPE_FLOAT,
+                                    )
+                                )
 
         return columns
 
@@ -980,7 +960,10 @@ be selected in a later **SaveImages** or other module.
             if self.wants_zernikes == ZernikeMode.MAGNITUDES.value:
                 return F_ALL + [Feature.ZERNIKE_MAGNITUDE.value]
 
-            return F_ALL + [Feature.ZERNIKE_MAGNITUDE.value, Feature.ZERNIKE_PHASE.value]
+            return F_ALL + [
+                Feature.ZERNIKE_MAGNITUDE.value,
+                Feature.ZERNIKE_PHASE.value,
+            ]
 
         return []
 
@@ -995,13 +978,13 @@ be selected in a later **SaveImages** or other module.
         if image_name in self.get_measurement_images(
             pipeline, object_name, category, feature
         ):
-            if feature in (Feature.ZERNIKE_MAGNITUDE.value, Feature.ZERNIKE_PHASE.value):
+            if feature in (
+                Feature.ZERNIKE_MAGNITUDE.value,
+                Feature.ZERNIKE_PHASE.value,
+            ):
                 n_max = self.zernike_degree.value
 
-                result = [
-                    "{}_{}".format(n, m)
-                    for n, m in get_zernike_indexes(n_max + 1)
-                ]
+                result = [f"{n}_{m}" for n, m in get_zernike_indexes(n_max + 1)]
             else:
                 result = [
                     FF_SCALE % (bin, bin_count.bin_count.value)
@@ -1010,7 +993,7 @@ be selected in a later **SaveImages** or other module.
                 ]
 
                 if any(
-                    [not bin_count.wants_scaled.value for bin_count in self.bin_counts]
+                    not bin_count.wants_scaled.value for bin_count in self.bin_counts
                 ):
                     result += [FF_OVERFLOW]
 
@@ -1020,7 +1003,7 @@ be selected in a later **SaveImages** or other module.
 
     def upgrade_settings(self, setting_values, variable_revision_number, module_name):
         if variable_revision_number == 1:
-            n_images, n_objects, n_bins = [
+            n_images, n_objects, _n_bins = [
                 int(setting) for setting in setting_values[:3]
             ]
 
@@ -1082,8 +1065,7 @@ be selected in a later **SaveImages** or other module.
             end = setting_values[6 + n_images :]
 
             images_set = set(setting_values[6 : 6 + n_images])
-            if "None" in images_set:
-                images_set.remove("None")
+            images_set.discard("None")
             images_string = ", ".join(map(str, images_set))
 
             setting_values = [images_string] + mid + end

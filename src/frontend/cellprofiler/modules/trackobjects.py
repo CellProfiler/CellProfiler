@@ -2,29 +2,28 @@ import numpy.ma
 import scipy.ndimage
 import scipy.sparse
 from cellprofiler_core.constants.measurement import (
-    COLTYPE_INTEGER,
     COLTYPE_FLOAT,
+    COLTYPE_INTEGER,
+    EXPERIMENT,
     GROUP_INDEX,
     GROUP_NUMBER,
-    OBJECT_NUMBER,
+    IMAGE_NUMBER,
     M_LOCATION_CENTER_X,
     M_LOCATION_CENTER_Y,
-    MCA_AVAILABLE_POST_GROUP,
-    EXPERIMENT,
     MCA_AVAILABLE_EACH_CYCLE,
-    IMAGE_NUMBER,
+    MCA_AVAILABLE_POST_GROUP,
+    OBJECT_NUMBER,
 )
 from cellprofiler_core.constants.module import HELP_ON_MEASURING_DISTANCES
 from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.range import FloatRange
 from cellprofiler_core.setting.subscriber import LabelSubscriber
-from cellprofiler_core.setting.text import Integer, Float, ImageName
+from cellprofiler_core.setting.text import Float, ImageName, Integer
 
 from cellprofiler.modules import _help
 from cellprofiler.modules._help import PROTIP_RECOMMEND_ICON
 
-
-__doc__ = """\
+__doc__ = f"""\
 TrackObjects
 ============
 
@@ -69,7 +68,7 @@ See also
 
 See also: Any of the **Measure** modules, **IdentifyPrimaryObjects**, **Groups**.
 
-{HELP_ON_SAVING_OBJECTS}
+{_help.HELP_ON_SAVING_OBJECTS}
 
 Measurements made by this module
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -185,12 +184,7 @@ tracking method:
 .. |TO_image0| image:: {PROTIP_RECOMMEND_ICON}
 .. |TO_image1| image:: {PROTIP_RECOMMEND_ICON}
 .. |TO_image2| image:: {PROTIP_RECOMMEND_ICON}
-""".format(
-    **{
-        "PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON,
-        "HELP_ON_SAVING_OBJECTS": _help.HELP_ON_SAVING_OBJECTS,
-    }
-)
+"""
 
 TM_OVERLAP = "Overlap"
 TM_DISTANCE = "Distance"
@@ -217,32 +211,33 @@ M_RANDOM = "Random"
 M_VELOCITY = "Velocity"
 M_BOTH = "Both"
 
+import functools
 import logging
+import operator
 
-
+import centriole.filter
 import numpy as np
-import numpy.ma
-from scipy.ndimage import distance_transform_edt
 import scipy.ndimage
 import scipy.sparse
-from cellprofiler_core.module import Module
 from cellprofiler_core.image import Image
+from cellprofiler_core.measurement import Measurements
+from cellprofiler_core.module import Module
+from cellprofiler_core.preferences import get_default_colormap
 from cellprofiler_core.setting import (
-    Measurement,
     Binary,
+    Measurement,
     ValidationError,
 )
-from cellprofiler_core.measurement import Measurements
-from cellprofiler_core.preferences import get_default_colormap
-from centriole.lapjv import lapjv
-import centriole.filter
 from centriole.cpmorphology import (
-    fixup_scipy_ndimage_result,
-    centers_of_labels,
-    associate_by_distance,
     all_connected_components,
+    associate_by_distance,
+    centers_of_labels,
+    fixup_scipy_ndimage_result,
 )
 from centriole.index import Indexes
+from centriole.lapjv import lapjv
+from scipy.ndimage import distance_transform_edt
+
 from cellprofiler.modules._help import PROTIP_RECOMMEND_ICON
 
 # if neighmovetrack is not available remove it from options
@@ -253,7 +248,7 @@ try:
         NeighbourMovementTracking,
         NeighbourMovementTrackingParameters,
     )
-except:
+except Exception:
     TM_ALL.remove("Follow Neighbors")
 
 
@@ -363,7 +358,7 @@ class TrackObjects(Module):
         self.tracking_method = Choice(
             "Choose a tracking method",
             TM_ALL,
-            doc="""\
+            doc=f"""\
 When trying to track an object in an image, **TrackObjects** will search
 within a maximum specified distance (see the *distance within which to
 search* setting) of the object's location in the previous image, looking
@@ -485,20 +480,18 @@ References
 ^^^^^^^^^^
 
 -  Jaqaman K, Loerke D, Mettlen M, Kuwata H, Grinstein S, Schmid SL,
-  Danuser G. (2008) "Robust single-particle tracking in live-cell
-  time-lapse sequences." *Nature Methods* 5(8),695-702.
-  `(link) <https://doi.org/10.1038/nmeth.1237>`__
+   Danuser G. (2008) "Robust single-particle tracking in live-cell
+   time-lapse sequences." *Nature Methods* 5(8),695-702.
+   `(link) <https://doi.org/10.1038/nmeth.1237>`__
 -  Jaqaman K, Danuser G. (2009) "Computational image analysis of
-  cellular dynamics: a case study based on particle tracking." Cold
-  Spring Harb Protoc. 2009(12):pdb.top65.
-  `(link) <https://doi.org/10.1101/pdb.top65>`__
+   cellular dynamics: a case study based on particle tracking." Cold
+   Spring Harb Protoc. 2009(12):pdb.top65.
+   `(link) <https://doi.org/10.1101/pdb.top65>`__
 
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
 .. |image1| image:: {PROTIP_RECOMMEND_ICON}
 .. |image2| image:: {PROTIP_RECOMMEND_ICON}
-.. |image3| image:: {PROTIP_RECOMMEND_ICON}""".format(
-                **{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}
-            ),
+.. |image3| image:: {PROTIP_RECOMMEND_ICON}""",
         )
 
         self.object_name = LabelSubscriber(
@@ -525,22 +518,20 @@ which the measurements originated or the measurement scale.""",
             "Maximum pixel distance to consider matches",
             50,
             minval=1,
-            doc="""\
+            doc=f"""\
 Objects in the subsequent frame will be considered potential matches if
 they are within this distance. To determine a suitable pixel distance,
 you can look at the axis increments on each image (shown in pixel units)
 or use the distance measurement tool.
-{}
-""".format(
-                HELP_ON_MEASURING_DISTANCES
-            ),
+{HELP_ON_MEASURING_DISTANCES}
+""",
         )
 
         self.model = Choice(
             "Select the movement model",
             [M_RANDOM, M_VELOCITY, M_BOTH],
             value=M_BOTH,
-            doc="""\
+            doc=f"""\
 *(Used only if the "LAP" tracking method is applied)*
 
 This setting controls how to predict an object’s position in the next
@@ -571,16 +562,14 @@ variance in position that follows a Gaussian distribution.
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
 .. |image1| image:: {PROTIP_RECOMMEND_ICON}
 .. |image2| image:: {PROTIP_RECOMMEND_ICON}
-""".format(
-                **{"M_RANDOM": M_RANDOM, "PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}
-            ),
+""",
         )
 
         self.radius_std = Float(
             "Number of standard deviations for search radius",
             3,
             minval=1,
-            doc="""\
+            doc=f"""\
 *(Used only if the "LAP" tracking method is applied)*
 
 **TrackObjects** derives a search radius from an error estimation
@@ -598,16 +587,14 @@ error times the number of standard deviations that you enter here.
    increase the search area and thereby make the frame-to-frame linkage.
 
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
-""".format(
-                **{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}
-            ),
+""",
         )
 
         self.radius_limit = FloatRange(
             "Search radius limit, in pixel units (Min,Max)",
             (2, 10),
             minval=0,
-            doc="""\
+            doc=f"""\
 *(Used only if the "LAP" tracking method is applied)*
 
 **TrackObjects** derives a search radius from an error estimation
@@ -641,9 +628,7 @@ constrains the search radius to reasonable values.
    large displacement, this value may need to be increased.
 
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
-""".format(
-                **{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}
-            ),
+""",
         )
 
         self.wants_second_phase = Binary(
@@ -676,7 +661,7 @@ edited afterward.
             "Gap closing cost",
             40,
             minval=1,
-            doc="""\
+            doc=f"""\
 *(Used only if the "LAP" tracking method is applied and the second phase is run)*
 
 This setting assigns a cost to keeping a gap caused when an object is
@@ -694,16 +679,14 @@ pixels, of the displacement of the object between frames.
    to gaps caused by mis-segmentation.
 
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
-""".format(
-                **{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}
-            ),
+""",
         )
 
         self.split_cost = Integer(
             "Split alternative cost",
             40,
             minval=1,
-            doc="""\
+            doc=f"""\
 *(Used only if the "LAP" tracking method is applied and the second phase is run)*
 
 This setting is the cost of keeping two tracks distinct when the
@@ -730,16 +713,14 @@ is (conceptually) subtracted from the cost of making the split.
    data, the cost can be set to 1 (the minimum value possible)
 
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
-""".format(
-                **{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}
-            ),
+""",
         )
 
         self.merge_cost = Integer(
             "Merge alternative cost",
             40,
             minval=1,
-            doc="""\
+            doc=f"""\
 *(Used only if the "LAP" tracking method is applied and the second phase is run)*
 
 This setting is the cost of keeping two tracks distinct when the
@@ -765,16 +746,14 @@ The merge cost is measured in pixels. The merge alternative cost is
    data, the cost can be set to 1 (the minimum value possible)
 
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
-""".format(
-                **{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}
-            ),
+""",
         )
 
         self.mitosis_cost = Integer(
             "Mitosis alternative cost",
             80,
             minval=1,
-            doc="""\
+            doc=f"""\
 *(Used only if the "LAP" tracking method is applied and the second phase is run)*
 
 This setting is the cost of not linking a parent and two daughters via
@@ -796,9 +775,7 @@ Area(daughters) / Area(parent) and Area(parent) / Area(daughters)).
    decrease it to prevent more mitoses candidates from being accepted.
 
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
-""".format(
-                **{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}
-            ),
+""",
         )
 
         self.mitosis_max_distance = Integer(
@@ -809,15 +786,14 @@ Area(daughters) / Area(parent) and Area(parent) / Area(daughters)).
 *(Used only if the "LAP" tracking method is applied and the second phase is run)*
 
 This setting is the maximum allowed distance in pixels of either of the
-daughter candidate centroids after mitosis from the parent candidate."""
-            % globals(),
+daughter candidate centroids after mitosis from the parent candidate.""",
         )
 
         self.max_gap_score = Integer(
             "Maximum gap displacement, in pixel units",
             5,
             minval=1,
-            doc="""\
+            doc=f"""\
 *(Used only if the "LAP" tracking method is applied and the second phase is run)*
 
 This setting acts as a filter for unreasonably large displacements
@@ -839,16 +815,14 @@ during the second phase.
    fame-to-frame despite optimizing the LAP first-pass settings.
 
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
-""".format(
-                **{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}
-            ),
+""",
         )
 
         self.max_merge_score = Integer(
             "Maximum merge score",
             50,
             minval=1,
-            doc="""\
+            doc=f"""\
 *(Used only if the "LAP" tracking method is applied and the second phase is run)*
 
 This setting acts as a filter for unreasonably large merge scores. The
@@ -867,16 +841,14 @@ merge score has two components:
    will not be considered for merging.
 
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
-""".format(
-                **{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}
-            ),
+""",
         )
 
         self.max_split_score = Integer(
             "Maximum split score",
             50,
             minval=1,
-            doc="""\
+            doc=f"""\
 *(Used only if the "LAP" tracking method is applied and the second phase is run)*
 
 This setting acts as a filter for unreasonably large split scores. The
@@ -894,16 +866,14 @@ split score has two components:
    will not be considered for splitting.
 
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
-""".format(
-                **{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}
-            ),
+""",
         )
 
         self.max_frame_distance = Integer(
             "Maximum temporal gap, in frames",
             5,
             minval=1,
-            doc="""\
+            doc=f"""\
 *(Used only if the "LAP" tracking method is applied and the second phase is run)*
 
 **Care must be taken to adjust this setting appropriate to the data.**
@@ -923,9 +893,7 @@ find an object in one or more frames.
    object (e.g., if the cell dies or moves off-screen).
 
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
-""".format(
-                **{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}
-            ),
+""",
         )
 
         self.average_cell_diameter = Float(
@@ -957,7 +925,7 @@ cells of different sizes are falsely matched.""",
             15,
             minval=1,
             maxval=200,
-            doc="""\
+            doc=f"""\
 *(Used only if "Follow Neighbors" tracking method is applied)*
 
 The cost of considering cell (from frame t) not present in frame t+1.
@@ -972,9 +940,7 @@ cells (from t+1) rather then classified as missing.
    between the frames.
 
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
-""".format(
-                **{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}
-            ),
+""",
         )
 
         self.area_weight = Float(
@@ -990,7 +956,7 @@ differences in area when identifying objects between frames.""",
         self.wants_lifetime_filtering = Binary(
             "Filter objects by lifetime?",
             False,
-            doc="""\
+            doc=f"""\
 Select "*Yes*" if you want objects to be filtered by their lifetime,
 i.e., total duration in frames. This is useful for marking objects
 which transiently appear and disappear, such as the results of a
@@ -1013,9 +979,7 @@ Note that if you use lifetime filtering the output images generated by
 generated before filtering is done and not edited afterward.
 
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
-""".format(
-                **{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}
-            ),
+""",
         )
 
         self.wants_minimum_lifetime = Binary(
@@ -1025,9 +989,7 @@ generated before filtering is done and not edited afterward.
 *(Used only if objects are filtered by lifetime)*
 
 Select "*Yes*" to filter the object on the basis of a minimum number
-of frames.""".format(
-                **{"PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON}
-            ),
+of frames.""".format(),
         )
 
         self.min_lifetime = Integer(
@@ -1046,8 +1008,7 @@ which last this number of frames or lower are filtered out.""",
 *(Used only if objects are filtered by lifetime)*
 
 Select "*Yes*" to filter the object on the basis of a maximum number
-of frames."""
-            % globals(),
+of frames.""",
         )
 
         self.max_lifetime = Integer(
@@ -1083,8 +1044,7 @@ Please note that if you are using the second phase of the LAP method
 OR filtering by track lifetime, the final labels are not assigned until 
 *after* the pipeline has completed processing of a particular timepoint. 
 That means that saving the color-coded image will only show the an 
-intermediate result and not the final product."""
-            % globals(),
+intermediate result and not the final product.""",
         )
 
         self.image_name = ImageName(
@@ -1334,14 +1294,15 @@ Enter a name to give the color-coded image of tracked labels.""",
                 "Unimplemented tracking method: %s" % self.tracking_method.value
             )
         if self.wants_image.value:
-            import matplotlib.figure
             import matplotlib.axes
             import matplotlib.backends.backend_agg
+            import matplotlib.figure
             import matplotlib.transforms
+
             from cellprofiler.gui.tools import figure_to_image, only_display_image
 
             figure = matplotlib.figure.Figure()
-            canvas = matplotlib.backends.backend_agg.FigureCanvasAgg(figure)
+            matplotlib.backends.backend_agg.FigureCanvasAgg(figure)
             ax = figure.add_subplot(1, 1, 1)
             self.draw(objects.segmented, ax, self.get_saved_object_numbers(workspace))
             #
@@ -1373,6 +1334,7 @@ Enter a name to give the color-coded image of tracked labels.""",
     def draw(self, labels, ax, object_numbers):
         import matplotlib.cm
         import matplotlib.colors
+        import matplotlib.pyplot
 
         indexer = np.zeros(len(object_numbers) + 1, int)
         indexer[1:] = object_numbers
@@ -1386,10 +1348,10 @@ Enter a name to give the color-coded image of tracked labels.""",
         bits = (indexer & pow_of_2).astype(bool)
         indexer = np.sum(bits.transpose() * (2 ** np.arange(7, -1, -1)), 1)
         recolored_labels = indexer[labels]
-        cm = matplotlib.cm.get_cmap(get_default_colormap())
-        cm.set_bad((0, 0, 0))
+        cm = matplotlib.pyplot.get_cmap(get_default_colormap())
+        cm = cm.with_extremes(bad=(0, 0, 0))
         norm = matplotlib.colors.BoundaryNorm(list(range(256)), 256)
-        img = ax.imshow(
+        ax.imshow(
             numpy.ma.array(recolored_labels, mask=(labels == 0)), cmap=cm, norm=norm
         )
         if self.display_type == DT_COLOR_AND_NUMBER:
@@ -1399,31 +1361,31 @@ Enter a name to give the color-coded image of tracked labels.""",
                     # This happens if there are missing labels
                     continue
                 ax.annotate(
-                    str(n), xy=(x, y), color="white", arrowprops=dict(visible=False)
+                    str(n), xy=(x, y), color="white", arrowprops={"visible": False}
                 )
 
     def run_followneighbors(self, workspace, objects):
         """Track objects based on following neighbors"""
 
         def calculate_iteration_value(param, initial_value):
-            iteration_default = NeighbourMovementTrackingParameters.parameters_cost_iteration[
-                param
-            ]
-            initial_default = NeighbourMovementTrackingParameters.parameters_cost_initial[
-                param
-            ]
+            iteration_default = (
+                NeighbourMovementTrackingParameters.parameters_cost_iteration[param]
+            )
+            initial_default = (
+                NeighbourMovementTrackingParameters.parameters_cost_initial[param]
+            )
             return float(iteration_default) / initial_default * initial_value
 
         tracker = NeighbourMovementTracking()
-        tracker.parameters_tracking[
-            "avgCellDiameter"
-        ] = self.average_cell_diameter.value
+        tracker.parameters_tracking["avgCellDiameter"] = (
+            self.average_cell_diameter.value
+        )
         tracker.parameters_tracking["max_distance"] = self.pixel_radius.value
 
         tracker.parameters_cost_initial["default_empty_cost"] = self.drop_cost.value
-        tracker.parameters_cost_iteration[
-            "default_empty_cost"
-        ] = calculate_iteration_value("default_empty_cost", self.drop_cost.value)
+        tracker.parameters_cost_iteration["default_empty_cost"] = (
+            calculate_iteration_value("default_empty_cost", self.drop_cost.value)
+        )
 
         tracker.parameters_cost_initial["area_weight"] = self.area_weight.value
         tracker.parameters_cost_iteration["area_weight"] = calculate_iteration_value(
@@ -1436,7 +1398,7 @@ Enter a name to give the color-coded image of tracked labels.""",
             count = len(i)
             self.map_objects(workspace, np.zeros((0,), int), np.zeros(count, int), i, j)
         else:
-            old_i, old_j = (centers_of_labels(old_labels) + 0.5).astype(int)
+            old_i, _old_j = (centers_of_labels(old_labels) + 0.5).astype(int)
             old_count = len(old_i)
 
             i, j = (centers_of_labels(objects.segmented) + 0.5).astype(int)
@@ -1541,7 +1503,6 @@ Enter a name to give the color-coded image of tracked labels.""",
             #
             minDist = np.ones((n_old, n_new)) * self.radius_limit.max
             d = np.ones((n_old, n_new)) * np.inf
-            sd = np.zeros((n_old, n_new))
             # The index of the Kalman filter used: -1 means not used
             kalman_used = -np.ones((n_old, n_new), int)
             for nkalman, kalman_state in enumerate(kalman_states):
@@ -1566,7 +1527,7 @@ Enter a name to give the color-coded image of tracked labels.""",
             #
             # Linear assignment setup
             #
-            t = np.argwhere((d < minDist))
+            t = np.argwhere(d < minDist)
             x = np.sqrt(
                 (old_i[t[0 : t.size, 0]] - new_i[t[0 : t.size, 1]]) ** 2
                 + (old_j[t[0 : t.size, 0]] - new_j[t[0 : t.size, 1]]) ** 2
@@ -1613,8 +1574,8 @@ Enter a name to give the color-coded image of tracked labels.""",
             #  Kalman filter update
             #
             model_idx = np.zeros(len(old_object_numbers), int)
-            linking_distance = np.ones(len(old_object_numbers)) * np.NaN
-            standard_deviation = np.ones(len(old_object_numbers)) * np.NaN
+            linking_distance = np.ones(len(old_object_numbers)) * np.nan
+            standard_deviation = np.ones(len(old_object_numbers)) * np.nan
             model_type = np.ones(len(old_object_numbers), int) * KM_NONE
             link_type = np.ones(len(old_object_numbers), int) * LT_NONE
             mask = old_object_numbers > 0
@@ -1668,8 +1629,8 @@ Enter a name to give the color-coded image of tracked labels.""",
             count = len(i)
             link_type = np.ones(count, int) * LT_NONE
             model_type = np.ones(count, int) * KM_NONE
-            linking_distance = np.ones(count) * np.NaN
-            standard_deviation = np.ones(count) * np.NaN
+            linking_distance = np.ones(count) * np.nan
+            standard_deviation = np.ones(count) * np.nan
             #
             # Initialize the kalman_state with the new objects
             #
@@ -1689,12 +1650,12 @@ Enter a name to give the color-coded image of tracked labels.""",
         m = workspace.measurements
         assert isinstance(m, Measurements)
         m.add_measurement(self.object_name.value, self.measurement_name(F_AREA), areas)
-        m[
-            self.object_name.value, self.measurement_name(F_LINKING_DISTANCE)
-        ] = linking_distance
-        m[
-            self.object_name.value, self.measurement_name(F_STANDARD_DEVIATION)
-        ] = standard_deviation
+        m[self.object_name.value, self.measurement_name(F_LINKING_DISTANCE)] = (
+            linking_distance
+        )
+        m[self.object_name.value, self.measurement_name(F_STANDARD_DEVIATION)] = (
+            standard_deviation
+        )
         m[self.object_name.value, self.measurement_name(F_MOVEMENT_MODEL)] = model_type
         m[self.object_name.value, self.measurement_name(F_LINK_TYPE)] = link_type
         self.save_kalman_measurements(workspace)
@@ -1749,7 +1710,7 @@ Enter a name to give the color-coded image of tracked labels.""",
                 mname = self.measurement_name(kalman_feature(model, F_NOISE, element))
                 values = np.zeros(nobjs)
                 if nobjs > 0:
-                    values[last_idx == -1] = np.NaN
+                    values[last_idx == -1] = np.nan
                     values[last_idx > -1] = kalman_state.state_noise[
                         last_idx[last_idx > -1], i
                     ]
@@ -1921,7 +1882,8 @@ Enter a name to give the color-coded image of tracked labels.""",
         ]
         group_indices, new_object_count, lost_object_count, merge_count, split_count = [
             np.array(
-                [m.get_measurement("Image", feature, i) or 0 for i in image_numbers], int,
+                [m.get_measurement("Image", feature, i) or 0 for i in image_numbers],
+                int,
             )
             for feature in (
                 GROUP_INDEX,
@@ -1939,7 +1901,7 @@ Enter a name to give the color-coded image of tracked labels.""",
         group_index_image_number = np.zeros(np.max(group_indices) + 1, int)
         group_index_image_number[group_indices] = image_numbers
 
-        if all([len(lll) == 0 for lll in label]):
+        if all(len(lll) == 0 for lll in label):
             return  # Nothing to do
 
         # sets up the arrays F, L, P, and Q
@@ -1954,8 +1916,6 @@ Enter a name to give the color-coded image of tracked labels.""",
         # L is the ends
         # P includes all cells
 
-        X = 0
-        Y = 1
         IIDX = 2
         OIIDX = 3
         ONIDX = 4
@@ -2068,7 +2028,6 @@ Enter a name to give the color-coded image of tracked labels.""",
         #
         # The offsets and lengths of the start/end node ranges
         #
-        start_end_off = 0
         start_end_len = len(L)
         gap_off = start_end_end = start_end_len
         gap_end = gap_off + start_end_len
@@ -2261,8 +2220,6 @@ Enter a name to give the color-coded image of tracked labels.""",
         MDRIDX = 1  # index of right daughter
         MPIDX = 2  # index of parent
         mitoses_parent_lidx = mitoses[:, MPIDX]
-        mitoses_left_child_findx = mitoses[:, MDLIDX]
-        mitoses_right_child_findx = mitoses[:, MDRIDX]
         #
         # Create the ranges for mitoses
         #
@@ -2299,7 +2256,7 @@ Enter a name to give the color-coded image of tracked labels.""",
         #      LAP Processing # 1
         #
         x, y = lapjv(i, j, c)
-        score_matrix = scipy.sparse.coo.coo_matrix((c, (i, j))).tocsr()
+        score_matrix = scipy.sparse.coo_matrix((c, (i, j))).tocsr()
 
         # ---------------------------
         #
@@ -2370,7 +2327,7 @@ Enter a name to give the color-coded image of tracked labels.""",
             # have been assigned to a mitosis, skip
             #
             if x[pidx] == midx + mitosis_off and not any(
-                [mitosis_off <= y[idx] < mitosis_end for idx in (lidx, ridx)]
+                mitosis_off <= y[idx] < mitosis_end for idx in (lidx, ridx)
             ):
                 alt_score = sum([score_matrix[y[idx], idx] for idx in (lidx, ridx)])
                 #
@@ -2506,12 +2463,12 @@ Enter a name to give the color-coded image of tracked labels.""",
                 parent_image_index = int(L[yi, IIDX])
                 parent_object_number = int(L[yi, ONIDX])
                 parent_image_number = image_numbers[parent_image_index]
-                parent_image_numbers[my_image_index][
-                    my_object_index
-                ] = parent_image_number
-                parent_object_numbers[my_image_index][
-                    my_object_index
-                ] = parent_object_number
+                parent_image_numbers[my_image_index][my_object_index] = (
+                    parent_image_number
+                )
+                parent_object_numbers[my_image_index][my_object_index] = (
+                    parent_object_number
+                )
                 relationships.append(
                     (
                         (parent_image_index, parent_object_number),
@@ -2556,12 +2513,12 @@ Enter a name to give the color-coded image of tracked labels.""",
                 parent_object_number = int(P2[p2_idx, ONIDX])
                 b[i + 1] = P2[p2_idx, LIDX]
                 c[b[i + 1]] = i + 1
-                parent_image_numbers[my_image_index][
-                    my_object_index
-                ] = parent_image_number
-                parent_object_numbers[my_image_index][
-                    my_object_index
-                ] = parent_object_number
+                parent_image_numbers[my_image_index][my_object_index] = (
+                    parent_image_number
+                )
+                parent_object_numbers[my_image_index][my_object_index] = (
+                    parent_object_number
+                )
                 relationships.append(
                     (
                         (parent_image_index, parent_object_number),
@@ -2666,12 +2623,12 @@ Enter a name to give the color-coded image of tracked labels.""",
 
                 b[idx + 1] = int(L[mpidx, LIDX])
                 c[b[idx + 1]] = idx + 1
-                parent_image_numbers[my_image_index][
-                    my_object_index
-                ] = parent_image_number
-                parent_object_numbers[my_image_index][
-                    my_object_index
-                ] = parent_object_number
+                parent_image_numbers[my_image_index][my_object_index] = (
+                    parent_image_number
+                )
+                parent_object_numbers[my_image_index][my_object_index] = (
+                    parent_object_number
+                )
                 relationships.append(
                     (
                         (parent_image_index, parent_object_number),
@@ -2782,7 +2739,7 @@ Enter a name to give the color-coded image of tracked labels.""",
                 if data_type == np.int32:
                     values = np.zeros(n_objects, data_type)
                 else:
-                    values = np.ones(n_objects, data_type) * np.NaN
+                    values = np.ones(n_objects, data_type) * np.nan
                 if (is_fixups is not None) and (feature in is_fixups):
                     object_numbers, fixup_values = [
                         np.array(_) for _ in is_fixups[feature]
@@ -2952,7 +2909,6 @@ Enter a name to give the color-coded image of tracked labels.""",
             return np.zeros((0, 3), np.int32), np.zeros(0, np.int32)
         center_x = (F[i, X] + F[j, X]) / 2
         center_y = (F[i, Y] + F[j, Y]) / 2
-        frame = F[i, IIDX]
 
         # Find all parent-daughter pairs where the parent
         # is in the frame previous to the daughters
@@ -2985,7 +2941,6 @@ Enter a name to give the color-coded image of tracked labels.""",
         image_index = np.zeros(np.max(image_numbers) + 1, int)
         image_index[image_numbers] = np.arange(len(image_numbers))
         image_index[0] = -1
-        index_to_imgnum = np.array(image_numbers)
 
         parent_image_numbers, parent_object_numbers = [
             [
@@ -3045,7 +3000,7 @@ Enter a name to give the color-coded image of tracked labels.""",
         def slyce(image_index):
             return slice(start(image_index), end(image_index))
 
-        class wrapped(object):
+        class wrapped:
             """make an indexable version of a measurement, with parent and ancestor fetching"""
 
             def __init__(self, feature_name):
@@ -3108,10 +3063,10 @@ Enter a name to give the color-coded image of tracked labels.""",
             minimum_lifetime = (
                 self.min_lifetime.value
                 if self.wants_minimum_lifetime.value
-                else -np.Inf
+                else -np.inf
             )
             maximum_lifetime = (
-                self.max_lifetime.value if self.wants_maximum_lifetime.value else np.Inf
+                self.max_lifetime.value if self.wants_maximum_lifetime.value else np.inf
             )
 
         for image_number in image_numbers:
@@ -3181,11 +3136,12 @@ Enter a name to give the color-coded image of tracked labels.""",
             final_age[index] = this_age
 
             # Filter object ages below the minimum
-            if self.wants_lifetime_filtering.value:
-                if len(labels_to_filter) > 0:
-                    this_label = label[index].astype(float)
-                    this_label[np.in1d(this_label, np.array(labels_to_filter))] = np.NaN
-                    label[index] = this_label
+            if self.wants_lifetime_filtering.value and len(labels_to_filter) > 0:
+                this_label = label[index].astype(float)
+                this_label[np.isin(this_label, np.array(labels_to_filter)).ravel()] = (
+                    np.nan
+                )
+                label[index] = this_label
         m.add_experiment_measurement(F_EXPT_ORIG_NUMTRACKS, nlabels)
         if self.wants_lifetime_filtering.value:
             m.add_experiment_measurement(
@@ -3228,10 +3184,8 @@ Enter a name to give the color-coded image of tracked labels.""",
             mapping[old_of_new != 0] = old_object_numbers[
                 old_of_new[old_of_new != 0] - 1
             ]
-            miss_count = np.sum(old_of_new == 0)
             lost_object_count = np.sum(new_of_old == 0)
         else:
-            miss_count = new_count
             lost_object_count = old_count
         nunmapped = np.sum(mapping == 0)
         new_max_object_number = max_object_number + nunmapped
@@ -3286,7 +3240,7 @@ Enter a name to give the color-coded image of tracked labels.""",
             old_age = self.get_saved_ages(workspace)
             age[has_old] = old_age[old_of_new[has_old] - 1] + 1
         self.add_measurement(workspace, F_LIFETIME, age)
-        final_age = np.NaN * np.ones(
+        final_age = np.nan * np.ones(
             new_count, float
         )  # Initialize to NaN; will re-calc later
         self.add_measurement(workspace, F_FINAL_AGE, final_age)
@@ -3365,7 +3319,7 @@ Enter a name to give the color-coded image of tracked labels.""",
         """Rerun the kalman filters to improve the motion models"""
         m = workspace.measurements
         object_name = self.object_name.value
-        object_number = m[object_name, OBJECT_NUMBER, image_numbers]
+        m[object_name, OBJECT_NUMBER, image_numbers]
 
         # ########################
         #
@@ -3384,7 +3338,7 @@ Enter a name to give the color-coded image of tracked labels.""",
         x = np.hstack(x)
         y = np.hstack(m[object_name, M_LOCATION_CENTER_Y, image_numbers])
         area = np.hstack(m[object_name, self.measurement_name(F_AREA), image_numbers])
-        parent_image_number = np.hstack(
+        np.hstack(
             m[object_name, self.measurement_name(F_PARENT_IMAGE_NUMBER), image_numbers]
         ).astype(int)
         parent_object_number = np.hstack(
@@ -3462,9 +3416,9 @@ Enter a name to give the color-coded image of tracked labels.""",
             if any(next_has_link):
                 next_parents = parent_object_number[next_slice]
                 next_object_number = np.arange(counts[i + 1]) + 1
-                child_object_number[
-                    next_parents[next_has_link] - 1
-                ] = next_object_number[next_has_link]
+                child_object_number[next_parents[next_has_link] - 1] = (
+                    next_object_number[next_has_link]
+                )
             has_child = child_object_number != 0
             if np.any(has_child):
                 kid_idx = child_object_number[has_child] - 1
@@ -3518,9 +3472,11 @@ Enter a name to give the color-coded image of tracked labels.""",
     def get_kalman_feature_names(self):
         if self.tracking_method != "LAP":
             return []
-        return sum(
+        return functools.reduce(
+            operator.iadd,
             [
-                sum(
+                functools.reduce(
+                    operator.iadd,
                     [
                         [
                             kalman_feature(model, F_STATE, element),
@@ -3558,7 +3514,11 @@ Enter a name to give the color-coded image of tracked labels.""",
                 )
             ]
             result += [
-                (self.object_name.value, self.measurement_name(name), COLTYPE_FLOAT,)
+                (
+                    self.object_name.value,
+                    self.measurement_name(name),
+                    COLTYPE_FLOAT,
+                )
                 for name in list(self.get_kalman_feature_names())
             ]
             if self.wants_second_phase:
@@ -3596,9 +3556,10 @@ Enter a name to give the color-coded image of tracked labels.""",
         return [(R_PARENT, object_name, object_name, when)]
 
     def get_categories(self, pipeline, object_name):
-        if object_name in (self.object_name.value, "Image"):
-            return [F_PREFIX]
-        elif object_name == EXPERIMENT:
+        if (
+            object_name in (self.object_name.value, "Image")
+            or object_name == EXPERIMENT
+        ):
             return [F_PREFIX]
         else:
             return []

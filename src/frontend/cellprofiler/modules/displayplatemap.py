@@ -37,7 +37,6 @@ See also other **Display** modules and data tools.
 import numpy
 from cellprofiler_core.constants.measurement import IMAGE
 from cellprofiler_core.constants.module import USING_METADATA_HELP_REF
-
 from cellprofiler_core.module import Module
 from cellprofiler_core.setting import Measurement
 from cellprofiler_core.setting.choice import Choice
@@ -100,15 +99,13 @@ whose measurements are to be displayed.
             "Select your plate metadata",
             lambda: IMAGE,
             "Metadata_Plate",
-            doc="""\
+            doc=f"""\
 Choose the metadata tag that corresponds to the plate identifier. That
 is, each plate should have a metadata tag containing a specifier
 corresponding uniquely to that plate.
 
-{meta_help}
-""".format(
-                meta_help=USING_METADATA_HELP_REF
-            ),
+{USING_METADATA_HELP_REF}
+""",
         )
 
         self.plate_type = Choice(
@@ -172,17 +169,15 @@ standard format 96-well plate would span from row “A” to “H”, whereas a
             "Select your well column metadata",
             lambda: IMAGE,
             "Metadata_WellCol",
-            doc="""\
+            doc=f"""\
 Choose the metadata tag that corresponds to the well column identifier,
 typically specified with two integer characters. For example, a standard
 format 96-well plate would span from column “01” to “12”, whereas a
 384-well plate (16 rows and 24 columns) would span from column “01” to
 “24”.
 
-{meta_help}
-""".format(
-                meta_help=USING_METADATA_HELP_REF
-            ),
+{USING_METADATA_HELP_REF}
+""",
         )
 
         self.agg_method = Choice(
@@ -248,36 +243,47 @@ executed.
             m = workspace.get_measurements()
             # Get plates
             plates = list(
-                map(str, m.get_all_measurements(IMAGE, self.plate_name.value),)
+                map(
+                    str,
+                    m.get_measurement(
+                        IMAGE, self.plate_name.value, m.get_image_numbers()
+                    ),
+                )
             )
             # Get wells
             if self.well_format == WF_NAME:
-                wells = m.get_all_measurements(IMAGE, self.well_name.value)
+                wells = m.get_measurement(
+                    IMAGE, self.well_name.value, m.get_image_numbers()
+                )
             elif self.well_format == WF_ROWCOL:
                 wells = [
                     "%s%s" % (x, y)
                     for x, y in zip(
-                        m.get_all_measurements(IMAGE, self.well_row.value),
-                        m.get_all_measurements(IMAGE, self.well_col.value),
+                        m.get_measurement(
+                            IMAGE, self.well_row.value, m.get_image_numbers()
+                        ),
+                        m.get_measurement(
+                            IMAGE, self.well_col.value, m.get_image_numbers()
+                        ),
                     )
                 ]
             # Get data to plot
-            data = m.get_all_measurements(
-                self.get_object(), self.plot_measurement.value
+            data = m.get_measurement(
+                self.get_object(), self.plot_measurement.value, m.get_image_numbers()
             )
 
             # Construct a dict mapping plates and wells to lists of measurements
             pm_dict = {}
-            for plate, well, data in zip(plates, wells, data):
-                if data is None:
+            for plate, well, value in zip(plates, wells, data):
+                if value is None:
                     continue
                 if plate in pm_dict:
                     if well in pm_dict[plate]:
-                        pm_dict[plate][well] += [data]
+                        pm_dict[plate][well] += [value]
                     else:
-                        pm_dict[plate].update({well: [data]})
+                        pm_dict[plate].update({well: [value]})
                 else:
-                    pm_dict[plate] = {well: [data]}
+                    pm_dict[plate] = {well: [value]}
 
             for plate, sub_dict in list(pm_dict.items()):
                 for well, vals in list(sub_dict.items()):
@@ -291,7 +297,7 @@ executed.
                     elif self.agg_method == AGG_CV:
                         pm_dict[plate][well] = numpy.std(vals) / numpy.mean(vals)
                     else:
-                        raise NotImplemented
+                        raise NotImplementedError
             workspace.display_data.pm_dict = pm_dict
 
     def display(self, workspace, figure):

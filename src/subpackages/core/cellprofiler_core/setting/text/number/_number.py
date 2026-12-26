@@ -1,14 +1,13 @@
 import logging
 
-from .._text import Text
 from ..._validation_error import ValidationError
-
+from .._text import Text
 
 LOGGER = logging.getLogger(__name__)
 
+
 class Number(Text):
-    """A setting that allows only numeric input
-    """
+    """A setting that allows only numeric input"""
 
     def __init__(self, text, value=0, minval=None, maxval=None, *args, **kwargs):
         if isinstance(value, str):
@@ -18,9 +17,11 @@ class Number(Text):
             text_value = self.value_to_str(value)
 
         if kwargs.pop("metadata", False):
-            raise ValueError("metadata=True is not a valid argument for a numeric setting.")
+            raise ValueError(
+                "metadata=True is not a valid argument for a numeric setting."
+            )
 
-        super(Number, self).__init__(text, text_value, *args, **kwargs)
+        super().__init__(text, text_value, *args, **kwargs)
         self.__default = self.str_to_value(text_value)
         self.__minval = minval
         self.__maxval = maxval
@@ -41,22 +42,20 @@ class Number(Text):
         raise NotImplementedError("Please define value_to_str in a subclass")
 
     def set_value(self, value):
-        """Convert integer to string
-        """
+        """Convert integer to string"""
         str_value = str(value) if isinstance(value, str) else self.value_to_str(value)
         self.set_value_text(str_value)
 
     def get_value(self, reraise=False):
-        """Return the value of the setting as a float
-        """
+        """Return the value of the setting as a float"""
         return self.__default
 
     def set_value_text(self, value_text):
-        super(Number, self).set_value_text(value_text)
+        super().set_value_text(value_text)
         try:
             self.test_valid(None)
             self.__default = self.str_to_value(value_text)
-        except:
+        except Exception:
             LOGGER.debug("Number set to illegal value: %s" % value_text)
 
     def set_min_value(self, minval):
@@ -79,8 +78,7 @@ class Number(Text):
     max_value = property(get_max_value, set_max_value)
 
     def test_valid(self, pipeline):
-        """Return true only if the text value is float
-        """
+        """Return true only if the text value is float"""
         try:
             value = self.str_to_value(self.value_text)
         except ValueError:

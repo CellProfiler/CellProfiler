@@ -51,7 +51,7 @@ References
 
 See also **ColorToGray**.
 
-.. _Colour\_Deconvolution.java: http://imagej.net/Colour_Deconvolution
+.. _Colour\\_Deconvolution.java: http://imagej.net/Colour_Deconvolution
 """
 
 import math
@@ -61,9 +61,7 @@ import scipy.linalg
 from cellprofiler_core.image import Image
 from cellprofiler_core.module import Module
 from cellprofiler_core.preferences import get_default_image_directory
-from cellprofiler_core.setting import Divider
-from cellprofiler_core.setting import HiddenCount
-from cellprofiler_core.setting import SettingsGroup
+from cellprofiler_core.setting import Divider, HiddenCount, SettingsGroup
 from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.do_something import DoSomething, RemoveSettingButton
 from cellprofiler_core.setting.subscriber import ImageSubscriber
@@ -223,7 +221,7 @@ subsequent modules in the pipeline.
             ),
         )
 
-        choices = list(sorted(STAIN_DICTIONARY.keys())) + [CHOICE_CUSTOM]
+        choices = sorted(STAIN_DICTIONARY.keys()) + [CHOICE_CUSTOM]
 
         group.append(
             "stain_choice",
@@ -248,12 +246,10 @@ images).
 .. |Unmix_image0| image:: {UNMIX_COLOR_CHART}
 
 """.format(
-                    **{
-                        "UNMIX_COLOR_CHART": cellprofiler.gui.help.content.image_resource(
-                            "UnmixColors.png"
-                        ),
-                        "CHOICE_CUSTOM": CHOICE_CUSTOM,
-                    }
+                    UNMIX_COLOR_CHART=cellprofiler.gui.help.content.image_resource(
+                        "UnmixColors.png"
+                    ),
+                    CHOICE_CUSTOM=CHOICE_CUSTOM,
                 ),
             ),
         )
@@ -462,7 +458,7 @@ blue absorbance values from the image.
         else:
             result = STAIN_DICTIONARY[output.stain_choice.value]
         result = numpy.array(result)
-        result = result / numpy.sqrt(numpy.sum(result ** 2))
+        result = result / numpy.sqrt(numpy.sum(result**2))
         return result
 
     def get_inverse_absorbances(self, output):
@@ -475,16 +471,19 @@ blue absorbance values from the image.
         """
         idx = self.outputs.index(output)
         absorbance_array = numpy.array([self.get_absorbances(o) for o in self.outputs])
-        absorbance_matrix = numpy.matrix(absorbance_array)
-        return numpy.array(absorbance_matrix.I[:, idx]).flatten()
+        if absorbance_array.shape[0] == absorbance_array.shape[1]:
+            inverse_absorbances = numpy.linalg.inv(absorbance_array)
+        else:
+            inverse_absorbances = numpy.linalg.pinv(absorbance_array)
+        return inverse_absorbances[:, idx].flatten()
 
     def estimate_absorbance(self):
         """Load an image and use it to estimate the absorbance of a stain
 
         Returns a 3-tuple of the R/G/B absorbances
         """
-        from cellprofiler_core.image import FileImage
         import wx
+        from cellprofiler_core.image import FileImage
 
         dlg = wx.FileDialog(
             None, "Choose reference image", get_default_image_directory()
@@ -525,7 +524,7 @@ blue absorbance values from the image.
             # Normalize
             #
             absorbances = numpy.array(absorbances)
-            return absorbances / numpy.sqrt(numpy.sum(absorbances ** 2))
+            return absorbances / numpy.sqrt(numpy.sum(absorbances**2))
         return None
 
     def prepare_settings(self, setting_values):

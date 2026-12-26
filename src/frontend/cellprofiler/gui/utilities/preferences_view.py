@@ -1,5 +1,5 @@
 def secs_to_timestr(duration):
-    dur = int(round(duration))
+    dur = round(duration)
     hours = dur // (60 * 60)
     rest = dur % (60 * 60)
     minutes = rest // 60

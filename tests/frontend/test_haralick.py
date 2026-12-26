@@ -1,10 +1,9 @@
-#!/usr/bin/env python
-""" test_haralick -- tests for centriole.haralick
-"""
+"""test_haralick -- tests for centriole.haralick"""
+
 import unittest
 
-import centriole.haralick as haralick
 import numpy as np
+from centriole import haralick
 
 gray4 = np.array([[0, 0, 1, 1], [0, 0, 1, 1], [0, 2, 2, 2], [2, 2, 3, 3]])
 gray = gray4 / (1.0 * gray4.max())
@@ -112,7 +111,7 @@ class TestHaralick(unittest.TestCase):
         labels[90:99, 90:99] = 1
         np.random.seed(0)
         image = (np.random.uniform(size=(100, 100)) * 8).astype(int)
-        c, nlevels = haralick.cooccurrence(image, labels, 0, 30)
+        c, _nlevels = haralick.cooccurrence(image, labels, 0, 30)
         self.assertTrue(np.all(c == 0))
 
     def test_01_02_mask(self):

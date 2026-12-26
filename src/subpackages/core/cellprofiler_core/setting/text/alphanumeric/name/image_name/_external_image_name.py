@@ -14,4 +14,4 @@ class ExternalImageName(ImageName):
 
         kwargs["provided_attributes"]["external_image"] = True
 
-        super(ExternalImageName, self).__init__(text, value, *args, **kwargs)
+        super().__init__(text, value, *args, **kwargs)

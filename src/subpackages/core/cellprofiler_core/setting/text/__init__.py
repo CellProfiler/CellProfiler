@@ -1,21 +1,22 @@
-from ._directory import Directory
-from ._filename import Filename
-from ._text import Text
-from .alphanumeric import Alphanumeric
-from .alphanumeric import Character
-from .alphanumeric import CropImageName
-from .alphanumeric import ExternalImageName
-from .alphanumeric import FileImageName
-from .alphanumeric import GridName
-from .alphanumeric import ImageName
-from .alphanumeric import LabelName
-from .alphanumeric import Name
-from .alphanumeric import OutlineImageName
-from .number import Float
-from .number import Integer
-from .number import Number
-from .number import OddInteger
-from .pathname import Pathname
-from .pathname import Pathname
-from .pathname import URL
-from .pathname import URL
+from ._directory import Directory as Directory
+from ._filename import Filename as Filename
+from ._text import Text as Text
+from .alphanumeric import (
+    Alphanumeric as Alphanumeric,
+    Character as Character,
+    CropImageName as CropImageName,
+    ExternalImageName as ExternalImageName,
+    FileImageName as FileImageName,
+    GridName as GridName,
+    ImageName as ImageName,
+    LabelName as LabelName,
+    Name as Name,
+    OutlineImageName as OutlineImageName,
+)
+from .number import (
+    Float as Float,
+    Integer as Integer,
+    Number as Number,
+    OddInteger as OddInteger,
+)
+from .pathname import URL as URL, Pathname as Pathname

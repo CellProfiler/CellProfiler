@@ -1,7 +1,6 @@
+import cellprofiler_core.image
 import numpy
 import pytest
-
-import cellprofiler_core.image
 
 
 class TestImageSet:

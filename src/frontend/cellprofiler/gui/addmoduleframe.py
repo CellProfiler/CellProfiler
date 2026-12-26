@@ -1,14 +1,15 @@
-import wx
-from rapidfuzz.utils import default_process
-from rapidfuzz.process import extract
-from rapidfuzz.distance import DamerauLevenshtein
+import logging
 
+import wx
 from cellprofiler_core.utilities.core.modules import (
+    get_module_class,
     get_module_names,
     instantiate_module,
-    get_module_class,
 )
 from cellprofiler_core.utilities.core.plugins import get_module_display_name
+from rapidfuzz.distance import DamerauLevenshtein
+from rapidfuzz.process import extract
+from rapidfuzz.utils import default_process
 
 import cellprofiler.gui
 import cellprofiler.gui.cpframe
@@ -16,16 +17,14 @@ import cellprofiler.gui.help.search
 import cellprofiler.gui.utilities.icon
 import cellprofiler.modules
 
+LOGGER = logging.getLogger(__name__)
+
 
 class AddModuleFrame(wx.Frame):
-    """The window frame that lets you add modules to a pipeline
-
-    """
+    """The window frame that lets you add modules to a pipeline"""
 
     def __init__(self, *args, **kwds):
-        """Initialize the frame and its layout
-
-        """
+        """Initialize the frame and its layout"""
         kwds["style"] = wx.DEFAULT_FRAME_STYLE
         wx.Frame.__init__(self, *args, **kwds)
         # Top level panels
@@ -173,13 +172,8 @@ class AddModuleFrame(wx.Frame):
                         self.__module_files.insert(-2, category)
                         self.__module_dict[category] = {}
                     self.__module_dict[category][display_name] = loader
-            except Exception as e:
-                import traceback
-                import logging
-
-                logging.root.error(
-                    "Unable to instantiate module %s.\n\n", mn, exc_info=True
-                )
+            except Exception:
+                LOGGER.exception("Unable to instantiate module %s.\n\n", mn)
 
     def __set_categories(self):
         self.__module_categories_list_box.AppendItems(self.__module_files)
@@ -257,13 +251,16 @@ class AddModuleFrame(wx.Frame):
 
         # results in [('Module1', score1, idx1), ('Module2', score2, idx2), ...]
         # where idx is the index of the result in `keys`
-        top_scorers = [m[0] for m in extract(
-            self.search_text.GetValue(),
-            keys,
-            processor=default_process,
-            scorer=DamerauLevenshtein.similarity,
-            limit=10
-        )]
+        top_scorers = [
+            m[0]
+            for m in extract(
+                self.search_text.GetValue(),
+                keys,
+                processor=default_process,
+                scorer=DamerauLevenshtein.similarity,
+                limit=10,
+            )
+        ]
 
         self.__module_list_box.Clear()
         self.__module_list_box.AppendItems(top_scorers)
@@ -331,7 +328,7 @@ class AddModuleFrame(wx.Frame):
             listener(self, event)
 
 
-class AddToPipelineEvent(object):
+class AddToPipelineEvent:
     def __init__(self, module_name, module_loader):
         self.module_name = module_name
         self.__module_loader = module_loader

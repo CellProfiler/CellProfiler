@@ -1,6 +1,11 @@
 import io
 import os.path
 
+import cellprofiler.modules.saveimages
+import cellprofiler_core.image
+import cellprofiler_core.pipeline
+import cellprofiler_core.preferences
+import cellprofiler_core.setting
 import h5py
 import numpy
 import numpy.random
@@ -8,12 +13,6 @@ import numpy.testing
 import pytest
 import skimage.data
 import skimage.util
-
-import cellprofiler_core.image
-import cellprofiler.modules.saveimages
-import cellprofiler_core.pipeline
-import cellprofiler_core.setting
-import cellprofiler_core.preferences
 
 instance = cellprofiler.modules.saveimages.SaveImages()
 
@@ -206,8 +205,8 @@ def test_save_image_png_8(tmpdir, image, module, workspace):
 
     module.single_file_name.value = "example"
 
-    module.pathname.value = "{}|{}".format(
-        cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME, directory
+    module.pathname.value = (
+        f"{cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME}|{directory}"
     )
 
     module.file_format.value = cellprofiler.modules.saveimages.FF_PNG
@@ -236,8 +235,8 @@ def test_save_image_jpeg_8(tmpdir, image, module, workspace):
 
     module.single_file_name.value = "example"
 
-    module.pathname.value = "{}|{}".format(
-        cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME, directory
+    module.pathname.value = (
+        f"{cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME}|{directory}"
     )
 
     module.file_format.value = cellprofiler.modules.saveimages.FF_JPEG
@@ -266,8 +265,8 @@ def test_save_image_tiff_uint8(tmpdir, image, module, workspace):
 
     module.single_file_name.value = "example"
 
-    module.pathname.value = "{}|{}".format(
-        cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME, directory
+    module.pathname.value = (
+        f"{cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME}|{directory}"
     )
 
     module.file_format.value = cellprofiler.modules.saveimages.FF_TIFF
@@ -296,8 +295,8 @@ def test_save_image_tiff_uint16(tmpdir, image, module, workspace):
 
     module.single_file_name.value = "example"
 
-    module.pathname.value = "{}|{}".format(
-        cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME, directory
+    module.pathname.value = (
+        f"{cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME}|{directory}"
     )
 
     module.file_format.value = cellprofiler.modules.saveimages.FF_TIFF
@@ -326,8 +325,8 @@ def test_save_image_tiff_float32(tmpdir, image, module, workspace):
 
     module.single_file_name.value = "example"
 
-    module.pathname.value = "{}|{}".format(
-        cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME, directory
+    module.pathname.value = (
+        f"{cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME}|{directory}"
     )
 
     module.file_format.value = cellprofiler.modules.saveimages.FF_TIFF
@@ -344,6 +343,7 @@ def test_save_image_tiff_float32(tmpdir, image, module, workspace):
 
     numpy.testing.assert_array_equal(data, skimage.util.img_as_float(image.pixel_data))
 
+
 def test_save_image_tiff_float32_no_conversion(tmpdir, image, module, workspace):
     directory = str(tmpdir.mkdir("images"))
 
@@ -355,8 +355,8 @@ def test_save_image_tiff_float32_no_conversion(tmpdir, image, module, workspace)
 
     module.single_file_name.value = "example"
 
-    module.pathname.value = "{}|{}".format(
-        cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME, directory
+    module.pathname.value = (
+        f"{cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME}|{directory}"
     )
 
     module.file_format.value = cellprofiler.modules.saveimages.FF_TIFF
@@ -376,7 +376,9 @@ def test_save_image_tiff_float32_no_conversion(tmpdir, image, module, workspace)
 
 def test_save_image_tiff_int32(tmpdir, module, workspace):
 
-    image = cellprofiler_core.image.Image(image = numpy.array(range(257**2)).reshape([257,257]),convert=False)
+    image = cellprofiler_core.image.Image(
+        image=numpy.array(range(257**2)).reshape([257, 257]), convert=False
+    )
 
     workspace.image_set.add("example_image", image)
 
@@ -390,8 +392,8 @@ def test_save_image_tiff_int32(tmpdir, module, workspace):
 
     module.single_file_name.value = "example_large_int_values"
 
-    module.pathname.value = "{}|{}".format(
-        cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME, directory
+    module.pathname.value = (
+        f"{cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME}|{directory}"
     )
 
     module.file_format.value = cellprofiler.modules.saveimages.FF_TIFF
@@ -420,8 +422,8 @@ def test_save_image_npy(tmpdir, image, module, workspace):
 
     module.single_file_name.value = "example"
 
-    module.pathname.value = "{}|{}".format(
-        cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME, directory
+    module.pathname.value = (
+        f"{cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME}|{directory}"
     )
 
     module.file_format.value = cellprofiler.modules.saveimages.FF_NPY
@@ -448,8 +450,8 @@ def test_save_volume_tiff_uint8(tmpdir, volume, module, workspace):
 
     module.single_file_name.value = "example_volume"
 
-    module.pathname.value = "{}|{}".format(
-        cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME, directory
+    module.pathname.value = (
+        f"{cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME}|{directory}"
     )
 
     module.file_format.value = cellprofiler.modules.saveimages.FF_TIFF
@@ -480,8 +482,8 @@ def test_save_volume_tiff_uint16(tmpdir, volume, module, workspace):
 
     module.single_file_name.value = "example_volume"
 
-    module.pathname.value = "{}|{}".format(
-        cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME, directory
+    module.pathname.value = (
+        f"{cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME}|{directory}"
     )
 
     module.file_format.value = cellprofiler.modules.saveimages.FF_TIFF
@@ -512,8 +514,8 @@ def test_save_volume_tiff_float32(tmpdir, volume, module, workspace):
 
     module.single_file_name.value = "example_volume"
 
-    module.pathname.value = "{}|{}".format(
-        cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME, directory
+    module.pathname.value = (
+        f"{cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME}|{directory}"
     )
 
     module.file_format.value = cellprofiler.modules.saveimages.FF_TIFF
@@ -530,6 +532,7 @@ def test_save_volume_tiff_float32(tmpdir, volume, module, workspace):
 
     numpy.testing.assert_array_equal(data, skimage.util.img_as_float(volume.pixel_data))
 
+
 def test_save_volume_tiff_float32_no_conversion(tmpdir, volume, module, workspace):
     directory = str(tmpdir.mkdir("images"))
 
@@ -543,8 +546,8 @@ def test_save_volume_tiff_float32_no_conversion(tmpdir, volume, module, workspac
 
     module.single_file_name.value = "example_volume"
 
-    module.pathname.value = "{}|{}".format(
-        cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME, directory
+    module.pathname.value = (
+        f"{cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME}|{directory}"
     )
 
     module.file_format.value = cellprofiler.modules.saveimages.FF_TIFF
@@ -561,7 +564,9 @@ def test_save_volume_tiff_float32_no_conversion(tmpdir, volume, module, workspac
 
     numpy.testing.assert_array_equal(data, skimage.util.img_as_float(volume.pixel_data))
 
-#def test_save_large_numbes_of_values_volume(d)
+
+# def test_save_large_numbes_of_values_volume(d)
+
 
 def test_save_volume_npy(tmpdir, volume, module, workspace):
     directory = str(tmpdir.mkdir("images"))
@@ -576,8 +581,8 @@ def test_save_volume_npy(tmpdir, volume, module, workspace):
 
     module.single_file_name.value = "example_volume"
 
-    module.pathname.value = "{}|{}".format(
-        cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME, directory
+    module.pathname.value = (
+        f"{cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME}|{directory}"
     )
 
     module.file_format.value = cellprofiler.modules.saveimages.FF_NPY
@@ -653,8 +658,8 @@ def test_save_hdf5_saving(
 
     module.single_file_name.value = "example_volume"
 
-    module.pathname.value = "{}|{}".format(
-        cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME, directory
+    module.pathname.value = (
+        f"{cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME}|{directory}"
     )
 
     module.file_format.value = cellprofiler.modules.saveimages.FF_H5
@@ -683,10 +688,8 @@ def get_h5_dataset(fn):
     with h5py.File(fn, "r") as f:
         dataset_names = []
         f.visit(dataset_names.append)
-        assert (
-            len(dataset_names) == 1
-        ), "Input HDF5 file should have exactly 1 dataset, but {} has {} datasets\n".format(
-            f.filename, len(dataset_names)
+        assert len(dataset_names) == 1, (
+            f"Input HDF5 file should have exactly 1 dataset, but {f.filename} has {len(dataset_names)} datasets\n"
         )
         data = f[dataset_names[0]][:]
     return data

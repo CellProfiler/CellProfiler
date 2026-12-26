@@ -1,12 +1,11 @@
 from enum import Enum
+
 from .._setting import Setting
 from .._validation_error import ValidationError
 
 
 class Choice(Setting):
-    """A setting that displays a drop-down set of choices
-
-    """
+    """A setting that displays a drop-down set of choices"""
 
     def __init__(
         self, text, choices, value=None, tooltips=None, choices_fn=None, *args, **kwargs
@@ -25,7 +24,7 @@ class Choice(Setting):
             self.__enum = choices
             choices = [member.value for member in self.__enum]
 
-        super(Choice, self).__init__(text, value or choices[0], *args, **kwargs)
+        super().__init__(text, value or choices[0], *args, **kwargs)
         self.__choices = choices
         self.__tooltips = tooltips
         self.__choices_fn = choices_fn
@@ -42,14 +41,14 @@ class Choice(Setting):
 
     def __internal_get_enum_member(self):
         return self.get_enum_member()
-    
+
     def get_enum_member(self):
         """The enum value for the current setting"""
         if self.__enum:
             return self.__enum(self.value)
         else:
             raise ValueError("Choice setting is not an enum")
-    
+
     enum_member = property(__internal_get_enum_member)
 
     def get_tooltips(self):

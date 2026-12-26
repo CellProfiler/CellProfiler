@@ -1,10 +1,8 @@
+import cellprofiler.modules.measureimageskeleton
+import cellprofiler_core.measurement
 import numpy
 import pytest
-
-import cellprofiler_core.measurement
 from cellprofiler_core.constants.measurement import COLTYPE_INTEGER
-
-import cellprofiler.modules.measureimageskeleton
 
 instance = cellprofiler.modules.measureimageskeleton.MeasureImageSkeleton()
 
@@ -89,9 +87,7 @@ def test_get_measurements_image_skeleton(module, pipeline):
 
     expected_measurements = ["Branches", "Endpoints"]
 
-    measurements = module.get_measurements(
-        pipeline, "Image", "Skeleton"
-    )
+    measurements = module.get_measurements(pipeline, "Image", "Skeleton")
 
     assert measurements == expected_measurements
 
@@ -101,9 +97,7 @@ def test_get_measurements_image_other(module, pipeline):
 
     expected_measurements = []
 
-    measurements = module.get_measurements(
-        pipeline, "Image", "foo"
-    )
+    measurements = module.get_measurements(pipeline, "Image", "foo")
 
     assert measurements == expected_measurements
 

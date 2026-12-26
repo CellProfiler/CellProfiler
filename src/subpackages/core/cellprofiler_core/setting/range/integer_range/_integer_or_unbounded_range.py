@@ -1,6 +1,6 @@
-from ._integer_range import IntegerRange
-from .._range import Range
 from ..._validation_error import ValidationError
+from .._range import Range
+from ._integer_range import IntegerRange
 
 
 class IntegerOrUnboundedRange(IntegerRange):
@@ -31,12 +31,12 @@ class IntegerOrUnboundedRange(IntegerRange):
             len(str_value) > 0 and str_value[1:] == "end"
         ):
             return "end"
-        return super(IntegerOrUnboundedRange, self).str_to_value(str_value)
+        return super().str_to_value(str_value)
 
     def value_to_str(self, value):
         if value in ("begin", "end"):
             return value
-        return super(IntegerOrUnboundedRange, self).value_to_str(value)
+        return super().value_to_str(value)
 
     def get_unbounded_min(self):
         """True if there is no minimum"""

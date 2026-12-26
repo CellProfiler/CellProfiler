@@ -1,6 +1,6 @@
 import os
-from .....utilities.pathname import url2pathname
 
+from .....utilities.pathname import url2pathname
 from .._file_image import FileImage
 
 
@@ -19,7 +19,7 @@ class URLImage(FileImage):
         volume=False,
         spacing=None,
         z=None,
-        t=None
+        t=None,
     ):
         if url.lower().startswith("file:"):
             path = url2pathname(url)
@@ -27,7 +27,7 @@ class URLImage(FileImage):
         else:
             pathname = ""
             filename = url
-        super(URLImage, self).__init__(
+        super().__init__(
             name,
             pathname,
             filename,
@@ -39,11 +39,11 @@ class URLImage(FileImage):
             volume=volume,
             spacing=spacing,
             z=z,
-            t=t
+            t=t,
         )
         self.url = url
 
     def get_url(self):
         if self.cache_file():
-            return super(URLImage, self).get_url()
+            return super().get_url()
         return self.url

@@ -17,8 +17,8 @@ from cellprofiler_core.utilities.zmq.communicable.request import (
     LockStatusRequest,
     Request,
 )
-from ._event import PollTimeoutException
 
+from ._event import PollTimeoutException as PollTimeoutException
 
 LOGGER = logging.getLogger(__name__)
 
@@ -30,7 +30,7 @@ class CPJSONEncoder(json.JSONEncoder):
     def encode(self, obj):
         def hint_tuples(item):
             if isinstance(item, tuple):
-                return {'__tuple__': True, 'items': item}
+                return {"__tuple__": True, "items": item}
             if isinstance(item, list):
                 return [hint_tuples(e) for e in item]
             if isinstance(item, dict):
@@ -39,6 +39,7 @@ class CPJSONEncoder(json.JSONEncoder):
                 return item
 
         return super().encode(hint_tuples(obj))
+
 
 def make_CP_fallback_encoder(buffers):
     """create an encoder for CellProfiler data and numpy arrays (which will be
@@ -59,14 +60,13 @@ def make_CP_fallback_encoder(buffers):
                 and data.dtype.itemsize > 4
                 or data.dtype.kind == "u"
                 and data.dtype.itemsize >= 4
+            ) and (
+                numpy.prod(data.shape) == 0
+                or (numpy.min(data) >= info32.min and numpy.max(data) <= info32.max)
             ):
-                if numpy.prod(data.shape) == 0 or (
-                    numpy.min(data) >= info32.min and numpy.max(data) <= info32.max
-                ):
-                    data = data.astype(numpy.int32)
+                data = data.astype(numpy.int32)
             idx = len(buffers)
             buffers.append(numpy.ascontiguousarray(data))
-            dtype = str(data.dtype)
             return {
                 "__ndarray__": True,
                 "dtype": str(data.dtype),
@@ -92,8 +92,8 @@ def make_CP_fallback_encoder(buffers):
 
 def make_CP_decoder(buffers):
     def decoder(dct, buffers=buffers):
-        if '__tuple__' in dct:
-            return tuple(dct['items'])
+        if "__tuple__" in dct:
+            return tuple(dct["items"])
         if "__ndarray__" in dct:
             buf = memoryview(buffers[dct["idx"]])
             shape = dct["shape"]
@@ -147,7 +147,7 @@ def make_sendable_sequence(l):
             result.append(v)
     if isinstance(l, tuple):
         return tuple(result)
-    else: # else return as list
+    else:  # else return as list
         return result
 
 
@@ -237,7 +237,6 @@ def register_analysis(analysis_id, upward_queue):
 
     returns the boundary singleton.
     """
-    global the_boundary
     start_boundary()
     the_boundary.register_analysis(analysis_id, upward_queue)
     return the_boundary
@@ -282,9 +281,7 @@ def start_lock_thread():
                 LOGGER.info("Received lock status request for %s" % request.uid)
                 reply = LockStatusReply(request.uid, request.uid in locked_uids)
                 if reply.locked:
-                    LOGGER.info(
-                        "Denied lock request for %s" % locked_uids[request.uid]
-                    )
+                    LOGGER.info("Denied lock request for %s" % locked_uids[request.uid])
                 boundary.enqueue_reply(request, reply)
             elif msg[1] == LOCK_REQUEST:
                 uid, path = msg[2]
@@ -395,7 +392,12 @@ def subproc():
     mysock = context.socket(zmq.REQ)
     mysock.connect(address)
     req = Request(
-        this="is", a="test", b=5, c=1.3, d=numpy.arange(10), e=[{"q": numpy.arange(5)}],
+        this="is",
+        a="test",
+        b=5,
+        c=1.3,
+        d=numpy.arange(10),
+        e=[{"q": numpy.arange(5)}],
     )
     rep = req.send(mysock)
     print("subproc received", rep, rep.__dict__)

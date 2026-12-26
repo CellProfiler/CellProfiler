@@ -15,6 +15,6 @@ class LabelSubscriber(Subscriber):
         *args,
         **kwargs,
     ):
-        super(LabelSubscriber, self).__init__(
+        super().__init__(
             text, "objectgroup", value, can_be_blank, blank_text, *args, **kwargs
         )

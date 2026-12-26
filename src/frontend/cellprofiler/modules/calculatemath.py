@@ -54,23 +54,20 @@ category.
 import logging
 
 import numpy
-from cellprofiler_core.constants.measurement import COLTYPE_FLOAT
-from cellprofiler_core.constants.measurement import IMAGE
-from cellprofiler_core.constants.measurement import R_FIRST_IMAGE_NUMBER
-from cellprofiler_core.constants.measurement import R_FIRST_OBJECT_NUMBER
-from cellprofiler_core.constants.measurement import R_PARENT
-from cellprofiler_core.constants.measurement import R_SECOND_IMAGE_NUMBER
-from cellprofiler_core.constants.measurement import R_SECOND_OBJECT_NUMBER
+from cellprofiler_core.constants.measurement import (
+    COLTYPE_FLOAT,
+    IMAGE,
+    R_FIRST_IMAGE_NUMBER,
+    R_FIRST_OBJECT_NUMBER,
+    R_PARENT,
+    R_SECOND_IMAGE_NUMBER,
+    R_SECOND_OBJECT_NUMBER,
+)
 from cellprofiler_core.module import Module
-from cellprofiler_core.setting import Binary
-from cellprofiler_core.setting import Divider
-from cellprofiler_core.setting import Measurement
-from cellprofiler_core.setting import ValidationError
+from cellprofiler_core.setting import Binary, Divider, Measurement, ValidationError
 from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.subscriber import LabelSubscriber
-from cellprofiler_core.setting.text import Alphanumeric
-from cellprofiler_core.setting.text import Float
-from cellprofiler_core.setting.text import Integer
+from cellprofiler_core.setting.text import Alphanumeric, Float, Integer
 
 LOGGER = logging.getLogger(__name__)
 
@@ -103,7 +100,7 @@ class CalculateMath(Module):
 
     def create_settings(self):
         # XXX needs to use cps.SettingsGroup
-        class Operand(object):
+        class Operand:
             """Represents the collection of settings needed by each operand"""
 
             def __init__(self, index, operation):
@@ -266,8 +263,7 @@ module, such as multiplying or exponentiating your image by a constant.
         self.wants_log = Binary(
             "Take log10 of result?",
             False,
-            doc="""Select *Yes* if you want the log (base 10) of the result."""
-            % globals(),
+            doc="""Select *Yes* if you want the log (base 10) of the result.""",
         )
 
         self.final_multiplicand = Float(
@@ -299,8 +295,7 @@ Enter the power by which you would like to raise the result.
         self.constrain_lower_bound = Binary(
             "Constrain the result to a lower bound?",
             False,
-            doc="""Select *Yes* if you want the result to be constrained to a lower bound."""
-            % globals(),
+            doc="""Select *Yes* if you want the result to be constrained to a lower bound.""",
         )
 
         self.lower_bound = Float(
@@ -312,8 +307,7 @@ Enter the power by which you would like to raise the result.
         self.constrain_upper_bound = Binary(
             "Constrain the result to an upper bound?",
             False,
-            doc="""Select *Yes* if you want the result to be constrained to an upper bound."""
-            % globals(),
+            doc="""Select *Yes* if you want the result to be constrained to an upper bound.""",
         )
 
         self.upper_bound = Float(
@@ -377,7 +371,7 @@ one decimal place (e.g. 0.1, 0.2), -1 to one value before the decimal place (e.g
                         self, operand.object, pieces[0], pieces[1], pieces[2], pieces[3]
                     )
                     operand.operand_measurement.value = measurement
-                except:
+                except Exception:
                     pass
 
     def visible_settings(self):
@@ -406,10 +400,10 @@ one decimal place (e.g. 0.1, 0.2), -1 to one value before the decimal place (e.g
         values = []
         input_values = []
         has_image_measurement = any(
-            [operand.object == IMAGE for operand in self.get_operands()]
+            operand.object == IMAGE for operand in self.get_operands()
         )
         all_image_measurements = all(
-            [operand.object == IMAGE for operand in self.get_operands()]
+            operand.object == IMAGE for operand in self.get_operands()
         )
         all_object_names = list(
             dict.fromkeys(
@@ -578,14 +572,14 @@ one decimal place (e.g. 0.1, 0.2), -1 to one value before the decimal place (e.g
             if numpy.isscalar(denominator):
                 if denominator == 0:
                     if numpy.isscalar(numerator):
-                        result = numpy.NaN
+                        result = numpy.nan
                     else:
-                        result = numpy.array([numpy.NaN] * len(numerator))
+                        result = numpy.array([numpy.nan] * len(numerator))
                 else:
                     result = numerator / denominator
             else:
                 result = numerator / denominator
-                result[denominator == 0] = numpy.NaN
+                result[denominator == 0] = numpy.nan
         else:
             raise NotImplementedError(
                 "Unsupported operation: %s" % self.operation.value
@@ -612,15 +606,13 @@ one decimal place (e.g. 0.1, 0.2), -1 to one value before the decimal place (e.g
 
         if self.constrain_lower_bound:
             if numpy.isscalar(result):
-                if result < self.lower_bound.value:
-                    result = self.lower_bound.value
+                result = max(result, self.lower_bound.value)
             else:
                 result[result < self.lower_bound.value] = self.lower_bound.value
 
         if self.constrain_upper_bound:
             if numpy.isscalar(result):
-                if result > self.upper_bound.value:
-                    result = self.upper_bound.value
+                result = min(result, self.upper_bound.value)
             else:
                 result[result > self.upper_bound.value] = self.upper_bound.value
 
@@ -660,13 +652,11 @@ one decimal place (e.g. 0.1, 0.2), -1 to one value before the decimal place (e.g
 
     def get_measurement_columns(self, pipeline):
         all_object_names = list(
-            set(
-                [
-                    operand.operand_objects.value
-                    for operand in self.get_operands()
-                    if operand.object != IMAGE
-                ]
-            )
+            {
+                operand.operand_objects.value
+                for operand in self.get_operands()
+                if operand.object != IMAGE
+            }
         )
         if len(all_object_names):
             return [

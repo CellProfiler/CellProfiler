@@ -5,11 +5,20 @@ from cellprofiler_core.setting.subscriber import (
     ImageListSubscriber,
     LabelListSubscriber,
 )
-from cellprofiler.modules import _help
-from cellprofiler_library.modules._measureobjectintensity import measure_object_intensity
-from cellprofiler_library.opts.measureobjectintensity import ALL_MEASUREMENTS, ALL_LOCATION_MEASUREMENTS, C_INTENSITY, TemplateMeasurementFormat, IntensityFeature
+from cellprofiler_library.modules._measureobjectintensity import (
+    measure_object_intensity,
+)
+from cellprofiler_library.opts.measureobjectintensity import (
+    ALL_LOCATION_MEASUREMENTS,
+    ALL_MEASUREMENTS,
+    C_INTENSITY,
+    IntensityFeature,
+    TemplateMeasurementFormat,
+)
 
-__doc__ = """
+from cellprofiler.modules import _help
+
+__doc__ = f"""
 MeasureObjectIntensity
 ======================
 
@@ -26,7 +35,7 @@ objects entered. If you want only specific image/object measurements,
 you can use multiple MeasureObjectIntensity modules for each group of
 measurements desired.
 
-{HELP_ON_MEASURING_INTENSITIES}
+{_help.HELP_ON_MEASURING_INTENSITIES}
 
 |
 
@@ -66,19 +75,18 @@ Measurements made by this module
 -  *MedianIntensity:* The median intensity value within the object.
 -  *MADIntensity:* The median absolute deviation (MAD) value of the
    intensities within the object. The MAD is defined as the
-   median(\|x\ :sub:`i` - median(x)\|).
+   median(\\|x\\ :sub:`i` - median(x)\\|).
 -  *UpperQuartileIntensity:* The intensity value of the pixel for which
    75% of the pixels in the object have lower values.
--  *Location\_CenterMassIntensity\_X, Location\_CenterMassIntensity\_Y:*
+-  *Location\\_CenterMassIntensity\\_X, Location\\_CenterMassIntensity\\_Y:*
    The (X,Y) coordinates of the intensity weighted centroid (=
    center of mass = first moment) of all pixels within the object.
--  *Location\_MaxIntensity\_X, Location\_MaxIntensity\_Y:* The
+-  *Location\\_MaxIntensity\\_X, Location\\_MaxIntensity\\_Y:* The
    (X,Y) coordinates of the pixel with the maximum intensity within the
    object.
 
-""".format(
-    **{"HELP_ON_MEASURING_INTENSITIES": _help.HELP_ON_MEASURING_INTENSITIES}
-)
+"""
+
 
 class MeasureObjectIntensity(Module):
     module_name = "MeasureObjectIntensity"
@@ -155,7 +163,10 @@ class MeasureObjectIntensity(Module):
             for object_name in self.objects_list.value:
                 for category, features in (
                     (C_INTENSITY, ALL_MEASUREMENTS),
-                    (C_LOCATION, ALL_LOCATION_MEASUREMENTS,),
+                    (
+                        C_LOCATION,
+                        ALL_LOCATION_MEASUREMENTS,
+                    ),
                 ):
                     for feature in features:
                         columns.append(
@@ -207,7 +218,7 @@ class MeasureObjectIntensity(Module):
             if object_set == object_name:
                 return self.images_list.value
         return []
-    
+
     def run(self, workspace):
         if self.show_window:
             workspace.display_data.col_labels = (
@@ -236,7 +247,7 @@ class MeasureObjectIntensity(Module):
 
                 objects = workspace.object_set.get_objects(object_name)
                 nobjects = objects.count
-                
+
                 lib_measurements, lib_display = measure_object_intensity(
                     img=img,
                     image_name=image_name,
@@ -251,8 +262,11 @@ class MeasureObjectIntensity(Module):
 
                 # Feature Name -> Template String
                 feature_template_map = {
-                    val[:-len('_%s')].split('_', 1)[1]: val
-                    for val in (getattr(TemplateMeasurementFormat, x.name) for x in IntensityFeature)
+                    val[: -len("_%s")].split("_", 1)[1]: val
+                    for val in (
+                        getattr(TemplateMeasurementFormat, x.name)
+                        for x in IntensityFeature
+                    )
                 }
 
                 if self.show_window:
@@ -267,7 +281,9 @@ class MeasureObjectIntensity(Module):
                     # Retrieve measurement from LibraryMeasurements
                     # Note: measure_object_intensity adds them with the same key format
                     if lib_measurements.has_feature(object_name, measurement_name):
-                        measurement = lib_measurements.get_measurement(object_name, measurement_name)
+                        measurement = lib_measurements.get_measurement(
+                            object_name, measurement_name
+                        )
                         m.add_measurement(object_name, measurement_name, measurement)
 
     def display(self, workspace, figure):

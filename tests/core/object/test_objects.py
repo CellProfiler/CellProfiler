@@ -2,21 +2,16 @@ import base64
 import bz2
 import io
 
-import centriole.outline
-import numpy
-import numpy.testing
-import numpy.testing
-import pytest
-import skimage.measure
-
-import cellprofiler_library.functions.segmentation
 import cellprofiler_core.image
-import cellprofiler_core.image
-import cellprofiler_core.object
 import cellprofiler_core.object
 import cellprofiler_core.utilities.core.object
 import cellprofiler_core.utilities.hdf5_dict
-import cellprofiler_core.utilities.hdf5_dict
+import cellprofiler_library.functions.segmentation
+import centriole.outline
+import numpy
+import numpy.testing
+import pytest
+import skimage.measure
 
 
 @pytest.fixture
@@ -133,7 +128,7 @@ class TestCropLabelsAndImage:
         parent_labels = numpy.zeros((30, 30, 30), dtype=numpy.uint8)
 
         k, i, j = numpy.mgrid[-15:15, -15:15, -15:15]
-        parent_labels[k ** 2 + i ** 2 + j ** 2 <= 196] = 1
+        parent_labels[k**2 + i**2 + j**2 <= 196] = 1
 
         parent_object = cellprofiler_core.object.Objects()
 
@@ -142,14 +137,14 @@ class TestCropLabelsAndImage:
         labels = numpy.zeros((30, 30, 30), dtype=numpy.uint8)
 
         k, i, j = numpy.mgrid[-15:15, -15:15, -7:23]
-        labels[k ** 2 + i ** 2 + j ** 2 <= 25] = 1
+        labels[k**2 + i**2 + j**2 <= 25] = 1
 
         k, i, j = numpy.mgrid[-15:15, -15:15, -22:8]
-        labels[k ** 2 + i ** 2 + j ** 2 <= 16] = 2
+        labels[k**2 + i**2 + j**2 <= 16] = 2
 
-        labels[
-            0, 10:20, 10:20
-        ] = 3  # not touching a parent, should not be counted as a child
+        labels[0, 10:20, 10:20] = (
+            3  # not touching a parent, should not be counted as a child
+        )
 
         object = cellprofiler_core.object.Objects()
 
@@ -408,8 +403,8 @@ class TestObjects:
         y = cellprofiler_core.object.Objects()
         y.segmented = numpy.zeros((10, 10), int)
         children_per_parent, parents_of_children = x.relate_children(y)
-        assert numpy.product(children_per_parent.shape) == 0
-        assert numpy.product(parents_of_children.shape) == 0
+        assert numpy.prod(children_per_parent.shape) == 0
+        assert numpy.prod(parents_of_children.shape) == 0
 
     def test_05_02_relate_zero_parents_one_child(self):
         x = cellprofiler_core.object.Objects()
@@ -419,8 +414,8 @@ class TestObjects:
         labels[3:6, 3:6] = 1
         y.segmented = labels
         children_per_parent, parents_of_children = x.relate_children(y)
-        assert numpy.product(children_per_parent.shape) == 0
-        assert numpy.product(parents_of_children.shape) == 1
+        assert numpy.prod(children_per_parent.shape) == 0
+        assert numpy.prod(parents_of_children.shape) == 1
         assert parents_of_children[0] == 0
 
     def test_05_03_relate_one_parent_no_children(self):
@@ -431,9 +426,9 @@ class TestObjects:
         y = cellprofiler_core.object.Objects()
         y.segmented = numpy.zeros((10, 10), int)
         children_per_parent, parents_of_children = x.relate_children(y)
-        assert numpy.product(children_per_parent.shape) == 1
+        assert numpy.prod(children_per_parent.shape) == 1
         assert children_per_parent[0] == 0
-        assert numpy.product(parents_of_children.shape) == 0
+        assert numpy.prod(parents_of_children.shape) == 0
 
     def test_05_04_relate_one_parent_one_child(self):
         x = cellprofiler_core.object.Objects()
@@ -443,9 +438,9 @@ class TestObjects:
         y = cellprofiler_core.object.Objects()
         y.segmented = labels
         children_per_parent, parents_of_children = x.relate_children(y)
-        assert numpy.product(children_per_parent.shape) == 1
+        assert numpy.prod(children_per_parent.shape) == 1
         assert children_per_parent[0] == 1
-        assert numpy.product(parents_of_children.shape) == 1
+        assert numpy.prod(parents_of_children.shape) == 1
         assert parents_of_children[0] == 1
 
     def test_05_05_relate_two_parents_one_child(self):
@@ -459,10 +454,10 @@ class TestObjects:
         labels[3:6, 5:9] = 1
         y.segmented = labels
         children_per_parent, parents_of_children = x.relate_children(y)
-        assert numpy.product(children_per_parent.shape) == 2
+        assert numpy.prod(children_per_parent.shape) == 2
         assert children_per_parent[0] == 0
         assert children_per_parent[1] == 1
-        assert numpy.product(parents_of_children.shape) == 1
+        assert numpy.prod(parents_of_children.shape) == 1
         assert parents_of_children[0] == 2
 
     def test_05_06_relate_one_parent_two_children(self):
@@ -476,9 +471,9 @@ class TestObjects:
         labels[3:6, 7:9] = 2
         y.segmented = labels
         children_per_parent, parents_of_children = x.relate_children(y)
-        assert numpy.product(children_per_parent.shape) == 1
+        assert numpy.prod(children_per_parent.shape) == 1
         assert children_per_parent[0] == 2
-        assert numpy.product(parents_of_children.shape) == 2
+        assert numpy.prod(parents_of_children.shape) == 2
         assert parents_of_children[0] == 1
         assert parents_of_children[1] == 1
 
@@ -609,7 +604,7 @@ class TestObjects:
         # 4096 * 16 = 0 in uint16 arithmetic
         child_ijv = numpy.array([[4095, 0, 1]], numpy.uint16)
         parent_ijv = numpy.array([[4095, 16, 1]], numpy.uint16)
-        child_counts, parents_of = relate_ijv(parent_ijv, child_ijv)
+        child_counts, _parents_of = relate_ijv(parent_ijv, child_ijv)
         assert numpy.all(child_counts == 0)
 
     def test_06_01_segmented_to_ijv(self):
@@ -702,7 +697,7 @@ class TestObjects:
         assert numpy.all(indices)
         assert len(labels) == 3
         lstacked = numpy.dstack(labels)
-        i, j, k = numpy.mgrid[
+        i, j, _k = numpy.mgrid[
             0 : lstacked.shape[0], 0 : lstacked.shape[1], 0 : lstacked.shape[2]
         ]
         assert numpy.all(lstacked[(i != 4) | (j != 5)] == 0)
@@ -720,7 +715,7 @@ class TestObjects:
         x = cellprofiler_core.object.Objects()
         ii, jj = numpy.mgrid[0:10, 0:20]
         masks = [
-            (ii - ic) ** 2 + (jj - jc) ** 2 < r ** 2
+            (ii - ic) ** 2 + (jj - jc) ** 2 < r**2
             for ic, jc, r in ((4, 5, 5), (4, 12, 5), (6, 8, 5))
         ]
         i = numpy.hstack([ii[mask] for mask in masks])
@@ -878,7 +873,7 @@ class TestObjects:
         y.segmented = numpy.load(stream)
         labels_children_per_parent, labels_parents_of_children = x.relate_children(y)
         # force generation of ijv
-        x.ijv, y.ijv
+        _ = x.ijv, y.ijv
         ijv_children_per_parent, ijv_parents_of_children = x.relate_children(y)
         numpy.testing.assert_array_equal(
             labels_children_per_parent, ijv_children_per_parent

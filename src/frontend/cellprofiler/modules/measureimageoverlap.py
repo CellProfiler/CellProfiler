@@ -43,8 +43,8 @@ while a background pixel in the test image that overlaps with foreground
 in the ground truth will be considered a “false negative” (since it was
 labeled as part of the background, but should not be).
 
-For 3D images, all image planes are concatenated into one large XY image and 
-the overlap is computed on the transformed image. 
+For 3D images, all image planes are concatenated into one large XY image and
+the overlap is computed on the transformed image.
 
 |
 
@@ -69,7 +69,7 @@ Measurements made by this module
 
 -  *Recall:* Number of true positive pixels/ (number of true positive pixels + number of false negative pixels).
 
--  *F-factor:* 2 × (precision × recall)/(precision + recall). Also known as F\ :sub:`1` score, F-score or F-measure.
+-  *F-factor:* 2 × (precision × recall)/(precision + recall). Also known as F\\ :sub:`1` score, F-score or F-measure.
 
 -  *Earth mover’s distance:* The minimum distance required to move each foreground pixel in the test image to
    some corresponding foreground pixel in the reference image.
@@ -89,15 +89,21 @@ References
    *2009 IEEE 12th International Conference on Computer Vision*.
 """
 
-from cellprofiler.modules import _help
-from cellprofiler_library.modules import measureimageoverlap
 from cellprofiler_core.constants.measurement import COLTYPE_FLOAT
 from cellprofiler_core.module import Module
 from cellprofiler_core.setting import Binary
 from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.subscriber import ImageSubscriber
 from cellprofiler_core.setting.text import Integer
-from cellprofiler_library.opts.measureimageoverlap import DM, Feature, ALL_FEATURES, C_IMAGE_OVERLAP
+from cellprofiler_library.modules import measureimageoverlap
+from cellprofiler_library.opts.measureimageoverlap import (
+    ALL_FEATURES,
+    C_IMAGE_OVERLAP,
+    DM,
+    Feature,
+)
+
+from cellprofiler.modules import _help
 
 O_OBJ = "Segmented objects"
 O_IMG = "Foreground/background segmentation"
@@ -163,32 +169,26 @@ image using the point selection method (see below).""",
         self.decimation_method = Choice(
             "Point selection method",
             choices=DM,
-            doc="""\
+            doc=f"""\
 *(Used only when computing the earth mover’s distance)*
 
 The point selection setting determines how the representative points
 are chosen.
 
--  *{DM_KMEANS}:* Select to pick representative points using a K-Means
+-  *{DM.KMEANS.value}:* Select to pick representative points using a K-Means
    clustering technique. The foregrounds of both images are combined and
    representatives are picked that minimize the distance to the nearest
    representative. The same representatives are then used for the test
    and reference images.
--  *{DM_SKEL}:* Select to skeletonize the image and pick points
+-  *{DM.SKELETON.value}:* Select to skeletonize the image and pick points
    equidistant along the skeleton.
 
-|image0|  *{DM_KMEANS}* is a choice that’s generally applicable to all
-images. *{DM_SKEL}* is best suited to long, skinny objects such as
+|image0|  *{DM.KMEANS.value}* is a choice that’s generally applicable to all
+images. *{DM.SKELETON.value}* is best suited to long, skinny objects such as
 worms or neurites.
 
-.. |image0| image:: {PROTIP_RECOMMEND_ICON}
-""".format(
-                **{
-                    "DM_KMEANS": DM.KMEANS.value,
-                    "DM_SKEL": DM.SKELETON.value,
-                    "PROTIP_RECOMMEND_ICON": _help.PROTIP_RECOMMEND_ICON,
-                }
-            ),
+.. |image0| image:: {_help.PROTIP_RECOMMEND_ICON}
+""",
         )
 
         self.max_distance = Integer(
@@ -200,8 +200,8 @@ worms or neurites.
 
 This setting sets an upper bound to the distance penalty assessed during
 the movement calculation. As an example, the score for moving 10 pixels
-from one location to a location that is 100 pixels away is 10\*100, but
-if the maximum distance were set to 50, the score would be 10\*50
+from one location to a location that is 100 pixels away is 10\\*100, but
+if the maximum distance were set to 50, the score would be 10\\*50
 instead.
 
 The maximum distance should be set to the largest reasonable distance
@@ -274,8 +274,8 @@ the two images. Set this setting to “No” to assess no penalty.""",
         test_pixels = test_image.pixel_data
 
         lib_measurements, lib_display = measureimageoverlap(
-            ground_truth_pixels, 
-            test_pixels, 
+            ground_truth_pixels,
+            test_pixels,
             self.test_img.value,
             mask=mask,
             calculate_emd=self.wants_emd.value,
@@ -284,32 +284,41 @@ the two images. Set this setting to “No” to assess no penalty.""",
             max_points=self.max_points.value,
             penalize_missing=self.penalize_missing.value,
             return_visualization_data=True,
-            )
+        )
 
         m = workspace.measurements
 
         for feature_name, value in lib_measurements.image.items():
             if feature_name.startswith(C_IMAGE_OVERLAP + "_"):
-                 m.add_image_measurement(feature_name, value)
+                m.add_image_measurement(feature_name, value)
 
         if self.show_window:
-           
             workspace.display_data.dimensions = test_image.dimensions
-           
-            workspace.display_data.true_positives = lib_measurements.image["true_positives"]
 
-            workspace.display_data.true_negatives = lib_measurements.image["true_negatives"]
+            workspace.display_data.true_positives = lib_measurements.image[
+                "true_positives"
+            ]
 
-            workspace.display_data.false_positives = lib_measurements.image["false_positives"]
+            workspace.display_data.true_negatives = lib_measurements.image[
+                "true_negatives"
+            ]
 
-            workspace.display_data.false_negatives = lib_measurements.image["false_negatives"]
+            workspace.display_data.false_positives = lib_measurements.image[
+                "false_positives"
+            ]
+
+            workspace.display_data.false_negatives = lib_measurements.image[
+                "false_negatives"
+            ]
 
             def get_val(feature):
-                 return lib_measurements.image[self.measurement_name(feature)]
+                return lib_measurements.image[self.measurement_name(feature)]
 
             workspace.display_data.rand_index = get_val(Feature.RAND_INDEX)
 
-            workspace.display_data.adjusted_rand_index = get_val(Feature.ADJUSTED_RAND_INDEX)
+            workspace.display_data.adjusted_rand_index = get_val(
+                Feature.ADJUSTED_RAND_INDEX
+            )
 
             workspace.display_data.statistics = lib_display.statistics
 
@@ -366,7 +375,11 @@ the two images. Set this setting to “No” to assess no penalty.""",
 
     def get_measurement_columns(self, pipeline):
         return [
-            ("Image", self.measurement_name(feature), COLTYPE_FLOAT,)
+            (
+                "Image",
+                self.measurement_name(feature),
+                COLTYPE_FLOAT,
+            )
             for feature in self.all_features()
         ]
 

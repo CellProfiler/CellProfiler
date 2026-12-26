@@ -13,6 +13,7 @@ import cellprofiler_core.pipeline
 import cellprofiler_core.preferences
 import cellprofiler_core.setting
 import cellprofiler_core.workspace
+import pytest
 
 import tests.core
 
@@ -296,7 +297,7 @@ def test_load_v5():
     assert em1.csv_filename.value == "metadata.csv"
 
 
-def check(module, url, dd, keys=None):
+def check(module, url, dd, keys=None, series_count=None):
     """Check that running the metadata module on a url generates the expected dictionary"""
     pipeline = cellprofiler_core.pipeline.Pipeline()
     imgs = cellprofiler_core.modules.images.Images()
@@ -307,13 +308,20 @@ def check(module, url, dd, keys=None):
     pipeline.add_module(imgs)
     module.set_module_num(2)
     pipeline.add_module(module)
-    pipeline.add_urls([url])
+    urls = [url] if isinstance(url, str) else url
+    pipeline.add_urls(urls)
+    if series_count is not None:
+        imgs.want_split.value = True
+        for image_file in pipeline.file_list:
+            image_file.load_plane_metadata(
+                [1, 1, 1, 64, 64] * series_count, [""] * series_count
+            )
     m = cellprofiler_core.measurement.Measurements()
     workspace = cellprofiler_core.workspace.Workspace(
         pipeline, module, None, None, m, None
     )
     file_list = workspace.file_list
-    file_list.add_files_to_filelist([url])
+    file_list.add_files_to_filelist(urls)
     assert module.prepare_run(workspace)
     image_planes = pipeline.get_image_plane_list(workspace)
     assert len(image_planes) == len(dd)
@@ -420,14 +428,14 @@ C10,BRD041618,1.5,2
             cellprofiler_core.constants.modules.metadata.DTC_CHOOSE
         )
         module.data_types.value = json.dumps(
-            dict(
-                Plate=cellprofiler_core.setting.DataTypes.DT_TEXT,
-                Well=cellprofiler_core.setting.DataTypes.DT_TEXT,
-                WellName=cellprofiler_core.setting.DataTypes.DT_NONE,
-                Treatment=cellprofiler_core.setting.DataTypes.DT_TEXT,
-                Dose=cellprofiler_core.setting.DataTypes.DT_FLOAT,
-                Counter=cellprofiler_core.setting.DataTypes.DT_NONE,
-            )
+            {
+                "Plate": cellprofiler_core.setting.DataTypes.DT_TEXT,
+                "Well": cellprofiler_core.setting.DataTypes.DT_TEXT,
+                "WellName": cellprofiler_core.setting.DataTypes.DT_NONE,
+                "Treatment": cellprofiler_core.setting.DataTypes.DT_TEXT,
+                "Dose": cellprofiler_core.setting.DataTypes.DT_FLOAT,
+                "Counter": cellprofiler_core.setting.DataTypes.DT_NONE,
+            }
         )
         module.add_extraction_method()
         em = module.extraction_methods[0]
@@ -451,8 +459,8 @@ C10,BRD041618,1.5,2
             cellprofiler_core.constants.modules.metadata.X_IMPORTED_EXTRACTION
         )
         directory, filename = os.path.split(path)
-        em.csv_location.value = "{}|{}".format(
-            cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME, directory
+        em.csv_location.value = (
+            f"{cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME}|{directory}"
         )
         em.csv_filename.value = filename
         em.csv_joiner.value = '[{"%s":"WellName","%s":"Well"}]' % (
@@ -507,7 +515,7 @@ C10,BRD041618,1.5,2
         module.set_module_num(2)
         pipeline.add_module(module)
         columns = module.get_measurement_columns(pipeline)
-        assert not any([c[1] == "Counter" for c in columns])
+        assert not any(c[1] == "Counter" for c in columns)
         for feature_name, data_type in (
             (
                 "Metadata_Treatment",
@@ -516,17 +524,15 @@ C10,BRD041618,1.5,2
             ("Metadata_Dose", cellprofiler_core.constants.measurement.COLTYPE_FLOAT),
         ):
             assert any(
-                [
-                    c[0] == cellprofiler_core.constants.measurement.IMAGE
-                    and c[1] == feature_name
-                    and c[2] == data_type
-                    for c in columns
-                ]
+                c[0] == cellprofiler_core.constants.measurement.IMAGE
+                and c[1] == feature_name
+                and c[2] == data_type
+                for c in columns
             )
     finally:
         try:
             os.unlink(path)
-        except:
+        except Exception:
             pass
 
 
@@ -564,8 +570,8 @@ C10,BRD041618
             cellprofiler_core.constants.modules.metadata.X_IMPORTED_EXTRACTION
         )
         directory, filename = os.path.split(path)
-        em.csv_location.value = "{}|{}".format(
-            cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME, directory
+        em.csv_location.value = (
+            f"{cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME}|{directory}"
         )
         em.csv_filename.value = filename
         em.csv_joiner.value = '[{"%s":"WellName","%s":"Well"}]' % (
@@ -610,7 +616,7 @@ C10,BRD041618
     finally:
         try:
             os.unlink(path)
-        except:
+        except Exception:
             pass
 
 
@@ -648,8 +654,8 @@ C10,BRD041618
             cellprofiler_core.constants.modules.metadata.X_IMPORTED_EXTRACTION
         )
         directory, filename = os.path.split(path)
-        em.csv_location.value = "{}|{}".format(
-            cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME, directory
+        em.csv_location.value = (
+            f"{cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME}|{directory}"
         )
         em.csv_filename.value = filename
         em.csv_joiner.value = '[{"%s":"WellName","%s":"Well"}]' % (
@@ -686,7 +692,7 @@ C10,BRD041618
     finally:
         try:
             os.unlink(path)
-        except:
+        except Exception:
             pass
 
 
@@ -732,8 +738,8 @@ def test_numeric_joining():
             cellprofiler_core.constants.modules.metadata.X_IMPORTED_EXTRACTION
         )
         directory, filename = os.path.split(path)
-        em.csv_location.value = "{}|{}".format(
-            cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME, directory
+        em.csv_location.value = (
+            f"{cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME}|{directory}"
         )
         em.csv_filename.value = filename
         em.csv_joiner.value = '[{"%s":"Site","%s":"Site"}]' % (
@@ -778,7 +784,7 @@ def test_numeric_joining():
     finally:
         try:
             os.unlink(path)
-        except:
+        except Exception:
             pass
 
 
@@ -819,8 +825,8 @@ C10,BRD041618,bar
             cellprofiler_core.constants.modules.metadata.X_IMPORTED_EXTRACTION
         )
         directory, filename = os.path.split(path)
-        em.csv_location.value = "{}|{}".format(
-            cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME, directory
+        em.csv_location.value = (
+            f"{cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME}|{directory}"
         )
         em.csv_filename.value = filename
         em.csv_joiner.value = '[{"%s":"WellName","%s":"Well"}]' % (
@@ -865,7 +871,7 @@ C10,BRD041618,bar
     finally:
         try:
             os.unlink(path)
-        except:
+        except Exception:
             pass
 
 
@@ -923,6 +929,107 @@ def test_well_row_column():
         ]
 
 
+@pytest.mark.parametrize(
+    "row, column, well",
+    [
+        ("1", "01", "A01"),
+        ("02", "03", "B03"),
+        ("8", "12", "H12"),
+        ("16", "24", "P24"),
+        ("24", "05", "X05"),
+        ("25", "05", "Y05"),
+        ("26", "05", "Z05"),
+        ("27", "05", "AA05"),
+        ("28", "005", "AB005"),
+        ("32", "48", "AF48"),
+        ("52", "123", "AZ123"),
+        ("53", "05", "BA05"),
+        ("702", "05", "ZZ05"),
+        ("703", "05", "AAA05"),
+        ("A", "05", "A05"),
+        ("AA", "005", "AA005"),
+        ("aa", "123", "aa123"),
+    ],
+)
+def test_well_row_column_large_plates(row, column, well):
+    module = cellprofiler_core.modules.metadata.Metadata()
+    module.wants_metadata.value = True
+    em = module.extraction_methods[0]
+    em.file_regexp.value = r"^r(?P<wellrow>[A-Za-z0-9]+)c(?P<wellcol>[0-9]+)\.tif$"
+    check(
+        module,
+        f"file:/imaging/analysis/r{row}c{column}.tif",
+        [{"wellrow": row, "wellcol": column, "Well": well}],
+        ("wellrow", "wellcol", "Well"),
+    )
+
+
+@pytest.mark.parametrize(
+    "row, well",
+    [
+        (24, "X05"),
+        (25, "Y05"),
+        (26, "Z05"),
+        (27, "AA05"),
+        (32, "AF05"),
+        (52, "AZ05"),
+        (53, "BA05"),
+    ],
+)
+def test_well_row_column_integer(row, well):
+    module = cellprofiler_core.modules.metadata.Metadata()
+    module.wants_metadata.value = True
+    module.data_type_choice.value = (
+        cellprofiler_core.constants.modules.metadata.DTC_CHOOSE
+    )
+    module.data_types.value = cellprofiler_core.setting.DataTypes.encode_data_types(
+        {"wellrow": cellprofiler_core.setting.DataTypes.DT_INTEGER}
+    )
+    module.extraction_methods[
+        0
+    ].file_regexp.value = r"^r(?P<wellrow>[0-9]+)c(?P<wellcol>[0-9]+)\.tif$"
+    check(
+        module,
+        f"file:/imaging/r{row}c05.tif",
+        [{"wellrow": row, "wellcol": "05", "Well": well}],
+    )
+
+
+@pytest.mark.parametrize("row", ["27", "AA"])
+def test_well_row_column_preserves_explicit_well(row):
+    module = cellprofiler_core.modules.metadata.Metadata()
+    module.wants_metadata.value = True
+    em = module.extraction_methods[0]
+    em.file_regexp.value = (
+        r"^r(?P<wellrow>[A-Za-z0-9]+)c(?P<wellcol>[0-9]+)_(?P<Well>.+)\.tif$"
+    )
+    check(
+        module,
+        f"file:/imaging/analysis/r{row}c05_custom-well.tif",
+        [{"wellrow": row, "wellcol": "05", "Well": "custom-well"}],
+    )
+
+
+def test_well_row_column_multiple_files_and_series():
+    module = cellprofiler_core.modules.metadata.Metadata()
+    module.wants_metadata.value = True
+    em = module.extraction_methods[0]
+    em.file_regexp.value = r"^r(?P<wellrow>[0-9]+)c(?P<wellcol>[0-9]+)\.tif$"
+    check(
+        module,
+        [
+            "file:/imaging/analysis/r27c05.tif",
+            "file:/imaging/analysis/r53c123.tif",
+        ],
+        [
+            {"wellrow": row, "wellcol": column, "Well": well, "Series": series}
+            for row, column, well in [("27", "05", "AA05"), ("53", "123", "BA123")]
+            for series in range(2)
+        ],
+        series_count=2,
+    )
+
+
 def test_well_row_column_before_import():
     # Regression test for issue #1347
     # WellRow and WellColumn must be united asap so they can
@@ -937,7 +1044,7 @@ def test_well_row_column_before_import():
     )
     em.source.value = cellprofiler_core.constants.modules.metadata.XM_FILE_NAME
     em.file_regexp.value = (
-        "^Channel(?P<Wavelength>[1-2])-" "(?P<%s>[A-H])-" "(?P<%s>[0-9]{2}).tif$"
+        "^Channel(?P<Wavelength>[1-2])-(?P<%s>[A-H])-(?P<%s>[0-9]{2}).tif$"
     ) % (
         cellprofiler_core.constants.measurement.FTR_ROW,
         cellprofiler_core.constants.measurement.FTR_COLUMN,
@@ -963,8 +1070,8 @@ C05,DMSO
             cellprofiler_core.constants.modules.metadata.X_IMPORTED_EXTRACTION
         )
         directory, filename = os.path.split(path)
-        em.csv_location.value = "{}|{}".format(
-            cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME, directory
+        em.csv_location.value = (
+            f"{cellprofiler_core.preferences.ABSOLUTE_FOLDER_NAME}|{directory}"
         )
         em.csv_filename.value = filename
         em.csv_joiner.value = '[{"%s":"WellName","%s":"Well"}]' % (
@@ -985,6 +1092,5 @@ C05,DMSO
                 }
             ],
         )
-    except:
+    finally:
         os.remove(path)
-

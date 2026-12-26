@@ -1,9 +1,8 @@
+import cellprofiler.modules.fillobjects
 import numpy
 import numpy.testing
 import pytest
-import skimage.morphology
-
-import cellprofiler.modules.fillobjects
+import scipy.ndimage
 
 instance = cellprofiler.modules.fillobjects.FillObjects()
 
@@ -48,9 +47,9 @@ def test_run(object_set_with_data, module, workspace_with_data):
     actual = workspace_with_data.object_set.get_objects("OutputObjects").segmented
 
     if actual.ndim == 2:
-        factor = 3 ** 2
+        factor = 3**2
     else:
-        factor = (4.0 / 3.0) * (3 ** 3)
+        factor = (4.0 / 3.0) * (3**3)
 
     size = numpy.pi * factor
 
@@ -60,7 +59,11 @@ def test_run(object_set_with_data, module, workspace_with_data):
         if n == 0:
             continue
 
-        filled_mask = skimage.morphology.remove_small_holes(expected == n, size)
+        components, _ = scipy.ndimage.label(expected != n)
+        sizes = numpy.bincount(components.ravel())
+        small = sizes <= size
+        small[0] = False
+        filled_mask = (expected == n) | small[components]
         expected[filled_mask] = n
 
     numpy.testing.assert_array_equal(actual, expected)

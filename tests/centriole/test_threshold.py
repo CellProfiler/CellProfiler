@@ -1,17 +1,25 @@
-from __future__ import absolute_import
 import hashlib
-import numpy as np
-from scipy.ndimage import convolve1d
-import scipy.stats
 import unittest
 
 import centriole.threshold as T
-
+import numpy as np
+import scipy.stats
+from scipy.ndimage import convolve1d
 
 
 class TestThreshold(unittest.TestCase):
+    def test_float32_background_threshold_precision(self):
+        data = np.random.RandomState(0).rand(17, 19).astype(np.float32)
+        for function, expected in (
+            (T.get_background_threshold, 1.9247724557587618),
+            (T.get_robust_background_threshold, 1.0227743685245514),
+        ):
+            threshold = function(data.copy())
+            self.assertIsInstance(threshold, np.float64)
+            self.assertEqual(threshold, expected)
+
     def test_01_00_nothing(self):
-        result = T.get_otsu_threshold(-np.ones((10, 10)))
+        T.get_otsu_threshold(-np.ones((10, 10)))
 
     def test_01_01_negative_log_otsu(self):
         """regression test of img-1466"""
@@ -195,7 +203,7 @@ class TestThreshold(unittest.TestCase):
 
     def make_mog_image(self, loc1, sigma1, loc2, sigma2, frac1, size):
         """Make an image that is a mixture of gaussians
-        
+
         loc{1,2} - mean of distribution # 1 and 2
         sigma{1,2} - standard deviation of distribution # 1 and 2
         frac1 - the fraction of pixels that are in distribution 1

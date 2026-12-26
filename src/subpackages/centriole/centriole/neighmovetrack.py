@@ -1,8 +1,9 @@
-from __future__ import absolute_import
-import math
 import copy
+import math
+
 import numpy
 import scipy.ndimage
+
 from . import lapjv
 
 invalid_match = 1000000  # limiting the choices of the algorithms
@@ -33,7 +34,7 @@ def euclidean_dist(point1, point2):
     return math.sqrt((x1 - x2) ** 2 + (y1 - y2) ** 2)
 
 
-class NeighbourMovementTrackingParameters(object):
+class NeighbourMovementTrackingParameters:
     parameters_nbrs = {"nbrs_number": 6, "nbrs_maxdist": 30}
 
     # max_distance is not scaled by avgCellDiameter as it solely depends on the image motion
@@ -62,7 +63,7 @@ class NeighbourMovementTrackingParameters(object):
     parameters_cell_features = {"reliable_area": 150, "reliable_distance": 30}
 
 
-class CellFeatures(object):
+class CellFeatures:
     """
     Represents cell features such as center and its area.
 
@@ -155,7 +156,7 @@ class CellFeatures(object):
         )
 
 
-class Trace(object):
+class Trace:
     """
     Cell track thorugh time.
 
@@ -205,7 +206,7 @@ class Trace(object):
         return traces
 
 
-class NeighbourMovementTracking(object):
+class NeighbourMovementTracking:
     def __init__(self):
         # Copy initial parameters.
         self.parameters_nbrs = copy.deepcopy(
@@ -305,7 +306,9 @@ class NeighbourMovementTracking(object):
         """
         all_cells = [c for c in all_cells if c != cell]
 
-        sorted_cells = sorted([(cell.distance(c), c) for c in all_cells], key=lambda sc: sc[0])
+        sorted_cells = sorted(
+            [(cell.distance(c), c) for c in all_cells], key=lambda sc: sc[0]
+        )
 
         return [sc[1] for sc in sorted_cells[:k] if sc[0] <= max_dist]
 
@@ -354,8 +357,6 @@ class NeighbourMovementTracking(object):
 
         @return: cost matrix (n+m)x(n+m) extended by cost of matching cells with emptiness
         """
-        global invalid_match
-
         size_sum = len(detections_1) + len(detections_2)
 
         # Cost matrix extended by matching cells with nothing
@@ -377,7 +378,7 @@ class NeighbourMovementTracking(object):
         # increase costs for reliable detections
         for row in [
             i
-            for i in range(0, len(detections_1))
+            for i in range(len(detections_1))
             if detections_1[i].is_reliable()
             and (not params["check_if_big"] or self.is_cell_big(detections_1[i]))
         ]:
@@ -387,7 +388,7 @@ class NeighbourMovementTracking(object):
 
         for col in [
             i
-            for i in range(0, len(detections_2))
+            for i in range(len(detections_2))
             if detections_2[i].is_reliable()
             and (not params["check_if_big"] or self.is_cell_big(detections_2[i]))
         ]:
@@ -413,22 +414,17 @@ class NeighbourMovementTracking(object):
 
     def improve_traces(self, detections_1, detections_2, traces):
         # calculate cell motion and neighbours
-        cells_motion = dict([(t.previous_cell, t.cell_motion_vector) for t in traces])
+        cells_motion = {t.previous_cell: t.cell_motion_vector for t in traces}
 
-        neighbours = dict(
-            [
-                (
-                    d,
-                    NeighbourMovementTracking.find_closest_neighbours(
-                        d,
-                        detections_1,
-                        self.parameters_nbrs["nbrs_number"],
-                        self.parameters_nbrs["nbrs_maxdist"] * self.scale,
-                    ),
-                )
-                for d in detections_1
-            ]
-        )
+        neighbours = {
+            d: NeighbourMovementTracking.find_closest_neighbours(
+                d,
+                detections_1,
+                self.parameters_nbrs["nbrs_number"],
+                self.parameters_nbrs["nbrs_maxdist"] * self.scale,
+            )
+            for d in detections_1
+        }
 
         # calculate localised costs
         cost_function = lambda d1, d2: self.calculate_localised_cost(
@@ -461,21 +457,19 @@ class NeighbourMovementTracking(object):
         @rtype: int->int
         """
         if costs is None or len(costs) == 0:
-            return dict()
+            return {}
 
         n = costs.shape[0]
 
         pairs = [
-            (i, j)
-            for i in range(0, n)
-            for j in range(0, n)
-            if costs[i, j] < invalid_match
+            (i, j) for i in range(n) for j in range(n) if costs[i, j] < invalid_match
         ]
 
         costs_list = [costs[i, j] for (i, j) in pairs]
 
-        assignment = lapjv.lapjv(list(zip(*pairs))[0], list(zip(*pairs))[1], costs_list)
+        rows, cols = list(zip(*pairs))[:2]
+        assignment = lapjv.lapjv(rows, cols, costs_list)
 
         indexes = enumerate(list(assignment[0]))
 
-        return dict([(row, col) for row, col in indexes])
+        return {row: col for row, col in indexes}

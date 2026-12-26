@@ -4,17 +4,17 @@ import wx
 from cellprofiler_core.setting.filter import Filter, FilterPredicate
 from cellprofiler_core.setting.filter._filter import (
     AND_PREDICATE,
-    OR_PREDICATE,
     LITERAL_PREDICATE,
+    OR_PREDICATE,
 )
 
-from ._module_view import ModuleView
 from ..utilities.module_view import edit_control_name
+from ._module_view import ModuleView
 
 LOGGER = logging.getLogger(__name__)
 
 
-class FilterPanelController(object):
+class FilterPanelController:
     """Handle representation of the filter panel
 
     The code for handling the filter UI is moderately massive, so it gets
@@ -71,13 +71,19 @@ class FilterPanelController(object):
             key = None
         else:
             sizer.Add(
-                self.make_delete_button(address), 0, wx.ALIGN_CENTER_VERTICAL,
+                self.make_delete_button(address),
+                0,
+                wx.ALIGN_CENTER_VERTICAL,
             )
             sizer.Add(
-                self.make_add_rule_button(address), 0, wx.ALIGN_CENTER_VERTICAL,
+                self.make_add_rule_button(address),
+                0,
+                wx.ALIGN_CENTER_VERTICAL,
             )
             sizer.Add(
-                self.make_add_rules_button(address), 0, wx.ALIGN_CENTER_VERTICAL,
+                self.make_add_rules_button(address),
+                0,
+                wx.ALIGN_CENTER_VERTICAL,
             )
             key = tuple(address[:-1] + [address[-1] + 1])
             if key not in self.sizer_dict:
@@ -109,7 +115,13 @@ class FilterPanelController(object):
         #
         # Always require an "and" or "or" clause
         #
-        if len(tokens) == 0 or (tokens[0] not in (AND_PREDICATE, OR_PREDICATE,)):
+        if len(tokens) == 0 or (
+            tokens[0]
+            not in (
+                AND_PREDICATE,
+                OR_PREDICATE,
+            )
+        ):
             tokens = [AND_PREDICATE, tokens]
         return tokens
 
@@ -123,7 +135,7 @@ class FilterPanelController(object):
             for key, value in list(self.hide_show_dict.items()):
                 self.panel.FindWindowByName(key).Show(value)
             self.panel.Layout()
-        except:
+        except Exception:
             LOGGER.exception("Threw exception while updating filter")
         finally:
             self.inside_update = False
@@ -237,7 +249,7 @@ class FilterPanelController(object):
         if choice_ctrl is not None:
             items = choice_ctrl.GetItems()
             if len(items) != len(choices) or any(
-                [choice not in items for choice in choices]
+                choice not in items for choice in choices
             ):
                 choice_ctrl.SetItems(choices)
             return choice_ctrl
@@ -277,21 +289,21 @@ class FilterPanelController(object):
         #
         # Make sure following predicates are legal
         #
-        for index in range(index + 1, len(sequence)):
-            if isinstance(sequence[index], str):
+        for idx in range(index + 1, len(sequence)):
+            if isinstance(sequence[idx], str):
                 is_good = LITERAL_PREDICATE in predicates
             else:
-                matches = [p for p in predicates if sequence[index].symbol == p.symbol]
+                matches = [p for p in predicates if sequence[idx].symbol == p.symbol]
                 is_good = len(matches) == 1
                 if is_good:
-                    sequence[index] = matches[0]
+                    sequence[idx] = matches[0]
             if not is_good:
-                del sequence[index:]
+                del sequence[idx:]
                 sequence += self.v.default(predicates)
                 break
-            if not isinstance(sequence[index], FilterPredicate):
+            if not isinstance(sequence[idx], FilterPredicate):
                 break
-            predicates = sequence[index].subpredicates
+            predicates = sequence[idx].subpredicates
         new_text = self.v.build_string(structure)
         self.on_value_change(event, new_text)
 
@@ -346,7 +358,7 @@ class FilterPanelController(object):
                     else sequence[-1].subpredicates[0]
                 )
             sequence[index] = event.GetString()
-        except:
+        except Exception:
             structure = self.v.default()
 
         new_text = self.v.build_string(structure)
@@ -382,7 +394,6 @@ class FilterPanelController(object):
         return self.find_address(subsequence, address[1:])
 
     def populate_subpanel(self, structure, address):
-        parent_sizer = self.panel.Sizer
         any_all_name = self.anyall_choice_name(address)
         anyall = self.find_and_mark(any_all_name)
         self.hide_show_dict[self.static_text_name(0, address)] = True
@@ -448,7 +459,7 @@ class FilterPanelController(object):
                 predicates = self.v.predicates
                 for i, token in enumerate(substructure):
                     if isinstance(token, str):
-                        literal_ctrl = self.make_literal(token, i, subaddress, sizer)
+                        self.make_literal(token, i, subaddress, sizer)
                         predicates = []
                     else:
                         choice_ctrl = self.make_predicate_choice(

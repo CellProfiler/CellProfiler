@@ -5,7 +5,7 @@ MeasureObjectNeighbors
 **MeasureObjectNeighbors** calculates how many neighbors each object
 has and records various properties about the neighbors’ relationships,
 including the percentage of an object’s edge pixels that touch a
-neighbor. Please note that the distances reported for object 
+neighbor. Please note that the distances reported for object
 measurements are center-to-center distances, not edge-to-edge distances.
 
 Given an image with objects identified (e.g., nuclei or cells), this
@@ -65,11 +65,14 @@ will be positive, but there may not be a corresponding
 """
 
 import matplotlib.cm
+import matplotlib.pyplot
 import numpy
-from cellprofiler_core.constants.measurement import COLTYPE_FLOAT
-from cellprofiler_core.constants.measurement import COLTYPE_INTEGER
-from cellprofiler_core.constants.measurement import MCA_AVAILABLE_EACH_CYCLE
-from cellprofiler_core.constants.measurement import NEIGHBORS
+from cellprofiler_core.constants.measurement import (
+    COLTYPE_FLOAT,
+    COLTYPE_INTEGER,
+    MCA_AVAILABLE_EACH_CYCLE,
+    NEIGHBORS,
+)
 from cellprofiler_core.image import Image
 from cellprofiler_core.measurement import Measurements
 from cellprofiler_core.module import Module
@@ -78,16 +81,25 @@ from cellprofiler_core.preferences import get_default_colormap
 from cellprofiler_core.setting import Binary
 from cellprofiler_core.setting.choice import Choice, Colormap
 from cellprofiler_core.setting.subscriber import LabelSubscriber
-from cellprofiler_core.setting.text import ImageName
-from cellprofiler_core.setting.text import Integer
+from cellprofiler_core.setting.text import ImageName, Integer
 from cellprofiler_core.workspace import Workspace
-from cellprofiler_library.opts.measureobjectneighbors import DistanceMethod, Measurement, MeasurementScale, C_NEIGHBORS, M_ALL, D_ALL
-from cellprofiler_library.types import ObjectSegmentation
-from cellprofiler_library.modules._measureobjectneighbors import measure_object_neighbors
 from cellprofiler_library.measurements.measurement_model import (
     R_FIRST_OBJECT_NUMBER,
     R_SECOND_OBJECT_NUMBER,
 )
+from cellprofiler_library.modules._measureobjectneighbors import (
+    measure_object_neighbors,
+)
+from cellprofiler_library.opts.measureobjectneighbors import (
+    C_NEIGHBORS,
+    D_ALL,
+    M_ALL,
+    DistanceMethod,
+    Measurement,
+    MeasurementScale,
+)
+from cellprofiler_library.types import ObjectSegmentation
+
 
 class MeasureObjectNeighbors(Module):
     module_name = "MeasureObjectNeighbors"
@@ -116,36 +128,29 @@ as above.""",
             "Method to determine neighbors",
             D_ALL,
             DistanceMethod.EXPAND.value,
-            doc="""\
+            doc=f"""\
 There are several methods by which to determine whether objects are
 neighbors:
 
--  *{D_ADJACENT}:* In this mode, two objects must have adjacent
+-  *{DistanceMethod.ADJACENT.value}:* In this mode, two objects must have adjacent
    boundary pixels to be neighbors.
--  *{D_EXPAND}:* The objects are expanded until all pixels on the
+-  *{DistanceMethod.EXPAND.value}:* The objects are expanded until all pixels on the
    object boundaries are touching another. Two objects are neighbors if
    any of their boundary pixels are adjacent after expansion.
--  *{D_WITHIN}:* Each object is expanded by the number of pixels you
+-  *{DistanceMethod.WITHIN.value}:* Each object is expanded by the number of pixels you
    specify. Two objects are neighbors if they have adjacent pixels after
    expansion. Note that *all* objects are expanded by this amount (e.g., 
    if this distance is set to 10, a pair of objects will count as 
    neighbors if their edges are 20 pixels apart or closer).
 
-For *{D_ADJACENT}* and *{D_EXPAND}*, the
-*{M_PERCENT_TOUCHING}* measurement is the percentage of pixels on
+For *{DistanceMethod.ADJACENT.value}* and *{DistanceMethod.EXPAND.value}*, the
+*{Measurement.PERCENT_TOUCHING.value}* measurement is the percentage of pixels on
 the boundary of an object that touch adjacent objects. For
-*{D_WITHIN}*, two objects are touching if any of their boundary
-pixels are adjacent after expansion and *{M_PERCENT_TOUCHING}*
+*{DistanceMethod.WITHIN.value}*, two objects are touching if any of their boundary
+pixels are adjacent after expansion and *{Measurement.PERCENT_TOUCHING.value}*
 measures the percentage of boundary pixels of an *expanded* object that
 touch adjacent objects.
-""".format(
-    **{
-        "D_ADJACENT": DistanceMethod.ADJACENT.value,
-        "D_EXPAND": DistanceMethod.EXPAND.value,
-        "D_WITHIN": DistanceMethod.WITHIN.value,
-        "M_PERCENT_TOUCHING": Measurement.PERCENT_TOUCHING.value,
-    }
-),
+""",
         )
 
         self.distance = Integer(
@@ -158,11 +163,7 @@ touch adjacent objects.
 The Neighbor distance is the number of pixels that each object is
 expanded for the neighbor calculation. Expanded objects that touch are
 considered neighbors.
-""".format(
-    **{
-        "D_WITHIN": DistanceMethod.WITHIN.value,
-    }
-),
+""".format(),
         )
 
         self.wants_count_image = Binary(
@@ -210,8 +211,7 @@ Select *Yes* to keep an image of the input objects colored by the
 percentage of the boundary touching their neighbors. A colormap of your
 choice is used to show the touching percentage of each object. Use the
 **SaveImages** module to save this image to a file.
-"""
-            % globals(),
+""",
         )
 
         self.touching_image_name = ImageName(
@@ -246,9 +246,7 @@ When set to *{YES}*, objects which were previously discarded for touching
 the image borders will be considered as potential object neighbours in this
 analysis. You may want to disable this if using object sets which were
 further filtered, since those filters won't have been applied to the
-previously discarded objects.""".format(
-                **{"YES": "Yes"}
-            ),
+previously discarded objects.""".format(YES="Yes"),
         )
 
     def settings(self):
@@ -283,36 +281,42 @@ previously discarded objects.""".format(
         """True if the neighbors are taken from the same object set as objects"""
         return self.object_name.value == self.neighbors_name.value
 
-
-
     def run(self, workspace):
         objects = workspace.object_set.get_objects(self.object_name.value)
         assert isinstance(objects, Objects)
 
-        objects_small_removed_segmented: ObjectSegmentation = objects.small_removed_segmented
+        objects_small_removed_segmented: ObjectSegmentation = (
+            objects.small_removed_segmented
+        )
         kept_labels: ObjectSegmentation = objects.segmented
         has_pixels = objects.areas > 0
 
         neighbor_objects = workspace.object_set.get_objects(self.neighbors_name.value)
         assert isinstance(neighbor_objects, Objects)
 
-        neighbor_small_removed_segmented: ObjectSegmentation = neighbor_objects.small_removed_segmented
+        neighbor_small_removed_segmented: ObjectSegmentation = (
+            neighbor_objects.small_removed_segmented
+        )
         neighbor_kept_labels: ObjectSegmentation = neighbor_objects.segmented
-       
+
         dimensions = len(objects.shape)
 
-        wants_lib_display = self.show_window or self.wants_count_image.value or self.wants_percent_touching_image.value
-        res = measure_object_neighbors( 
-            objects_small_removed_segmented, 
+        wants_lib_display = (
+            self.show_window
+            or self.wants_count_image.value
+            or self.wants_percent_touching_image.value
+        )
+        res = measure_object_neighbors(
+            objects_small_removed_segmented,
             kept_labels,
-            neighbor_small_removed_segmented, 
+            neighbor_small_removed_segmented,
             neighbor_kept_labels,
             self.object_name.value,
             self.neighbors_name.value,
             self.neighbors_are_objects,
-            dimensions, 
+            dimensions,
             self.distance.value,
-            self.distance_method.value, 
+            self.distance_method.value,
             has_pixels,
             len(objects.indices),
             self.wants_excluded_objects.value,
@@ -329,12 +333,12 @@ previously discarded objects.""".format(
         assert isinstance(workspace, Workspace)
         m = workspace.measurements
         assert isinstance(m, Measurements)
-        
+
         # TODO: 5122 - Replace the three loops below with a single call to `add_library_measurements_to_worksapce_measurements()`
         # Record Image Measurements
         for feature_name, value in lib_measurements.image.items():
             m.add_image_measurement(feature_name, value)
-        
+
         # Record Object Measurements
         for object_name, features in lib_measurements.objects.items():
             for feature_name, data in features.items():
@@ -344,7 +348,7 @@ previously discarded objects.""".format(
             data = lib_measurements.get_relationships(
                 relationship.relationship,
                 relationship.object_name1,
-                relationship.object_name2
+                relationship.object_name2,
             )
             n_records = len(data)
             img_nums = numpy.ones(n_records, int) * m.image_set_number
@@ -357,7 +361,7 @@ previously discarded objects.""".format(
                 img_nums,
                 data[R_FIRST_OBJECT_NUMBER],
                 img_nums,
-                data[R_SECOND_OBJECT_NUMBER], 
+                data[R_SECOND_OBJECT_NUMBER],
             )
 
         if self.wants_count_image.value:
@@ -381,10 +385,16 @@ previously discarded objects.""".format(
             workspace.image_set.add(self.touching_image_name.value, touching_image)
 
         if self.show_window:
-            workspace.display_data.neighbor_count_image = lib_display.neighbor_count_image
+            workspace.display_data.neighbor_count_image = (
+                lib_display.neighbor_count_image
+            )
             workspace.display_data.neighbor_cm_name = self.count_colormap.value
-            workspace.display_data.percent_touching_image = lib_display.percent_touching_image
-            workspace.display_data.percent_touching_cm_name = self.touching_colormap.value
+            workspace.display_data.percent_touching_image = (
+                lib_display.percent_touching_image
+            )
+            workspace.display_data.percent_touching_cm_name = (
+                self.touching_colormap.value
+            )
             workspace.display_data.orig_labels = kept_labels
             workspace.display_data.neighbor_labels = neighbor_kept_labels
             workspace.display_data.expanded_labels = lib_display.expanded_labels
@@ -406,12 +416,12 @@ previously discarded objects.""".format(
         neighbor_count_image = workspace.display_data.neighbor_count_image
         neighbor_count_image[~object_mask] = -1
         neighbor_cm = get_colormap(workspace.display_data.neighbor_cm_name)
-        neighbor_cm.set_under((0, 0, 0))
+        neighbor_cm = neighbor_cm.with_extremes(under=(0, 0, 0))
         neighbor_cm = matplotlib.cm.ScalarMappable(cmap=neighbor_cm)
         percent_touching_cm = get_colormap(
             workspace.display_data.percent_touching_cm_name
         )
-        percent_touching_cm.set_under((0, 0, 0))
+        percent_touching_cm = percent_touching_cm.with_extremes(under=(0, 0, 0))
         percent_touching_image = workspace.display_data.percent_touching_image
         percent_touching_image[~object_mask] = -1
         percent_touching_cm = matplotlib.cm.ScalarMappable(cmap=percent_touching_cm)
@@ -497,7 +507,9 @@ previously discarded objects.""".format(
         elif self.distance_method == DistanceMethod.ADJACENT.value:
             scale = MeasurementScale.ADJACENT
         else:
-            raise ValueError(f"Unknown distance method: {self.distance_method}. Should be one of {D_ALL}")
+            raise ValueError(
+                f"Unknown distance method: {self.distance_method}. Should be one of {D_ALL}"
+            )
         if self.neighbors_are_objects:
             return "_".join((C_NEIGHBORS, feature, scale))
         else:
@@ -505,22 +517,17 @@ previously discarded objects.""".format(
 
     def get_measurement_columns(self, pipeline):
         """Return column definitions for measurements made by this module"""
-        coltypes = dict(
-            [
-                (
-                    feature,
-                    COLTYPE_INTEGER
-                    if feature
-                    in (
-                        Measurement.NUMBER_OF_NEIGHBORS,
-                        Measurement.FIRST_CLOSEST_OBJECT_NUMBER,
-                        Measurement.SECOND_CLOSEST_OBJECT_NUMBER,
-                    )
-                    else COLTYPE_FLOAT,
-                )
-                for feature in self.all_features
-            ]
-        )
+        coltypes = {
+            feature: COLTYPE_INTEGER
+            if feature
+            in (
+                Measurement.NUMBER_OF_NEIGHBORS,
+                Measurement.FIRST_CLOSEST_OBJECT_NUMBER,
+                Measurement.SECOND_CLOSEST_OBJECT_NUMBER,
+            )
+            else COLTYPE_FLOAT
+            for feature in self.all_features
+        }
         return [
             (
                 self.object_name.value,
@@ -537,7 +544,14 @@ previously discarded objects.""".format(
             neighbors_name = objects_name
         else:
             neighbors_name = self.neighbors_name.value
-        return [(NEIGHBORS, objects_name, neighbors_name, MCA_AVAILABLE_EACH_CYCLE,)]
+        return [
+            (
+                NEIGHBORS,
+                objects_name,
+                neighbors_name,
+                MCA_AVAILABLE_EACH_CYCLE,
+            )
+        ]
 
     def get_categories(self, pipeline, object_name):
         if object_name == self.object_name:
@@ -593,4 +607,4 @@ def get_colormap(name):
     """Get colormap, accounting for possible request for default"""
     if name == "Default":
         name = get_default_colormap()
-    return matplotlib.cm.get_cmap(name)
+    return matplotlib.pyplot.get_cmap(name)

@@ -1,14 +1,12 @@
 import io
 import pickle
 
-from ._image_set import ImageSet
 from ..utilities.image import make_dictionary_key
+from ._image_set import ImageSet
 
 
 class ImageSetList:
-    """Represents the list of image sets in a pipeline run
-
-    """
+    """Represents the list of image sets in a pipeline run"""
 
     def __init__(self, test_mode=False):
         self.__image_sets = []
@@ -48,7 +46,6 @@ class ImageSetList:
         # Sort order for dictionary keys
         #
         sort_order = []
-        dictionaries = []
         #
         # Dictionary of key_values to list of image numbers
         #
@@ -64,9 +61,7 @@ class ImageSetList:
         return keys, [(dict(list(zip(keys, k))), d[k]) for k in sort_order]
 
     def get_image_set(self, keys_or_number):
-        """Return either the indexed image set (keys_or_number = index) or the image set with matching keys
-
-        """
+        """Return either the indexed image set (keys_or_number = index) or the image set with matching keys"""
         if not isinstance(keys_or_number, dict):
             keys = {"number": keys_or_number}
             number = keys_or_number
@@ -88,7 +83,7 @@ class ImageSetList:
             self.__image_sets[number] = image_set
             self.__image_sets_by_key[k] = image_set
             if self.__associating_by_key:
-                k = make_dictionary_key(dict(number=number))
+                k = make_dictionary_key({"number": number})
                 self.__image_sets_by_key[k] = image_set
         else:
             image_set = self.__image_sets[number]
@@ -136,9 +131,9 @@ class ImageSetList:
         for i in range(self.count()):
             image_set = self.get_image_set(i)
             assert isinstance(image_set, ImageSet)
-            assert (
-                len(image_set.providers) == 0
-            ), "An image set cannot have providers while saving its state"
+            assert len(image_set.providers) == 0, (
+                "An image set cannot have providers while saving its state"
+            )
             pickle.dump(image_set.keys, f)
         pickle.dump(self.legacy_fields, f)
         return f.getvalue()

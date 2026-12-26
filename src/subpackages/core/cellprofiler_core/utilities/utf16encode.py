@@ -1,13 +1,12 @@
 """
-/!\ WARNING - DEPRECATED /!\
+/!\\ WARNING - DEPRECATED /!\
 utf16encode.py - encode unicode strings as escaped utf16
 This is only used for pipeline version < 3 files
 """
 
 
 def utf16decode(x):
-    """Decode an escaped utf8-encoded string
-    """
+    """Decode an escaped utf8-encoded string"""
     y = ""
     state = -1
     for z in x:

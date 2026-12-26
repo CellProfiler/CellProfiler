@@ -71,9 +71,9 @@ Measurements made by this module
 -  **Object measurements:**
 
    -  Single measurement: Classification (true/false) of the
-      N\ :sup:`th` bin for the M\ :sup:`th` measurement.
-   -  Two measurement: Classification (true/false) of the 1\ :sup:`st`
-      measurement versus the 2\ :sup:`nd` measurement binned into bins
+      N\\ :sup:`th` bin for the M\\ :sup:`th` measurement.
+   -  Two measurement: Classification (true/false) of the 1\\ :sup:`st`
+      measurement versus the 2\\ :sup:`nd` measurement binned into bins
       above (“high”) and below (“low”) the cutoff.
       
 **Model Mode:**
@@ -99,49 +99,53 @@ import functools
 import os
 
 import numpy
-
-from cellprofiler.modules import _help
-from cellprofiler.utilities.rules import Rules, Rule
 from cellprofiler_core.constants.measurement import (
-    COLTYPE_FLOAT,
-    COLTYPE_VARCHAR,
-    C_COUNT,
     C_CHILDREN,
+    C_COUNT,
     C_LOCATION,
     C_NUMBER,
     C_PARENT,
-    FTR_OBJECT_NUMBER,
+    COLTYPE_FLOAT,
+    COLTYPE_INTEGER,
+    COLTYPE_VARCHAR,
+    FF_CHILDREN_COUNT,
+    FF_COUNT,
+    FF_PARENT,
     FTR_CENTER_X,
     FTR_CENTER_Y,
-    FTR_CENTER_Z
+    FTR_CENTER_Z,
+    FTR_OBJECT_NUMBER,
+    IMAGE,
 )
-from cellprofiler_core.constants.measurement import COLTYPE_INTEGER
-from cellprofiler_core.constants.measurement import IMAGE
 from cellprofiler_core.image import Image
 from cellprofiler_core.module import Module
+from cellprofiler_core.module.image_segmentation import ImageSegmentation
 from cellprofiler_core.object import Objects
 from cellprofiler_core.preferences import get_default_colormap, get_headless
-from cellprofiler_core.setting import Binary
-from cellprofiler_core.setting import Divider
-from cellprofiler_core.setting import HiddenCount
-from cellprofiler_core.setting import Measurement
-from cellprofiler_core.setting import SettingsGroup
-from cellprofiler_core.setting import ValidationError
+from cellprofiler_core.setting import (
+    Binary,
+    Divider,
+    HiddenCount,
+    Measurement,
+    SettingsGroup,
+    ValidationError,
+)
 from cellprofiler_core.setting.choice import Choice
-from cellprofiler_core.setting.do_something import DoSomething
-from cellprofiler_core.setting.do_something import RemoveSettingButton
+from cellprofiler_core.setting.do_something import DoSomething, RemoveSettingButton
 from cellprofiler_core.setting.subscriber import LabelSubscriber
-from cellprofiler_core.setting.text import Alphanumeric, Directory, Filename, LabelName
-from cellprofiler_core.setting.text import Float
-from cellprofiler_core.setting.text import ImageName
-from cellprofiler_core.setting.text import Integer
-from cellprofiler_core.setting.text import Text
+from cellprofiler_core.setting.text import (
+    Alphanumeric,
+    Directory,
+    Filename,
+    Float,
+    ImageName,
+    Integer,
+    LabelName,
+    Text,
+)
 
-from cellprofiler_core.constants.measurement import FF_CHILDREN_COUNT
-from cellprofiler_core.constants.measurement import FF_COUNT
-from cellprofiler_core.constants.measurement import FF_PARENT
-
-from cellprofiler_core.module.image_segmentation import ImageSegmentation
+from cellprofiler.modules import _help
+from cellprofiler.utilities.rules import Rule, Rules
 
 BY_SINGLE_MEASUREMENT = "Single measurement"
 BY_TWO_MEASUREMENTS = "Pair of measurements"
@@ -159,6 +163,7 @@ F_NUM_PER_BIN = "NumObjectsPerBin"
 
 S_RULES = "Rules"
 
+
 class ClassifyObjects(Module):
     category = "Object Processing"
     module_name = "ClassifyObjects"
@@ -167,7 +172,7 @@ class ClassifyObjects(Module):
     def __init__(self):
         self.rules = Rules()
 
-        super(ClassifyObjects, self).__init__()
+        super().__init__()
 
     def create_settings(self):
         """Create the settings for the module
@@ -391,7 +396,7 @@ example, to be saved by a **SaveImages** module).
 
 Enter the name to be given to the classified object image.""",
         )
-    
+
         self.rules.create_settings()
 
         self.allow_fuzzy = self.rules.settings()[0]
@@ -679,12 +684,14 @@ example, to be saved by a **SaveImages** module).
                         'of numbers (example: "1.0, 2.3, 4.5")',
                         group.custom_thresholds,
                     )
-            elif group.bin_choice == BC_EVEN:
-                if group.low_threshold.value >= group.high_threshold.value:
-                    raise ValidationError(
-                        "Lower Threshold must be less than Upper Threshold",
-                        group.low_threshold,
-                    )
+            elif (
+                group.bin_choice == BC_EVEN
+                and group.low_threshold.value >= group.high_threshold.value
+            ):
+                raise ValidationError(
+                    "Lower Threshold must be less than Upper Threshold",
+                    group.low_threshold,
+                )
 
         group.validate_group = validate_group
 
@@ -697,13 +704,13 @@ example, to be saved by a **SaveImages** module).
         self.model_directory = Directory(
             "Select the location of the classifier model file",
             doc=f"""\
-            *(Used only when using {BY_MODEL} mode)*
+*(Used only when using {BY_MODEL} mode)*
 
-            Select the location of the classifier file that will be used for
-            classification.
+Select the location of the classifier file that will be used for
+classification.
 
-            {_help.IO_FOLDER_CHOICE_HELP_TEXT}
-            """,
+{_help.IO_FOLDER_CHOICE_HELP_TEXT}
+""",
         )
 
         self.create_class_sets = Binary(
@@ -722,6 +729,7 @@ example, to be saved by a **SaveImages** module).
             self.model_directory.join_parts(dir_choice, custom_path)
             if not get_headless():
                 import wx
+
                 wx.CallAfter(update_choices)
 
         def update_choices():
@@ -731,7 +739,7 @@ example, to be saved by a **SaveImages** module).
             for groupid in self.desired_classes:
                 try:
                     groupid.class_name.test_valid(None)
-                except:
+                except Exception:
                     # There will almost always be errors, but we just want the box updated.
                     pass
 
@@ -774,7 +782,7 @@ Use joblib.dump to export this tuple to a file.
             value=False,
             doc="""\
                 Choose whether to generate object sets from classes identified by the classifier model
-                """
+                """,
         )
 
         ############### Classifier class settings ##################
@@ -854,10 +862,14 @@ Select a name for the object set generated by your classifier.
     def get_class_choices(self, pipeline):
         if self.contrast_choice == BY_MODEL:
             return self.get_bin_labels()
-        return ['None']
+        return ["None"]
 
     def settings(self):
-        result = [self.contrast_choice, self.single_measurement_count, self.desired_classes_count]
+        result = [
+            self.contrast_choice,
+            self.single_measurement_count,
+            self.desired_classes_count,
+        ]
         result += functools.reduce(
             lambda x, y: x + y,
             [group.pipeline_settings() for group in self.single_measurements],
@@ -885,7 +897,7 @@ Select a name for the object set generated by your classifier.
             self.create_class_sets,
             self.model_directory,
             self.model_file_name,
-            self.allow_fuzzy
+            self.allow_fuzzy,
         ]
         return result
 
@@ -955,7 +967,13 @@ Select a name for the object set generated by your classifier.
             result += [self.add_measurement_button]
         else:
             # Classifier model mode
-            result += [self.object_name, self.model_directory, self.model_file_name, self.create_class_sets, self.allow_fuzzy]
+            result += [
+                self.object_name,
+                self.model_directory,
+                self.model_file_name,
+                self.create_class_sets,
+                self.allow_fuzzy,
+            ]
             if self.create_class_sets.value:
                 for group in self.desired_classes:
                     if group.can_delete:
@@ -1030,7 +1048,7 @@ Select a name for the object set generated by your classifier.
             )
             if len(values) < objects.count:
                 values = numpy.hstack(
-                    (values, [numpy.NaN] * (objects.count - len(values)))
+                    (values, [numpy.nan] * (objects.count - len(values)))
                 )
             saved_values.append(values)
             has_nan_measurement = has_nan_measurement | numpy.isnan(values)
@@ -1158,7 +1176,7 @@ Select a name for the object set generated by your classifier.
         # Pad values if too few (defensive programming).
         #
         if len(values) < objects.count:
-            values = numpy.hstack((values, [numpy.NaN] * (objects.count - len(values))))
+            values = numpy.hstack((values, [numpy.nan] * (objects.count - len(values))))
         if group.bin_choice == BC_EVEN:
             low_threshold = group.low_threshold.value
             high_threshold = group.high_threshold.value
@@ -1275,61 +1293,68 @@ Select a name for the object set generated by your classifier.
         classifier = self.get_classifier()
         class_labels = self.get_bin_labels()
         if self.get_classifier_type() == S_RULES:
-            class_id_dict = dict((j, i) for i, j in enumerate(class_labels, 1))
+            class_id_dict = {j: i for i, j in enumerate(class_labels, 1)}
         else:
             class_id_dict = dict(zip(class_labels, classifier.classes_))
-        if src_objects.count >=1:
+        if src_objects.count >= 1:
             if self.get_classifier_type() == S_RULES:
                 # Working with CPA rules.
                 probabilities = classifier.score(workspace.measurements)
                 if len(probabilities) > 0:
                     is_not_nan = numpy.any(~numpy.isnan(probabilities), 1)
-                    predicted_classes = numpy.argmax(probabilities[is_not_nan], 1).flatten() + 1
+                    predicted_classes = (
+                        numpy.argmax(probabilities[is_not_nan], 1).flatten() + 1
+                    )
                 else:
                     predicted_classes = []
             else:
                 # Working with a CPA sklearn-based model
-                features = self.split_feature_names(self.get_classifier_features(), workspace.object_set.get_object_names())
+                features = self.split_feature_names(
+                    self.get_classifier_features(),
+                    workspace.object_set.get_object_names(),
+                )
 
                 feature_vector = numpy.column_stack(
                     [
                         workspace.measurements[
-                            object_name, 
+                            object_name,
                             Rule.return_fuzzy_measurement_name(
                                 workspace.measurements.get_measurement_columns(),
                                 object_name,
                                 feature_name,
                                 False,
-                                self.allow_fuzzy
-                                )
-                                ]
+                                self.allow_fuzzy,
+                            ),
+                        ]
                         for object_name, feature_name in features
                     ]
                 )
 
-                if hasattr(classifier, 'scaler') and classifier.scaler is not None:
+                if hasattr(classifier, "scaler") and classifier.scaler is not None:
                     feature_vector = classifier.scaler.transform(feature_vector)
                 numpy.nan_to_num(feature_vector, copy=False)
                 predicted_classes = classifier.predict(feature_vector)
                 probabilities = classifier.predict_proba(feature_vector)
         else:
             predicted_classes = []
-            probabilities = numpy.array([[0]*len(class_labels)])
+            probabilities = numpy.array([[0] * len(class_labels)])
         m = workspace.measurements
 
         m.add_measurement(
-            self.object_name.value, f"{M_CATEGORY}_Class", [class_labels[i - 1] for i in predicted_classes]
+            self.object_name.value,
+            f"{M_CATEGORY}_Class",
+            [class_labels[i - 1] for i in predicted_classes],
         )
 
         class_counts = []
         for index, label in enumerate(class_labels):
             class_count = numpy.count_nonzero(predicted_classes == class_id_dict[label])
             class_counts.append(class_count)
+            m.add_measurement(IMAGE, f"{M_CATEGORY}_{FF_COUNT % label}", class_count)
             m.add_measurement(
-                IMAGE, f"{M_CATEGORY}_{FF_COUNT % label}", class_count
-            )
-            m.add_measurement(
-                self.object_name.value, f"{M_CATEGORY}_Probability_{label}", probabilities[:, index]
+                self.object_name.value,
+                f"{M_CATEGORY}_Probability_{label}",
+                probabilities[:, index],
             )
         if self.create_class_sets.value:
             for group in self.desired_classes:
@@ -1372,9 +1397,13 @@ Select a name for the object set generated by your classifier.
                 target_objects.small_removed_segmented = small_removed
                 if src_objects.has_parent_image:
                     target_objects.parent_image = src_objects.parent_image
-                workspace.object_set.add_objects(target_objects, group.class_objects_name.value)
+                workspace.object_set.add_objects(
+                    target_objects, group.class_objects_name.value
+                )
 
-                self.add_measurements(workspace, self.object_name.value, group.class_objects_name.value)
+                self.add_measurements(
+                    workspace, self.object_name.value, group.class_objects_name.value
+                )
 
         if self.show_window:
             workspace.display_data.identities = class_id_dict
@@ -1389,14 +1418,13 @@ Select a name for the object set generated by your classifier.
         if get_headless():
             return
         import wx
+
         cmap = figure.return_cmap()
 
         figure.set_subplots((2, 2))
 
         input_labels = workspace.display_data.input_objects
-        ax = figure.subplot_imshow_labels(
-            0, 0, input_labels, self.object_name.value
-        )
+        ax = figure.subplot_imshow_labels(0, 0, input_labels, self.object_name.value)
 
         class_labels = workspace.display_data.labeled_classes
         figure.subplot_imshow_labels(
@@ -1404,7 +1432,14 @@ Select a name for the object set generated by your classifier.
         )
         class_counts = workspace.display_data.class_counts
         ids_dict = workspace.display_data.identities
-        data = list(zip([""] * len(class_counts), ids_dict.values(), ids_dict.keys(), class_counts))
+        data = list(
+            zip(
+                [""] * len(class_counts),
+                ids_dict.values(),
+                ids_dict.keys(),
+                class_counts,
+            )
+        )
         figure.subplot_table(
             1,
             1,
@@ -1416,7 +1451,7 @@ Select a name for the object set generated by your classifier.
         for i in ids_dict.values():
             color = cmap(i)
             col = wx.Colour(color[0] * 255, color[1] * 255, color[2] * 255)
-            table.SetCellBackgroundColour(i-1, 0, col)
+            table.SetCellBackgroundColour(i - 1, 0, col)
 
     def add_measurements(self, workspace, input_object_name, output_object_name):
 
@@ -1437,14 +1472,17 @@ Select a name for the object set generated by your classifier.
         )
 
         workspace.measurements.add_measurement(
-            output_object_name, FF_PARENT % input_object_name, parents_of_children,
+            output_object_name,
+            FF_PARENT % input_object_name,
+            parents_of_children,
         )
 
     def get_colors(self, count):
         """Get colors used for two-measurement labels image"""
-        import matplotlib.cm as cm
+        import matplotlib.pyplot as plt
+        from matplotlib import cm
 
-        cmap = cm.get_cmap(get_default_colormap())
+        cmap = plt.get_cmap(get_default_colormap())
         #
         # Trick the colormap into divulging the values used.
         #
@@ -1467,36 +1505,46 @@ Select a name for the object set generated by your classifier.
                     "No such classifier file: %s" % path_, self.model_file_name
                 )
             else:
-                if not file_.endswith('.txt'):
+                if not file_.endswith(".txt"):
                     # Probably a model file
                     import joblib
+
                     d[path_] = joblib.load(path_)
                     if len(d[path_]) < 3:
-                        raise IOError("The selected model file doesn't look like a CellProfiler Analyst classifier."
-                                      "See the help dialog for more info on model formats.")
+                        raise OSError(
+                            "The selected model file doesn't look like a CellProfiler Analyst classifier."
+                            "See the help dialog for more info on model formats."
+                        )
                     if d[path_][2] == "FastGentleBoosting":
                         # FGB model files are not sklearn-based, we'll load it as rules instead.
                         rules = Rules(allow_fuzzy=self.allow_fuzzy)
                         rules.load(d[path_][0])
-                        d[path_] = (rules,
-                                    d[path_][1],
-                                    S_RULES,
-                                    [f"{rule.object_name}_{rule.feature}" for rule in rules.rules])
+                        d[path_] = (
+                            rules,
+                            d[path_][1],
+                            S_RULES,
+                            [
+                                f"{rule.object_name}_{rule.feature}"
+                                for rule in rules.rules
+                            ],
+                        )
                 else:
                     # Probably a rules list
                     rules = Rules(allow_fuzzy=self.allow_fuzzy)
                     rules.parse(path_)
                     # Construct a classifier-like object
-                    d[path_] = (rules,
-                                rules.get_classes(),
-                                S_RULES,
-                                [f"{rule.object_name}_{rule.feature}" for rule in rules.rules])
+                    d[path_] = (
+                        rules,
+                        rules.get_classes(),
+                        S_RULES,
+                        [f"{rule.object_name}_{rule.feature}" for rule in rules.rules],
+                    )
         return d[path_]
 
     def get_dictionary_for_worker(self):
         # Sklearn models can't be serialized, so workers will need to read them from disk.
         return {}
-   
+
     def get_classifier(self):
         return self.load_classifier()[0]
 
@@ -1537,23 +1585,25 @@ Select a name for the object set generated by your classifier.
             for feature in features:
                 fuzzy_feature = Rule.return_fuzzy_measurement_name(
                     pipeline.get_measurement_columns(),
-                    feature[:feature.index('_')],
-                    feature[feature.index('_'):],
+                    feature[: feature.index("_")],
+                    feature[feature.index("_") :],
                     True,
-                    self.allow_fuzzy
-                    )
-                if fuzzy_feature == '':
+                    self.allow_fuzzy,
+                )
+                if fuzzy_feature == "":
                     raise ValidationError(
                         f"""The classifier {self.model_file_name}, requires the measurement "{feature}", but that 
 measurement is not available at this stage of the pipeline. Consider adding modules to produce the measurement.""",
-                        self.model_file_name
-                    )      
+                        self.model_file_name,
+                    )
             if self.create_class_sets.value:
-                names = set([group.class_objects_name.value for group in self.desired_classes])
+                names = {
+                    group.class_objects_name.value for group in self.desired_classes
+                }
                 if len(names) != len(self.desired_classes):
                     raise ValidationError(
                         "Classes being extracted as object sets must have unique names",
-                        self.desired_classes[0].class_objects_name
+                        self.desired_classes[0].class_objects_name,
                     )
 
     def upgrade_settings(self, setting_values, variable_revision_number, module_name):
@@ -1595,10 +1645,10 @@ measurement is not available at this stage of the pipeline. Consider adding modu
             variable_revision_number = 2
         if variable_revision_number == 2:
             setting_values.insert(2, "1")
-            insert_point=int(setting_values[1])*13+3
-            setting_values.insert(insert_point,'None')
-            setting_values.insert(insert_point+1,'ClassifiedObjects')
-            setting_values += ['No','Default Output Folder|None','None']
+            insert_point = int(setting_values[1]) * 13 + 3
+            setting_values.insert(insert_point, "None")
+            setting_values.insert(insert_point + 1, "ClassifiedObjects")
+            setting_values += ["No", "Default Output Folder|None", "None"]
             variable_revision_number = 3
         if variable_revision_number == 3:
             setting_values += [False]
@@ -1637,38 +1687,70 @@ measurement is not available at this stage of the pipeline. Consider adding modu
         elif self.contrast_choice == BY_TWO_MEASUREMENTS:
             names = self.get_feature_name_matrix()
             columns += [
-                (IMAGE, "_".join((M_CATEGORY, name, F_NUM_PER_BIN)), COLTYPE_INTEGER,)
+                (
+                    IMAGE,
+                    "_".join((M_CATEGORY, name, F_NUM_PER_BIN)),
+                    COLTYPE_INTEGER,
+                )
                 for name in names.flatten()
             ]
             columns += [
-                (IMAGE, "_".join((M_CATEGORY, name, F_PCT_PER_BIN)), COLTYPE_FLOAT,)
+                (
+                    IMAGE,
+                    "_".join((M_CATEGORY, name, F_PCT_PER_BIN)),
+                    COLTYPE_FLOAT,
+                )
                 for name in names.flatten()
             ]
             columns += [
-                (self.object_name.value, "_".join((M_CATEGORY, name)), COLTYPE_INTEGER,)
+                (
+                    self.object_name.value,
+                    "_".join((M_CATEGORY, name)),
+                    COLTYPE_INTEGER,
+                )
                 for name in names.flatten()
             ]
         else:
             columns += [
-                (IMAGE, f"{M_CATEGORY}_{FF_COUNT % label}", COLTYPE_INTEGER,) for label in self.get_bin_labels()
+                (
+                    IMAGE,
+                    f"{M_CATEGORY}_{FF_COUNT % label}",
+                    COLTYPE_INTEGER,
+                )
+                for label in self.get_bin_labels()
             ]
             columns += [
-                (self.object_name.value, f"{M_CATEGORY}_Class", COLTYPE_VARCHAR,)
+                (
+                    self.object_name.value,
+                    f"{M_CATEGORY}_Class",
+                    COLTYPE_VARCHAR,
+                )
             ]
             columns += [
-                (self.object_name.value, f"{M_CATEGORY}_Probability_{label}", COLTYPE_FLOAT,)
+                (
+                    self.object_name.value,
+                    f"{M_CATEGORY}_Probability_{label}",
+                    COLTYPE_FLOAT,
+                )
                 for label in self.get_bin_labels()
             ]
             if self.create_class_sets.value:
                 for group in self.desired_classes:
-                    columns += ImageSegmentation.get_measurement_columns(self, pipeline, group.class_objects_name.value)
-                    columns += [(
-                                self.object_name.value,
-                                FF_CHILDREN_COUNT % group.class_objects_name.value,
-                                COLTYPE_INTEGER,
-                                ),
-                                (group.class_objects_name.value, FF_PARENT % self.object_name.value, COLTYPE_INTEGER,),
-                                ]
+                    columns += ImageSegmentation.get_measurement_columns(
+                        self, pipeline, group.class_objects_name.value
+                    )
+                    columns += [
+                        (
+                            self.object_name.value,
+                            FF_CHILDREN_COUNT % group.class_objects_name.value,
+                            COLTYPE_INTEGER,
+                        ),
+                        (
+                            group.class_objects_name.value,
+                            FF_PARENT % self.object_name.value,
+                            COLTYPE_INTEGER,
+                        ),
+                    ]
         return columns
 
     def get_categories(self, pipeline, object_name):
@@ -1685,7 +1767,9 @@ measurement is not available at this stage of the pipeline. Consider adding modu
                 if self.create_class_sets.value and len(self.desired_classes) > 0:
                     return [M_CATEGORY, C_CHILDREN]
                 return [M_CATEGORY]
-            elif object_name in [group.class_objects_name for group in self.desired_classes]:
+            elif object_name in [
+                group.class_objects_name for group in self.desired_classes
+            ]:
                 if self.create_class_sets.value:
                     return [C_LOCATION, C_NUMBER, C_PARENT]
                 return []
@@ -1739,17 +1823,27 @@ measurement is not available at this stage of the pipeline. Consider adding modu
         elif self.contrast_choice == BY_MODEL:
             if object_name == IMAGE:
                 if category == C_COUNT and self.create_class_sets.value:
-                    result += [group.class_objects_name.value for group in self.desired_classes]
+                    result += [
+                        group.class_objects_name.value for group in self.desired_classes
+                    ]
                 elif category == M_CATEGORY:
                     result += [FF_COUNT % label for label in self.get_bin_labels()]
             elif object_name == self.object_name.value:
                 if category == M_CATEGORY:
-                    result += [f"Class"]
-                    result += [f"Probability_{label}" for label in self.get_bin_labels()]
+                    result += ["Class"]
+                    result += [
+                        f"Probability_{label}" for label in self.get_bin_labels()
+                    ]
                 elif category == C_CHILDREN and self.create_class_sets.value:
-                    result += [f"{group.class_objects_name.value}_Count" for group in self.desired_classes]
+                    result += [
+                        f"{group.class_objects_name.value}_Count"
+                        for group in self.desired_classes
+                    ]
             for group in self.desired_classes:
-                if self.create_class_sets.value and object_name == group.class_objects_name.value:
+                if (
+                    self.create_class_sets.value
+                    and object_name == group.class_objects_name.value
+                ):
                     if category == C_NUMBER:
                         result += [FTR_OBJECT_NUMBER]
                     elif category == C_LOCATION:
@@ -1764,7 +1858,13 @@ measurement is not available at this stage of the pipeline. Consider adding modu
         # We want to test the longest keys first, so that "Cells_Edited" is matched before "Cells".
         available_objects = tuple(sorted(available_objects, key=len, reverse=True))
         for feature_name in features:
-            obj, feature_name = next(((s, feature_name.split(f"{s}_", 1)[-1]) for s in available_objects if
-                                      feature_name.startswith(s)), feature_name.split("_", 1))
+            obj, feature_name = next(
+                (
+                    (s, feature_name.split(f"{s}_", 1)[-1])
+                    for s in available_objects
+                    if feature_name.startswith(s)
+                ),
+                feature_name.split("_", 1),
+            )
             features_list.append((obj, feature_name))
         return features_list

@@ -1,7 +1,6 @@
+import importlib.resources
 import os.path
 import weakref
-
-import importlib.resources
 
 images = os.path.join("data", "images")
 
@@ -11,6 +10,7 @@ image_cache = weakref.WeakValueDictionary()
 
 app = None
 
+
 def get_builtin_image(name):
     import wx
 
@@ -18,7 +18,7 @@ def get_builtin_image(name):
     # This happens when running a non-windowed build of python (i.e. non-framework build)
     # Which can occur during a build system scan via e.g. pyinstaller.
     if not wx.App.IsDisplayAvailable():
-        return b''
+        return b""
 
     # We can't make wx.Image objects without a wx.App object existing somewhere. There should always be a GUI to get
     # here, but if there is not (e.g. a build system scanning CellProfiler using a window-capable build of python),

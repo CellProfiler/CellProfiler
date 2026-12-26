@@ -2,8 +2,7 @@ from ._setting import Setting
 
 
 class FigureSubscriber(Setting):
-    """A setting that subscribes to a figure indicator provider
-    """
+    """A setting that subscribes to a figure indicator provider"""
 
     def __init__(self, text, value="Do not use", *args, **kwargs):
         super(Setting, self).__init__(text, value, *args, **kwargs)

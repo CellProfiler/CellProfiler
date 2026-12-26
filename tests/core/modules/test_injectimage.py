@@ -1,15 +1,14 @@
-import numpy
-
 import cellprofiler_core.image
 import cellprofiler_core.measurement
 import cellprofiler_core.modules.injectimage
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
+import numpy
 
 
 def test_init():
     image = numpy.zeros((10, 10), dtype=float)
-    x = cellprofiler_core.modules.injectimage.InjectImage("my_image", image)
+    cellprofiler_core.modules.injectimage.InjectImage("my_image", image)
 
 
 def test_get_from_image_set():

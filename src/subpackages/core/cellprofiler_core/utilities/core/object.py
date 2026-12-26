@@ -1,10 +1,14 @@
 import matplotlib.cm
+import matplotlib.pyplot
 import numpy
 import skimage.color
+from cellprofiler_library.functions.object_processing import (
+    crop_labels_and_image as _crop_labels_and_image,
+    size_similarly as _size_similarly,
+)
 
 from ...preferences import get_default_colormap
-from cellprofiler_library.functions.object_processing import size_similarly as _size_similarly
-from cellprofiler_library.functions.object_processing import crop_labels_and_image as _crop_labels_and_image
+
 
 def crop_labels_and_image(labels, image):
     """Crop a labels matrix and an image to the lowest common size
@@ -67,7 +71,7 @@ def overlay_labels(pixel_data, labels, opacity=0.7, max_label=None, seed=None):
 
 def _colors(labels, max_label=None, seed=None):
     mappable = matplotlib.cm.ScalarMappable(
-        cmap=matplotlib.cm.get_cmap(get_default_colormap())
+        cmap=matplotlib.pyplot.get_cmap(get_default_colormap())
     )
 
     colors = mappable.to_rgba(

@@ -1,11 +1,18 @@
-from __future__ import absolute_import
 import unittest
+
 import numpy as np
-from centriole.otsu import otsu, entropy, otsu3, entropy3
 from centriole._np_compat import np_NaN
+from centriole.otsu import entropy, entropy3, otsu, otsu3
 
 
 class TestOtsu(unittest.TestCase):
+    def test_float32_threshold_precision(self):
+        data = np.random.RandomState(0).rand(17, 19).astype(np.float32)
+        for function in (otsu, entropy):
+            threshold = function(data.copy())
+            self.assertIsInstance(threshold, np.float64)
+            self.assertEqual(threshold, 0.48321330547332764)
+
     def test_01_TwoValues(self):
         """Test Otsu of two values is between the two"""
         x = otsu([0.2, 0.8])
@@ -59,7 +66,7 @@ class TestOtsu(unittest.TestCase):
 
     def test_05_threshold_of_flat(self):
         """Test Otsu with a threshold and all input values the same
-        
+
         This is a regression test of an apparent bug where the Otsu
         of an all-zero image has a threshold of zero even though
         the min_threshold was .1

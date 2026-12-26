@@ -1,17 +1,15 @@
-import numpy
-import numpy.random
-import scipy.ndimage
-import pytest
-
+import cellprofiler.modules.measureobjectoverlap
 import cellprofiler_core.image
 import cellprofiler_core.measurement
-from cellprofiler_core.constants.measurement import COLTYPE_FLOAT
-
-import cellprofiler.modules.measureobjectoverlap
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
-from cellprofiler_library.opts.measureobjectoverlap import Feature, ALL_FEATURES
+import numpy
+import numpy.random
+import pytest
+import scipy.ndimage
+from cellprofiler_core.constants.measurement import COLTYPE_FLOAT
+from cellprofiler_library.opts.measureobjectoverlap import ALL_FEATURES, Feature
 
 GROUND_TRUTH_IMAGE_NAME = "groundtruth"
 TEST_IMAGE_NAME = "test"
@@ -74,13 +72,13 @@ def test_get_measurement_columns():
     workspace, module = make_obj_workspace(
         numpy.zeros((0, 3), int),
         numpy.zeros((0, 3), int),
-        dict(image=numpy.zeros((20, 10), bool)),
-        dict(image=numpy.zeros((20, 10), bool)),
+        {"image": numpy.zeros((20, 10), bool)},
+        {"image": numpy.zeros((20, 10), bool)},
     )
 
     columns = module.get_measurement_columns(workspace.pipeline)
     # All columns should be unique
-    assert len(columns) == len(set([x[1] for x in columns]))
+    assert len(columns) == len({x[1] for x in columns})
     # All columns should be floats and done on images
     x = columns[-1]
     assert all([x[0] == "Image"])
@@ -101,8 +99,8 @@ def test_get_measurement_scales():
     workspace, module = make_obj_workspace(
         numpy.zeros((0, 3), int),
         numpy.zeros((0, 3), int),
-        dict(image=numpy.zeros((20, 10), bool)),
-        dict(image=numpy.zeros((20, 10), bool)),
+        {"image": numpy.zeros((20, 10), bool)},
+        {"image": numpy.zeros((20, 10), bool)},
     )
 
     scales = module.get_measurement_scales(
@@ -122,8 +120,8 @@ def test_test_measure_overlap_no_objects():
     workspace, module = make_obj_workspace(
         numpy.zeros((0, 3), int),
         numpy.zeros((0, 3), int),
-        dict(image=numpy.zeros((20, 10), bool)),
-        dict(image=numpy.zeros((20, 10), bool)),
+        {"image": numpy.zeros((20, 10), bool)},
+        {"image": numpy.zeros((20, 10), bool)},
     )
     module.run(workspace)
     m = workspace.measurements
@@ -142,15 +140,15 @@ def test_test_measure_overlap_no_objects():
     workspace, module = make_obj_workspace(
         numpy.zeros((0, 3), int),
         numpy.ones((1, 3), int),
-        dict(image=numpy.zeros((20, 10), bool)),
-        dict(image=numpy.zeros((20, 10), bool)),
+        {"image": numpy.zeros((20, 10), bool)},
+        {"image": numpy.zeros((20, 10), bool)},
     )
     module.run(workspace)
     workspace, module = make_obj_workspace(
         numpy.ones((1, 3), int),
         numpy.zeros((0, 3), int),
-        dict(image=numpy.zeros((20, 10), bool)),
-        dict(image=numpy.zeros((20, 10), bool)),
+        {"image": numpy.zeros((20, 10), bool)},
+        {"image": numpy.zeros((20, 10), bool)},
     )
     module.run(workspace)
 
@@ -166,13 +164,32 @@ def test_test_measure_overlap_objects():
         numpy.column_stack(
             [r.randint(0, 20, 175), r.randint(0, 10, 175), r.randint(1, 5, 175)]
         ),
-        dict(image=numpy.zeros((20, 10), bool)),
-        dict(image=numpy.zeros((20, 10), bool)),
+        {"image": numpy.zeros((20, 10), bool)},
+        {"image": numpy.zeros((20, 10), bool)},
     )
     module.wants_emd.value = False
     module.run(workspace)
     measurements = workspace.measurements
-    assert isinstance(measurements,cellprofiler_core.measurement.Measurements)
+    assert isinstance(measurements, cellprofiler_core.measurement.Measurements)
+
+
+def test_earth_movers_distance_measurement_name():
+    labels = numpy.zeros((20, 10), int)
+    labels[5:8, 3:6] = 1
+    workspace, module = make_obj_workspace(
+        labels,
+        labels,
+        {"image": labels > 0},
+        {"image": labels > 0},
+    )
+    try:
+        module.run(workspace)
+        value = workspace.measurements.get_current_image_measurement(
+            "Overlap_EarthMoversDistance_Nuclei_Protein"
+        )
+        assert value == 0
+    finally:
+        workspace.measurements.close()
 
 
 def test_test_objects_rand_index():
@@ -193,8 +210,8 @@ def test_test_objects_rand_index():
     workspace, module = make_obj_workspace(
         gt_labels,
         test_labels,
-        dict(image=numpy.ones(gt_labels.shape)),
-        dict(image=numpy.ones(test_labels.shape)),
+        {"image": numpy.ones(gt_labels.shape)},
+        {"image": numpy.ones(test_labels.shape)},
     )
     module.run(workspace)
 

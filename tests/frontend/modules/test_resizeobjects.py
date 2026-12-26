@@ -1,13 +1,11 @@
+import cellprofiler.modules.resizeobjects
+import cellprofiler_core.image
+import cellprofiler_core.measurement
+import cellprofiler_core.object
 import numpy
 import numpy.testing
 import pytest
-
-import cellprofiler_core.image
-import cellprofiler_core.measurement
 from cellprofiler_core.constants.measurement import FF_CHILDREN_COUNT, FF_PARENT
-
-import cellprofiler.modules.resizeobjects
-import cellprofiler_core.object
 
 instance = cellprofiler.modules.resizeobjects.ResizeObjects()
 
@@ -71,7 +69,8 @@ def test_resize_by_factor_shrink_image_labels(
 
     numpy.testing.assert_array_equal(
         workspace_empty.measurements.get_current_measurement(
-            "InputObjects", FF_CHILDREN_COUNT % "ResizeObjects",
+            "InputObjects",
+            FF_CHILDREN_COUNT % "ResizeObjects",
         ),
         [1, 1, 1, 1],
     )
@@ -113,7 +112,8 @@ def test_resize_by_factor_enlarge_image_labels(
 
     numpy.testing.assert_array_equal(
         workspace_empty.measurements.get_current_measurement(
-            "InputObjects", FF_CHILDREN_COUNT % "ResizeObjects",
+            "InputObjects",
+            FF_CHILDREN_COUNT % "ResizeObjects",
         ),
         [1, 1, 1, 1],
     )
@@ -157,7 +157,8 @@ def test_resize_by_dimensions_shrink_image_labels(
 
     numpy.testing.assert_array_equal(
         workspace_empty.measurements.get_current_measurement(
-            "InputObjects", FF_CHILDREN_COUNT % "ResizeObjects",
+            "InputObjects",
+            FF_CHILDREN_COUNT % "ResizeObjects",
         ),
         [1, 1, 1, 1],
     )
@@ -201,7 +202,8 @@ def test_resize_by_dimensions_enlarge_image_labels(
 
     numpy.testing.assert_array_equal(
         workspace_empty.measurements.get_current_measurement(
-            "InputObjects", FF_CHILDREN_COUNT % "ResizeObjects",
+            "InputObjects",
+            FF_CHILDREN_COUNT % "ResizeObjects",
         ),
         [1, 1, 1, 1],
     )
@@ -245,7 +247,8 @@ def test_resize_by_factor_shrink_volume_labels(
 
     numpy.testing.assert_array_equal(
         workspace_empty.measurements.get_current_measurement(
-            "InputObjects", FF_CHILDREN_COUNT % "ResizeObjects",
+            "InputObjects",
+            FF_CHILDREN_COUNT % "ResizeObjects",
         ),
         [1, 1, 1, 1],
     )
@@ -289,7 +292,8 @@ def test_resize_by_factor_shrink_volume_labels_in_z(
 
     numpy.testing.assert_array_equal(
         workspace_empty.measurements.get_current_measurement(
-            "InputObjects", FF_CHILDREN_COUNT % "ResizeObjects",
+            "InputObjects",
+            FF_CHILDREN_COUNT % "ResizeObjects",
         ),
         [1, 1, 1, 1],
     )
@@ -300,7 +304,6 @@ def test_resize_by_factor_shrink_volume_labels_in_z(
         ),
         [1, 2, 3, 4],
     )
-
 
 
 def test_resize_by_factor_enlarge_volume_labels(
@@ -334,7 +337,8 @@ def test_resize_by_factor_enlarge_volume_labels(
 
     numpy.testing.assert_array_equal(
         workspace_empty.measurements.get_current_measurement(
-            "InputObjects", FF_CHILDREN_COUNT % "ResizeObjects",
+            "InputObjects",
+            FF_CHILDREN_COUNT % "ResizeObjects",
         ),
         [1, 1, 1, 1],
     )
@@ -345,6 +349,7 @@ def test_resize_by_factor_enlarge_volume_labels(
         ),
         [1, 2, 3, 4],
     )
+
 
 def test_resize_by_factor_enlarge_volume_labels_in_z(
     module, object_set_empty, objects_empty, volume_labels, workspace_empty
@@ -377,7 +382,8 @@ def test_resize_by_factor_enlarge_volume_labels_in_z(
 
     numpy.testing.assert_array_equal(
         workspace_empty.measurements.get_current_measurement(
-            "InputObjects", FF_CHILDREN_COUNT % "ResizeObjects",
+            "InputObjects",
+            FF_CHILDREN_COUNT % "ResizeObjects",
         ),
         [1, 1, 1, 1],
     )
@@ -388,6 +394,7 @@ def test_resize_by_factor_enlarge_volume_labels_in_z(
         ),
         [1, 2, 3, 4],
     )
+
 
 def test_resize_by_dimensions_shrink_volume_labels(
     module, object_set_empty, objects_empty, volume_labels, workspace_empty
@@ -422,7 +429,8 @@ def test_resize_by_dimensions_shrink_volume_labels(
 
     numpy.testing.assert_array_equal(
         workspace_empty.measurements.get_current_measurement(
-            "InputObjects", FF_CHILDREN_COUNT % "ResizeObjects",
+            "InputObjects",
+            FF_CHILDREN_COUNT % "ResizeObjects",
         ),
         [1, 1, 1, 1],
     )
@@ -433,6 +441,7 @@ def test_resize_by_dimensions_shrink_volume_labels(
         ),
         [1, 2, 3, 4],
     )
+
 
 def test_resize_by_dimensions_shrink_volume_labels_in_z(
     module, object_set_empty, objects_empty, volume_labels, workspace_empty
@@ -467,7 +476,8 @@ def test_resize_by_dimensions_shrink_volume_labels_in_z(
 
     numpy.testing.assert_array_equal(
         workspace_empty.measurements.get_current_measurement(
-            "InputObjects", FF_CHILDREN_COUNT % "ResizeObjects",
+            "InputObjects",
+            FF_CHILDREN_COUNT % "ResizeObjects",
         ),
         [1, 1, 1, 1],
     )
@@ -478,6 +488,7 @@ def test_resize_by_dimensions_shrink_volume_labels_in_z(
         ),
         [1, 2, 3, 4],
     )
+
 
 def test_resize_by_dimensions_enlarge_volume_labels(
     module, object_set_empty, objects_empty, volume_labels, workspace_empty
@@ -512,7 +523,8 @@ def test_resize_by_dimensions_enlarge_volume_labels(
 
     numpy.testing.assert_array_equal(
         workspace_empty.measurements.get_current_measurement(
-            "InputObjects", FF_CHILDREN_COUNT % "ResizeObjects",
+            "InputObjects",
+            FF_CHILDREN_COUNT % "ResizeObjects",
         ),
         [1, 1, 1, 1],
     )
@@ -523,6 +535,7 @@ def test_resize_by_dimensions_enlarge_volume_labels(
         ),
         [1, 2, 3, 4],
     )
+
 
 def test_resize_by_dimensions_enlarge_volume_labels_in_z(
     module, object_set_empty, objects_empty, volume_labels, workspace_empty
@@ -557,7 +570,8 @@ def test_resize_by_dimensions_enlarge_volume_labels_in_z(
 
     numpy.testing.assert_array_equal(
         workspace_empty.measurements.get_current_measurement(
-            "InputObjects", FF_CHILDREN_COUNT % "ResizeObjects",
+            "InputObjects",
+            FF_CHILDREN_COUNT % "ResizeObjects",
         ),
         [1, 1, 1, 1],
     )
@@ -596,7 +610,8 @@ def test_resize_by_image(
 
     numpy.testing.assert_array_equal(
         workspace_empty.measurements.get_current_measurement(
-            "InputObjects", FF_CHILDREN_COUNT % "ResizeObjects",
+            "InputObjects",
+            FF_CHILDREN_COUNT % "ResizeObjects",
         ),
         [1, 1, 1, 1],
     )
@@ -635,7 +650,8 @@ def test_resize_by_image_volume(
 
     numpy.testing.assert_array_equal(
         workspace_empty.measurements.get_current_measurement(
-            "InputObjects", FF_CHILDREN_COUNT % "ResizeObjects",
+            "InputObjects",
+            FF_CHILDREN_COUNT % "ResizeObjects",
         ),
         [1, 1, 1, 1],
     )

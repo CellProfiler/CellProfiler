@@ -3,19 +3,16 @@ import os
 import pickle
 import tempfile
 
-import numpy
-import pytest
-
+import cellprofiler.modules.classifyobjects
 import cellprofiler_core.image
 import cellprofiler_core.measurement
-from cellprofiler_core.constants.measurement import COLTYPE_FLOAT, COLTYPE_INTEGER
-
-
-import cellprofiler.modules.classifyobjects
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.setting
 import cellprofiler_core.workspace
+import numpy
+import pytest
+from cellprofiler_core.constants.measurement import COLTYPE_FLOAT, COLTYPE_INTEGER
 
 OBJECTS_NAME = "myobjects"
 MEASUREMENT_NAME_1 = "Measurement1"
@@ -72,8 +69,15 @@ def make_workspace(labels, contrast_choice, measurement1=None, measurement2=None
     )
     return workspace, module
 
-def make_workspace_classifier(object_dict={}, image_dict={},grouplist = []):
+
+def make_workspace_classifier(object_dict=None, image_dict=None, grouplist=None):
     """Make a workspace for testing FilterByObjectMeasurement"""
+    if object_dict is None:
+        object_dict = {}
+    if image_dict is None:
+        image_dict = {}
+    if grouplist is None:
+        grouplist = []
     module = cellprofiler.modules.classifyobjects.ClassifyObjects()
     module.contrast_choice.value = cellprofiler.modules.classifyobjects.BY_MODEL
     module.object_name.value = OBJECTS_NAME
@@ -82,8 +86,13 @@ def make_workspace_classifier(object_dict={}, image_dict={},grouplist = []):
         if group >= len(module.desired_classes):
             settings_group = cellprofiler_core.setting.SettingsGroup()
             settings_group.can_delete = False
-            settings_group.append("class_name",cellprofiler_core.setting.choice.Choice('text',grouplist))
-            settings_group.append("class_objects_name", cellprofiler_core.setting.text.LabelName('text','dummy'))
+            settings_group.append(
+                "class_name", cellprofiler_core.setting.choice.Choice("text", grouplist)
+            )
+            settings_group.append(
+                "class_objects_name",
+                cellprofiler_core.setting.text.LabelName("text", "dummy"),
+            )
             module.desired_classes.append(settings_group)
         module.desired_classes[group].class_name.value = str(grouplist[group])
         module.desired_classes[group].class_objects_name.value = str(grouplist[group])
@@ -107,6 +116,7 @@ def make_workspace_classifier(object_dict={}, image_dict={},grouplist = []):
         object_set.add_objects(o, key)
     return workspace, module
 
+
 @contextlib.contextmanager
 def make_classifier(
     module,
@@ -115,9 +125,11 @@ def make_classifier(
     class_names=None,
     rules_class=None,
     name="Classifier",
-    feature_names=[f"{OBJECTS_NAME}_{TEST_FTR}"],
+    feature_names=None,
 ):
     """Returns the filename of the classifier pickle"""
+    if feature_names is None:
+        feature_names = [f"{OBJECTS_NAME}_{TEST_FTR}"]
     assert isinstance(module, cellprofiler.modules.classifyobjects.ClassifyObjects)
     if classes is None:
         if class_names != None:
@@ -139,8 +151,9 @@ def make_classifier(
     yield
     try:
         os.remove(filename)
-    except:
+    except Exception:
         pass
+
 
 def test_classify_single_none():
     """Make sure the single measurement mode can handle no objects"""
@@ -179,19 +192,19 @@ def test_classify_single_even():
     module.single_measurements[0].wants_high_bin.value = True
     module.single_measurements[0].wants_images.value = True
 
-    expected_obj = dict(
-        Classify_Measurement1_Bin_1=(0, 1, 0, 1),
-        Classify_Measurement1_Bin_2=(1, 0, 0, 0),
-        Classify_Measurement1_Bin_3=(0, 0, 1, 0),
-    )
-    expected_img = dict(
-        Classify_Measurement1_Bin_1_NumObjectsPerBin=2,
-        Classify_Measurement1_Bin_2_NumObjectsPerBin=1,
-        Classify_Measurement1_Bin_3_NumObjectsPerBin=1,
-        Classify_Measurement1_Bin_1_PctObjectsPerBin=50.0,
-        Classify_Measurement1_Bin_2_PctObjectsPerBin=25.0,
-        Classify_Measurement1_Bin_3_PctObjectsPerBin=25.0,
-    )
+    expected_obj = {
+        "Classify_Measurement1_Bin_1": (0, 1, 0, 1),
+        "Classify_Measurement1_Bin_2": (1, 0, 0, 0),
+        "Classify_Measurement1_Bin_3": (0, 0, 1, 0),
+    }
+    expected_img = {
+        "Classify_Measurement1_Bin_1_NumObjectsPerBin": 2,
+        "Classify_Measurement1_Bin_2_NumObjectsPerBin": 1,
+        "Classify_Measurement1_Bin_3_NumObjectsPerBin": 1,
+        "Classify_Measurement1_Bin_1_PctObjectsPerBin": 50.0,
+        "Classify_Measurement1_Bin_2_PctObjectsPerBin": 25.0,
+        "Classify_Measurement1_Bin_3_PctObjectsPerBin": 25.0,
+    }
     module.run(workspace)
     for measurement, expected_values in list(expected_obj.items()):
         values = workspace.measurements.get_current_measurement(
@@ -200,9 +213,7 @@ def test_classify_single_even():
         assert len(values) == 4
         assert numpy.all(values == numpy.array(expected_values))
     for measurement, expected_values in list(expected_img.items()):
-        values = workspace.measurements.get_current_measurement(
-            "Image", measurement
-        )
+        values = workspace.measurements.get_current_measurement("Image", measurement)
         assert values == expected_values
 
     image = workspace.image_set.get_image(IMAGE_NAME)
@@ -214,7 +225,7 @@ def test_classify_single_even():
 
     columns = module.get_measurement_columns(None)
     assert len(columns) == 9
-    assert len(set([column[1] for column in columns])) == 9  # no duplicates
+    assert len({column[1] for column in columns}) == 9  # no duplicates
     for column in columns:
         if column[0] != OBJECTS_NAME:  # Must be image
             assert column[0] == "Image"
@@ -251,11 +262,9 @@ def test_classify_single_even():
     assert len(names) == 3
     assert len(set(names)) == 3
     assert all(
-        [
-            "_".join((cellprofiler.modules.classifyobjects.M_CATEGORY, name))
-            in list(expected_obj.keys())
-            for name in names
-        ]
+        "_".join((cellprofiler.modules.classifyobjects.M_CATEGORY, name))
+        in list(expected_obj.keys())
+        for name in names
     )
     names = module.get_measurements(
         None,
@@ -265,11 +274,9 @@ def test_classify_single_even():
     assert len(names) == 6
     assert len(set(names)) == 6
     assert all(
-        [
-            "_".join((cellprofiler.modules.classifyobjects.M_CATEGORY, name))
-            in list(expected_img.keys())
-            for name in names
-        ]
+        "_".join((cellprofiler.modules.classifyobjects.M_CATEGORY, name))
+        in list(expected_img.keys())
+        for name in names
     )
 
 
@@ -294,19 +301,19 @@ def test_classify_single_custom():
     module.single_measurements[0].bin_names.value = "Three,Blind,Mice"
     module.single_measurements[0].wants_images.value = True
 
-    expected_img = dict(
-        Classify_Three_NumObjectsPerBin=2,
-        Classify_Three_PctObjectsPerBin=50.0,
-        Classify_Blind_NumObjectsPerBin=1,
-        Classify_Blind_PctObjectsPerBin=25.0,
-        Classify_Mice_NumObjectsPerBin=1,
-        Classify_Mice_PctObjectsPerBin=25.0,
-    )
-    expected_obj = dict(
-        Classify_Three=(0, 1, 0, 1),
-        Classify_Blind=(1, 0, 0, 0),
-        Classify_Mice=(0, 0, 1, 0),
-    )
+    expected_img = {
+        "Classify_Three_NumObjectsPerBin": 2,
+        "Classify_Three_PctObjectsPerBin": 50.0,
+        "Classify_Blind_NumObjectsPerBin": 1,
+        "Classify_Blind_PctObjectsPerBin": 25.0,
+        "Classify_Mice_NumObjectsPerBin": 1,
+        "Classify_Mice_PctObjectsPerBin": 25.0,
+    }
+    expected_obj = {
+        "Classify_Three": (0, 1, 0, 1),
+        "Classify_Blind": (1, 0, 0, 0),
+        "Classify_Mice": (0, 0, 1, 0),
+    }
     module.run(workspace)
     for measurement, expected_values in list(expected_obj.items()):
         values = workspace.measurements.get_current_measurement(
@@ -315,9 +322,7 @@ def test_classify_single_custom():
         assert len(values) == 4
         assert numpy.all(values == numpy.array(expected_values))
     for measurement, expected_values in list(expected_img.items()):
-        values = workspace.measurements.get_current_measurement(
-            "Image", measurement
-        )
+        values = workspace.measurements.get_current_measurement("Image", measurement)
         assert values == expected_values
     image = workspace.image_set.get_image(IMAGE_NAME)
     pixel_data = image.pixel_data
@@ -328,7 +333,7 @@ def test_classify_single_custom():
 
     columns = module.get_measurement_columns(None)
     assert len(columns) == 9
-    assert len(set([column[1] for column in columns])) == 9  # no duplicates
+    assert len({column[1] for column in columns}) == 9  # no duplicates
     for column in columns:
         if column[0] != OBJECTS_NAME:  # Must be image
             assert column[0] == "Image"
@@ -362,11 +367,9 @@ def test_classify_single_custom():
     assert len(names) == 3
     assert len(set(names)) == 3
     assert all(
-        [
-            "_".join((cellprofiler.modules.classifyobjects.M_CATEGORY, name))
-            in list(expected_obj.keys())
-            for name in names
-        ]
+        "_".join((cellprofiler.modules.classifyobjects.M_CATEGORY, name))
+        in list(expected_obj.keys())
+        for name in names
     )
     names = module.get_measurements(
         None,
@@ -376,11 +379,9 @@ def test_classify_single_custom():
     assert len(names) == 6
     assert len(set(names)) == 6
     assert all(
-        [
-            "_".join((cellprofiler.modules.classifyobjects.M_CATEGORY, name))
-            in list(expected_img.keys())
-            for name in names
-        ]
+        "_".join((cellprofiler.modules.classifyobjects.M_CATEGORY, name))
+        in list(expected_img.keys())
+        for name in names
     )
 
 
@@ -392,7 +393,7 @@ def test_last_is_nan():
     # if showing the figure and last object has a measurement of NaN
     #
     for leave_last_out in (False, True):
-        m = numpy.array((0.5, 0, 1, numpy.NaN))
+        m = numpy.array((0.5, 0, 1, numpy.nan))
         if leave_last_out:
             m = m[:-1]
         labels = numpy.zeros((20, 10), int)
@@ -414,19 +415,19 @@ def test_last_is_nan():
         module.single_measurements[0].bin_names.value = "Three,Blind,Mice"
         module.single_measurements[0].wants_images.value = True
 
-        expected_img = dict(
-            Classify_Three_NumObjectsPerBin=1,
-            Classify_Three_PctObjectsPerBin=25.0,
-            Classify_Blind_NumObjectsPerBin=1,
-            Classify_Blind_PctObjectsPerBin=25.0,
-            Classify_Mice_NumObjectsPerBin=1,
-            Classify_Mice_PctObjectsPerBin=25.0,
-        )
-        expected_obj = dict(
-            Classify_Three=(0, 1, 0, 0),
-            Classify_Blind=(1, 0, 0, 0),
-            Classify_Mice=(0, 0, 1, 0),
-        )
+        expected_img = {
+            "Classify_Three_NumObjectsPerBin": 1,
+            "Classify_Three_PctObjectsPerBin": 25.0,
+            "Classify_Blind_NumObjectsPerBin": 1,
+            "Classify_Blind_PctObjectsPerBin": 25.0,
+            "Classify_Mice_NumObjectsPerBin": 1,
+            "Classify_Mice_PctObjectsPerBin": 25.0,
+        }
+        expected_obj = {
+            "Classify_Three": (0, 1, 0, 0),
+            "Classify_Blind": (1, 0, 0, 0),
+            "Classify_Mice": (0, 0, 1, 0),
+        }
         module.run(workspace)
         for measurement, expected_values in list(expected_obj.items()):
             values = workspace.measurements.get_current_measurement(
@@ -545,18 +546,12 @@ def test_two():
                         )
                     else:
                         assert column[0] == OBJECTS_NAME
-                        assert (
-                            column[2] == COLTYPE_INTEGER
-                        )
+                        assert column[2] == COLTYPE_INTEGER
 
                 assert len(columns) == 12
-                assert (
-                    len(set([column[1] for column in columns])) == 12
-                )  # no duplicates
+                assert len({column[1] for column in columns}) == 12  # no duplicates
 
-                categories = module.get_categories(
-                    None, "Image"
-                )
+                categories = module.get_categories(None, "Image")
                 assert len(categories) == 1
                 categories = module.get_categories(None, OBJECTS_NAME)
                 assert len(categories) == 1
@@ -611,7 +606,7 @@ def test_two():
                 colors = image[(labels > 0) & (m[labels - 1] == 1), :]
                 if colors.shape[0] > 0:
                     assert all(
-                        [numpy.all(colors[:, i] == colors[0, i]) for i in range(3)]
+                        numpy.all(colors[:, i] == colors[0, i]) for i in range(3)
                     )
 
 
@@ -625,8 +620,8 @@ def test_nans():
     labels[6:8, 6:8] = 5
     labels[3:5, 10:12] = 2
 
-    m1 = numpy.array((1, 2, numpy.NaN, 1, numpy.NaN))
-    m2 = numpy.array((1, 2, 1, numpy.NaN, numpy.NaN))
+    m1 = numpy.array((1, 2, numpy.nan, 1, numpy.nan))
+    m2 = numpy.array((1, 2, 1, numpy.nan, numpy.nan))
     for leave_last_out in (False, True):
         end = numpy.max(labels) - 1 if leave_last_out else numpy.max(labels)
         workspace, module = make_workspace(
@@ -677,7 +672,7 @@ def test_nan_offset_by_1():
     labels[3:5, 3:5] = 1
     labels[6:8, 3:5] = 2
 
-    m1 = numpy.array((4, numpy.NaN))
+    m1 = numpy.array((4, numpy.nan))
     m2 = numpy.array((4, 4))
     workspace, module = make_workspace(
         labels, cellprofiler.modules.classifyobjects.BY_TWO_MEASUREMENTS, m1, m2
@@ -697,11 +692,12 @@ def test_nan_offset_by_1():
         reverse[numpy.all(image == color[numpy.newaxis, numpy.newaxis, :3], 2)] = idx
     assert numpy.all(reverse[labels == 1] == 4)
 
+
 def test_classify_none():
-    classes=['a']
+    classes = ["a"]
     workspace, module = make_workspace_classifier(
-        {OBJECTS_NAME: numpy.zeros((10, 10), int)},
-        grouplist = classes)
+        {OBJECTS_NAME: numpy.zeros((10, 10), int)}, grouplist=classes
+    )
     with make_classifier(module, numpy.zeros(0, int), class_names=classes):
         workspace.measurements[OBJECTS_NAME, TEST_FTR] = numpy.zeros(0)
         module.run(workspace)
@@ -711,31 +707,32 @@ def test_classify_none():
 
 
 def test_classify_one():
-    classes=['a','b']
+    classes = ["a", "b"]
     labels = numpy.zeros((10, 10), int)
     labels[4:7, 4:7] = 1
     workspace, module = make_workspace_classifier(
-        {OBJECTS_NAME: labels},
-        grouplist = classes)
+        {OBJECTS_NAME: labels}, grouplist=classes
+    )
     with make_classifier(module, [1], class_names=classes):
         workspace.measurements[OBJECTS_NAME, TEST_FTR] = numpy.zeros(1)
         module.run(workspace)
         for eachclass in classes:
             output_objects = workspace.object_set.get_objects(eachclass)
             output_object_count = output_objects.count
-            if eachclass == 'a':
+            if eachclass == "a":
                 assert output_object_count == 1
             else:
                 assert output_object_count == 0
 
+
 def test_classify_many():
-    classes = ['a','b']
+    classes = ["a", "b"]
     labels = numpy.zeros((10, 10), int)
     labels[1:4, 1:4] = 1
     labels[5:7, 5:7] = 2
     workspace, module = make_workspace_classifier(
-        {OBJECTS_NAME: labels},
-        grouplist = classes)
+        {OBJECTS_NAME: labels}, grouplist=classes
+    )
     with make_classifier(module, numpy.array([1, 2]), class_names=classes):
         workspace.measurements[OBJECTS_NAME, TEST_FTR] = numpy.zeros(2)
         module.run(workspace)
@@ -744,21 +741,22 @@ def test_classify_many():
             output_objects = workspace.object_set.get_objects(eachclass)
             assert output_objects.count == 1
             labels_out = output_objects.get_labels()[0][0]
-            if eachclass == 'a':
+            if eachclass == "a":
                 numpy.testing.assert_array_equal(labels_out[1:4, 1:4], 1)
                 numpy.testing.assert_array_equal(labels_out[5:7, 5:7], 0)
             else:
                 numpy.testing.assert_array_equal(labels_out[1:4, 1:4], 0)
-                numpy.testing.assert_array_equal(labels_out[5:7, 5:7], 1)     
+                numpy.testing.assert_array_equal(labels_out[5:7, 5:7], 1)
+
 
 def test_classify_many_fuzzy():
-    classes = ['a','b']
+    classes = ["a", "b"]
     labels = numpy.zeros((10, 10), int)
     labels[1:4, 1:4] = 1
     labels[5:7, 5:7] = 2
     workspace, module = make_workspace_classifier(
-        {OBJECTS_NAME: labels},
-        grouplist = classes)
+        {OBJECTS_NAME: labels}, grouplist=classes
+    )
     with make_classifier(module, numpy.array([1, 2]), class_names=classes):
         workspace.measurements[OBJECTS_NAME, MISSPELLED_FTR] = numpy.zeros(2)
         module.allow_fuzzy.value = True
@@ -768,18 +766,18 @@ def test_classify_many_fuzzy():
             output_objects = workspace.object_set.get_objects(eachclass)
             assert output_objects.count == 1
             labels_out = output_objects.get_labels()[0][0]
-            if eachclass == 'a':
+            if eachclass == "a":
                 numpy.testing.assert_array_equal(labels_out[1:4, 1:4], 1)
                 numpy.testing.assert_array_equal(labels_out[5:7, 5:7], 0)
             else:
                 numpy.testing.assert_array_equal(labels_out[1:4, 1:4], 0)
                 numpy.testing.assert_array_equal(labels_out[5:7, 5:7], 1)
-        module.allow_fuzzy.value = False 
+        module.allow_fuzzy.value = False
         with pytest.raises(AssertionError):
-            module.run(workspace)    
-                
+            module.run(workspace)
 
-class FakeClassifier(object):
+
+class FakeClassifier:
     def __init__(self, answers, classes, proba):
         """initializer
 
@@ -793,8 +791,9 @@ class FakeClassifier(object):
 
     def predict(self, *args, **kwargs):
         return self.answers_
+
     def predict_proba(self, *args):
-        return(self.proba_)
+        return self.proba_
 
 
 def make_classifier_pickle(answers, classes, class_names, name, feature_names):
@@ -806,6 +805,6 @@ def make_classifier_pickle(answers, classes, class_names, name, feature_names):
     name - the name of the classifier
     feature_names - the names of the features fed into the classifier
     """
-    proba = numpy.zeros([len(answers),len(classes)])
+    proba = numpy.zeros([len(answers), len(classes)])
     classifier = FakeClassifier(answers, classes, proba)
     return pickle.dumps([classifier, class_names, name, feature_names])

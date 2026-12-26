@@ -1,15 +1,19 @@
-import numpy
-
+import cellprofiler.modules.crop
 import cellprofiler_core.image
 import cellprofiler_core.measurement
-from cellprofiler_core.constants.measurement import GROUP_INDEX, GROUP_NUMBER, COLTYPE_INTEGER
-
-
-import cellprofiler.modules.crop
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
-from cellprofiler_library.opts.crop import Shape, CroppingMethod, CroppingPattern, RemovalMethod, Limits, Ellipse, Rectangle
+import numpy
+from cellprofiler_core.constants.measurement import (
+    COLTYPE_INTEGER,
+    GROUP_INDEX,
+    GROUP_NUMBER,
+)
+from cellprofiler_library.opts.crop import (
+    RemovalMethod,
+    Shape,
+)
 
 INPUT_IMAGE = "input_image"
 CROP_IMAGE = "crop_image"
@@ -86,8 +90,8 @@ def test_zeros():
     assert "Image" in m.get_object_names()
     columns = module.get_measurement_columns(workspace.pipeline)
     assert len(columns) == 2
-    assert all([x[0] == "Image" for x in columns])
-    assert all([x[2] == COLTYPE_INTEGER for x in columns])
+    assert all(x[0] == "Image" for x in columns)
+    assert all(x[2] == COLTYPE_INTEGER for x in columns)
     feature = "Crop_OriginalImageArea_%s" % OUTPUT_IMAGE
     assert feature in [x[1] for x in columns]
     assert feature in m.get_feature_names("Image")
@@ -109,7 +113,7 @@ def test_zeros_and_remove_all():
     module.remove_rows_and_columns.value = RemovalMethod.ALL
     module.run(workspace)
     output_image = workspace.image_set.get_image(OUTPUT_IMAGE)
-    assert numpy.product(output_image.pixel_data.shape) == 0
+    assert numpy.prod(output_image.pixel_data.shape) == 0
 
 
 def test_crop_edges_with_image():

@@ -1,19 +1,22 @@
 import io
 
+import cellprofiler.modules.resize
+import cellprofiler_core.image
+import cellprofiler_core.measurement
+import cellprofiler_core.object
+import cellprofiler_core.pipeline
+import cellprofiler_core.workspace
 import numpy
 import numpy.testing
 import skimage.exposure
 import skimage.transform
+from cellprofiler_library.opts.resize import (
+    DimensionMethod,
+    InterpolationMethod,
+    ResizingMethod,
+)
 
-import cellprofiler_core.image
-import cellprofiler_core.measurement
-import cellprofiler.modules.resize
-import cellprofiler_core.object
-import cellprofiler_core.pipeline
-import cellprofiler_core.workspace
 import tests.frontend.modules
-
-from cellprofiler_library.opts.resize import ResizingMethod, DimensionMethod, InterpolationMethod
 
 INPUT_IMAGE_NAME = "input"
 OUTPUT_IMAGE_NAME = "output"
@@ -104,9 +107,9 @@ def test_rescale_triple_color():
 
 
 def test_rescale_triple_bw():
-    i, j = numpy.mgrid[0:10, 0:10].astype(float)
+    i, _j = numpy.mgrid[0:10, 0:10].astype(float)
     image = skimage.exposure.rescale_intensity(1.0 * i)
-    i, j = (numpy.mgrid[0:30, 0:30].astype(float) * 1.0 / 3.0).astype(int)
+    i, _j = (numpy.mgrid[0:30, 0:30].astype(float) * 1.0 / 3.0).astype(int)
     expected = skimage.exposure.rescale_intensity(1.0 * i)
     workspace, module = make_workspace(
         image,
@@ -120,7 +123,7 @@ def test_rescale_triple_bw():
 
 
 def test_third():
-    i, j = numpy.mgrid[0:30, 0:30]
+    i, _j = numpy.mgrid[0:30, 0:30]
     image = skimage.exposure.rescale_intensity(1.0 * i)
     expected = skimage.transform.resize(image, (10, 10), order=0, mode="symmetric")
     workspace, module = make_workspace(
@@ -135,7 +138,7 @@ def test_third():
 
 
 def test_bilinear():
-    i, j = numpy.mgrid[0:10, 0:10]
+    i, _j = numpy.mgrid[0:10, 0:10]
     image = skimage.exposure.rescale_intensity(1.0 * i)
     expected = skimage.transform.resize(image, (30, 30), order=1, mode="symmetric")
     workspace, module = make_workspace(
@@ -150,7 +153,7 @@ def test_bilinear():
 
 
 def test_bicubic():
-    i, j = numpy.mgrid[0:10, 0:10]
+    i, _j = numpy.mgrid[0:10, 0:10]
     image = skimage.exposure.rescale_intensity(1.0 * i)
     expected = skimage.transform.resize(image, (30, 30), order=3, mode="symmetric")
     workspace, module = make_workspace(
@@ -242,7 +245,6 @@ def test_resize_with_cropping():
     i, j = numpy.mgrid[0:10, 0:20]
     image = i + j
     mask = r.uniform(size=image.shape) > 0.5
-    imask = mask.astype(int)
     cropping = numpy.zeros((30, 40), bool)
     cropping[10:20, 10:30] = True
     workspace, module = make_workspace(
@@ -268,7 +270,6 @@ def test_resize_with_cropping_bigger():
     i, j = numpy.mgrid[0:10, 0:20]
     image = i + j
     mask = r.uniform(size=image.shape) > 0.5
-    imask = mask.astype(int)
     cropping = numpy.zeros((30, 40), bool)
     cropping[10:20, 10:30] = True
     workspace, module = make_workspace(
@@ -468,9 +469,7 @@ def test_resize_volume_factor_grayscale_resize_z_even():
 
     actual = workspace.image_set.get_image(OUTPUT_IMAGE_NAME)
 
-    expected_data = skimage.transform.resize(
-        data, (5, 5, 5), order=0, mode="symmetric"
-    )
+    expected_data = skimage.transform.resize(data, (5, 5, 5), order=0, mode="symmetric")
 
     expected_mask = skimage.img_as_bool(
         skimage.transform.resize(mask, (5, 5, 5), order=0, mode="constant")
@@ -517,9 +516,7 @@ def test_resize_volume_factor_grayscale_resize_z_odd():
 
     actual = workspace.image_set.get_image(OUTPUT_IMAGE_NAME)
 
-    expected_data = skimage.transform.resize(
-        data, (4, 5, 5), order=0, mode="symmetric"
-    )
+    expected_data = skimage.transform.resize(data, (4, 5, 5), order=0, mode="symmetric")
 
     expected_mask = skimage.img_as_bool(
         skimage.transform.resize(mask, (4, 5, 5), order=0, mode="constant")
@@ -536,6 +533,7 @@ def test_resize_volume_factor_grayscale_resize_z_odd():
     numpy.testing.assert_array_almost_equal(actual.mask, expected_mask)
 
     numpy.testing.assert_array_almost_equal(actual.crop_mask, expected_crop_mask)
+
 
 def test_resize_volume_factor_color_resize_z():
     numpy.random.seed(73)

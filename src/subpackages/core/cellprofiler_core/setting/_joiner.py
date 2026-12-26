@@ -1,3 +1,5 @@
+import ast
+
 from ._setting import Setting
 from ._validation_error import ValidationError
 
@@ -17,7 +19,7 @@ class Joiner(Setting):
 
     The conceptual value is a list of dictionaries of unicode string keys
     and values (or value = None). This can be encoded using str() and
-    can be decoded using eval.
+    can be decoded using ast.literal_eval.
     """
 
     def __init__(self, text, value="[]", allow_none=True, **kwargs):
@@ -42,7 +44,7 @@ class Joiner(Setting):
         return a list of dictionaries where the key is the table or image name
         and the value is the column or metadata
         """
-        return eval(self.value_text, {"__builtins__": None}, {})
+        return ast.literal_eval(self.value_text)
 
     def default(self):
         """Concoct a default join as a guess if setting is uninitialized"""
@@ -62,12 +64,10 @@ class Joiner(Setting):
             return []
         else:
             return [
-                dict(
-                    [
-                        (k, best_name if best_name in self.entities[k] else None)
-                        for k in list(self.entities.keys())
-                    ]
-                )
+                {
+                    k: best_name if best_name in self.entities[k] else None
+                    for k in list(self.entities.keys())
+                }
             ]
 
     def build(self, dictionary_list):
@@ -79,9 +79,7 @@ class Joiner(Setting):
         return str(dictionary_list)
 
     def test_valid(self, pipeline):
-        """Test the joiner setting to ensure that the join is supported
-
-        """
+        """Test the joiner setting to ensure that the join is supported"""
         join = self.parse()
         if len(join) == 0:
             raise ValidationError(

@@ -13,7 +13,7 @@ class Name(Alphanumeric):
             self.__provided_attributes.update(kwargs["provided_attributes"])
             del kwargs["provided_attributes"]
         kwargs["first_must_be_alpha"] = True
-        super(Name, self).__init__(text, value, *args, **kwargs)
+        super().__init__(text, value, *args, **kwargs)
 
     def get_group(self):
         """

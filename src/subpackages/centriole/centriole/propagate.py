@@ -1,4 +1,3 @@
-from __future__ import absolute_import
 import numpy as np
 
 from . import _propagate
@@ -6,13 +5,13 @@ from . import _propagate
 
 def propagate(image, labels, mask, weight):
     """Propagate the labels to the nearest pixels
-    
+
     image - gives the Z height when computing distance
     labels - the labeled image pixels
     mask   - only label pixels within the mask
     weight - the weighting of x/y distance vs z distance
              high numbers favor x/y, low favor z
-    
+
     returns a label matrix and the computed distances
     """
     if image.shape != labels.shape:

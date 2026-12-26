@@ -13,7 +13,7 @@ class ModuleSizer(wx.Sizer):
     """
 
     def __init__(self, rows, cols=2):
-        super(ModuleSizer, self).__init__()
+        super().__init__()
         self.__rows = rows
         self.__cols = cols
         self.__min_text_width = 150
@@ -49,7 +49,7 @@ class ModuleSizer(wx.Sizer):
     def Add(self, control, *args, **kwargs):
         if len(self.__items) == 0 or len(self.__items[-1]) == self.__cols:
             self.__items.append([])
-        item = super(ModuleSizer, self).Add(control, *args, **kwargs)
+        item = super().Add(control, *args, **kwargs)
         self.__items[-1].append(item)
         return item
 
@@ -67,7 +67,7 @@ class ModuleSizer(wx.Sizer):
             ):
                 return wx.Size(0, 0)
             height = self.__height_padding
-            for j in range(0, self.__rows):
+            for j in range(self.__rows):
                 borders = [
                     self.get_item(col, j).GetBorder()
                     for col in range(2)
@@ -84,12 +84,12 @@ class ModuleSizer(wx.Sizer):
                 self.calc_edit_size()[0]
                 + self.__min_text_width
                 + self.calc_help_size()[0],
-                height,
+                int(height),
             )
-        except:
+        except Exception:
             # This happens, hopefully transiently, on the Mac
             if not self.__printed_exception:
-                LOGGER.error("WX internal error detected", exc_info=True)
+                LOGGER.exception("WX internal error detected")
                 self.__printed_exception = True
             return wx.Size(0, 0)
 
@@ -191,9 +191,10 @@ class ModuleSizer(wx.Sizer):
                     border = edit_item.GetBorder()
                     third_width = (text_width + edit_width - 2 * border) / 3
                     item_location = wx.Point(
-                        text_width - third_width / 2, height + border + item_height / 2
+                        int(text_width - third_width / 2),
+                        int(height + border + item_height / 2),
                     )
-                    item_size = wx.Size(third_width, edit_item.GetSize()[1])
+                    item_size = wx.Size(int(third_width), edit_item.GetSize()[1])
                     item_location = panel.CalcScrolledPosition(item_location)
                     edit_item.SetDimension(item_location, item_size)
                 else:
@@ -204,7 +205,7 @@ class ModuleSizer(wx.Sizer):
                     ):
                         text = text.replace("\n", " ")
                         control.SetLabel(text)
-                        control.Wrap(inner_text_width)
+                        control.Wrap(int(inner_text_width))
                     row_height = self.get_row_height(i)
                     for j in range(self.__cols):
                         item = self.get_item(j, i)
@@ -219,12 +220,12 @@ class ModuleSizer(wx.Sizer):
                             elif item.Flag & wx.ALIGN_RIGHT:
                                 item_x += widths[j] - item_size[0]
                         else:
-                            item_size = wx.Size(widths[j], item.CalcMin()[1])
-                        item_location = wx.Point(item_x, item_y)
+                            item_size = wx.Size(int(widths[j]), item.CalcMin()[1])
+                        item_location = wx.Point(int(item_x), int(item_y))
                         item_location = panel.CalcScrolledPosition(item_location)
                         item.SetDimension(item_location, item_size)
                 height += self.get_row_height(i) + 2 * height_border
-        except:
+        except Exception:
             # This happens, hopefully transiently, on the Mac
             if not self.__printed_exception:
                 LOGGER.warning("Detected WX error", exc_info=True)

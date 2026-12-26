@@ -1,4 +1,4 @@
-class IntegerPreference(object):
+class IntegerPreference:
     """User interface info for an integer preference
 
     This signals that a preference should be displayed and edited as

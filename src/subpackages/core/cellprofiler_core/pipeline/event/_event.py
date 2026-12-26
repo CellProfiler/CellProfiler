@@ -1,6 +1,5 @@
 class Event:
-    """Something that happened to the pipeline and was indicated to the listeners
-    """
+    """Something that happened to the pipeline and was indicated to the listeners"""
 
     def __init__(self, is_pipeline_modification=False, is_image_set_modification=False):
         self.is_pipeline_modification = is_pipeline_modification
@@ -18,10 +17,6 @@ class CancelledException(Exception):
     This is here in order to solve some import dependency problems
     """
 
-    pass
-
 
 class PipelineLoadCancelledException(Exception):
     """Exception thrown if user cancels pipeline load"""
-
-    pass

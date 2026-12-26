@@ -2,6 +2,7 @@ import tempfile
 import unittest
 
 import cellprofiler_core.preferences
+import pytest
 
 
 class TestPreferences(unittest.TestCase):
@@ -50,7 +51,7 @@ class TestPreferences(unittest.TestCase):
         ):
             assert value in list(
                 cellprofiler_core.preferences.FOLDER_CHOICE_TRANSLATIONS.keys()
-            ), ("%s not in dictionary" % value)
+            ), "%s not in dictionary" % value
             assert (
                 expected
                 == cellprofiler_core.preferences.FOLDER_CHOICE_TRANSLATIONS[value]
@@ -153,12 +154,19 @@ class TestPreferences(unittest.TestCase):
         assert result == gotcha
 
 
+@pytest.fixture
+def user_home(monkeypatch, tmp_path):
+    monkeypatch.setattr(
+        cellprofiler_core.preferences.os.path, "expanduser", lambda path: str(tmp_path)
+    )
+    return tmp_path
+
+
 class TestUserDataDirectory:
-    def test_darwin(self, monkeypatch, tmp_path):
+    def test_darwin(self, monkeypatch, user_home):
         monkeypatch.setattr(cellprofiler_core.preferences.sys, "platform", "darwin")
-        monkeypatch.setenv("HOME", str(tmp_path))
         assert cellprofiler_core.preferences.get_user_data_directory() == str(
-            tmp_path / "Library" / "Application Support" / "CellProfiler"
+            user_home / "Library" / "Application Support" / "CellProfiler"
         )
 
     def test_windows(self, monkeypatch, tmp_path):
@@ -177,38 +185,34 @@ class TestUserDataDirectory:
 
     # the XDG Base Directory Specification requires an unset, empty, or
     # relative XDG_DATA_HOME to be ignored in favour of ~/.local/share
-    def test_linux_xdg_data_home_unset(self, monkeypatch, tmp_path):
+    def test_linux_xdg_data_home_unset(self, monkeypatch, user_home):
         monkeypatch.setattr(cellprofiler_core.preferences.sys, "platform", "linux")
         monkeypatch.delenv("XDG_DATA_HOME", raising=False)
-        monkeypatch.setenv("HOME", str(tmp_path))
         assert cellprofiler_core.preferences.get_user_data_directory() == str(
-            tmp_path / ".local" / "share" / "CellProfiler"
+            user_home / ".local" / "share" / "CellProfiler"
         )
 
-    def test_linux_xdg_data_home_empty(self, monkeypatch, tmp_path):
+    def test_linux_xdg_data_home_empty(self, monkeypatch, user_home):
         monkeypatch.setattr(cellprofiler_core.preferences.sys, "platform", "linux")
         monkeypatch.setenv("XDG_DATA_HOME", "")
-        monkeypatch.setenv("HOME", str(tmp_path))
         assert cellprofiler_core.preferences.get_user_data_directory() == str(
-            tmp_path / ".local" / "share" / "CellProfiler"
+            user_home / ".local" / "share" / "CellProfiler"
         )
 
-    def test_linux_xdg_data_home_relative(self, monkeypatch, tmp_path):
+    def test_linux_xdg_data_home_relative(self, monkeypatch, user_home):
         monkeypatch.setattr(cellprofiler_core.preferences.sys, "platform", "linux")
         monkeypatch.setenv("XDG_DATA_HOME", "relative/share")
-        monkeypatch.setenv("HOME", str(tmp_path))
         assert cellprofiler_core.preferences.get_user_data_directory() == str(
-            tmp_path / ".local" / "share" / "CellProfiler"
+            user_home / ".local" / "share" / "CellProfiler"
         )
 
 
 class TestUserConfigDirectory:
     # everywhere but linux the config sits in the data directory
-    def test_darwin(self, monkeypatch, tmp_path):
+    def test_darwin(self, monkeypatch, user_home):
         monkeypatch.setattr(cellprofiler_core.preferences.sys, "platform", "darwin")
-        monkeypatch.setenv("HOME", str(tmp_path))
         assert cellprofiler_core.preferences.get_user_config_directory() == str(
-            tmp_path / "Library" / "Application Support" / "CellProfiler"
+            user_home / "Library" / "Application Support" / "CellProfiler"
         )
 
     def test_windows(self, monkeypatch, tmp_path):
@@ -230,28 +234,25 @@ class TestUserConfigDirectory:
 
     # the XDG Base Directory Specification requires an unset, empty, or
     # relative XDG_CONFIG_HOME to be ignored in favour of ~/.config
-    def test_linux_xdg_config_home_unset(self, monkeypatch, tmp_path):
+    def test_linux_xdg_config_home_unset(self, monkeypatch, user_home):
         monkeypatch.setattr(cellprofiler_core.preferences.sys, "platform", "linux")
         monkeypatch.delenv("XDG_CONFIG_HOME", raising=False)
-        monkeypatch.setenv("HOME", str(tmp_path))
         assert cellprofiler_core.preferences.get_user_config_directory() == str(
-            tmp_path / ".config" / "CellProfiler"
+            user_home / ".config" / "CellProfiler"
         )
 
-    def test_linux_xdg_config_home_empty(self, monkeypatch, tmp_path):
+    def test_linux_xdg_config_home_empty(self, monkeypatch, user_home):
         monkeypatch.setattr(cellprofiler_core.preferences.sys, "platform", "linux")
         monkeypatch.setenv("XDG_CONFIG_HOME", "")
-        monkeypatch.setenv("HOME", str(tmp_path))
         assert cellprofiler_core.preferences.get_user_config_directory() == str(
-            tmp_path / ".config" / "CellProfiler"
+            user_home / ".config" / "CellProfiler"
         )
 
-    def test_linux_xdg_config_home_relative(self, monkeypatch, tmp_path):
+    def test_linux_xdg_config_home_relative(self, monkeypatch, user_home):
         monkeypatch.setattr(cellprofiler_core.preferences.sys, "platform", "linux")
         monkeypatch.setenv("XDG_CONFIG_HOME", "relative/config")
-        monkeypatch.setenv("HOME", str(tmp_path))
         assert cellprofiler_core.preferences.get_user_config_directory() == str(
-            tmp_path / ".config" / "CellProfiler"
+            user_home / ".config" / "CellProfiler"
         )
 
 
@@ -290,7 +291,9 @@ class TestCopyLegacyConfig:
         assert legacy_path.read_text() == "legacy\n"
 
     def test_no_legacy_config(self, monkeypatch, tmp_path):
-        self._set_legacy_path(monkeypatch, tmp_path / "legacy" / "CellProfilerLocal.cfg")
+        self._set_legacy_path(
+            monkeypatch, tmp_path / "legacy" / "CellProfilerLocal.cfg"
+        )
         config_path = tmp_path / "data" / "CellProfilerLocal.cfg"
         config_path.parent.mkdir()
 
@@ -324,10 +327,10 @@ class TestPreferences_02(unittest.TestCase):
 
     def tearDown(self):
         cellprofiler_core.preferences.__dict__["__is_headless"] = self.old_headless
-        cellprofiler_core.preferences.__dict__[
-            "__headless_config"
-        ] = self.old_headless_config
+        cellprofiler_core.preferences.__dict__["__headless_config"] = (
+            self.old_headless_config
+        )
 
     def test_01_01_default_directory_none(self):
-        print((cellprofiler_core.preferences.get_default_image_directory()))
+        print(cellprofiler_core.preferences.get_default_image_directory())
         assert True

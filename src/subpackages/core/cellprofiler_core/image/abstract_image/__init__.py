@@ -1,12 +1,14 @@
-from ._abstract_image import AbstractImage
-from ._callback_image import CallbackImage
-from ._vanilla_image import VanillaImage
-from .file import FileImage
-from .file import FlexFrameImage
-from .file import MovieFrameImage
-from .file import STKFrameImage
-from .file import ColorImage
-from .file import MaskImage
-from .file import MonochromeImage
-from .file import ObjectsImage
-from .file import URLImage
+from ._abstract_image import AbstractImage as AbstractImage
+from ._callback_image import CallbackImage as CallbackImage
+from ._vanilla_image import VanillaImage as VanillaImage
+from .file import (
+    ColorImage as ColorImage,
+    FileImage as FileImage,
+    FlexFrameImage as FlexFrameImage,
+    MaskImage as MaskImage,
+    MonochromeImage as MonochromeImage,
+    MovieFrameImage as MovieFrameImage,
+    ObjectsImage as ObjectsImage,
+    STKFrameImage as STKFrameImage,
+    URLImage as URLImage,
+)

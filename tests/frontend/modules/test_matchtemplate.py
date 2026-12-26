@@ -1,16 +1,16 @@
 import os
+
+import cellprofiler.modules.matchtemplate
+import cellprofiler_core.image
+import cellprofiler_core.measurement
+import cellprofiler_core.object
+import cellprofiler_core.pipeline
+import cellprofiler_core.workspace
 import pytest
 import skimage
 import skimage.data
 import skimage.feature
 import skimage.io
-
-import cellprofiler_core.image
-import cellprofiler_core.measurement
-import cellprofiler.modules.matchtemplate
-import cellprofiler_core.object
-import cellprofiler_core.pipeline
-import cellprofiler_core.workspace
 
 import tests.frontend
 

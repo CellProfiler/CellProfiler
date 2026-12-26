@@ -1,19 +1,25 @@
-import six.moves
-
+import cellprofiler.modules.labelimages
 import cellprofiler_core.image
 import cellprofiler_core.measurement
-from cellprofiler_core.constants.measurement import M_SITE, M_ROW, M_COLUMN, M_PLATE, M_WELL
-
-
-import cellprofiler.modules.labelimages
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
+import six.moves
+from cellprofiler_core.constants.measurement import (
+    M_COLUMN,
+    M_PLATE,
+    M_ROW,
+    M_SITE,
+    M_WELL,
+)
+
 import tests.frontend.modules
 
 
 def test_load_v1():
-    file = tests.frontend.modules.get_test_resources_directory("labelimages/v1.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "labelimages/v1.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -43,7 +49,7 @@ def test_load_v1():
 def make_workspace(image_set_count):
     image_set_list = cellprofiler_core.image.ImageSetList()
     for i in range(image_set_count):
-        image_set = image_set_list.get_image_set(i)
+        image_set_list.get_image_set(i)
     module = cellprofiler.modules.labelimages.LabelImages()
     pipeline = cellprofiler_core.pipeline.Pipeline()
 
@@ -71,7 +77,7 @@ def test_label_plate_by_row():
     nimagesets = 96 * nsites
     workspace, module = make_workspace(nimagesets)
     measurements = workspace.measurements
-    assert isinstance(measurements,cellprofiler_core.measurement.Measurements)
+    assert isinstance(measurements, cellprofiler_core.measurement.Measurements)
     assert isinstance(module, cellprofiler.modules.labelimages.LabelImages)
     module.row_count.value = 8
     module.column_count.value = 12
@@ -81,20 +87,20 @@ def test_label_plate_by_row():
         if i != 0:
             measurements.next_image_set()
         module.run(workspace)
-    sites = measurements.get_all_measurements(
-        "Image", M_SITE
+    sites = measurements.get_measurement(
+        "Image", M_SITE, measurements.get_image_numbers()
     )
-    rows = measurements.get_all_measurements(
-        "Image", M_ROW
+    rows = measurements.get_measurement(
+        "Image", M_ROW, measurements.get_image_numbers()
     )
-    columns = measurements.get_all_measurements(
-        "Image", M_COLUMN
+    columns = measurements.get_measurement(
+        "Image", M_COLUMN, measurements.get_image_numbers()
     )
-    plates = measurements.get_all_measurements(
-        "Image", M_PLATE
+    plates = measurements.get_measurement(
+        "Image", M_PLATE, measurements.get_image_numbers()
     )
-    wells = measurements.get_all_measurements(
-        "Image", M_WELL
+    wells = measurements.get_measurement(
+        "Image", M_WELL, measurements.get_image_numbers()
     )
     for i in range(nimagesets):
         assert sites[i] == (i % 6) + 1
@@ -112,7 +118,7 @@ def test_label_plate_by_column():
     nimagesets = 96 * nsites
     workspace, module = make_workspace(nimagesets)
     measurements = workspace.measurements
-    assert isinstance(measurements,cellprofiler_core.measurement.Measurements)
+    assert isinstance(measurements, cellprofiler_core.measurement.Measurements)
     assert isinstance(module, cellprofiler.modules.labelimages.LabelImages)
     module.row_count.value = 8
     module.column_count.value = 12
@@ -122,20 +128,20 @@ def test_label_plate_by_column():
         if i != 0:
             measurements.next_image_set()
         module.run(workspace)
-    sites = measurements.get_all_measurements(
-        "Image", M_SITE
+    sites = measurements.get_measurement(
+        "Image", M_SITE, measurements.get_image_numbers()
     )
-    rows = measurements.get_all_measurements(
-        "Image", M_ROW
+    rows = measurements.get_measurement(
+        "Image", M_ROW, measurements.get_image_numbers()
     )
-    columns = measurements.get_all_measurements(
-        "Image", M_COLUMN
+    columns = measurements.get_measurement(
+        "Image", M_COLUMN, measurements.get_image_numbers()
     )
-    plates = measurements.get_all_measurements(
-        "Image", M_PLATE
+    plates = measurements.get_measurement(
+        "Image", M_PLATE, measurements.get_image_numbers()
     )
-    wells = measurements.get_all_measurements(
-        "Image", M_WELL
+    wells = measurements.get_measurement(
+        "Image", M_WELL, measurements.get_image_numbers()
     )
     for i in range(nimagesets):
         assert sites[i] == (i % 6) + 1
@@ -153,7 +159,7 @@ def test_label_many_plates():
     nimagesets = 96 * nsites * nplates
     workspace, module = make_workspace(nimagesets)
     measurements = workspace.measurements
-    assert isinstance(measurements,cellprofiler_core.measurement.Measurements)
+    assert isinstance(measurements, cellprofiler_core.measurement.Measurements)
     assert isinstance(module, cellprofiler.modules.labelimages.LabelImages)
     module.row_count.value = 8
     module.column_count.value = 12
@@ -163,20 +169,20 @@ def test_label_many_plates():
         if i != 0:
             measurements.next_image_set()
         module.run(workspace)
-    sites = measurements.get_all_measurements(
-        "Image", M_SITE
+    sites = measurements.get_measurement(
+        "Image", M_SITE, measurements.get_image_numbers()
     )
-    rows = measurements.get_all_measurements(
-        "Image", M_ROW
+    rows = measurements.get_measurement(
+        "Image", M_ROW, measurements.get_image_numbers()
     )
-    columns = measurements.get_all_measurements(
-        "Image", M_COLUMN
+    columns = measurements.get_measurement(
+        "Image", M_COLUMN, measurements.get_image_numbers()
     )
-    plates = measurements.get_all_measurements(
-        "Image", M_PLATE
+    plates = measurements.get_measurement(
+        "Image", M_PLATE, measurements.get_image_numbers()
     )
-    wells = measurements.get_all_measurements(
-        "Image", M_WELL
+    wells = measurements.get_measurement(
+        "Image", M_WELL, measurements.get_image_numbers()
     )
     for i in range(nimagesets):
         assert sites[i] == 1
@@ -192,7 +198,7 @@ def test_multichar_row_names():
     nimagesets = 1000
     workspace, module = make_workspace(nimagesets)
     measurements = workspace.measurements
-    assert isinstance(measurements,cellprofiler_core.measurement.Measurements)
+    assert isinstance(measurements, cellprofiler_core.measurement.Measurements)
     assert isinstance(module, cellprofiler.modules.labelimages.LabelImages)
     module.row_count.value = 1000
     module.column_count.value = 1
@@ -202,21 +208,15 @@ def test_multichar_row_names():
         if i != 0:
             measurements.next_image_set()
         module.run(workspace)
-    sites = measurements.get_all_measurements(
-        "Image", M_SITE
+    sites = measurements.get_measurement(
+        "Image", M_SITE, measurements.get_image_numbers()
     )
-    rows = measurements.get_all_measurements(
-        "Image", M_ROW
+    rows = measurements.get_measurement(
+        "Image", M_ROW, measurements.get_image_numbers()
     )
-    columns = measurements.get_all_measurements(
-        "Image", M_COLUMN
-    )
-    plates = measurements.get_all_measurements(
-        "Image", M_PLATE
-    )
-    wells = measurements.get_all_measurements(
-        "Image", M_WELL
-    )
+    measurements.get_measurement("Image", M_COLUMN, measurements.get_image_numbers())
+    measurements.get_measurement("Image", M_PLATE, measurements.get_image_numbers())
+    measurements.get_measurement("Image", M_WELL, measurements.get_image_numbers())
     abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
     for i in range(nimagesets):
         assert sites[i] == 1

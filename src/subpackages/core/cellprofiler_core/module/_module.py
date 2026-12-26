@@ -5,25 +5,25 @@ import uuid
 import docutils.core
 import numpy
 
-from ..constants.pipeline import BATCH_STATE
-from ..constants.pipeline import MODULE_NAMES
-from ..constants.pipeline import MODULE_NOTES
-from ..constants.pipeline import MODULE_REVISION_NUMBERS
-from ..constants.pipeline import NUMBERS_OF_VARIABLES
-from ..constants.pipeline import SETTINGS
-from ..constants.pipeline import SHOW_WINDOW
-from ..constants.pipeline import VARIABLE_INFO_TYPES
-from ..constants.pipeline import VARIABLE_REVISION_NUMBERS
-from ..constants.pipeline import VARIABLE_VALUES
-from ..setting import HiddenCount
-from ..setting import Setting
-from ..setting import ValidationError
-
+from ..constants.pipeline import (
+    BATCH_STATE,
+    MODULE_NAMES,
+    MODULE_NOTES,
+    MODULE_REVISION_NUMBERS,
+    NUMBERS_OF_VARIABLES,
+    SETTINGS,
+    SHOW_WINDOW,
+    VARIABLE_INFO_TYPES,
+    VARIABLE_REVISION_NUMBERS,
+    VARIABLE_VALUES,
+)
+from ..setting import HiddenCount, Setting, ValidationError
 
 LOGGER = logging.getLogger(__name__)
 
+
 class Module:
-    """ Derive from the abstract module class to create your own module in Python
+    """Derive from the abstract module class to create your own module in Python
 
     You need to implement the following in the derived class:
     create_settings - create the settings that configure the module.
@@ -76,9 +76,7 @@ class Module:
         self.__svn_version = "Unknown"
         self.__enabled = True
         self.__variable_revision_number = 0
-        self.shared_state = (
-            {}
-        )  # used for maintaining state between modules, see get_dictionary()
+        self.shared_state = {}  # used for maintaining state between modules, see get_dictionary()
         self.id = uuid.uuid4()
         self.batch_state = numpy.zeros((0,), numpy.uint8)
         # A subclass can override bellow two either by declaring a module_name
@@ -93,17 +91,18 @@ class Module:
         self.create_settings()
 
     def to_dict(self) -> dict:
-        return {"module_num": self.module_num,
-                "notes": self.notes,
-                "show_window": self.show_window,
-                "wants_pause": self.wants_pause,
-                "svn_version": self.svn_version,
-                "enabled": self.enabled,
-                "variable_revision_number": self.variable_revision_number,
-                "batch_state": repr(self.batch_state),
-                "module_name": self.__class__.__qualname__,
-                "module_path": ".".join([self.__module__, self.__class__.__qualname__])
-                }
+        return {
+            "module_num": self.module_num,
+            "notes": self.notes,
+            "show_window": self.show_window,
+            "wants_pause": self.wants_pause,
+            "svn_version": self.svn_version,
+            "enabled": self.enabled,
+            "variable_revision_number": self.variable_revision_number,
+            "batch_state": repr(self.batch_state),
+            "module_name": self.__class__.__qualname__,
+            "module_path": ".".join([self.__module__, self.__class__.__qualname__]),
+        }
 
     def from_dict(self, settings: list, attributes: dict):
         self.module_num = attributes["module_num"]
@@ -115,18 +114,20 @@ class Module:
         self.module_name = attributes["module_name"]
         setting_values = [setting["value"] for setting in settings]
         if attributes["variable_revision_number"] > self.variable_revision_number:
-            LOGGER.warning(f"Loaded module '{self.module_name}' is from a newer version of CellProfiler - "
-                            f"v{attributes['variable_revision_number']}, current version is "
-                            f"v{self.variable_revision_number}. Settings may load incorrectly.")
+            LOGGER.warning(
+                f"Loaded module '{self.module_name}' is from a newer version of CellProfiler - "
+                f"v{attributes['variable_revision_number']}, current version is "
+                f"v{self.variable_revision_number}. Settings may load incorrectly."
+            )
         self.set_settings_from_values(
-            setting_values, attributes['variable_revision_number'], self.module_path
+            setting_values, attributes["variable_revision_number"], self.module_path
         )
 
     def __setattr__(self, slot, value):
         if hasattr(self, slot) and isinstance(getattr(self, slot), Setting):
             assert isinstance(value, Setting), (
-                    "Overwriting %s's %s existing Setting with value of type %s.\nUse __dict__['%s'] = ... to override."
-                    % (self.module_name, slot, type(value), slot)
+                "Overwriting %s's %s existing Setting with value of type %s.\nUse __dict__['%s'] = ... to override."
+                % (self.module_name, slot, type(value), slot)
             )
         object.__setattr__(self, slot, value)
 
@@ -143,7 +144,6 @@ class Module:
             # Ask the user for a parameter
             self.smoothing_size = cellprofiler_core.settings.Float(...)
         """
-        pass
 
     def create_from_handles(self, handles, module_num):
         """Fill a module with the information stored in the handles structure for module # ModuleNum
@@ -157,8 +157,8 @@ class Module:
         setting_values = []
         self.__notes = []
         if (
-                MODULE_NOTES in settings.dtype.fields
-                and settings[MODULE_NOTES].shape[1] > idx
+            MODULE_NOTES in settings.dtype.fields
+            and settings[MODULE_NOTES].shape[1] > idx
         ):
             n = settings[MODULE_NOTES][0, idx].flatten()
             for x in n:
@@ -173,14 +173,14 @@ class Module:
         if BATCH_STATE in settings.dtype.fields:
             # convert from uint8 to array of one string to avoid long
             # arrays, which get truncated by numpy repr()
-            self.batch_state = numpy.array(settings[BATCH_STATE][0, idx].tostring())
+            self.batch_state = numpy.array(settings[BATCH_STATE][0, idx].tobytes())
         setting_count = settings[NUMBERS_OF_VARIABLES][0, idx]
         variable_revision_number = settings[VARIABLE_REVISION_NUMBERS][0, idx]
         module_name = settings[MODULE_NAMES][0, idx][0]
-        for i in range(0, setting_count):
+        for i in range(setting_count):
             value_cell = settings[VARIABLE_VALUES][idx, i]
             if isinstance(value_cell, numpy.ndarray):
-                if numpy.product(value_cell.shape) == 0:
+                if numpy.prod(value_cell.shape) == 0:
                     setting_values.append("")
                 else:
                     setting_values.append(str(value_cell[0]))
@@ -202,10 +202,9 @@ class Module:
 
         See cellprofiler_core.modules.measureobjectareashape for an example.
         """
-        pass
 
     def set_settings_from_values(
-            self, setting_values, variable_revision_number, module_name
+        self, setting_values, variable_revision_number, module_name
     ):
         """Set the settings in a module, given a list of values
 
@@ -244,8 +243,7 @@ class Module:
 
     def post_pipeline_load(self, pipeline):
         """This is a convenient place to do things to your module after the
-           settings have been loaded or initialized"""
-        pass
+        settings have been loaded or initialized"""
 
     # https://wiki.python.org/moin/reStructuredText
     @staticmethod
@@ -260,21 +258,15 @@ class Module:
         if isinstance(setting, HiddenCount):
             return ""
 
-        return """\
+        return f"""\
 <div>
-    <h4>{SETTING_NAME}</h4>
-    <p>{SETTING_DOC}</p>
+    <h4>{self._rst_to_html_fragment(setting.text)}</h4>
+    <p>{self._rst_to_html_fragment(setting.doc)}</p>
 </div>
-        """.format(
-            **{
-                "SETTING_DOC": self._rst_to_html_fragment(setting.doc),
-                "SETTING_NAME": self._rst_to_html_fragment(setting.text),
-            }
-        )
+        """
 
     def get_help_text(self):
-        """Return help text for a module as unformatted strings
-        """
+        """Return help text for a module as unformatted strings"""
         settings_list = self.help_settings()
         if len(settings_list):
             settings_doc = [(setting.text, setting.doc) for setting in settings_list]
@@ -296,39 +288,31 @@ class Module:
     {SETTINGS_DOC}
 </div>
 """.format(
-                **{
-                    "SETTINGS_DOC": "\n".join(
-                        [
-                            self._get_setting_help(setting)
-                            for setting in self.help_settings()
-                        ]
-                    )
-                }
+                SETTINGS_DOC="\n".join(
+                    [
+                        self._get_setting_help(setting)
+                        for setting in self.help_settings()
+                    ]
+                )
             )
             if len(self.help_settings())
             else ""
         )
 
-        return """\
+        return f"""\
 <html style="font-family:arial">
     <body>
         <div>
-            {MODULE_DOC}
+            {self._rst_to_html_fragment(self.__doc__)}
         </div>
-        {SETTINGS_HELP}
+        {settings_help}
     </body>
 </html>
-""".format(
-            **{
-                "MODULE_DOC": self._rst_to_html_fragment(self.__doc__),
-                "SETTINGS_HELP": settings_help,
-                "TITLE": self.module_name,
-            }
-        )
+"""
 
     def save_to_handles(self, handles):
-        from ..setting.text import Name
         from ..setting.subscriber import Subscriber
+        from ..setting.text import Name
 
         module_idx = self.module_num - 1
         setting = handles[SETTINGS][0, 0]
@@ -336,10 +320,10 @@ class Module:
         setting[MODULE_NOTES][0, module_idx] = numpy.ndarray(
             shape=(len(self.notes), 1), dtype="object"
         )
-        for i in range(0, len(self.notes)):
+        for i in range(len(self.notes)):
             setting[MODULE_NOTES][0, module_idx][i, 0] = self.notes[i]
         setting[NUMBERS_OF_VARIABLES][0, module_idx] = len(self.settings())
-        for i in range(0, len(self.settings())):
+        for i in range(len(self.settings())):
             variable = self.settings()[i]
             if len(str(variable)) > 0:
                 setting[VARIABLE_VALUES][module_idx, i] = variable.get_unicode_value()
@@ -349,22 +333,22 @@ class Module:
                 )
             elif isinstance(variable, Subscriber):
                 setting[VARIABLE_INFO_TYPES][module_idx, i] = str(variable.group)
-        setting[VARIABLE_REVISION_NUMBERS][
-            0, module_idx
-        ] = self.variable_revision_number
+        setting[VARIABLE_REVISION_NUMBERS][0, module_idx] = (
+            self.variable_revision_number
+        )
         setting[MODULE_REVISION_NUMBERS][0, module_idx] = 0
         setting[SHOW_WINDOW][0, module_idx] = 1 if self.show_window else 0
         # convert from single-element array with a long string to an
         # array of uint8, to avoid string encoding isues in .MAT
         # format.
-        setting[BATCH_STATE][0, module_idx] = numpy.fromstring(
-            self.batch_state.tostring(), numpy.uint8
-        )
+        setting[BATCH_STATE][0, module_idx] = numpy.frombuffer(
+            self.batch_state.tobytes(), numpy.uint8
+        ).copy()
 
     @staticmethod
     def in_batch_mode():
         """Return True if the module knows that the pipeline is in batch mode"""
-        return None
+        return
 
     def change_causes_prepare_run(self, setting):
         """Check to see if changing the given setting means you have to restart
@@ -387,7 +371,6 @@ class Module:
         to a state that's appropriate for creating a batch file, not
         for running a batch file
         """
-        pass
 
     def test_valid(self, pipeline):
         """Test to see if the module is in a valid state to run
@@ -398,8 +381,8 @@ class Module:
             for setting in self.visible_settings():
                 setting.test_valid(pipeline)
             self.validate_module(pipeline)
-        except ValidationError as ve:
-            raise ve
+        except ValidationError:
+            raise
         except Exception as e:
             raise ValidationError(
                 "Exception in cpmodule.test_valid %s" % e, self.visible_settings()[0]
@@ -416,8 +399,8 @@ class Module:
             for setting in self.visible_settings():
                 setting.test_setting_warnings(pipeline)
             self.validate_module_warnings(pipeline)
-        except ValidationError as instance:
-            raise instance
+        except ValidationError:
+            raise
         except Exception as e:
             raise ValidationError(
                 "Exception in cpmodule.test_valid %s" % e, self.visible_settings()[0]
@@ -434,7 +417,6 @@ class Module:
         Throw a cps.ValidationError, selecting the most egregiously offending
         setting to indicate failure.
         """
-        pass
 
     def validate_module_warnings(self, pipeline):
         """Implement this to flag potentially dangerous settings
@@ -444,7 +426,6 @@ class Module:
         Implementers should throw a cps.ValidationError, selecting the
         most egregiously offending setting to indicate failure.
         """
-        pass
 
     def other_providers(self, group):
         """Return a list of hidden name/object/etc. providers supplied by the module for this group
@@ -467,23 +448,17 @@ class Module:
         return self.__module_num
 
     def set_module_num(self, module_num):
-        """Change the module's one-based index number in the pipeline
-
-        """
+        """Change the module's one-based index number in the pipeline"""
         self.__module_num = module_num
 
     module_num = property(get_module_num, set_module_num)
 
     def module_class(self):
-        """The class to instantiate, except for the special case of matlab modules.
-
-        """
+        """The class to instantiate, except for the special case of matlab modules."""
         return self.__module__ + "." + self.module_name
 
     def get_enabled(self):
-        """True if the module should be executed, False if it should be ignored.
-
-        """
+        """True if the module should be executed, False if it should be ignored."""
         return self.__enabled
 
     def set_enabled(self, enable):
@@ -506,16 +481,14 @@ class Module:
         return self.settings()
 
     def setting(self, setting_num):
-        """Reference a setting by its one-based setting number
-        """
+        """Reference a setting by its one-based setting number"""
         return self.settings()[setting_num - 1]
 
     def set_settings(self, settings):
         self.__settings = settings
 
     def visible_settings(self):
-        """The settings that are visible in the UI
-        """
+        """The settings that are visible in the UI"""
         return self.settings()
 
     def get_show_window(self):
@@ -537,18 +510,17 @@ class Module:
     wants_pause = property(get_wants_pause, set_wants_pause)
 
     def get_notes(self):
-        """The user-entered notes for a module
-        """
+        """The user-entered notes for a module"""
         return self.__notes
 
     def set_notes(self, notes):
-        """Give the module new user-entered notes
-
-        """
+        """Give the module new user-entered notes"""
         if isinstance(notes, str):
             notes = [notes]
-        sanitization_dict = {"“": "\"", "”": "\""}
-        self.__notes = [''.join(sanitization_dict.get(x,x) for x in note) for note in notes]
+        sanitization_dict = {"“": '"', "”": '"'}
+        self.__notes = [
+            "".join(sanitization_dict.get(x, x) for x in note) for note in notes
+        ]
 
     notes = property(get_notes, set_notes)
 
@@ -561,15 +533,10 @@ class Module:
     svn_version = property(get_svn_version, set_svn_version)
 
     def write_to_handles(self, handles):
-        """Write out the module's state to the handles
-
-        """
-        pass
+        """Write out the module's state to the handles"""
 
     def write_to_text(self, file):
-        """Write the module's state, informally, to a text file
-        """
-        pass
+        """Write the module's state, informally, to a text file"""
 
     def prepare_run(self, workspace):
         """Prepare the image set list for a run (& whatever else you want to do)
@@ -640,7 +607,6 @@ class Module:
         groups - the pipeline's Groups module
 
         """
-        pass
 
     @staticmethod
     def is_object_identification_module():
@@ -664,14 +630,12 @@ class Module:
         run() should not attempt to display any data, but should communicate it
         to display() via the workspace.
         """
-        pass
 
     def post_run(self, workspace):
         """Do post-processing after the run completes
 
         workspace - the workspace at the end of the run
         """
-        pass
 
     def display(self, workspace, figure):
         """Display the results, and possibly intermediate results, as
@@ -697,7 +661,6 @@ class Module:
 
         figure - the figure to use for the display.
         """
-        pass
 
     def display_post_run(self, workspace, figure):
         """Display results after post_run completes
@@ -706,7 +669,6 @@ class Module:
 
         figure - display results in this CPFigure
         """
-        pass
 
     def prepare_to_create_batch(self, workspace, fn_alter_path):
         """Prepare to create a batch file
@@ -756,7 +718,7 @@ class Module:
         Returns None to indicate that the module does not contribute any
         groupings.
         """
-        return None
+        return
 
     def prepare_group(self, workspace, grouping, image_numbers):
         """Prepare to start processing a new grouping
@@ -773,7 +735,6 @@ class Module:
         prepare_group is called once after prepare_run if there are no
         groups.
         """
-        pass
 
     def post_group(self, workspace, grouping):
         """Do post-processing after a group completes
@@ -781,7 +742,6 @@ class Module:
         workspace - the workspace at the end of the group
         grouping - the group that's being run
         """
-        pass
 
     def get_measurement_columns(self, pipeline):
         """Return a sequence describing the measurement columns needed by this module
@@ -823,8 +783,7 @@ class Module:
         return []
 
     def get_dictionary(self, ignore=None):
-        """Get the dictionary for this module
-        """
+        """Get the dictionary for this module"""
         return self.shared_state
 
     def get_dictionary_for_worker(self):
@@ -865,8 +824,7 @@ class Module:
         return []
 
     def get_measurement_images(self, pipeline, object_name, category, measurement):
-        """Return a list of image names used as a basis for a particular measure
-        """
+        """Return a list of image names used as a basis for a particular measure"""
         return []
 
     @staticmethod
@@ -890,10 +848,9 @@ class Module:
         return []
 
     def get_measurement_scales(
-            self, pipeline, object_name, category, measurement, image_name
+        self, pipeline, object_name, category, measurement, image_name
     ):
-        """Return a list of scales (eg for texture) at which a measurement was taken
-        """
+        """Return a list of scales (eg for texture) at which a measurement was taken"""
         return []
 
     def is_image_from_file(self, image_name):
@@ -902,8 +859,11 @@ class Module:
 
         for setting in self.settings():
             if (
-                    isinstance(setting, FileImageName, )
-                    and setting.value == image_name
+                isinstance(
+                    setting,
+                    FileImageName,
+                )
+                and setting.value == image_name
             ):
                 return True
         return False
@@ -943,7 +903,6 @@ class Module:
         passwords or file names so that the pipeline can be uploaded
         for error reporting without revealing that information.
         """
-        pass
 
     def on_activated(self, workspace):
         """Called when the module is activated in the GUI
@@ -955,7 +914,6 @@ class Module:
         set list. You're allowed to modify these parts of the pipeline
         in the UI thread until on_deactivated is called.
         """
-        pass
 
     def on_deactivated(self):
         """Called when the module is deactivated in the GUI
@@ -963,11 +921,9 @@ class Module:
         This is the signal that the settings have been unhooked from the
         GUI and can't be used to edit the pipeline
         """
-        pass
 
     def on_setting_changed(self, setting, pipeline):
         """Called when a setting has been changed in the GUI"""
-        pass
 
     def volumetric(self):
         return False

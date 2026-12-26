@@ -1,4 +1,3 @@
-
 """
 FindMaxima
 ==========
@@ -21,17 +20,16 @@ YES          YES          NO
 ============ ============ ===============
 """
 
-from skimage.morphology import disk, ball, dilation
-
 from cellprofiler_core.image import Image
 from cellprofiler_core.module import ImageProcessing
-from cellprofiler_core.setting import Color, Binary
+from cellprofiler_core.setting import Binary, Color
 from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.subscriber import ImageSubscriber, LabelSubscriber
-from cellprofiler_core.setting.text import Integer, Float
-
-from cellprofiler_library.opts.findmaxima import BackgroundExclusionMode
+from cellprofiler_core.setting.text import Float, Integer
 from cellprofiler_library.modules._findmaxima import find_maxima
+from cellprofiler_library.opts.findmaxima import BackgroundExclusionMode
+from skimage.morphology import ball, dilation, disk
+
 
 class FindMaxima(ImageProcessing):
     category = "Advanced"
@@ -41,7 +39,7 @@ class FindMaxima(ImageProcessing):
     variable_revision_number = 2
 
     def create_settings(self):
-        super(FindMaxima, self).create_settings()
+        super().create_settings()
 
         self.min_distance = Integer(
             text="Minimum distance between maxima",
@@ -52,7 +50,11 @@ class FindMaxima(ImageProcessing):
 
         self.exclude_mode = Choice(
             "Method for excluding background",
-            [BackgroundExclusionMode.THRESHOLD.value, BackgroundExclusionMode.MASK.value, BackgroundExclusionMode.OBJECTS.value],
+            [
+                BackgroundExclusionMode.THRESHOLD.value,
+                BackgroundExclusionMode.MASK.value,
+                BackgroundExclusionMode.OBJECTS.value,
+            ],
             value="Threshold",
             doc=f"""\
 By default, local maxima will be searched for across the whole image. This means
@@ -118,7 +120,7 @@ images.
         )
 
     def settings(self):
-        __settings__ = super(FindMaxima, self).settings()
+        __settings__ = super().settings()
 
         return __settings__ + [
             self.label_maxima,
@@ -130,7 +132,7 @@ images.
         ]
 
     def visible_settings(self):
-        __settings__ = super(FindMaxima, self).visible_settings()
+        __settings__ = super().visible_settings()
 
         result = __settings__ + [
             self.label_maxima,
@@ -176,16 +178,20 @@ images.
         elif self.exclude_mode.value == BackgroundExclusionMode.MASK.value:
             target_mask = images.get_image(self.mask_image.value).pixel_data
         elif self.exclude_mode.value == BackgroundExclusionMode.OBJECTS.value:
-            target_mask = workspace.object_set.get_objects(self.mask_objects.value).segmented
+            target_mask = workspace.object_set.get_objects(
+                self.mask_objects.value
+            ).segmented
         else:
-            raise NotImplementedError(f"Invalid background method choice: {self.exclude_mode.value}")
-     
+            raise NotImplementedError(
+                f"Invalid background method choice: {self.exclude_mode.value}"
+            )
+
         y_data = find_maxima(
-            x_data, 
-            self.exclude_mode.value, 
-            self.min_distance.value, 
+            x_data,
+            self.exclude_mode.value,
+            self.min_distance.value,
             self.label_maxima.value,
-            min_intensity_value, 
+            min_intensity_value,
             target_mask,
         )
 
@@ -209,7 +215,7 @@ images.
 
         title = "Input image, cycle #%d" % (workspace.measurements.image_number,)
         image = workspace.display_data.x_data
-        maxima_image = workspace.display_data.y_data.astype(int) 
+        maxima_image = workspace.display_data.y_data.astype(int)
 
         ax = figure.subplot_imshow_grayscale(0, 0, image, title)
         figure.subplot_imshow_grayscale(
@@ -241,7 +247,7 @@ images.
         if variable_revision_number == 1:
             # label_maxima setting added
             settings = setting_values[:2]
-            settings += [False] # Set label_maxima as False
+            settings += [False]  # Set label_maxima as False
             settings += setting_values[2:]
             setting_values = settings
             variable_revision_number = 2

@@ -1,23 +1,22 @@
-"""Directory for tests of individual modules
-"""
-import logging
+"""Directory for tests of individual modules"""
+
 import base64
-import hashlib
-import numpy as np
-import os
-import unittest
-import tempfile
 import functools
-import scipy.io.matlab.mio
-import numpy
-import skimage.io
-from urllib.request import URLopener
+import hashlib
+import logging
+import os
+import tempfile
+import unittest
+from urllib.request import urlretrieve
 
 import cellprofiler_core.utilities.legacy
+import numpy
+import numpy as np
+import scipy.io
+import skimage.io
 from cellprofiler_core.pipeline import ImageFile
 
 import tests.frontend
-
 
 LOGGER = logging.getLogger(__name__)
 
@@ -54,9 +53,7 @@ def example_images_directory():
 
 def get_test_resources_directory(file):
     folder = os.path.dirname(tests.frontend.__file__)
-    return os.path.abspath(
-        os.path.join(folder, "resources/modules", file)
-    )
+    return os.path.abspath(os.path.join(folder, "resources/modules", file))
 
 
 def svn_mirror_url():
@@ -102,9 +99,9 @@ def testimages_url():
 
 class testExampleImagesDirectory:
     def test_got_something(self):
-        assert (
-            example_images_directory()
-        ), "You need to have the example images checked out to run these tests"
+        assert example_images_directory(), (
+            "You need to have the example images checked out to run these tests"
+        )
 
 
 def load_pipeline(test_case, encoded_data):
@@ -128,7 +125,7 @@ def load_pipeline(test_case, encoded_data):
         matfh.write(data)
         matfh.flush()
         pipeline = cellprofiler_core.pipeline.Pipeline()
-        handles = scipy.io.matlab.mio.loadmat(matpath, struct_as_record=True)
+        handles = scipy.io.loadmat(matpath, struct_as_record=True)
     finally:
         matfh.close()
 
@@ -174,7 +171,9 @@ def maybe_download_example_image(folders, file_name, shape=None):
         image = (random_state.uniform(size=shape) * 255).astype(np.uint8)
 
         if len(shape) > 2:
-            skimage.io.imsave(local_path, numpy.transpose(image, (2,0,1)), imagej=True)
+            skimage.io.imsave(
+                local_path, numpy.transpose(image, (2, 0, 1)), imagej=True
+            )
         else:
             skimage.io.imsave(local_path, image)
 
@@ -201,7 +200,7 @@ def make_12_bit_image(folder, filename, shape):
         os.makedirs(os.path.dirname(path))
 
     if len(shape) > 2:
-        skimage.io.imsave(path, numpy.transpose(img, (2,0,1)), imagej=True)
+        skimage.io.imsave(path, numpy.transpose(img, (2, 0, 1)), imagej=True)
     else:
         skimage.io.imsave(path, img)
     #
@@ -284,13 +283,11 @@ def maybe_download_sbs():
     #
     # Create the matlab files
     #
-    import scipy.io.matlab.mio
+    import scipy.io
 
     for filename in ["Channel1ILLUM.mat", "Channel2ILLUM.mat"]:
         pixels = np.ones((20, 30))
-        scipy.io.matlab.mio.savemat(
-            os.path.join(path, filename), {"Image": pixels}, format="5"
-        )
+        scipy.io.savemat(os.path.join(path, filename), {"Image": pixels}, format="5")
     return path
 
 
@@ -323,11 +320,11 @@ def maybe_download_tesst_image(file_name):
     if not os.path.exists(local_path):
         url = testimages_url() + "/" + file_name
         try:
-            URLopener().retrieve(url, local_path)
-        except IOError as e:
+            urlretrieve(url, local_path)
+        except OSError as e:
             # This raises the "expected failure" exception.
             def bad_url(e=e):
-                raise e
+                raise e  # noqa: TRY201
 
             unittest.expectedFailure(bad_url)()
     return local_path

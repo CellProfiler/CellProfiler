@@ -52,7 +52,7 @@ class FileCollectionDisplay(Setting):
     BKGND_STOP = "stop"
     BKGND_GET_STATE = "getstate"
 
-    class DeleteMenuItem(object):
+    class DeleteMenuItem:
         """A placeholder in the context menu for the delete command
 
         The DeleteMenuItem can be placed in the context menu returned
@@ -131,7 +131,7 @@ class FileCollectionDisplay(Setting):
             properties = json.loads(value)
             if isinstance(properties, dict):
                 self.properties.update(properties)
-        except:
+        except Exception:
             pass
 
     SHOW_FILTERED = "ShowFiltered"
@@ -318,7 +318,7 @@ class FileCollectionDisplay(Setting):
 
         returns a tuple of display name, node type and tool tip
         """
-        display_name, node_type, tool_tip, menu = self.fn_get_path_info(path)
+        display_name, node_type, tool_tip, _menu = self.fn_get_path_info(path)
         return display_name, node_type, tool_tip
 
     def get_context_menu(self, path):
@@ -328,7 +328,7 @@ class FileCollectionDisplay(Setting):
 
         returns a list of context menu items.
         """
-        display_name, node_type, tool_tip, menu = self.fn_get_path_info(path)
+        _display_name, _node_type, _tool_tip, menu = self.fn_get_path_info(path)
         return menu
 
     def get_show_filtered(self):

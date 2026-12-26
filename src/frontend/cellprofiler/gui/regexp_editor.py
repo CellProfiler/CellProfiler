@@ -1,6 +1,4 @@
-# coding=utf-8
-"""regexp_editor - give a user feedback on their regular expression
-"""
+"""regexp_editor - give a user feedback on their regular expression"""
 
 import re
 
@@ -41,8 +39,10 @@ RE_FILENAME_GUESSES = [
     # Phenix
     r"^r(?P<WellRow>\d{2})c(?P<WellColumn>\d{2})f(?P<Site>\d{2})p\d{2}-ch(?P<ChannelNumber>\d)",
     # GE InCell Analyzer 7.2
-    r"^(?P<Row>[A-P])_(?P<Column>[0-9]*)_f(?P<Site>[0-9]*)_c(?P<Channel>[0-9]*)_x(?P<Wavelength>.*)_m("
-    r"?P<Filter>.*)_z(?P<Slice>[0-9]*)_t(?P<Timepoint>[0-9]*)\.tif",
+    (
+        r"^(?P<Row>[A-P])_(?P<Column>[0-9]*)_f(?P<Site>[0-9]*)_c(?P<Channel>[0-9]*)_x(?P<Wavelength>.*)_m("
+        r"?P<Filter>.*)_z(?P<Slice>[0-9]*)_t(?P<Timepoint>[0-9]*)\.tif"
+    ),
     # Please add more guesses below
 ]
 
@@ -50,7 +50,7 @@ RE_FOLDER_GUESSES = [
     # BD Pathway
     r".*[\\/](?P<Plate>[^\\/]+)[\\/](?P<Well>[A-Za-z][0-9]{2})",
     # Molecular devices
-    r".*[\\/](?P<Date>\d{4}-\d{1,2}-\d{1,2})[\\/](?P<PlateID>.*)$"
+    r".*[\\/](?P<Date>\d{4}-\d{1,2}-\d{1,2})[\\/](?P<PlateID>.*)$",
     # Please add more guesses below
 ]
 
@@ -72,7 +72,7 @@ def edit_regexp(parent, regexp, test_text, guesses=None):
 class RegexpDialog(wx.Dialog):
     def __init__(self, *args, **varargs):
         varargs["title"] = "Regular expression editor"
-        super(RegexpDialog, self).__init__(*args, **varargs)
+        super().__init__(*args, **varargs)
         self.__value = "Not initialized"
         self.__test_text = "Not initialized"
         self.__guesses = RE_FILENAME_GUESSES
@@ -251,7 +251,7 @@ class RegexpDialog(wx.Dialog):
         self.regexp_display.SetStyling(len(regexp_text), STYLE_ERROR)
         try:
             parse(regexp_text, state)
-        except:
+        except Exception:
             pass
         for i in range(state.position):
             self.regexp_display.StartStyling(i)
@@ -291,7 +291,7 @@ class RegexpDialog(wx.Dialog):
                 self.test_display.Text = "Regular expression does not match"
                 self.test_display.StartStyling(0)
                 self.test_display.SetStyling(len(self.test_display.Text), STYLE_ERROR)
-        except:
+        except Exception:
             self.test_display.Text = "Regular expression is not valid"
             self.test_display.StartStyling(0)
             self.test_display.SetStyling(len(self.test_display.GetText()), STYLE_ERROR)
@@ -371,7 +371,7 @@ OTHER_SPECIAL_CHARACTERS = set(".|")
 IGNORABLE_GROUPS = (r"\(\?[iLmsux]+\)", r"\(\?#.*\)")
 
 
-class RegexpState(object):
+class RegexpState:
     def __init__(self):
         self.__group_count = 0
         self.__group_names = []
@@ -539,12 +539,11 @@ def looking_at_repeat(s, state):
         match = re.match("{([0-9]+)(,([0-9]+))?\\}", s)
         if not match:
             raise ValueError("Incomplete or badly formatted repeat expression")
-        if match.group(3) is not None:
-            if int(match.group(1)) > int(match.group(3)):
-                raise ValueError(
-                    "Minimum # of matches in %s is greater than maximum number"
-                    % match.group()
-                )
+        if match.group(3) is not None and int(match.group(1)) > int(match.group(3)):
+            raise ValueError(
+                "Minimum # of matches in %s is greater than maximum number"
+                % match.group()
+            )
         return len(match.group())
     if len(s) > 1 and s[1] == "?":
         return 2

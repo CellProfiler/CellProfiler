@@ -13,9 +13,9 @@ Please see the AUTHORS file for credits.
 Website: http://www.cellprofiler.org
 """
 
-from __future__ import absolute_import
-import numpy as np
 import unittest
+
+import numpy as np
 from centriole._fastemd import *
 
 

@@ -5,8 +5,7 @@ from ._validation_error import ValidationError
 
 
 class RegexpText(Setting):
-    """A setting with a regexp button on the side
-    """
+    """A setting with a regexp button on the side"""
 
     GUESS_FILE = "file"
     GUESS_FOLDER = "folder"
@@ -26,7 +25,7 @@ class RegexpText(Setting):
         kwargs = kwargs.copy()
         self.get_example_fn = kwargs.pop("get_example_fn", None)
         self.guess = kwargs.pop("guess", self.GUESS_FILE)
-        super(RegexpText, self).__init__(text, value, *args, **kwargs)
+        super().__init__(text, value, *args, **kwargs)
 
     def test_valid(self, pipeline):
         try:

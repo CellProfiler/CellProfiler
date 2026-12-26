@@ -1,7 +1,6 @@
 import numpy
 import numpy.random
 import numpy.testing
-
 from cellprofiler_core.image import Image
 
 

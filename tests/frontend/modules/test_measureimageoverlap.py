@@ -1,22 +1,19 @@
 import io
 
-import numpy
-import numpy.random
-import numpy.testing
-import scipy.ndimage
-
-import cellprofiler_library.opts.measureimageoverlap
-
+import cellprofiler.modules.measureimageoverlap
 import cellprofiler_core.image
 import cellprofiler_core.measurement
 import cellprofiler_core.module
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
+import cellprofiler_library.opts.measureimageoverlap
+import numpy
+import numpy.random
+import numpy.testing
+import scipy.ndimage
 from cellprofiler_core.constants.measurement import COLTYPE_FLOAT
-
-import cellprofiler.modules.measureimageoverlap
-from cellprofiler_library.opts.measureimageoverlap import Feature, ALL_FEATURES
+from cellprofiler_library.opts.measureimageoverlap import ALL_FEATURES, Feature
 
 import tests.frontend.modules
 
@@ -31,7 +28,9 @@ ID_OBJ = "Protein"
 
 
 def test_load_v1():
-    file = tests.frontend.modules.get_test_resources_directory("measureimageoverlap/v1.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "measureimageoverlap/v1.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -52,7 +51,9 @@ def test_load_v1():
 
 
 def test_load_v3():
-    file = tests.frontend.modules.get_test_resources_directory("measureimageoverlap/v3.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "measureimageoverlap/v3.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -83,7 +84,7 @@ GitHash:051040e
 ModuleCount:1
 HasImagePlaneDetails:False
 
-MeasureImageOverlap:[module_num:1|svn_version:\'Unknown\'|variable_revision_number:4|show_window:False|notes:\x5B\x5D|batch_state:array(\x5B\x5D, dtype=uint8)|enabled:True|wants_pause:False]
+MeasureImageOverlap:[module_num:1|svn_version:\'Unknown\'|variable_revision_number:4|show_window:False|notes:\x5b\x5d|batch_state:array(\x5b\x5d, dtype=uint8)|enabled:True|wants_pause:False]
 Compare segmented objects, or foreground/background?:Foreground/background segmentation
 Select the image to be used as the ground truth basis for calculating the amount of overlap:Foo
 Select the image to be used to test for overlap:Bar
@@ -169,7 +170,7 @@ def test_zeros():
     """Test ground-truth of zeros and image of zeros"""
 
     workspace, module = make_workspace(
-        dict(image=numpy.ones((20, 10), bool)), dict(image=numpy.ones((20, 10), bool))
+        {"image": numpy.ones((20, 10), bool)}, {"image": numpy.ones((20, 10), bool)}
     )
 
     assert isinstance(
@@ -177,12 +178,10 @@ def test_zeros():
     )
     module.run(workspace)
     measurements = workspace.measurements
-    assert isinstance(measurements,cellprofiler_core.measurement.Measurements)
+    assert isinstance(measurements, cellprofiler_core.measurement.Measurements)
     assert measurements.get_current_image_measurement("Overlap_FalseNegRate_test") == 0
     features = measurements.get_feature_names("Image")
-    for feature in ALL_FEATURES + [
-        Feature.EARTH_MOVERS_DISTANCE
-    ]:
+    for feature in ALL_FEATURES + [Feature.EARTH_MOVERS_DISTANCE]:
         field = "_".join(
             (
                 cellprofiler.modules.measureimageoverlap.C_IMAGE_OVERLAP,
@@ -191,9 +190,7 @@ def test_zeros():
             )
         )
         assert field in features, "Missing feature: %s" % feature
-    ftr_emd = module.measurement_name(
-        Feature.EARTH_MOVERS_DISTANCE
-    )
+    ftr_emd = module.measurement_name(Feature.EARTH_MOVERS_DISTANCE)
     assert measurements["Image", ftr_emd] == 0
 
 
@@ -201,7 +198,7 @@ def test_ones():
     """Test ground-truth of ones and image of ones"""
 
     workspace, module = make_workspace(
-        dict(image=numpy.zeros((20, 10), bool)), dict(image=numpy.zeros((20, 10), bool))
+        {"image": numpy.zeros((20, 10), bool)}, {"image": numpy.zeros((20, 10), bool)}
     )
 
     assert isinstance(
@@ -209,7 +206,7 @@ def test_ones():
     )
     module.run(workspace)
     measurements = workspace.measurements
-    assert isinstance(measurements,cellprofiler_core.measurement.Measurements)
+    assert isinstance(measurements, cellprofiler_core.measurement.Measurements)
     for feature, expected in (
         (Feature.FALSE_POS_RATE, 0),
         (Feature.FALSE_NEG_RATE, 0),
@@ -244,8 +241,8 @@ def test_masked():
     """Test ground-truth of a masked image"""
 
     workspace, module = make_workspace(
-        dict(image=numpy.zeros((20, 10), bool)),
-        dict(image=numpy.zeros((20, 10), bool), mask=numpy.zeros((20, 10), bool)),
+        {"image": numpy.zeros((20, 10), bool)},
+        {"image": numpy.zeros((20, 10), bool), "mask": numpy.zeros((20, 10), bool)},
     )
 
     assert isinstance(
@@ -253,7 +250,7 @@ def test_masked():
     )
     module.run(workspace)
     measurements = workspace.measurements
-    assert isinstance(measurements,cellprofiler_core.measurement.Measurements)
+    assert isinstance(measurements, cellprofiler_core.measurement.Measurements)
     for feature, expected in (
         (Feature.FALSE_POS_RATE, 0),
         (Feature.FALSE_NEG_RATE, 0),
@@ -291,10 +288,10 @@ def test_masked():
 def test_all_right():
     numpy.random.seed(34)
     image = numpy.random.uniform(size=(10, 20)) > 0.5
-    workspace, module = make_workspace(dict(image=image), dict(image=image))
+    workspace, module = make_workspace({"image": image}, {"image": image})
     module.run(workspace)
     measurements = workspace.measurements
-    assert isinstance(measurements,cellprofiler_core.measurement.Measurements)
+    assert isinstance(measurements, cellprofiler_core.measurement.Measurements)
     for feature, expected in (
         (Feature.FALSE_POS_RATE, 0),
         (Feature.FALSE_NEG_RATE, 0),
@@ -323,7 +320,7 @@ def test_one_false_positive():
     ground_truth = ((i + j) % 2) == 0
     test = ground_truth.copy()
     test[0, 1] = True
-    workspace, module = make_workspace(dict(image=ground_truth), dict(image=test))
+    workspace, module = make_workspace({"image": ground_truth}, {"image": test})
     module.run(workspace)
     measurements = workspace.measurements
     precision = 100.0 / 101.0
@@ -354,7 +351,7 @@ def test_one_false_negative():
     ground_truth = ((i + j) % 2) == 0
     test = ground_truth.copy()
     test[0, 0] = False
-    workspace, module = make_workspace(dict(image=ground_truth), dict(image=test))
+    workspace, module = make_workspace({"image": ground_truth}, {"image": test})
     module.run(workspace)
     measurements = workspace.measurements
     recall = 0.99
@@ -387,7 +384,7 @@ def test_one_false_positive_and_mask():
     test[0, 1] = True
     mask = j < 10
     workspace, module = make_workspace(
-        dict(image=ground_truth), dict(image=test, mask=mask)
+        {"image": ground_truth}, {"image": test, "mask": mask}
     )
     module.run(workspace)
     measurements = workspace.measurements
@@ -420,7 +417,7 @@ def test_one_false_negative_and_mask():
     test[0, 0] = False
     mask = j < 10
     workspace, module = make_workspace(
-        dict(image=ground_truth), dict(image=test, mask=mask)
+        {"image": ground_truth}, {"image": test, "mask": mask}
     )
     module.run(workspace)
     measurements = workspace.measurements
@@ -453,7 +450,7 @@ def test_masked_errors():
     mask = numpy.random.uniform(size=(20, 10)) > 0.5
     test[~mask] = numpy.random.uniform(size=numpy.sum(~mask)) > 0.5
     workspace, module = make_workspace(
-        dict(image=ground_truth), dict(image=test, mask=mask)
+        {"image": ground_truth}, {"image": test, "mask": mask}
     )
     module.run(workspace)
     measurements = workspace.measurements
@@ -488,7 +485,7 @@ def test_cropped():
     big_ground_truth = numpy.random.uniform(size=(20, 40)) > 0.5
     big_ground_truth[10:20, 10:30] = ground_truth
     workspace, module = make_workspace(
-        dict(image=big_ground_truth), dict(image=test, crop_mask=cropping)
+        {"image": big_ground_truth}, {"image": test, "crop_mask": cropping}
     )
     module.run(workspace)
     measurements = workspace.measurements
@@ -511,14 +508,14 @@ def test_cropped():
             )
         )
         value = measurements.get_current_image_measurement(mname)
-        assert (
-            round(abs(expected - value), 7) == 0
-        ), "%s is wrong. Expected %f, got %f" % (feature, expected, value)
+        assert round(abs(expected - value), 7) == 0, (
+            "%s is wrong. Expected %f, got %f" % (feature, expected, value)
+        )
 
 
 def test_rand_index():
     numpy.random.seed(310)
-    i, j = numpy.mgrid[0:10, 0:20]
+    _i, j = numpy.mgrid[0:10, 0:20]
     #
     # Create a labeling with two objects 0:10, 0:5 and 0:10, 15:20.
     # The background class is 0:10, 5:15
@@ -541,7 +538,7 @@ def test_rand_index():
     #
     expected_rand_index = 0.9469347
     expected_adj_rand_index = 0.8830027
-    workspace, module = make_workspace(dict(image=ground_truth), dict(image=test))
+    workspace, module = make_workspace({"image": ground_truth}, {"image": test})
     module.run(workspace)
     measurements = workspace.measurements
     mname = "_".join(
@@ -581,7 +578,7 @@ def test_rand_index():
 
 def test_masked_rand_index():
     numpy.random.seed(310)
-    i, j = numpy.mgrid[0:10, 0:20]
+    _i, j = numpy.mgrid[0:10, 0:20]
     #
     # Create a labeling with two objects 0:10, 0:5 and 0:10, 15:20.
     # The background class is 0:10, 5:15
@@ -604,7 +601,7 @@ def test_masked_rand_index():
     expected_rand_index = 0.9503666
     expected_adj_rand_index = 0.8907784
     workspace, module = make_workspace(
-        dict(image=ground_truth, mask=mask), dict(image=test, mask=mask)
+        {"image": ground_truth, "mask": mask}, {"image": test, "mask": mask}
     )
     module.run(workspace)
     measurements = workspace.measurements
@@ -646,7 +643,7 @@ def test_masked_rand_index():
 
 def test_get_measurement_columns():
     workspace, module = make_workspace(
-        dict(image=numpy.zeros((20, 10), bool)), dict(image=numpy.zeros((20, 10), bool))
+        {"image": numpy.zeros((20, 10), bool)}, {"image": numpy.zeros((20, 10), bool)}
     )
 
     assert isinstance(
@@ -656,7 +653,7 @@ def test_get_measurement_columns():
 
     columns = module.get_measurement_columns(workspace.pipeline)
     # All columns should be unique
-    assert len(columns) == len(set([x[1] for x in columns]))
+    assert len(columns) == len({x[1] for x in columns})
     # All columns should be floats and done on images
     x = columns[-1]
     assert all([x[0] == "Image"])
@@ -670,26 +667,23 @@ def test_get_measurement_columns():
 
 def test_get_categories():
     workspace, module = make_workspace(
-        dict(image=numpy.zeros((20, 10), bool)), dict(image=numpy.zeros((20, 10), bool))
+        {"image": numpy.zeros((20, 10), bool)}, {"image": numpy.zeros((20, 10), bool)}
     )
     categories = module.get_categories(workspace.pipeline, "Foo")
     assert len(categories) == 0
-    categories = module.get_categories(
-        workspace.pipeline, "Image"
-    )
+    categories = module.get_categories(workspace.pipeline, "Image")
     assert len(categories) == 1
     assert categories[0] == cellprofiler.modules.measureimageoverlap.C_IMAGE_OVERLAP
 
 
 def test_get_measurements():
     workspace, module = make_workspace(
-        dict(image=numpy.zeros((20, 10), bool)), dict(image=numpy.zeros((20, 10), bool))
+        {"image": numpy.zeros((20, 10), bool)}, {"image": numpy.zeros((20, 10), bool)}
     )
     for wants_emd, features in (
         (
             True,
-            list(ALL_FEATURES)
-            + [Feature.EARTH_MOVERS_DISTANCE],
+            list(ALL_FEATURES) + [Feature.EARTH_MOVERS_DISTANCE],
         ),
         (False, ALL_FEATURES),
     ):
@@ -708,15 +702,13 @@ def test_get_measurements():
             cellprofiler.modules.measureimageoverlap.C_IMAGE_OVERLAP,
         )
         assert len(mnames) == 0
-        mnames = module.get_measurements(
-            workspace.pipeline, "Image", "Foo"
-        )
+        mnames = module.get_measurements(workspace.pipeline, "Image", "Foo")
         assert len(mnames) == 0
 
 
 def test_get_measurement_images():
     workspace, module = make_workspace(
-        dict(image=numpy.zeros((20, 10), bool)), dict(image=numpy.zeros((20, 10), bool))
+        {"image": numpy.zeros((20, 10), bool)}, {"image": numpy.zeros((20, 10), bool)}
     )
 
     for feature in ALL_FEATURES:
@@ -753,7 +745,7 @@ def test_get_measurement_images():
 
 def test_get_measurement_scales():
     workspace, module = make_workspace(
-        dict(image=numpy.zeros((20, 10), bool)), dict(image=numpy.zeros((20, 10), bool))
+        {"image": numpy.zeros((20, 10), bool)}, {"image": numpy.zeros((20, 10), bool)}
     )
     scales = module.get_measurement_scales(
         workspace.pipeline,
@@ -776,7 +768,7 @@ def test_test_objects_rand_index():
     test[r.randint(0, 100, size=5), r.randint(0, 100, size=5)] = True
     gt = scipy.ndimage.binary_dilation(gt, numpy.ones((5, 5), bool))
     test = scipy.ndimage.binary_dilation(test, numpy.ones((5, 5), bool))
-    workspace, module = make_workspace(dict(image=gt), dict(image=test))
+    workspace, module = make_workspace({"image": gt}, {"image": test})
     module.wants_emd.value = False
     module.run(workspace)
 
@@ -788,7 +780,7 @@ def test_test_objects_rand_index():
             TEST_IMAGE_NAME,
         )
     )
-    expected_rand_index = measurements.get_current_image_measurement(mname)
+    measurements.get_current_image_measurement(mname)
     mname = "_".join(
         (
             cellprofiler.modules.measureimageoverlap.C_IMAGE_OVERLAP,
@@ -796,20 +788,18 @@ def test_test_objects_rand_index():
             TEST_IMAGE_NAME,
         )
     )
-    expected_adjusted_rand_index = measurements.get_current_image_measurement(mname)
+    measurements.get_current_image_measurement(mname)
 
 
 def test_no_emd():
     workspace, module = make_workspace(
-        dict(image=numpy.ones((20, 10), bool)), dict(image=numpy.ones((20, 10), bool))
+        {"image": numpy.ones((20, 10), bool)}, {"image": numpy.ones((20, 10), bool)}
     )
     module.wants_emd.value = False
     module.run(workspace)
     assert not workspace.measurements.has_feature(
         "Image",
-        module.measurement_name(
-            Feature.EARTH_MOVERS_DISTANCE
-        ),
+        module.measurement_name(Feature.EARTH_MOVERS_DISTANCE),
     )
 
 
@@ -821,14 +811,12 @@ def test_one_pixel():
     dest = numpy.zeros((20, 10), bool)
     src[5, 3] = True
     dest[8, 7] = True
-    workspace, module = make_workspace(dict(image=src), dict(image=dest))
+    workspace, module = make_workspace({"image": src}, {"image": dest})
     module.run(workspace)
     assert (
         workspace.measurements[
             "Image",
-            module.measurement_name(
-                Feature.EARTH_MOVERS_DISTANCE
-            ),
+            module.measurement_name(Feature.EARTH_MOVERS_DISTANCE),
         ]
         == 5
     )
@@ -844,16 +832,14 @@ def test_missing_penalty():
     dest[2, 2] = True
     dest[8, 7] = True
     dest[2, 6] = True
-    workspace, module = make_workspace(dict(image=src), dict(image=dest))
+    workspace, module = make_workspace({"image": src}, {"image": dest})
     module.penalize_missing.value = True
     module.max_distance.value = 8
     module.run(workspace)
     assert (
         workspace.measurements[
             "Image",
-            module.measurement_name(
-                Feature.EARTH_MOVERS_DISTANCE
-            ),
+            module.measurement_name(Feature.EARTH_MOVERS_DISTANCE),
         ]
         == 16
     )
@@ -866,15 +852,13 @@ def test_max_distance():
     dest[8, 7] = True
     src[19, 9] = True
     dest[11, 9] = True
-    workspace, module = make_workspace(dict(image=src), dict(image=dest))
+    workspace, module = make_workspace({"image": src}, {"image": dest})
     module.max_distance.value = 6
     module.run(workspace)
     assert (
         workspace.measurements[
             "Image",
-            module.measurement_name(
-                Feature.EARTH_MOVERS_DISTANCE
-            ),
+            module.measurement_name(Feature.EARTH_MOVERS_DISTANCE),
         ]
         == 11
     )
@@ -884,7 +868,7 @@ def test_decimate_k_means():
     r = numpy.random.RandomState()
     r.seed(64)
     img = r.uniform(size=(10, 10)) > 0.5
-    workspace, module = make_workspace(dict(image=img), dict(image=img.transpose()))
+    workspace, module = make_workspace({"image": img}, {"image": img.transpose()})
     #
     # Pick a single point for decimation - the emd should be zero
     #
@@ -894,38 +878,32 @@ def test_decimate_k_means():
     assert (
         workspace.measurements[
             "Image",
-            module.measurement_name(
-                Feature.EARTH_MOVERS_DISTANCE
-            ),
+            module.measurement_name(Feature.EARTH_MOVERS_DISTANCE),
         ]
         == 0
     )
     #
     # Pick a large number of points to get the real EMD
     #
-    workspace, module = make_workspace(dict(image=img), dict(image=img.transpose()))
+    workspace, module = make_workspace({"image": img}, {"image": img.transpose()})
     module.max_points._Number__minval = 1
     module.max_points.value = 100
     module.run(workspace)
     emd = workspace.measurements[
         "Image",
-        module.measurement_name(
-            Feature.EARTH_MOVERS_DISTANCE
-        ),
+        module.measurement_name(Feature.EARTH_MOVERS_DISTANCE),
     ]
     #
     # The EMD after decimation is going to be randomly different,
     # but not by much.
     #
-    workspace, module = make_workspace(dict(image=img), dict(image=img.transpose()))
+    workspace, module = make_workspace({"image": img}, {"image": img.transpose()})
     module.max_points._Number__minval = 1
     module.max_points.value = numpy.sum(img | img.transpose()) / 2
     module.run(workspace)
     decimated_emd = workspace.measurements[
         "Image",
-        module.measurement_name(
-            Feature.EARTH_MOVERS_DISTANCE
-        ),
+        module.measurement_name(Feature.EARTH_MOVERS_DISTANCE),
     ]
     assert decimated_emd < emd * 2
     assert decimated_emd > emd / 2
@@ -938,16 +916,16 @@ def test_decimate_skel():
     i, j = numpy.mgrid[0:10, 0:20]
     image1 = ((i - 4) ** 2) * 4 + (j - 8) ** 2 < 32
     image2 = ((i - 6) ** 2) * 4 + (j - 12) ** 2 < 32
-    workspace, module = make_workspace(dict(image=image1), dict(image=image2))
+    workspace, module = make_workspace({"image": image1}, {"image": image2})
     module.max_points._Number__minval = 1
     module.max_points.value = 5
-    module.decimation_method.value = cellprofiler_library.opts.measureimageoverlap.DM.SKELETON.value
+    module.decimation_method.value = (
+        cellprofiler_library.opts.measureimageoverlap.DM.SKELETON.value
+    )
     module.run(workspace)
     emd = workspace.measurements[
         "Image",
-        module.measurement_name(
-            Feature.EARTH_MOVERS_DISTANCE
-        ),
+        module.measurement_name(Feature.EARTH_MOVERS_DISTANCE),
     ]
     assert emd > numpy.sum(image1) * 3
     assert emd < numpy.sum(image1) * 6
@@ -964,79 +942,59 @@ def test_3D_perfect_overlap():
 
     measurements = workspace.measurements
 
-    ftr_precision = module.measurement_name(
-        Feature.PRECISION
-    )
+    ftr_precision = module.measurement_name(Feature.PRECISION)
     ftr_precision_measurement = measurements.get_current_image_measurement(
         ftr_precision
     )
     assert ftr_precision_measurement == 1.0
 
-    ftr_true_pos_rate = module.measurement_name(
-        Feature.TRUE_POS_RATE
-    )
+    ftr_true_pos_rate = module.measurement_name(Feature.TRUE_POS_RATE)
     ftr_true_pos_rate_measurement = measurements.get_current_image_measurement(
         ftr_true_pos_rate
     )
     assert ftr_true_pos_rate_measurement == 1.0
 
-    ftr_false_pos_rate = module.measurement_name(
-        Feature.FALSE_POS_RATE
-    )
+    ftr_false_pos_rate = module.measurement_name(Feature.FALSE_POS_RATE)
     ftr_false_pos_rate_measurement = measurements.get_current_image_measurement(
         ftr_false_pos_rate
     )
     assert ftr_false_pos_rate_measurement == 0
 
-    ftr_true_neg_rate = module.measurement_name(
-        Feature.TRUE_NEG_RATE
-    )
+    ftr_true_neg_rate = module.measurement_name(Feature.TRUE_NEG_RATE)
     ftr_true_neg_rate_measurement = measurements.get_current_image_measurement(
         ftr_true_neg_rate
     )
     assert ftr_true_neg_rate_measurement == 1.0
 
-    ftr_false_neg_rate = module.measurement_name(
-        Feature.FALSE_NEG_RATE
-    )
+    ftr_false_neg_rate = module.measurement_name(Feature.FALSE_NEG_RATE)
     ftr_false_neg_rate_measurement = measurements.get_current_image_measurement(
         ftr_false_neg_rate
     )
     assert ftr_false_neg_rate_measurement == 0
 
-    ftr_precision = module.measurement_name(
-        Feature.PRECISION
-    )
+    ftr_precision = module.measurement_name(Feature.PRECISION)
     ftr_precision_measurement = measurements.get_current_image_measurement(
         ftr_precision
     )
     assert round(abs(ftr_precision_measurement - 1), 7) == 0
 
-    ftr_F_factor = module.measurement_name(
-        Feature.F_FACTOR
-    )
+    ftr_F_factor = module.measurement_name(Feature.F_FACTOR)
     ftr_F_factor_measurement = measurements.get_current_image_measurement(ftr_F_factor)
     assert round(abs(ftr_F_factor_measurement - 1), 7) == 0
 
-    ftr_Earth_Movers_Distance = module.measurement_name(
-        Feature.EARTH_MOVERS_DISTANCE
-    )
+    ftr_Earth_Movers_Distance = module.measurement_name(Feature.EARTH_MOVERS_DISTANCE)
     ftr_Earth_Movers_Distance_measurement = measurements.get_current_image_measurement(
         ftr_Earth_Movers_Distance
     )
     assert round(abs(ftr_Earth_Movers_Distance_measurement - 0), 7) == 0
 
-    ftr_rand_index = module.measurement_name(
-        Feature.RAND_INDEX
-    )
+    ftr_rand_index = module.measurement_name(Feature.RAND_INDEX)
     ftr_rand_index_measurement = measurements.get_current_image_measurement(
         ftr_rand_index
     )
     assert round(abs(ftr_rand_index_measurement - 1), 7) == 0
 
-    ftr_adj_rand_index = module.measurement_name(
-        Feature.ADJUSTED_RAND_INDEX
-    )
+    ftr_adj_rand_index = module.measurement_name(Feature.ADJUSTED_RAND_INDEX)
     ftr_adj_rand_index_measurement = measurements.get_current_image_measurement(
         ftr_adj_rand_index
     )
@@ -1062,78 +1020,58 @@ def test_3D_no_overlap():
 
     measurements = workspace.measurements
 
-    ftr_true_pos_rate = module.measurement_name(
-        Feature.TRUE_POS_RATE
-    )
+    ftr_true_pos_rate = module.measurement_name(Feature.TRUE_POS_RATE)
     ftr_true_pos_rate_measurement = measurements.get_current_image_measurement(
         ftr_true_pos_rate
     )
     assert round(abs(ftr_true_pos_rate_measurement - 0), 7) == 0
 
-    ftr_false_pos_rate = module.measurement_name(
-        Feature.FALSE_POS_RATE
-    )
+    ftr_false_pos_rate = module.measurement_name(Feature.FALSE_POS_RATE)
     ftr_false_pos_rate_measurement = measurements.get_current_image_measurement(
         ftr_false_pos_rate
     )
     assert round(abs(ftr_false_pos_rate_measurement - 0.005025125628141), 7) == 0
 
-    ftr_true_neg_rate = module.measurement_name(
-        Feature.TRUE_NEG_RATE
-    )
+    ftr_true_neg_rate = module.measurement_name(Feature.TRUE_NEG_RATE)
     ftr_true_neg_rate_measurement = measurements.get_current_image_measurement(
         ftr_true_neg_rate
     )
     assert round(abs(ftr_true_neg_rate_measurement - 0.994974874371859), 7) == 0
 
-    ftr_false_neg_rate = module.measurement_name(
-        Feature.FALSE_NEG_RATE
-    )
+    ftr_false_neg_rate = module.measurement_name(Feature.FALSE_NEG_RATE)
     ftr_false_neg_rate_measurement = measurements.get_current_image_measurement(
         ftr_false_neg_rate
     )
     assert round(abs(ftr_false_neg_rate_measurement - 1), 7) == 0
 
-    ftr_precision = module.measurement_name(
-        Feature.PRECISION
-    )
+    ftr_precision = module.measurement_name(Feature.PRECISION)
     ftr_precision_measurement = measurements.get_current_image_measurement(
         ftr_precision
     )
     assert round(abs(ftr_precision_measurement - 0), 7) == 0
 
-    ftr_recall = module.measurement_name(
-        Feature.RECALL
-    )
+    ftr_recall = module.measurement_name(Feature.RECALL)
     ftr_recall_measurement = measurements.get_current_image_measurement(ftr_recall)
     assert round(abs(ftr_recall_measurement - 0), 7) == 0
 
-    ftr_F_factor = module.measurement_name(
-        Feature.F_FACTOR
-    )
+    ftr_F_factor = module.measurement_name(Feature.F_FACTOR)
     ftr_F_factor_measurement = measurements.get_current_image_measurement(ftr_F_factor)
     assert round(abs(ftr_F_factor_measurement - 0), 7) == 0
 
-    ftr_Earth_Movers_Distance = module.measurement_name(
-        Feature.EARTH_MOVERS_DISTANCE
-    )
+    ftr_Earth_Movers_Distance = module.measurement_name(Feature.EARTH_MOVERS_DISTANCE)
     ftr_Earth_Movers_Distance_measurement = measurements.get_current_image_measurement(
         ftr_Earth_Movers_Distance
     )
     # test within 0.1% because sklearn keeps changing things so this kinda breaks
     assert abs(ftr_Earth_Movers_Distance_measurement - 52812) / 52812 <= 0.001
 
-    ftr_rand_index = module.measurement_name(
-        Feature.RAND_INDEX
-    )
+    ftr_rand_index = module.measurement_name(Feature.RAND_INDEX)
     ftr_rand_index_measurement = measurements.get_current_image_measurement(
         ftr_rand_index
     )
     assert round(abs(ftr_rand_index_measurement - 0.980199801998020), 2) == 0
 
-    ftr_adj_rand_index = module.measurement_name(
-        Feature.ADJUSTED_RAND_INDEX
-    )
+    ftr_adj_rand_index = module.measurement_name(Feature.ADJUSTED_RAND_INDEX)
     ftr_adj_rand_index_measurement = measurements.get_current_image_measurement(
         ftr_adj_rand_index
     )
@@ -1161,78 +1099,58 @@ def test_3D_half_overlap():
 
     measurements = workspace.measurements
 
-    ftr_true_pos_rate = module.measurement_name(
-        Feature.TRUE_POS_RATE
-    )
+    ftr_true_pos_rate = module.measurement_name(Feature.TRUE_POS_RATE)
     ftr_true_pos_rate_measurement = measurements.get_current_image_measurement(
         ftr_true_pos_rate
     )
     assert round(abs(ftr_true_pos_rate_measurement - 0.5), 7) == 0
 
-    ftr_false_pos_rate = module.measurement_name(
-        Feature.FALSE_POS_RATE
-    )
+    ftr_false_pos_rate = module.measurement_name(Feature.FALSE_POS_RATE)
     ftr_false_pos_rate_measurement = measurements.get_current_image_measurement(
         ftr_false_pos_rate
     )
     assert round(abs(ftr_false_pos_rate_measurement - 0.005050505), 7) == 0
 
-    ftr_true_neg_rate = module.measurement_name(
-        Feature.TRUE_NEG_RATE
-    )
+    ftr_true_neg_rate = module.measurement_name(Feature.TRUE_NEG_RATE)
     ftr_true_neg_rate_measurement = measurements.get_current_image_measurement(
         ftr_true_neg_rate
     )
     assert round(abs(ftr_true_neg_rate_measurement - 0.99494949), 7) == 0
 
-    ftr_false_neg_rate = module.measurement_name(
-        Feature.FALSE_NEG_RATE
-    )
+    ftr_false_neg_rate = module.measurement_name(Feature.FALSE_NEG_RATE)
     ftr_false_neg_rate_measurement = measurements.get_current_image_measurement(
         ftr_false_neg_rate
     )
     assert round(abs(ftr_false_neg_rate_measurement - 0.5), 7) == 0
 
-    ftr_precision = module.measurement_name(
-        Feature.PRECISION
-    )
+    ftr_precision = module.measurement_name(Feature.PRECISION)
     ftr_precision_measurement = measurements.get_current_image_measurement(
         ftr_precision
     )
     assert round(abs(ftr_precision_measurement - 0.5), 7) == 0
 
-    ftr_recall = module.measurement_name(
-        Feature.RECALL
-    )
+    ftr_recall = module.measurement_name(Feature.RECALL)
     ftr_recall_measurement = measurements.get_current_image_measurement(ftr_recall)
     assert round(abs(ftr_recall_measurement - 0.5), 7) == 0
 
-    ftr_F_factor = module.measurement_name(
-        Feature.F_FACTOR
-    )
+    ftr_F_factor = module.measurement_name(Feature.F_FACTOR)
     ftr_F_factor_measurement = measurements.get_current_image_measurement(ftr_F_factor)
     assert round(abs(ftr_F_factor_measurement - 0.5), 7) == 0
 
-    ftr_Earth_Movers_Distance = module.measurement_name(
-        Feature.EARTH_MOVERS_DISTANCE
-    )
+    ftr_Earth_Movers_Distance = module.measurement_name(Feature.EARTH_MOVERS_DISTANCE)
     ftr_Earth_Movers_Distance_measurement = measurements.get_current_image_measurement(
         ftr_Earth_Movers_Distance
     )
     # test within 0.1% because sklearn keeps changing things so this kinda breaks
     assert abs(ftr_Earth_Movers_Distance_measurement - 52921) / 52921 <= 0.001
 
-    ftr_rand_index = module.measurement_name(
-        Feature.RAND_INDEX
-    )
+    ftr_rand_index = module.measurement_name(Feature.RAND_INDEX)
     ftr_rand_index_measurement = measurements.get_current_image_measurement(
         ftr_rand_index
     )
     assert round(abs(ftr_rand_index_measurement - 0.980199801998020), 2) == 0
 
-    ftr_adj_rand_index = module.measurement_name(
-        Feature.ADJUSTED_RAND_INDEX
-    )
+    ftr_adj_rand_index = module.measurement_name(Feature.ADJUSTED_RAND_INDEX)
     ftr_adj_rand_index_measurement = measurements.get_current_image_measurement(
         ftr_adj_rand_index
     )

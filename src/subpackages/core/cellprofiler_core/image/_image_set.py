@@ -6,8 +6,8 @@ from ._grayscale_image import GrayscaleImage
 from ._rgb_image import RGBImage
 from .abstract_image import VanillaImage
 
-
 LOGGER = logging.getLogger(__name__)
+
 
 class ImageSet:
     """Represents the images for a particular iteration of a pipeline
@@ -103,7 +103,7 @@ class ImageSet:
     def providers(self):
         """The list of providers (populated during the image discovery phase)"""
         return tuple(self.__image_providers)
-    
+
     def add_provider(self, provider):
         self.__image_providers.append(provider)
 
@@ -135,8 +135,7 @@ class ImageSet:
 
     @property
     def names(self):
-        """Get the image provider names
-        """
+        """Get the image provider names"""
         return [provider.name for provider in self.providers]
 
     def add(self, name, image):

@@ -1,19 +1,31 @@
-from centriole import cpmorphology
+from typing import Annotated
+
 import numpy
 import scipy
-from typing import Annotated, Optional, Union, Tuple
-from cellprofiler_library.modules import threshold
-from cellprofiler_library.functions.object_processing import (
-    separate_neighboring_objects,
-    filter_on_border,
-    filter_on_size
-)
-from pydantic import validate_call, ConfigDict, Field
-from cellprofiler_library.types import Image2DGrayscale, Image2DGrayscaleMask, ObjectSegmentation, ImageGrayscale, ImageGrayscaleMask
-import cellprofiler_library.opts.threshold as ThresholdOpts
-from cellprofiler_library.opts.identifyprimaryobjects import UnclumpMethod, WatershedMethod, FillHolesMethod
+from centriole import cpmorphology
+from pydantic import ConfigDict, Field, validate_call
 
-CP_Output_Type = Tuple[
+import cellprofiler_library.opts.threshold as ThresholdOpts
+from cellprofiler_library.functions.object_processing import (
+    filter_on_border,
+    filter_on_size,
+    separate_neighboring_objects,
+)
+from cellprofiler_library.modules._threshold import threshold
+from cellprofiler_library.opts.identifyprimaryobjects import (
+    FillHolesMethod,
+    UnclumpMethod,
+    WatershedMethod,
+)
+from cellprofiler_library.types import (
+    Image2DGrayscale,
+    Image2DGrayscaleMask,
+    ImageGrayscale,
+    ImageGrayscaleMask,
+    ObjectSegmentation,
+)
+
+CP_Output_Type = tuple[
     ObjectSegmentation,
     ObjectSegmentation,
     ObjectSegmentation,
@@ -22,52 +34,108 @@ CP_Output_Type = Tuple[
     ObjectSegmentation,
     float,
     int,
-    Union[float, ImageGrayscale],
-    Union[float, ImageGrayscale],
-    Optional[float],
+    float | ImageGrayscale,
+    float | ImageGrayscale,
+    float | None,
     ImageGrayscaleMask,
     float,
-    float
+    float,
 ]
 
 
 @validate_call(config=ConfigDict(arbitrary_types_allowed=True))
 def identifyprimaryobjects(
-    image:                      Annotated[Image2DGrayscale, Field(description="Input image")],
-    mask:                       Annotated[Optional[Image2DGrayscaleMask], Field(description="Input mask")] = None,      
-    threshold_method:           Annotated[ThresholdOpts.Method, Field(description="Thresholding method")] = ThresholdOpts.Method.MINIMUM_CROSS_ENTROPY,
-    threshold_scope:            Annotated[ThresholdOpts.Scope, Field(description="Thresholding scope")] = ThresholdOpts.Scope.GLOBAL,
-    assign_middle_to_foreground:Annotated[ThresholdOpts.Assignment, Field(description="Assign middle to foreground")] = ThresholdOpts.Assignment.BACKGROUND,
-    log_transform:              Annotated[bool, Field(description="Apply log transform to image before thresholding")] = False,
-    threshold_correction_factor:Annotated[float, Field(description="Multiply threshold by this factor")] = 1.0,
-    threshold_min:              Annotated[float, Field(description="Minimum threshold value")] = 0.0,
-    threshold_max:              Annotated[float, Field(description="Maximum threshold value")] = 1.0,
-    window_size:                Annotated[int, Field(description="Size of window for thresholding")] = 50,
-    threshold_smoothing:        Annotated[float, Field(description="Smoothing factor for thresholding")] = 0.0,
-    lower_outlier_fraction:     Annotated[float, Field(description="Fraction of pixels to use for lower outlier detection")] = 0.05,
-    upper_outlier_fraction:     Annotated[float, Field(description="Fraction of pixels to use for upper outlier detection")] = 0.05,
-    averaging_method:           Annotated[ThresholdOpts.AveragingMethod, Field(description="Averaging method for thresholding")] = ThresholdOpts.AveragingMethod.MEAN,
-    variance_method:            Annotated[ThresholdOpts.VarianceMethod, Field(description="Variance method for thresholding")] = ThresholdOpts.VarianceMethod.STANDARD_DEVIATION,
-    number_of_deviations:       Annotated[float, Field(description="Number of deviations for thresholding")] = 2.0,
-    automatic:                  Annotated[bool, Field(description="Automatically determine thresholding parameters")] = False,
-    exclude_size:               Annotated[bool, Field(description="Exclude objects smaller than this size")] = True,
-    min_size:                   Annotated[int, Field(description="Minimum object size")] = 10,
-    max_size:                   Annotated[int, Field(description="Maximum object size")] = 40,
-    exclude_border_objects:     Annotated[bool, Field(description="Exclude objects touching the border")] = True,
-    unclump_method:             Annotated[UnclumpMethod, Field(description="Unclump method for thresholding")] = UnclumpMethod.INTENSITY,
-    watershed_method:           Annotated[WatershedMethod, Field(description="Watershed method for thresholding")] = WatershedMethod.INTENSITY,
-    fill_holes_method:          Annotated[FillHolesMethod, Field(description="Fill holes method for thresholding")] = FillHolesMethod.THRESHOLDING,
-    smoothing_filter_size:      Annotated[Optional[int], Field(description="Smoothing filter size for thresholding")] = None,
-    automatic_suppression:      Annotated[bool, Field(description="Automatically calculate suppression size")] = True,
-    maxima_suppression_size:    Annotated[float, Field(description="Suppression size for thresholding")] = 7.0,
-    low_res_maxima:             Annotated[bool, Field(description="Use low-resolution maxima for thresholding")] = True,
-    maximum_object_count:       Annotated[Optional[int], Field(description="Maximum number of objects to threshold")] = None,
-    predefined_threshold:       Annotated[Optional[float], Field(description="Predefined threshold value")] = None,
-    return_cp_output:           Annotated[bool, Field(description="Return CellProfiler output")] = False
-) -> Union[ObjectSegmentation, CP_Output_Type]:
-    
+    image: Annotated[Image2DGrayscale, Field(description="Input image")],
+    mask: Annotated[
+        Image2DGrayscaleMask | None, Field(description="Input mask")
+    ] = None,
+    threshold_method: Annotated[
+        ThresholdOpts.Method, Field(description="Thresholding method")
+    ] = ThresholdOpts.Method.MINIMUM_CROSS_ENTROPY,
+    threshold_scope: Annotated[
+        ThresholdOpts.Scope, Field(description="Thresholding scope")
+    ] = ThresholdOpts.Scope.GLOBAL,
+    assign_middle_to_foreground: Annotated[
+        ThresholdOpts.Assignment, Field(description="Assign middle to foreground")
+    ] = ThresholdOpts.Assignment.BACKGROUND,
+    log_transform: Annotated[
+        bool, Field(description="Apply log transform to image before thresholding")
+    ] = False,
+    threshold_correction_factor: Annotated[
+        float, Field(description="Multiply threshold by this factor")
+    ] = 1.0,
+    threshold_min: Annotated[float, Field(description="Minimum threshold value")] = 0.0,
+    threshold_max: Annotated[float, Field(description="Maximum threshold value")] = 1.0,
+    window_size: Annotated[
+        int, Field(description="Size of window for thresholding")
+    ] = 50,
+    threshold_smoothing: Annotated[
+        float, Field(description="Smoothing factor for thresholding")
+    ] = 0.0,
+    lower_outlier_fraction: Annotated[
+        float,
+        Field(description="Fraction of pixels to use for lower outlier detection"),
+    ] = 0.05,
+    upper_outlier_fraction: Annotated[
+        float,
+        Field(description="Fraction of pixels to use for upper outlier detection"),
+    ] = 0.05,
+    averaging_method: Annotated[
+        ThresholdOpts.AveragingMethod,
+        Field(description="Averaging method for thresholding"),
+    ] = ThresholdOpts.AveragingMethod.MEAN,
+    variance_method: Annotated[
+        ThresholdOpts.VarianceMethod,
+        Field(description="Variance method for thresholding"),
+    ] = ThresholdOpts.VarianceMethod.STANDARD_DEVIATION,
+    number_of_deviations: Annotated[
+        float, Field(description="Number of deviations for thresholding")
+    ] = 2.0,
+    automatic: Annotated[
+        bool, Field(description="Automatically determine thresholding parameters")
+    ] = False,
+    exclude_size: Annotated[
+        bool, Field(description="Exclude objects smaller than this size")
+    ] = True,
+    min_size: Annotated[int, Field(description="Minimum object size")] = 10,
+    max_size: Annotated[int, Field(description="Maximum object size")] = 40,
+    exclude_border_objects: Annotated[
+        bool, Field(description="Exclude objects touching the border")
+    ] = True,
+    unclump_method: Annotated[
+        UnclumpMethod, Field(description="Unclump method for thresholding")
+    ] = UnclumpMethod.INTENSITY,
+    watershed_method: Annotated[
+        WatershedMethod, Field(description="Watershed method for thresholding")
+    ] = WatershedMethod.INTENSITY,
+    fill_holes_method: Annotated[
+        FillHolesMethod, Field(description="Fill holes method for thresholding")
+    ] = FillHolesMethod.THRESHOLDING,
+    smoothing_filter_size: Annotated[
+        int | None, Field(description="Smoothing filter size for thresholding")
+    ] = None,
+    automatic_suppression: Annotated[
+        bool, Field(description="Automatically calculate suppression size")
+    ] = True,
+    maxima_suppression_size: Annotated[
+        float, Field(description="Suppression size for thresholding")
+    ] = 7.0,
+    low_res_maxima: Annotated[
+        bool, Field(description="Use low-resolution maxima for thresholding")
+    ] = True,
+    maximum_object_count: Annotated[
+        int | None, Field(description="Maximum number of objects to threshold")
+    ] = None,
+    predefined_threshold: Annotated[
+        float | None, Field(description="Predefined threshold value")
+    ] = None,
+    return_cp_output: Annotated[
+        bool, Field(description="Return CellProfiler output")
+    ] = False,
+) -> ObjectSegmentation | CP_Output_Type:
+
     if automatic:
-        # Define automatic settings by recursively calling identifyprimaryobjects and defining 
+        # Define automatic settings by recursively calling identifyprimaryobjects and defining
         # the automatic settings
         return identifyprimaryobjects(
             image,
@@ -85,7 +153,7 @@ def identifyprimaryobjects(
             watershed_method=WatershedMethod.INTENSITY,
             fill_holes_method=FillHolesMethod.THRESHOLDING,
             smoothing_filter_size=None,
-            low_res_maxima=True if min_size > 10 else False,
+            low_res_maxima=min_size > 10,
             automatic_suppression=True,
             return_cp_output=return_cp_output,
         )
@@ -181,7 +249,7 @@ def identifyprimaryobjects(
             labeled_image, min_size, max_size, return_only_small=True
         )
     else:
-        labeled_image, small_removed_labels = labeled_image, labeled_image.copy()
+        small_removed_labels = labeled_image.copy()
 
     size_excluded_labeled_image[labeled_image > 0] = 0
 
@@ -194,13 +262,12 @@ def identifyprimaryobjects(
     # Relabel the image
     labeled_image, object_count = cpmorphology.relabel(labeled_image)
 
-    if maximum_object_count is not None:
-        if object_count > maximum_object_count:
-            labeled_image = numpy.zeros(labeled_image.shape, int)
-            border_excluded_labeled_image = numpy.zeros(labeled_image.shape, int)
-            size_excluded_labeled_image = numpy.zeros(labeled_image.shape, int)
-            object_count = 0
-            
+    if maximum_object_count is not None and object_count > maximum_object_count:
+        labeled_image = numpy.zeros(labeled_image.shape, int)
+        border_excluded_labeled_image = numpy.zeros(labeled_image.shape, int)
+        size_excluded_labeled_image = numpy.zeros(labeled_image.shape, int)
+        object_count = 0
+
     if return_cp_output:
         return (
             labeled_image,
@@ -220,4 +287,3 @@ def identifyprimaryobjects(
         )
     else:
         return labeled_image
-

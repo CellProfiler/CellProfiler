@@ -1,9 +1,9 @@
 import numpy
 from cellprofiler_core.constants.measurement import (
-    FF_PARENT,
-    FF_CHILDREN_COUNT,
-    IMAGE,
     COLTYPE_INTEGER,
+    FF_CHILDREN_COUNT,
+    FF_PARENT,
+    IMAGE,
     R_PARENT,
 )
 from cellprofiler_core.module import Module
@@ -21,7 +21,7 @@ from cellprofiler_library.modules import identifytertiaryobjects
 
 from cellprofiler.modules import _help
 
-__doc__ = """\
+__doc__ = f"""\
 IdentifyTertiaryObjects
 =======================
 
@@ -46,7 +46,7 @@ modules.
 What is a tertiary object?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-{DEFINITION_OBJECT}
+{_help.DEFINITION_OBJECT}
 
 We define an
 object as *tertiary* when it is identified using prior primary and
@@ -90,7 +90,7 @@ ratio, solidity, etc. typically make sense only for contiguous objects.
 Other modules, such as **MeasureImageIntensity**, are not affected and
 will yield expected results.
 
-{HELP_ON_SAVING_OBJECTS}
+{_help.HELP_ON_SAVING_OBJECTS}
 
 Measurements made by this module
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -104,15 +104,10 @@ Measurements made by this module
 -  *Parent:* The identity of the primary object and secondary object
    associated with each tertiary object.
 
--  *Location\_X, Location\_Y:* The pixel (X,Y) coordinates of the center
+-  *Location\\_X, Location\\_Y:* The pixel (X,Y) coordinates of the center
    of mass of the identified tertiary objects.
 
-""".format(
-    **{
-        "DEFINITION_OBJECT": _help.DEFINITION_OBJECT,
-        "HELP_ON_SAVING_OBJECTS": _help.HELP_ON_SAVING_OBJECTS,
-    }
-)
+"""
 
 """The removed object relationship points to the primary / smaller objects"""
 R_REMOVED = "Removed"
@@ -168,8 +163,7 @@ hence measurements for all three sets of objects will not use the same
 pixels multiple times. However, this may result in the creation of
 objects with no area. Measurements can still be made on such objects,
 but the results will be zero or not-a-number (NaN).
-"""
-            % globals(),
+""",
         )
 
     def settings(self):
@@ -220,12 +214,8 @@ but the results will be zero or not-a-number (NaN).
         #
         try:
             if any(
-                [
-                    p_size < s_size
-                    for p_size, s_size in zip(
-                        primary_labels.shape, secondary_labels.shape
-                    )
-                ]
+                p_size < s_size
+                for p_size, s_size in zip(primary_labels.shape, secondary_labels.shape)
             ):
                 #
                 # Look for a cropping mask associated with the primary_labels
@@ -236,12 +226,8 @@ but the results will be zero or not-a-number (NaN).
                 )
                 tertiary_image = primary_objects.parent_image
             elif any(
-                [
-                    p_size > s_size
-                    for p_size, s_size in zip(
-                        primary_labels.shape, secondary_labels.shape
-                    )
-                ]
+                p_size > s_size
+                for p_size, s_size in zip(primary_labels.shape, secondary_labels.shape)
             ):
                 primary_labels = secondary_objects.crop_image_similarly(primary_labels)
                 tertiary_image = secondary_objects.parent_image
@@ -265,7 +251,7 @@ but the results will be zero or not-a-number (NaN).
             primary_labels=primary_labels,
             secondary_labels=secondary_labels,
             shrink_primary=self.shrink_primary.value,
-            return_cp_output=True
+            return_cp_output=True,
         )
 
         #
@@ -389,7 +375,11 @@ but the results will be zero or not-a-number (NaN).
         cmap = figure.return_cmap(numpy.max(primary_labels))
 
         figure.subplot_imshow_labels(
-            0, 0, primary_labels, self.primary_objects_name.value, colormap=cmap,
+            0,
+            0,
+            primary_labels,
+            self.primary_objects_name.value,
+            colormap=cmap,
         )
         figure.subplot_imshow_labels(
             1,
@@ -424,8 +414,16 @@ but the results will be zero or not-a-number (NaN).
             self.secondary_objects_name.value,
         ):
             columns += [
-                (parent, FF_CHILDREN_COUNT % subregion_name, COLTYPE_INTEGER,),
-                (subregion_name, FF_PARENT % parent, COLTYPE_INTEGER,),
+                (
+                    parent,
+                    FF_CHILDREN_COUNT % subregion_name,
+                    COLTYPE_INTEGER,
+                ),
+                (
+                    subregion_name,
+                    FF_PARENT % parent,
+                    COLTYPE_INTEGER,
+                ),
             ]
         return columns
 
@@ -466,9 +464,8 @@ but the results will be zero or not-a-number (NaN).
         """
         result = []
 
-        if object_name == IMAGE:
-            if category == "Count":
-                result += [self.subregion_objects_name.value]
+        if object_name == IMAGE and category == "Count":
+            result += [self.subregion_objects_name.value]
         if (
             object_name
             in (self.primary_objects_name.value, self.secondary_objects_name.value)

@@ -1,7 +1,7 @@
 import re
 
 
-class FilterPredicate(object):
+class FilterPredicate:
     def __init__(self, symbol, display_name, function, subpredicates, doc=None):
         self.symbol = symbol
         self.display_name = display_name

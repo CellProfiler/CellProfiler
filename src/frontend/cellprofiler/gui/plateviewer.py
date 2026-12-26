@@ -1,6 +1,4 @@
-# coding=utf-8
-"""plateviewer.py - a user interface to view the image files for a plate
-"""
+"""plateviewer.py - a user interface to view the image files for a plate"""
 
 import multiprocessing
 import threading
@@ -11,10 +9,11 @@ import matplotlib.backends.backend_wx
 import matplotlib.backends.backend_wxagg
 import matplotlib.cm
 import matplotlib.figure
+import matplotlib.pyplot
 import numpy
+import scyjava
 import wx
 import wx.grid
-import scyjava
 
 
 def well_row_name(x):
@@ -24,7 +23,7 @@ def well_row_name(x):
     return chr(ord("A") + int(x / 26) - 1) + chr(ord("A") + x % 26)
 
 
-class PlateData(object):
+class PlateData:
     """The plate data is the data store for the image files
 
     plate_well_site is a 3-level dictionary where the first level
@@ -69,8 +68,7 @@ class PlateData(object):
         for pd in list(self.plate_well_site.values()):
             for wd in list(pd.values()):
                 nplanes = sum([len(x) for x in list(wd.values())])
-                if nplanes > self.max_per_well:
-                    self.max_per_well = nplanes
+                self.max_per_well = max(self.max_per_well, nplanes)
         for registrant in self.registrants:
             registrant()
 
@@ -156,7 +154,7 @@ class PlateData(object):
         return a
 
 
-class PlateViewer(object):
+class PlateViewer:
     """The PlateViewer class lets the user view the files associated with plates
 
     The idea here is that the PlateViewer is given a list of image files
@@ -166,7 +164,7 @@ class PlateViewer(object):
 
     def __init__(self, frame, data):
         self.data = data
-        self.palette = matplotlib.cm.get_cmap("jet")
+        self.palette = matplotlib.pyplot.get_cmap("jet")
         data.register_for_updates(self.on_update)
         self.frame = frame
         self.plate_bitmap = None
@@ -174,7 +172,7 @@ class PlateViewer(object):
         self.splitter = wx.SplitterWindow(self.frame)
         try:
             self.splitter.Bind(wx.EVT_SPLITTER_DOUBLECLICKED, self.on_splitter_dclick)
-        except:
+        except Exception:
             pass
         self.frame.Sizer.Add(self.splitter, 1, wx.EXPAND)
         self.sr_panel = wx.Panel(self.splitter)
@@ -210,9 +208,7 @@ class PlateViewer(object):
         self.channel_grid.SetColLabelValue(3, "Alpha")
         self.channel_grid.SetDefaultEditor(wx.grid.GridCellNumberEditor())
         self.channel_grid.SetDefaultRenderer(wx.grid.GridCellNumberRenderer())
-        control_sizer.Add(
-            self.channel_grid, 0, wx.ALIGN_TOP | wx.ALL | wx.EXPAND, 5
-        )
+        control_sizer.Add(self.channel_grid, 0, wx.ALIGN_TOP | wx.ALL | wx.EXPAND, 5)
         self.figure = matplotlib.figure.Figure()
         self.axes = self.figure.add_axes((0.05, 0.05, 0.9, 0.9))
         self.subcanvaspanel = wx.Panel(self.canvas_panel)
@@ -281,7 +277,7 @@ class PlateViewer(object):
 
     def on_subcanvaspanel_size(self, event):
         assert isinstance(event, wx.SizeEvent)
-        tw, th = self.navtoolbar.GetSize()
+        _tw, th = self.navtoolbar.GetSize()
         scw, sch = event.GetSize()
         ch = sch - th
         self.canvas.SetSize(wx.Size(scw, ch))
@@ -340,7 +336,7 @@ class PlateViewer(object):
                 self.plate_data = self.data.get_plate(None)
             else:
                 self.plate_data = None
-        except:
+        except Exception:
             # Metadata was invalid.
             wx.MessageBox(
                 "Failed to open plate viewer.\n"
@@ -438,10 +434,10 @@ class PlateViewer(object):
     def on_paint_plate(self, evt):
         assert isinstance(evt, wx.PaintEvent)
         if self.plate_bitmap is None:
-            dc = wx.PaintDC(self.plate_panel)
+            wx.PaintDC(self.plate_panel)
             return
         else:
-            dc = wx.BufferedPaintDC(self.plate_panel, self.plate_bitmap)
+            wx.BufferedPaintDC(self.plate_panel, self.plate_bitmap)
 
     def on_erase_background(self, evt):
         pass
@@ -495,7 +491,7 @@ class PlateViewer(object):
 
         for col in range(self.data.plate_layout[1]):
             text = "%02d" % (col + 1)
-            w, h, descent, leading = gc.GetFullTextExtent(text)
+            w, h, _descent, _leading = gc.GetFullTextExtent(text)
             x = self.get_center(0, col, side)[0] - w / 2
             gc.DrawText(text, x, 3)
 
@@ -518,8 +514,8 @@ class PlateViewer(object):
             self.image_dict_generation += 1
 
         def fn():
-            from scipy.io.matlab.mio import loadmat
             from cellprofiler_core.utilities.pathname import url2pathname
+            from scipy.io import loadmat
 
             with self.image_dict_lock:
                 generation = self.image_dict_generation
@@ -542,17 +538,17 @@ class PlateViewer(object):
                                 "Image"
                             ]
                         else:
-                            from cellprofiler_core.reader import get_image_reader
                             from cellprofiler_core.pipeline import ImageFile
+                            from cellprofiler_core.reader import get_image_reader
+
                             reader = get_image_reader(ImageFile(url))
                             img = reader.read()
                         with self.image_dict_lock:
                             if self.image_dict_generation > generation:
                                 return
                             sd[channel] = img
-                    except:
+                    except Exception:
                         traceback.print_exc()
-                        pass
             wx.CallAfter(self.update_figure)
             # not sure if necessary - NG
             System = scyjava.jimport("java.lang.System")
@@ -565,7 +561,7 @@ class PlateViewer(object):
         if self.image_dict is None:
             return
         with self.image_dict_lock:
-            image_dict = dict([(x, y.copy()) for x, y in list(self.image_dict.items())])
+            image_dict = {x: y.copy() for x, y in list(self.image_dict.items())}
         channel_dict = {}
         totals = numpy.zeros(4)
         for i in range(self.channel_grid.GetNumberRows()):
@@ -582,7 +578,10 @@ class PlateViewer(object):
                 site_name = self.site_grid.GetRowLabelValue(i)
                 site_dict[site_name] = numpy.array(
                     # "or 1" because it might return an empty string for no value
-                    [float(self.site_grid.GetCellValue(i, j) or 1) - 1 for j in range(2)]
+                    [
+                        float(self.site_grid.GetCellValue(i, j) or 1) - 1
+                        for j in range(2)
+                    ]
                 )[::-1]
                 tile_dims = [
                     max(i0, i1) for i0, i1 in zip(site_dict[site_name], tile_dims)
@@ -593,7 +592,7 @@ class PlateViewer(object):
         for sd in list(image_dict.values()):
             for channel in sd:
                 img_size = [max(i0, i1) for i0, i1 in zip(sd[channel].shape, img_size)]
-        if all([iii == 0 for iii in img_size]):
+        if all(iii == 0 for iii in img_size):
             return
         img_size = numpy.array(img_size)
         tile_dims = numpy.array(tile_dims) + 1

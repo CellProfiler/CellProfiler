@@ -1,15 +1,17 @@
 import functools
 
+from ..constants.measurement import (
+    C_CHILDREN,
+    C_COUNT,
+    C_LOCATION,
+    C_NUMBER,
+    C_PARENT,
+    FTR_CENTER_X,
+    FTR_CENTER_Y,
+    FTR_OBJECT_NUMBER,
+    IMAGE,
+)
 from ._module import Module
-from ..constants.measurement import C_CHILDREN
-from ..constants.measurement import C_COUNT
-from ..constants.measurement import C_LOCATION
-from ..constants.measurement import C_NUMBER
-from ..constants.measurement import C_PARENT
-from ..constants.measurement import FTR_CENTER_X
-from ..constants.measurement import FTR_CENTER_Y
-from ..constants.measurement import FTR_OBJECT_NUMBER
-from ..constants.measurement import IMAGE
 
 
 class Identify(Module):

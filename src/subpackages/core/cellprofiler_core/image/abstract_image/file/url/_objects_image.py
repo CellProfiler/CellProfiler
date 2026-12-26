@@ -1,17 +1,19 @@
-import imageio
+import imageio.v2 as imageio
 import numpy
 
-from .... import Image
-from .....constants.image import MD_SIZE_C, MD_SIZE_Z, MD_SIZE_T
+from .....constants.image import MD_SIZE_C, MD_SIZE_T, MD_SIZE_Z
 from .....utilities.image import convert_image_to_objects
 from .....utilities.pathname import url2pathname
+from .... import Image
 from ._url_image import URLImage
 
 
 class ObjectsImage(URLImage):
     """Provide a multi-plane integer image, interpreting an image file as objects"""
 
-    def __init__(self, name, url, series, index, volume=False, spacing=None, z=None, t=None):
+    def __init__(
+        self, name, url, series, index, volume=False, spacing=None, z=None, t=None
+    ):
         self.__data = None
         self.volume = volume
         if volume:
@@ -29,12 +31,11 @@ class ObjectsImage(URLImage):
             index=index,
             volume=volume,
             z=z,
-            t=t
+            t=t,
         )
 
     def provide_image(self, image_set):
-        """Load an image from a pathname
-        """
+        """Load an image from a pathname"""
 
         if self.__image is not None:
             return self.__image
@@ -43,9 +44,7 @@ class ObjectsImage(URLImage):
             return self.get_image_volume()
 
         self.cache_file()
-        filename = self.get_filename()
-        channel_names = []
-        url = self.get_url()
+        self.get_url()
         properties = {}
         if self.index is None:
             reader = self.get_reader()
@@ -53,7 +52,11 @@ class ObjectsImage(URLImage):
             series = self.series
             if self.series is None:
                 series = 0
-            nplanes = meta[MD_SIZE_C][series] * meta[MD_SIZE_Z][series] * meta[MD_SIZE_T][series]
+            nplanes = (
+                meta[MD_SIZE_C][series]
+                * meta[MD_SIZE_Z][series]
+                * meta[MD_SIZE_T][series]
+            )
             indexes = list(range(nplanes))
         elif numpy.isscalar(self.index):
             indexes = [self.index]

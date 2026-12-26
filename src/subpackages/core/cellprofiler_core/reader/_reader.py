@@ -14,8 +14,8 @@ This will allow the main file list to accept those URIs.
 If you need to add menu entries to the GUI, access cellprofiler.gui.plugins_menu and add
 entries to the container within. Further instructions are within that file.
 """
-import uuid
 
+import uuid
 from abc import ABC, abstractmethod
 
 
@@ -62,16 +62,17 @@ class Reader(ABC):
         pass
 
     @abstractmethod
-    def read(self,
-             wants_metadata_rescale=False,
-             series=None,
-             index=None,
-             c=None,
-             z=None,
-             t=None,
-             xywh=None,
-             channel_names=None,
-             ):
+    def read(
+        self,
+        wants_metadata_rescale=False,
+        series=None,
+        index=None,
+        c=None,
+        z=None,
+        t=None,
+        xywh=None,
+        channel_names=None,
+    ):
         """Read a single plane from the image file. Mimics the Bioformats API
         :param wants_metadata_rescale: if `True`, return a tuple of image and a
                tuple of (min, max) for range values of image dtype gathered from
@@ -87,17 +88,18 @@ class Reader(ABC):
 
         Should return a data array with channel order X, Y, (C)
         """
-        return None
+        return
 
-    def read_volume(self,
-                    wants_metadata_rescale=False,
-                    series=None,
-                    c=None,
-                    z=None,
-                    t=None,
-                    xywh=None,
-                    channel_names=None,
-                    ):
+    def read_volume(
+        self,
+        wants_metadata_rescale=False,
+        series=None,
+        c=None,
+        z=None,
+        t=None,
+        xywh=None,
+        channel_names=None,
+    ):
         """Read a series of planes from the image file. Mimics the Bioformats API
         :param wants_metadata_rescale: if `True`, return a tuple of image and a
                tuple of (min, max) for range values of image dtype gathered from
@@ -113,7 +115,9 @@ class Reader(ABC):
 
         Should return a data array with channel order Z, X, Y, (C)
         """
-        raise NotImplementedError(f"This reader ({self.reader_name}) does not support 3D reading.")
+        raise NotImplementedError(
+            f"This reader ({self.reader_name}) does not support 3D reading."
+        )
 
     @classmethod
     @abstractmethod
@@ -167,7 +171,6 @@ class Reader(ABC):
         MD_SERIES_NAME - [Optional] list of human-readable series names, one string per series.
                                     Must not contain '|' as this is used as a separator for storage.
         """
-        pass
 
     @staticmethod
     def get_settings():

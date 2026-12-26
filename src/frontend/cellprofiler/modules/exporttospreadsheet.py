@@ -1,4 +1,4 @@
-"""
+r"""
 ExportToSpreadsheet
 ===================
 
@@ -89,20 +89,20 @@ import logging
 import os
 
 import numpy
-from cellprofiler_core.constants.image import C_MD5_DIGEST, C_SCALING, C_HEIGHT, C_WIDTH
+from cellprofiler_core.constants.image import C_HEIGHT, C_MD5_DIGEST, C_SCALING, C_WIDTH
 from cellprofiler_core.constants.measurement import (
-    EXPERIMENT,
-    IMAGE,
     AGG_MEAN,
     AGG_MEDIAN,
     AGG_STD_DEV,
-    C_URL,
-    C_PATH_NAME,
     C_FILE_NAME,
+    C_PATH_NAME,
+    C_URL,
+    EXPERIMENT,
+    IMAGE,
     NEIGHBORS,
     R_FIRST_IMAGE_NUMBER,
-    R_SECOND_IMAGE_NUMBER,
     R_FIRST_OBJECT_NUMBER,
+    R_SECOND_IMAGE_NUMBER,
     R_SECOND_OBJECT_NUMBER,
 )
 from cellprofiler_core.constants.module import (
@@ -114,18 +114,22 @@ from cellprofiler_core.constants.module import (
 from cellprofiler_core.constants.pipeline import EXIT_STATUS
 from cellprofiler_core.measurement import Measurements
 from cellprofiler_core.module import Module
-from cellprofiler_core.preferences import ABSOLUTE_FOLDER_NAME
-from cellprofiler_core.preferences import DEFAULT_INPUT_FOLDER_NAME
-from cellprofiler_core.preferences import DEFAULT_INPUT_SUBFOLDER_NAME
-from cellprofiler_core.preferences import DEFAULT_OUTPUT_FOLDER_NAME
-from cellprofiler_core.preferences import DEFAULT_OUTPUT_SUBFOLDER_NAME
-from cellprofiler_core.preferences import get_headless
-from cellprofiler_core.setting import Binary
-from cellprofiler_core.setting import Divider
-from cellprofiler_core.setting import Measurement
-from cellprofiler_core.setting import SettingsGroup
-from cellprofiler_core.setting import ValidationError
-from cellprofiler_core.setting.choice import CustomChoice, Choice
+from cellprofiler_core.preferences import (
+    ABSOLUTE_FOLDER_NAME,
+    DEFAULT_INPUT_FOLDER_NAME,
+    DEFAULT_INPUT_SUBFOLDER_NAME,
+    DEFAULT_OUTPUT_FOLDER_NAME,
+    DEFAULT_OUTPUT_SUBFOLDER_NAME,
+    get_headless,
+)
+from cellprofiler_core.setting import (
+    Binary,
+    Divider,
+    Measurement,
+    SettingsGroup,
+    ValidationError,
+)
+from cellprofiler_core.setting.choice import Choice, CustomChoice
 from cellprofiler_core.setting.do_something import DoSomething, RemoveSettingButton
 from cellprofiler_core.setting.multichoice import MeasurementMultiChoice
 from cellprofiler_core.setting.subscriber import ImageSubscriber, LabelSubscriber
@@ -224,14 +228,11 @@ within your data (for example, in file names).""",
                 DEFAULT_INPUT_FOLDER_NAME,
                 DEFAULT_INPUT_SUBFOLDER_NAME,
             ],
-            doc="""\
-This setting lets you choose the folder for the output files. {folder_choice}
+            doc=f"""\
+This setting lets you choose the folder for the output files. {IO_FOLDER_CHOICE_HELP_TEXT}
 
-{metadata_help}
-""".format(
-                folder_choice=IO_FOLDER_CHOICE_HELP_TEXT,
-                metadata_help=IO_WITH_METADATA_HELP_TEXT,
-            ),
+{IO_WITH_METADATA_HELP_TEXT}
+""",
         )
         self.directory.dir_choice = DEFAULT_OUTPUT_FOLDER_NAME
 
@@ -243,10 +244,9 @@ This setting lets you choose whether or not to add a prefix to each of
 the .CSV filenames produced by **ExportToSpreadsheet**. A prefix may be
 useful if you use the same directory for the results of more than one
 pipeline; you can specify a different prefix in each pipeline. Select
-*"Yes"* to add a prefix to each file name (e.g., “MyExpt\_Images.csv”).
+*"Yes"* to add a prefix to each file name (e.g., “MyExpt\\_Images.csv”).
 Select *"No"* to use filenames without prefixes (e.g., “Images.csv”).
-            """
-            % globals(),
+            """,
         )
 
         self.prefix = Text(
@@ -257,8 +257,7 @@ Select *"No"* to use filenames without prefixes (e.g., “Images.csv”).
 
 The text you enter here is prepended to the names of each file produced by
 **ExportToSpreadsheet**.
-            """
-            % globals(),
+            """,
         )
 
         self.wants_overwrite_without_warning = Binary(
@@ -269,28 +268,25 @@ This setting either prevents or allows overwriting of old .CSV files by
 **ExportToSpreadsheet** without confirmation. Select *"Yes"* to
 overwrite without warning any .CSV file that already exists. Select
 *"No"* to prompt before overwriting when running CellProfiler in the
-GUI and to fail when running headless."""
-            % globals(),
+GUI and to fail when running headless.""",
         )
 
         self.add_metadata = Binary(
             "Add image metadata columns to your object data file?",
             False,
             doc="""\
-“Image\_Metadata\_” columns are normally exported in the Image data
+“Image\\_Metadata\\_” columns are normally exported in the Image data
 file, but if you select *"Yes"*, they will also be exported with the
-Object data file(s)."""
-            % globals(),
+Object data file(s).""",
         )
 
         self.add_filepath = Binary(
             "Add image file and folder names to your object data file?",
             False,
             doc="""\
-“Image\_PathName\_” and “Image\_FileName\_” columns are normally
+“Image\\_PathName\\_” and “Image\\_FileName\\_” columns are normally
 exported in the Image data file, but if you select *"Yes"*, they will also
-be exported with the Object data file(s)."""
-            % globals(),
+be exported with the Object data file(s).""",
         )
 
         self.nan_representation = Choice(
@@ -320,9 +316,7 @@ measurements would be a nuisance.
 
 Alternatively, this option can be helpful for viewing spreadsheets in
 programs which limit the number of rows and columns.
-""".format(
-                **{"YES": "Yes"}
-            ),
+""".format(YES="Yes"),
         )
 
         self.columns = MeasurementMultiChoice(
@@ -343,13 +337,12 @@ statistics over all the objects in each image and save that value as an
 aggregate measurement in the Image file. For instance, if you are
 measuring the area of the Nuclei objects and you check the box for this
 option, **ExportToSpreadsheet** will create a column in the Image file
-called “Mean\_Nuclei\_AreaShape\_Area”. Note that this setting can
+called “Mean\\_Nuclei\\_AreaShape\\_Area”. Note that this setting can
 generate a very large number of columns of data.
 
 However, if you chose to select the specific measurements to
 export, the aggregate statistics will only be computed for the selected
-per-object measurements."""
-            % globals(),
+per-object measurements.""",
         )
 
         self.wants_aggregate_medians = Binary(
@@ -361,13 +354,12 @@ statistics over all the objects in each image and save that value as an
 aggregate measurement in the Image file. For instance, if you are
 measuring the area of the Nuclei objects and you check the box for this
 option, **ExportToSpreadsheet** will create a column in the Image file
-called “Median\_Nuclei\_AreaShape\_Area”. Note that this setting can
+called “Median\\_Nuclei\\_AreaShape\\_Area”. Note that this setting can
 generate a very large number of columns of data.
 
 However, if you chose to select the specific measurements to
 export, the aggregate statistics will only be computed for the selected
-per-object measurements."""
-            % globals(),
+per-object measurements.""",
         )
 
         self.wants_aggregate_std = Binary(
@@ -379,13 +371,12 @@ statistics over all the objects in each image and save that value as an
 aggregate measurement in the Image file. For instance, if you are
 measuring the area of the Nuclei objects and you check the box for this
 option, **ExportToSpreadsheet** will create a column in the Image file
-called “StDev\_Nuclei\_AreaShape\_Area”. Note that this setting can
+called “StDev\\_Nuclei\\_AreaShape\\_Area”. Note that this setting can
 generate a very large number of columns of data.
 
 However, if you chose to select the specific measurements to
 export, the aggregate statistics will only be computed for the selected
-per-object measurements."""
-            % globals(),
+per-object measurements.""",
         )
 
         self.wants_genepattern_file = Binary(
@@ -406,15 +397,14 @@ selection above. If per-image aggregate measurements are requested
 above, those measurements are included in the GCT file as well.
 
 .. _GenePattern: http://www.broadinstitute.org/cancer/software/genepattern/
-.. _here: http://software.broadinstitute.org/cancer/software/genepattern/file-formats-guide"""
-            % globals(),
+.. _here: http://software.broadinstitute.org/cancer/software/genepattern/file-formats-guide""",
         )
 
         self.how_to_specify_gene_name = Choice(
             "Select source of sample row name",
             GP_NAME_OPTIONS,
             GP_NAME_METADATA,
-            doc="""\
+            doc=f"""\
 *(Used only if a GenePattern file is requested)*
 
 The first column of the GCT file is the unique identifier for each
@@ -427,23 +417,19 @@ specified in one of two ways:
 -  *Image filename:* If the gene name is not available, the image
    filename can be used as a surrogate identifier.
 
-{meta_help}
-""".format(
-                meta_help=USING_METADATA_HELP_REF
-            ),
+{USING_METADATA_HELP_REF}
+""",
         )
 
         self.gene_name_column = Measurement(
             "Select the metadata to use as the identifier",
             lambda: IMAGE,
-            doc="""\
+            doc=f"""\
 *(Used only if a GenePattern file is requested and metadata is used to
 name each row)*
 
 Choose the measurement that corresponds to the identifier, such as
-metadata from the **Metadata** module. {meta_help}""".format(
-                meta_help=USING_METADATA_HELP_REF
-            ),
+metadata from the **Metadata** module. {USING_METADATA_HELP_REF}""",
         )
 
         self.use_which_image_for_gene_name = ImageSubscriber(
@@ -459,11 +445,11 @@ Select which image whose filename will be used to identify each sample row.""",
         self.wants_everything = Binary(
             "Export all measurement types?",
             True,
-            doc="""\
+            doc=f"""\
 Select *"Yes"* to export every category of measurement.
 **ExportToSpreadsheet** will create one data file for each object
 produced in the pipeline, as well as per-image, per-experiment and
-object relationships, if relevant. See *{naming_help}*
+object relationships, if relevant. See *{MEASUREMENT_NAMING_HELP}*
 for more details on the various measurement types. The module will use
 the object name as the file name, optionally prepending the output file
 name if specified above.
@@ -471,9 +457,7 @@ name if specified above.
 Select *"No"* if you want to do either (or both) of two things:
 
 -  Specify which objects should be exported;
--  Override the automatic nomenclature of the exported files.""".format(
-                naming_help=MEASUREMENT_NAMING_HELP
-            ),
+-  Override the automatic nomenclature of the exported files.""",
         )
 
         self.object_groups = []
@@ -486,15 +470,13 @@ Select *"No"* if you want to do either (or both) of two things:
             "name",
             EEObjectNameSubscriber(
                 "Data to export",
-                doc="""\
+                doc=f"""\
 *(Used only when “Export all measurements?” is set to “No”)*
 
 Choose *Image*, *Experiment*, *Object relationships* or an object name
 from the list. **ExportToSpreadsheet** will write out a file of
-measurements for the given category. See *{naming_help}*
-for more details on the various measurement types.""".format(
-                    naming_help=MEASUREMENT_NAMING_HELP
-                ),
+measurements for the given category. See *{MEASUREMENT_NAMING_HELP}*
+for more details on the various measurement types.""",
             ),
         )
 
@@ -538,7 +520,7 @@ Select *"No"* to name the file yourself.""",
                 "File name",
                 "DATA.csv",
                 metadata=True,
-                doc="""\
+                doc=f"""\
 *(Used only when “Export all measurements?” is set to “No”)*
 
 Enter a file name for the named objects’ measurements.
@@ -547,12 +529,10 @@ to this if you asked to do so above. If you have metadata associated
 with your images, this setting will also substitute metadata tags if
 desired.
 
-{tags}
+{USING_METADATA_TAGS_REF}
 
-{help}
-""".format(
-                    tags=USING_METADATA_TAGS_REF, help=USING_METADATA_HELP_REF
-                )
+{USING_METADATA_HELP_REF}
+"""
                 % globals(),
             ),
         )
@@ -576,7 +556,7 @@ desired.
             self.add_object_group()
 
     def settings(self):
-        """Return the settings in the order used when storing """
+        """Return the settings in the order used when storing"""
         result = [
             self.delimiter,
             self.add_metadata,
@@ -638,15 +618,18 @@ desired.
             for index, group in enumerate(self.object_groups):
                 result += [group.name]
                 append_file_name = True
-                if is_object_group(group):
-                    if (not previous_group is None) and is_object_group(previous_group):
-                        #
-                        # Show the previous-group button if there was a previous
-                        # group and it was an object group
-                        #
-                        result += [group.previous_file]
-                        if group.previous_file.value:
-                            append_file_name = False
+                #
+                # Show the previous-group button if there was a previous
+                # group and it was an object group
+                #
+                if (
+                    is_object_group(group)
+                    and (previous_group is not None)
+                    and is_object_group(previous_group)
+                ):
+                    result += [group.previous_file]
+                    if group.previous_file.value:
+                        append_file_name = False
                 if append_file_name:
                     result += [group.wants_automatic_file_name]
                     if not group.wants_automatic_file_name:
@@ -677,23 +660,25 @@ desired.
                         % undefined_tags[0],
                         group.file_name,
                     )
-      
+
         """Check if image features are exported if GCTs are being made"""
         if self.wants_genepattern_file:
             measurement_columns = pipeline.get_measurement_columns()
-            image_features = self.filter_columns([x[1] for x in measurement_columns if x[0]==IMAGE],IMAGE)
+            image_features = self.filter_columns(
+                [x[1] for x in measurement_columns if x[0] == IMAGE], IMAGE
+            )
             name_feature, _ = self.validate_image_features_exist(
-                            image_features,
-                            )
+                image_features,
+            )
 
             if name_feature == []:
                 raise ValidationError(
                     "At least one path measurement plus the feature selected in 'Select source of sample row name' must be enabled for GCT file creation. Use 'Press button to select measurements' to enable these measurements, or set 'Select measurements to export' to No.",
-                    self.wants_genepattern_file
+                    self.wants_genepattern_file,
                 )
 
     def validate_module_warnings(self, pipeline):
-        """Warn user re: Test mode """
+        """Warn user re: Test mode"""
         if pipeline.test_mode:
             raise ValidationError(
                 "ExportToSpreadsheet will not produce output in Test Mode",
@@ -740,18 +725,25 @@ desired.
         maximum_image_sets = 500
 
         if workspace.measurements.has_groups():
-            group_numbers = workspace.measurements["Image", "Group_Number", workspace.measurements.get_image_numbers()]
+            group_numbers = workspace.measurements[
+                "Image", "Group_Number", workspace.measurements.get_image_numbers()
+            ]
             max_image_set_len = max(numpy.bincount(group_numbers))
         elif workspace.measurements.has_measurements("Image", "Group_Length", 1):
             num_images = workspace.measurements.image_set_count
-            max_image_set_len = max(workspace.measurements.get_measurement(
-                "Image", "Group_Length", range(1, num_images + 1)))
+            max_image_set_len = max(
+                workspace.measurements.get_measurement(
+                    "Image", "Group_Length", range(1, num_images + 1)
+                )
+            )
         else:
             max_image_set_len = workspace.measurements.image_set_count
         if max_image_set_len > maximum_image_sets:
             if get_headless():
-                LOGGER.warning("Given the large number of image sets, you may want to consider using "
-                                "ExportToDatabase as opposed to ExportToSpreadsheet.")
+                LOGGER.warning(
+                    "Given the large number of image sets, you may want to consider using "
+                    "ExportToDatabase as opposed to ExportToSpreadsheet."
+                )
             else:
                 msg = (
                     f"You are using ExportToSpreadsheet to export {workspace.measurements.image_set_count} image sets. "
@@ -759,6 +751,7 @@ desired.
                     " may fail on large image sets. Do you want to continue?"
                 )
                 import wx
+
                 result = wx.MessageBox(
                     msg,
                     caption="ExportToSpreadsheet: Large number of image sets",
@@ -1001,7 +994,7 @@ desired.
         file_name = self.make_objects_file_name(
             IMAGE, workspace, image_set_number, settings_group
         )
-        if any([file_name.lower().endswith(x) for x in (".csv", "txt")]):
+        if any(file_name.lower().endswith(x) for x in (".csv", "txt")):
             file_name = file_name[:-3] + "gct"
         return file_name
 
@@ -1097,11 +1090,11 @@ desired.
             writer = csv.writer(fd, delimiter=self.delimiter_char)
             writer.writerow((EH_KEY, EH_VALUE))
             for feature_name in feature_names:
-                v = m.get_all_measurements(EXPERIMENT, feature_name)
+                v = m.get_measurement(EXPERIMENT, feature_name, m.get_image_numbers())
                 if isinstance(v, numpy.ndarray) and v.dtype == numpy.uint8:
                     v = base64.b64encode(v.data)
                 elif isinstance(v, bytes):
-                    v = v.decode("unicode_escape", errors='ignore')
+                    v = v.decode("unicode_escape", errors="ignore")
                 else:
                     v = str(v)
                 writer.writerow((feature_name, v))
@@ -1147,7 +1140,6 @@ desired.
                     writer.writerow(image_features)
                 row = []
                 for feature_name in image_features:
-
                     if feature_name == IMAGE_NUMBER:
                         row.append(str(img_number))
                     else:
@@ -1170,14 +1162,14 @@ desired.
                             if self.nan_representation == NANS_AS_NULLS:
                                 row.append("")
                             else:
-                                row.append(str(numpy.NaN))
+                                row.append(str(numpy.nan))
                         else:
                             row.append(str(value))
                 writer.writerow(row)
         finally:
             fd.close()
 
-    def validate_image_features_exist(self,image_features):
+    def validate_image_features_exist(self, image_features):
         # Place the one of the paths and desired info column up front in image feature list
         description_feature = [
             x for x in image_features if x.startswith(C_PATH_NAME + "_")
@@ -1200,8 +1192,8 @@ desired.
                 )
             ]
         if len(name_feature) == 0 or len(description_feature) == 0:
-            return [],[]
-        else: 
+            return [], []
+        else:
             return name_feature, description_feature
 
     def make_gct_file(self, image_set_numbers, workspace, settings_group):
@@ -1219,24 +1211,26 @@ desired.
 
         def ignore_feature(feature_name):
             """Return true if we should ignore a feature"""
-            if (
+            return bool(
                 is_file_name_feature(feature_name)
                 or is_path_name_feature(feature_name)
-                or feature_name.startswith("ImageNumber")
-                or feature_name.startswith("Group_Number")
-                or feature_name.startswith("Group_Index")
-                or feature_name.startswith("Description_")
-                or feature_name.startswith("ModuleError_")
-                or feature_name.startswith("TimeElapsed_")
-                or feature_name.startswith("ExecutionTime_")
-                or feature_name.startswith(C_URL)
-                or feature_name.startswith(C_MD5_DIGEST)
-                or feature_name.startswith(C_SCALING)
-                or feature_name.startswith(C_HEIGHT)
-                or feature_name.startswith(C_WIDTH)
-            ):
-                return True
-            return False
+                or feature_name.startswith(
+                    (
+                        "ImageNumber",
+                        "Group_Number",
+                        "Group_Index",
+                        "Description_",
+                        "ModuleError_",
+                        "TimeElapsed_",
+                        "ExecutionTime_",
+                        C_URL,
+                        C_MD5_DIGEST,
+                        C_SCALING,
+                        C_HEIGHT,
+                        C_WIDTH,
+                    )
+                )
+            )
 
         m = workspace.measurements
         image_features = m.get_feature_names(IMAGE)
@@ -1288,9 +1282,9 @@ desired.
                     ] + measurement_feature_names
                     writer.writerow(written_image_names)
 
-                    name_feature, description_feature = self.validate_image_features_exist(
-                        image_features
-                        )
+                    name_feature, description_feature = (
+                        self.validate_image_features_exist(image_features)
+                    )
 
                     if name_feature == []:
                         return
@@ -1369,9 +1363,7 @@ desired.
             object_names[0], workspace, image_set_numbers[0], settings_group
         )
         features = [(IMAGE, IMAGE_NUMBER), (object_names[0], OBJECT_NUMBER)]
-        columns = list(
-            map((lambda c: c[:2]), workspace.pipeline.get_measurement_columns())
-        )
+        columns = [c[:2] for c in workspace.pipeline.get_measurement_columns()]
         if self.add_metadata.value:
             mdfeatures = [
                 (IMAGE, name)
@@ -1415,13 +1407,17 @@ desired.
                         for name in object_names
                     ]
                 )
-                object_count = int(object_count) if object_count and not numpy.isnan(object_count) else 0
+                object_count = (
+                    int(object_count)
+                    if object_count and not numpy.isnan(object_count)
+                    else 0
+                )
                 columns = [
                     numpy.repeat(img_number, object_count)
                     if feature_name == IMAGE_NUMBER
                     else numpy.arange(1, object_count + 1)
                     if feature_name == OBJECT_NUMBER
-                    else numpy.repeat(numpy.NAN, object_count)
+                    else numpy.repeat(numpy.nan, object_count)
                     if not m.has_feature(object_name, feature_name)
                     else numpy.repeat(
                         m.get_measurement(IMAGE, feature_name, img_number), object_count
@@ -1434,7 +1430,7 @@ desired.
                     row = [
                         column[obj_index]
                         if (column is not None and obj_index < column.shape[0])
-                        else numpy.NAN
+                        else numpy.nan
                         for column in columns
                     ]
                     if self.nan_representation == NANS_AS_NULLS:
@@ -1538,9 +1534,7 @@ desired.
         return True
 
     def upgrade_settings(self, setting_values, variable_revision_number, module_name):
-        """Adjust the setting values based on the version that saved them
-
-        """
+        """Adjust the setting values based on the version that saved them"""
 
         if variable_revision_number == 1:
             # Added aggregate questions
@@ -1668,9 +1662,7 @@ def is_object_group(group):
 
 
 class EEObjectNameSubscriber(LabelSubscriber):
-    """ExportToExcel needs to prepend "Image" and "Experiment" to the list of objects
-
-    """
+    """ExportToExcel needs to prepend "Image" and "Experiment" to the list of objects"""
 
     def get_choices(self, pipeline):
         choices = [(s, "", 0, False) for s in [IMAGE, EXPERIMENT, OBJECT_RELATIONSHIPS]]

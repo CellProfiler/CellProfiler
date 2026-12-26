@@ -1,18 +1,16 @@
-import numpy
-import pytest
-import six.moves
-
+import cellprofiler.modules.colortogray
 import cellprofiler_core.image
 import cellprofiler_core.measurement
-
-
-import cellprofiler.modules.colortogray
 import cellprofiler_core.modules.injectimage
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
-import tests.frontend.modules
+import numpy
+import pytest
+import six.moves
 from cellprofiler_library.opts.colortogray import ConversionMethod, ImageChannelType
+
+import tests.frontend.modules
 
 IMAGE_NAME = "image"
 OUTPUT_IMAGE_F = "outputimage%d"
@@ -28,7 +26,7 @@ def get_my_image():
 
 
 def test_init():
-    x = cellprofiler.modules.colortogray.ColorToGray()
+    cellprofiler.modules.colortogray.ColorToGray()
 
 
 def test_combine():
@@ -259,7 +257,9 @@ def test_load_split():
 
 
 def test_load_v2():
-    file = tests.frontend.modules.get_test_resources_directory("colortogray/v2.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "colortogray/v2.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -308,7 +308,9 @@ def test_load_v3():
     Thus it can be easily checked via the new image name, if the channel
     number is correctly parsed.
     """
-    file = tests.frontend.modules.get_test_resources_directory("colortogray/v3.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "colortogray/v3.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 

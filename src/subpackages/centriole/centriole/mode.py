@@ -1,12 +1,11 @@
-from __future__ import absolute_import
 import numpy as np
 
 
 def mode(a):
     """Compute the mode of an array
-    
+
     a: an array
-    
+
     returns a vector of values which are the most frequent (more than one
     if there is a tie).
     """

@@ -1,18 +1,25 @@
-"""test_align.py - test the Align module
-"""
+"""test_align.py - test the Align module"""
 
 from io import StringIO
-import numpy as np
 
+import numpy as np
 from cellprofiler_core.constants.measurement import COLTYPE_INTEGER
+from cellprofiler_core.image import Image, ImageSetList
 from cellprofiler_core.measurement import Measurements
 from cellprofiler_core.modules.align import Align
 from cellprofiler_core.object import ObjectSet
-from cellprofiler_core.pipeline import Pipeline, LoadException
+from cellprofiler_core.pipeline import LoadException, Pipeline
 from cellprofiler_core.workspace import Workspace
+from cellprofiler_library.opts.align import (
+    C_ALIGN,
+    MEASUREMENT_FORMAT,
+    AdditionalAlignmentChoice,
+    AlignmentMethod,
+    CropMode,
+)
+
 from tests.core.modules import read_example_image
-from cellprofiler_core.image import ImageSetList, Image
-from cellprofiler_library.opts.align import AlignmentMethod, CropMode, AdditionalAlignmentChoice, MEASUREMENT_FORMAT, C_ALIGN
+
 
 class TestAlign:
     def make_workspace(self, images, masks):
@@ -113,7 +120,8 @@ Name the second output image:AlignedImage2
         pipeline.load(StringIO(data))
         assert len(pipeline.modules()) == 3
         for module, crop_method in zip(
-            pipeline.modules(), (CropMode.SAME_SIZE.value, CropMode.CROP.value, CropMode.PAD.value)
+            pipeline.modules(),
+            (CropMode.SAME_SIZE.value, CropMode.CROP.value, CropMode.PAD.value),
         ):
             assert isinstance(module, Align)
             assert module.alignment_method == AlignmentMethod.MUTUAL_INFORMATION.value
@@ -135,7 +143,10 @@ Name the second output image:AlignedImage2
             #
             for mask1 in (None, np.random.uniform(size=shape) > 0.1):
                 for mask2 in (None, np.random.uniform(size=shape) > 0.1):
-                    for method in (AlignmentMethod.MUTUAL_INFORMATION.value, AlignmentMethod.CROSS_CORRELATION.value):
+                    for method in (
+                        AlignmentMethod.MUTUAL_INFORMATION.value,
+                        AlignmentMethod.CROSS_CORRELATION.value,
+                    ):
                         if method == AlignmentMethod.CROSS_CORRELATION.value and (
                             (mask1 is not None) or (mask2 is not None)
                         ):
@@ -145,7 +156,7 @@ Name the second output image:AlignedImage2
                             np.random.randint(0, 10, size=shape).astype(float) / 10.0
                         )
                         image1[
-                            np.sqrt(((i - shape[0] / 2) ** 2 + (j - shape[1] / 2) ** 2))
+                            np.sqrt((i - shape[0] / 2) ** 2 + (j - shape[1] / 2) ** 2)
                             < 20
                         ] = 0.5
                         si1, si2 = self.slice_helper(offset[0], image1.shape[0])
@@ -232,8 +243,7 @@ Name the second output image:AlignedImage2
 
     def single_slice_helper(self, offset, size):
         """Return a single slice starting at the offset (or zero)"""
-        if offset < 0:
-            offset = 0
+        offset = max(offset, 0)
         return slice(offset, offset + size)
 
     def slice_helper(self, offset, size):
@@ -268,7 +278,10 @@ Name the second output image:AlignedImage2
         ):
             for mask1 in (None, np.random.uniform(size=shape) > 0.1):
                 for mask2 in (None, np.random.uniform(size=shape) > 0.1):
-                    for method in (AlignmentMethod.MUTUAL_INFORMATION.value, AlignmentMethod.CROSS_CORRELATION.value):
+                    for method in (
+                        AlignmentMethod.MUTUAL_INFORMATION.value,
+                        AlignmentMethod.CROSS_CORRELATION.value,
+                    ):
                         if method == AlignmentMethod.CROSS_CORRELATION.value and (
                             (mask1 is not None) or (mask2 is not None)
                         ):
@@ -277,7 +290,7 @@ Name the second output image:AlignedImage2
                             np.random.randint(0, 10, size=shape).astype(float) / 10.0
                         )
                         image1[
-                            np.sqrt(((i - shape[0] / 2) ** 2 + (j - shape[1] / 2) ** 2))
+                            np.sqrt((i - shape[0] / 2) ** 2 + (j - shape[1] / 2) ** 2)
                             < 20
                         ] = 0.5
                         si1, si2 = self.slice_helper(offset[0], image1.shape[0])
@@ -368,7 +381,10 @@ Name the second output image:AlignedImage2
         ):
             for mask1 in (None, np.random.uniform(size=shape) > 0.1):
                 for mask2 in (None, np.random.uniform(size=shape) > 0.1):
-                    for method in (AlignmentMethod.MUTUAL_INFORMATION.value, AlignmentMethod.CROSS_CORRELATION.value):
+                    for method in (
+                        AlignmentMethod.MUTUAL_INFORMATION.value,
+                        AlignmentMethod.CROSS_CORRELATION.value,
+                    ):
                         if method == AlignmentMethod.CROSS_CORRELATION.value and (
                             (mask1 is not None) or (mask2 is not None)
                         ):
@@ -377,7 +393,7 @@ Name the second output image:AlignedImage2
                             np.random.randint(0, 10, size=shape).astype(float) / 10.0
                         )
                         image1[
-                            np.sqrt(((i - shape[0] / 2) ** 2 + (j - shape[1] / 2) ** 2))
+                            np.sqrt((i - shape[0] / 2) ** 2 + (j - shape[1] / 2) ** 2)
                             < 20
                         ] = 0.5
                         si1, si2 = self.slice_helper(offset[0], image1.shape[0])
@@ -466,11 +482,11 @@ Name the second output image:AlignedImage2
         i, j = np.mgrid[0 : shape[0], 0 : shape[1]]
         for offset in ((3, 5), (-3, 5), (3, -5), (-3, -5)):
             image1 = np.random.randint(0, 10, size=shape).astype(float) / 10.0
-            image1[
-                np.sqrt(((i - shape[0] / 2) ** 2 + (j - shape[1] / 2) ** 2)) < 20
-            ] = 0.5
-            si1, si2 = self.slice_helper(offset[0], image1.shape[0])
-            sj1, sj2 = self.slice_helper(offset[1], image1.shape[1])
+            image1[np.sqrt((i - shape[0] / 2) ** 2 + (j - shape[1] / 2) ** 2) < 20] = (
+                0.5
+            )
+            _si1, _si2 = self.slice_helper(offset[0], image1.shape[0])
+            _sj1, _sj2 = self.slice_helper(offset[1], image1.shape[1])
             image2 = np.zeros(image1.shape)
             image2 = image1[
                 (i + shape[0] - offset[0]) % shape[0],
@@ -484,7 +500,9 @@ Name the second output image:AlignedImage2
             assert isinstance(module, Align)
             module.alignment_method.value = AlignmentMethod.CROSS_CORRELATION.value
             module.crop_mode.value = CropMode.PAD.value
-            module.additional_images[0].align_choice.value = AdditionalAlignmentChoice.SIMILARLY.value
+            module.additional_images[
+                0
+            ].align_choice.value = AdditionalAlignmentChoice.SIMILARLY.value
             module.run(workspace)
             output = workspace.image_set.get_image("Aligned2")
             m = workspace.measurements
@@ -531,7 +549,9 @@ Name the second output image:AlignedImage2
             assert isinstance(module, Align)
             module.alignment_method.value = AlignmentMethod.CROSS_CORRELATION.value
             module.crop_mode.value = CropMode.PAD.value
-            module.additional_images[0].align_choice.value = AdditionalAlignmentChoice.SEPARATELY.value
+            module.additional_images[
+                0
+            ].align_choice.value = AdditionalAlignmentChoice.SEPARATELY.value
             module.run(workspace)
             m = workspace.measurements
             assert isinstance(m, Measurements)
@@ -568,7 +588,10 @@ Name the second output image:AlignedImage2
         ):
             for mask1 in (None, np.random.uniform(size=shape[:2]) > 0.1):
                 for mask2 in (None, np.random.uniform(size=shape[:2]) > 0.1):
-                    for method in (AlignmentMethod.MUTUAL_INFORMATION.value, AlignmentMethod.CROSS_CORRELATION.value):
+                    for method in (
+                        AlignmentMethod.MUTUAL_INFORMATION.value,
+                        AlignmentMethod.CROSS_CORRELATION.value,
+                    ):
                         if method == AlignmentMethod.CROSS_CORRELATION.value and (
                             (mask1 is not None) or (mask2 is not None)
                         ):
@@ -581,7 +604,7 @@ Name the second output image:AlignedImage2
                             * 3
                         )
                         image1[
-                            np.sqrt(((i - shape[0] / 2) ** 2 + (j - shape[1] / 2) ** 2))
+                            np.sqrt((i - shape[0] / 2) ** 2 + (j - shape[1] / 2) ** 2)
                             < 20,
                             :,
                         ] = 0.5
@@ -683,14 +706,17 @@ Name the second output image:AlignedImage2
         ):
             for mask1 in (None, np.random.uniform(size=shape) > 0.1):
                 for mask2 in (None, np.random.uniform(size=shape) > 0.1):
-                    for method in (AlignmentMethod.MUTUAL_INFORMATION.value, AlignmentMethod.CROSS_CORRELATION.value):
+                    for method in (
+                        AlignmentMethod.MUTUAL_INFORMATION.value,
+                        AlignmentMethod.CROSS_CORRELATION.value,
+                    ):
                         if method == AlignmentMethod.CROSS_CORRELATION.value and (
                             (mask1 is not None) or (mask2 is not None)
                         ):
                             continue
                         image1 = np.random.randint(0, 1, size=shape).astype(bool)
                         image1[
-                            np.sqrt(((i - shape[0] / 2) ** 2 + (j - shape[1] / 2) ** 2))
+                            np.sqrt((i - shape[0] / 2) ** 2 + (j - shape[1] / 2) ** 2)
                             < 10
                         ] = True
                         si1, si2 = self.slice_helper(offset[0], image1.shape[0])
@@ -774,8 +800,8 @@ Name the second output image:AlignedImage2
             for axis in ("X", "Y"):
                 feature = MEASUREMENT_FORMAT % (axis, "Aligned%d" % i)
                 assert feature in [c[1] for c in columns]
-        assert all([c[0] == "Image" for c in columns])
-        assert all([c[2] == COLTYPE_INTEGER for c in columns])
+        assert all(c[0] == "Image" for c in columns)
+        assert all(c[2] == COLTYPE_INTEGER for c in columns)
 
     def test_04_02_categories(self):
         workspace, module = self.make_workspace(
@@ -837,12 +863,15 @@ Name the second output image:AlignedImage2
         """
         np.random.seed(61)
         shape = (61, 43)
-        for method in (AlignmentMethod.CROSS_CORRELATION.value, AlignmentMethod.MUTUAL_INFORMATION.value):
+        for method in (
+            AlignmentMethod.CROSS_CORRELATION.value,
+            AlignmentMethod.MUTUAL_INFORMATION.value,
+        ):
             i, j = np.mgrid[0 : shape[0], 0 : shape[1]]
             image1 = np.random.randint(0, 10, size=shape).astype(float) / 10.0
-            image1[
-                np.sqrt(((i - shape[0] / 2) ** 2 + (j - shape[1] / 2) ** 2)) < 20
-            ] = 0.5
+            image1[np.sqrt((i - shape[0] / 2) ** 2 + (j - shape[1] / 2) ** 2) < 20] = (
+                0.5
+            )
             image2 = image1[2:-2, 2:-2]
             for order, i1_name, i2_name in (
                 ((image1, image2), "Aligned0", "Aligned1"),
@@ -875,7 +904,7 @@ Name the second output image:AlignedImage2
         shape = (61, 43)
         i, j = np.mgrid[0 : shape[0], 0 : shape[1]]
         image1 = np.random.randint(0, 10, size=shape).astype(float) / 10.0
-        image1[np.sqrt(((i - shape[0] / 2) ** 2 + (j - shape[1] / 2) ** 2)) < 20] = 0.5
+        image1[np.sqrt((i - shape[0] / 2) ** 2 + (j - shape[1] / 2) ** 2) < 20] = 0.5
         image2 = image1[2:-2, 2:-2]
         workspace, module = self.make_workspace((image1, image2), (None, None))
         assert isinstance(module, Align)

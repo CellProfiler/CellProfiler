@@ -1,10 +1,10 @@
 import os
 
+from ...utilities.image import is_image_extension
+from .._file_collection_display import FileCollectionDisplay
 from ._does_not_predicate import DoesNotPredicate
 from ._does_predicate import DoesPredicate
 from ._filter_predicate import FilterPredicate
-from .._file_collection_display import FileCollectionDisplay
-from ...utilities.image import is_image_extension
 
 IS_TIF_PREDICATE = FilterPredicate(
     "istif",
@@ -82,7 +82,7 @@ class ExtensionPredicate(FilterPredicate):
         If the element is a file, try the different predicates on
         all possible extension parsings.
         """
-        (node_type, modpath, module) = node_type__modpath__module
+        (node_type, modpath, _module) = node_type__modpath__module
         if node_type == FileCollectionDisplay.NODE_DIRECTORY:
             return None
         elif isinstance(modpath[-1], tuple) and len(modpath[-1]) == 3:
@@ -99,4 +99,11 @@ class ExtensionPredicate(FilterPredicate):
                 return True
 
     def test_valid(self, pipeline, *args):
-        self((FileCollectionDisplay.NODE_FILE, ["/imaging", "test.tif"], None,), *args)
+        self(
+            (
+                FileCollectionDisplay.NODE_FILE,
+                ["/imaging", "test.tif"],
+                None,
+            ),
+            *args,
+        )

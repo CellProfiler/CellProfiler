@@ -4,11 +4,13 @@ import matplotlib.backends.backend_wxagg
 import wx
 import wx.lib.intctrl
 
-from ..constants.figure import NAV_MODE_ZOOM
-from ..constants.figure import NAV_MODE_MEASURE
-from ..constants.figure import BMP_MEASURE
-from ..constants.figure import NAV_MODE_PAN
-from ..constants.figure import EVT_NAV_MODE_CHANGE
+from ..constants.figure import (
+    BMP_MEASURE,
+    EVT_NAV_MODE_CHANGE,
+    NAV_MODE_MEASURE,
+    NAV_MODE_PAN,
+    NAV_MODE_ZOOM,
+)
 from ..utilities.figure import get_crosshair_cursor
 
 
@@ -16,18 +18,18 @@ class NavigationToolbar(matplotlib.backends.backend_wxagg.NavigationToolbar2WxAg
     """Navigation toolbar for EditObjectsDialog"""
 
     def __init__(self, canvas, want_measure=False):
-        super(NavigationToolbar, self).__init__(canvas)
+        super().__init__(canvas)
         self.volumetric = False
         if want_measure:
             self.bmp_error = wx.Bitmap(BMP_MEASURE)
-            self.wx_ids["Measure"] = wx.NewId()
+            self.wx_ids["Measure"] = wx.NewIdRef()
             self.Bind(wx.EVT_TOOL, self.measure, id=self.wx_ids["Measure"])
             self.measure_tool = self.CreateTool(
                 self.wx_ids["Measure"],
                 "MeasureLength",
                 self.bmp_error,
                 kind=wx.ITEM_CHECK,
-                shortHelp="Measure Length"
+                shortHelp="Measure Length",
             )
             self.InsertTool(6, self.measure_tool)
         self.Realize()
@@ -65,7 +67,13 @@ class NavigationToolbar(matplotlib.backends.backend_wxagg.NavigationToolbar2WxAg
             self.InsertControl(pos + 3, self.planetext, "Plane Number")
             self.InsertControl(pos + 4, self.nextplane, "Next Plane")
             self.AddStretchableSpace()
-            for control in (self.planelabel, self.slider, self.prevplane, self.planetext, self.nextplane):
+            for control in (
+                self.planelabel,
+                self.slider,
+                self.prevplane,
+                self.planetext,
+                self.nextplane,
+            ):
                 # Hacky fix for OSX display issues
                 control.Hide()
                 control.Show()
@@ -93,41 +101,40 @@ class NavigationToolbar(matplotlib.backends.backend_wxagg.NavigationToolbar2WxAg
 
             if "Pan" in self.wx_ids:
                 self.ToggleTool(self.wx_ids["Pan"], False)
-        elif self.mode == NAV_MODE_MEASURE:
-            if "Measure" in self.wx_ids:
-                self.ToggleTool(self.wx_ids["Measure"], False)
+        elif self.mode == NAV_MODE_MEASURE and "Measure" in self.wx_ids:
+            self.ToggleTool(self.wx_ids["Measure"], False)
 
     def zoom(self, *args):
         matplotlib.backends.backend_wxagg.NavigationToolbar2WxAgg.zoom(self, *args)
         if "Measure" in self.wx_ids:
-            self.ToggleTool(self.wx_ids['Measure'], False)
+            self.ToggleTool(self.wx_ids["Measure"], False)
         self.__send_mode_change_event()
 
     def pan(self, *args):
         matplotlib.backends.backend_wxagg.NavigationToolbar2WxAgg.pan(self, *args)
         if "Measure" in self.wx_ids:
-            self.ToggleTool(self.wx_ids['Measure'], False)
+            self.ToggleTool(self.wx_ids["Measure"], False)
         self.__send_mode_change_event()
 
     def measure(self, *args):
         self.mode = NAV_MODE_MEASURE
         if "Pan" in self.wx_ids:
-            self.ToggleTool(self.wx_ids['Pan'], False)
+            self.ToggleTool(self.wx_ids["Pan"], False)
         if "Zoom" in self.wx_ids:
-            self.ToggleTool(self.wx_ids['Zoom'], False)
+            self.ToggleTool(self.wx_ids["Zoom"], False)
         self.__send_mode_change_event()
-        if self._active == 'MEASURE':
+        if self._active == "MEASURE":
             self._active = None
         else:
-            self._active = 'MEASURE'
+            self._active = "MEASURE"
 
         if self._idPress is not None:
             self._idPress = self.canvas.mpl_disconnect(self._idPress)
-            self.mode = ''
+            self.mode = ""
 
         if self._idRelease is not None:
             self._idRelease = self.canvas.mpl_disconnect(self._idRelease)
-            self.mode = ''
+            self.mode = ""
 
         if self._active:
             self.canvas.widgetlock(self)
@@ -162,7 +169,7 @@ class NavigationToolbar(matplotlib.backends.backend_wxagg.NavigationToolbar2WxAg
         if isinstance(parent, Figure):
             parent.on_file_save(event)
         else:
-            super(NavigationToolbar, self).save(event)
+            super().save(event)
 
     def __send_mode_change_event(self):
         event = wx.NotifyEvent(EVT_NAV_MODE_CHANGE.evtType[0])

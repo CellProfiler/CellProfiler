@@ -8,6 +8,4 @@ class ObjectSubscriberMultiChoice(SubscriberMultiChoice):
     """
 
     def __init__(self, text, value=None, *args, **kwargs):
-        super(ObjectSubscriberMultiChoice, self).__init__(
-            text, "objectgroup", value, *args, **kwargs
-        )
+        super().__init__(text, "objectgroup", value, *args, **kwargs)

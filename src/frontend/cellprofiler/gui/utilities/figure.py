@@ -6,11 +6,13 @@ import sys
 import numpy
 import wx
 from cellprofiler_core.image import FileImage
-from cellprofiler_core.preferences import reset_cpfigure_position
-from cellprofiler_core.preferences import get_interpolation_mode
-from cellprofiler_core.preferences import IM_NEAREST
-from cellprofiler_core.preferences import IM_BILINEAR
-from cellprofiler_core.preferences import IM_BICUBIC
+from cellprofiler_core.preferences import (
+    IM_BICUBIC,
+    IM_BILINEAR,
+    IM_NEAREST,
+    get_interpolation_mode,
+    reset_cpfigure_position,
+)
 
 from .. import errordialog
 
@@ -21,8 +23,7 @@ CROSSHAIR_CURSOR = None
 
 def wraparound(sequence):
     while True:
-        for l in sequence:
-            yield l
+        yield from sequence
 
 
 def match_rgbmask_to_image(rgb_mask, image):
@@ -84,9 +85,9 @@ def allow_sharexy(fn):
     @functools.wraps(fn)
     def wrapper(*args, **kwargs):
         if "sharexy" in kwargs:
-            assert ("sharex" not in kwargs) and (
-                "sharey" not in kwargs
-            ), "Cannot specify sharexy with sharex or sharey"
+            assert ("sharex" not in kwargs) and ("sharey" not in kwargs), (
+                "Cannot specify sharexy with sharex or sharey"
+            )
             kwargs["sharex"] = kwargs["sharey"] = kwargs.pop("sharexy")
         return fn(*args, **kwargs)
 
@@ -99,12 +100,12 @@ def allow_sharexy(fn):
 
 def get_menu_id(d, idx):
     if idx not in d:
-        d[idx] = wx.NewId()
+        d[idx] = wx.NewIdRef()
     return d[idx]
 
 
 def format_plate_data_as_array(plate_dict, plate_type):
-    """ Returns an array shaped like the given plate type with the values from
+    """Returns an array shaped like the given plate type with the values from
     plate_dict stored in it.  Wells without data will be set to np.NaN
     plate_dict  -  dict mapping well names to data. eg: d["A01"] --> data
                    data values must be of numerical or string types
@@ -142,18 +143,16 @@ def show_image(url, parent=None, needs_raise_after=True, dimensions=2, series=No
             filename=filename,
             name=os.path.splitext(filename)[0],
             pathname=os.path.dirname(url),
-            volume=True if dimensions == 3 else False,
+            volume=dimensions == 3,
             series=series,
         )
         image = provider.provide_image(None).pixel_data
-    except IOError:
-        wx.MessageBox(
-            'Failed to open file, "{}"'.format(filename), caption="File open error"
-        )
+    except OSError:
+        wx.MessageBox(f'Failed to open file, "{filename}"', caption="File open error")
         return
     except Exception as e:
         errordialog.display_error_dialog(
-            None, e, None, "Failed to load {}".format(url), continue_only=True
+            None, e, None, f"Failed to load {url}", continue_only=True
         )
         return
 
@@ -161,7 +160,9 @@ def show_image(url, parent=None, needs_raise_after=True, dimensions=2, series=No
     frame.set_subplots(dimensions=dimensions, subplots=(1, 1))
 
     if dimensions == 2 and image.ndim == 3:  # multichannel images
-        frame.subplot_imshow_color(0, 0, image[:, :, :3], title=filename, normalize=True)
+        frame.subplot_imshow_color(
+            0, 0, image[:, :, :3], title=filename, normalize=True
+        )
     else:  # grayscale image or volume
         frame.subplot_imshow_grayscale(0, 0, image, title=filename, normalize=True)
 
@@ -196,7 +197,7 @@ def get_crosshair_cursor():
             buf[7, 1:-1, :] = buf[1:-1, 7, :] = 0
             abuf = numpy.ones((16, 16), dtype="uint8") * 255
             abuf[:6, :6] = abuf[9:, :6] = abuf[9:, 9:] = abuf[:6, 9:] = 0
-            image = wx.ImageFromBuffer(16, 16, buf.tostring(), abuf.tostring())
+            image = wx.ImageFromBuffer(16, 16, buf.tobytes(), abuf.tobytes())
             image.SetOption(wx.IMAGE_OPTION_CUR_HOTSPOT_X, 7)
             image.SetOption(wx.IMAGE_OPTION_CUR_HOTSPOT_Y, 7)
             CROSSHAIR_CURSOR = wx.Cursor(image)

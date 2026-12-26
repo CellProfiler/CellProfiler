@@ -1,10 +1,9 @@
-""" tools.py - cpfigure tools that do not depend on WX
-"""
+"""tools.py - cpfigure tools that do not depend on WX"""
 
 import io
 
 import centriole.cpmorphology
-import imageio
+import imageio.v2 as imageio
 import matplotlib
 import matplotlib.figure
 import matplotlib.transforms

@@ -1,10 +1,10 @@
-from __future__ import absolute_import
 import logging
 
 logger = logging.getLogger(__name__)
+import unittest
+
 import numpy as np
 from centriole.mode import mode
-import unittest
 
 
 class TestMode(unittest.TestCase):
@@ -25,8 +25,8 @@ class TestMode(unittest.TestCase):
     def test_02_01_timeit(self):
         try:
             import timeit
-            from scipy.stats import mode as scipy_mode
-        except:
+
+        except Exception:
             pass
         else:
             setup = (
@@ -36,7 +36,7 @@ class TestMode(unittest.TestCase):
                 "r = np.random.RandomState(55);"
                 "a = r.randint(0, 10, size=(100000));"
             )
-            scipy_time = timeit.timeit("scipy_mode(a)", setup, number=10)
+            scipy_time = timeit.timeit("scipy_mode(a, keepdims=True)", setup, number=10)
             my_time = timeit.timeit("mode(a)", setup, number=10)
             self.assertLess(my_time, scipy_time)
             logger.info("centriole.mode.mode=%f sec" % my_time)

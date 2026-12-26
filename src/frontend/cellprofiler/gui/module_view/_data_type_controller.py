@@ -2,8 +2,8 @@ import wx
 import wx.lib.rcsizer
 from cellprofiler_core.setting import DataTypes
 
-from ._module_view import ModuleView
 from ..utilities.module_view import edit_control_name
+from ._module_view import ModuleView
 
 
 class DataTypeController:

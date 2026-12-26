@@ -1,16 +1,14 @@
-import numpy
-import six
-
+import cellprofiler.modules.measureimageareaoccupied
 import cellprofiler_core.image
 import cellprofiler_core.measurement
-from cellprofiler_core.constants.measurement import COLTYPE_FLOAT
-from cellprofiler_library.opts.measureimageareaoccupied import MeasurementType, Target
-
-
-import cellprofiler.modules.measureimageareaoccupied
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
+import numpy
+import six
+from cellprofiler_core.constants.measurement import COLTYPE_FLOAT
+from cellprofiler_library.opts.measureimageareaoccupied import Target
+
 import tests.frontend.modules
 
 OBJECTS_NAME = "MyObjects"
@@ -26,9 +24,7 @@ def make_workspace(labels, parent_image=None):
     pipeline = cellprofiler_core.pipeline.Pipeline()
     module = cellprofiler.modules.measureimageareaoccupied.MeasureImageAreaOccupied()
     module.set_module_num(1)
-    module.operand_choice.value = (
-        Target.OBJECTS
-    )
+    module.operand_choice.value = Target.OBJECTS
     module.objects_list.value = OBJECTS_NAME
     pipeline.add_module(module)
     image_set_list = cellprofiler_core.image.ImageSetList()
@@ -127,7 +123,7 @@ def test_get_measurement_columns():
     )
     assert len(columns) == len(expected)
     for column in columns:
-        assert any([all([cf == ef for cf, ef in zip(column, ex)]) for ex in expected])
+        assert any(all(cf == ef for cf, ef in zip(column, ex)) for ex in expected)
 
 
 def test_objects_volume():

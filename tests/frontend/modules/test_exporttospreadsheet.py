@@ -5,25 +5,36 @@ import os
 import sys
 import tempfile
 
-import numpy
-import pytest
-import six
-import six.moves
-from cellprofiler_core.constants.measurement import EXPERIMENT, AGG_NAMES, AGG_MEAN, GROUP_INDEX, GROUP_NUMBER, C_COUNT, \
-    M_LOCATION_CENTER_X, M_LOCATION_CENTER_Y, AGG_STD_DEV, AGG_MEDIAN, COLTYPE_VARCHAR, COLTYPE_FLOAT, IMAGE_NUMBER
-
-import tests.frontend.modules
-import cellprofiler_core.image
-import cellprofiler_core.measurement
-import cellprofiler_core.measurement
 import cellprofiler.modules
 import cellprofiler.modules.exporttospreadsheet
 import cellprofiler.modules.identifyprimaryobjects
+import cellprofiler_core.image
+import cellprofiler_core.measurement
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.preferences
 import cellprofiler_core.setting
 import cellprofiler_core.workspace
+import numpy
+import pytest
+import six
+import six.moves
+from cellprofiler_core.constants.measurement import (
+    AGG_MEAN,
+    AGG_MEDIAN,
+    AGG_NAMES,
+    AGG_STD_DEV,
+    C_COUNT,
+    COLTYPE_FLOAT,
+    COLTYPE_VARCHAR,
+    EXPERIMENT,
+    GROUP_INDEX,
+    GROUP_NUMBER,
+    IMAGE_NUMBER,
+    M_LOCATION_CENTER_X,
+    M_LOCATION_CENTER_Y,
+)
+
 import tests.frontend.modules
 
 OBJECTS_NAME = "MyObjects"
@@ -50,7 +61,9 @@ def output_dir():
 
 @pytest.mark.skip(reason="Outdated pipeline")
 def test_load_v3():
-    file = tests.frontend.modules.get_test_resources_directory("exporttospreadsheet/v3.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "exporttospreadsheet/v3.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -87,7 +100,9 @@ def test_load_v3():
 
 
 def test_load_v4():
-    file = tests.frontend.modules.get_test_resources_directory("exporttospreadsheet/v4.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "exporttospreadsheet/v4.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -132,7 +147,9 @@ def test_load_v4():
 
 
 def test_load_v5():
-    file = tests.frontend.modules.get_test_resources_directory("exporttospreadsheet/v5.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "exporttospreadsheet/v5.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -157,15 +174,13 @@ def test_load_v5():
     assert not module.add_metadata
     assert module.pick_columns
     assert all(
-        [
-            module.columns.get_measurement_object(x) == "Image"
-            for x in module.columns.selections
-        ]
+        module.columns.get_measurement_object(x) == "Image"
+        for x in module.columns.selections
     )
     assert len(module.columns.selections) == 7
-    features = set(
-        [module.columns.get_measurement_feature(x) for x in module.columns.selections]
-    )
+    features = {
+        module.columns.get_measurement_feature(x) for x in module.columns.selections
+    }
     for feature in (
         "FileName_rawGFP",
         "FileName_IllumGFP",
@@ -198,7 +213,9 @@ def test_load_v5():
 
 
 def test_load_v6():
-    file = tests.frontend.modules.get_test_resources_directory("exporttospreadsheet/v6.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "exporttospreadsheet/v6.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -223,15 +240,13 @@ def test_load_v6():
     assert not module.add_metadata
     assert module.pick_columns
     assert all(
-        [
-            module.columns.get_measurement_object(x) == "Image"
-            for x in module.columns.selections
-        ]
+        module.columns.get_measurement_object(x) == "Image"
+        for x in module.columns.selections
     )
     assert len(module.columns.selections) == 7
-    features = set(
-        [module.columns.get_measurement_feature(x) for x in module.columns.selections]
-    )
+    features = {
+        module.columns.get_measurement_feature(x) for x in module.columns.selections
+    }
     for feature in (
         "FileName_rawGFP",
         "FileName_IllumGFP",
@@ -301,7 +316,9 @@ def test_load_v6():
 
 
 def test_load_v8():
-    file = tests.frontend.modules.get_test_resources_directory("exporttospreadsheet/v8.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "exporttospreadsheet/v8.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -345,7 +362,9 @@ def test_load_v8():
 
 
 def test_load_v9():
-    file = tests.frontend.modules.get_test_resources_directory("exporttospreadsheet/v9.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "exporttospreadsheet/v9.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -391,7 +410,9 @@ def test_load_v9():
 
 
 def test_load_v10():
-    file = tests.frontend.modules.get_test_resources_directory("exporttospreadsheet/v10.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "exporttospreadsheet/v10.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -438,7 +459,9 @@ def test_load_v10():
 
 
 def test_load_v11():
-    file = tests.frontend.modules.get_test_resources_directory("exporttospreadsheet/v11.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "exporttospreadsheet/v11.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -587,7 +610,7 @@ def test_two_experiment_measurements(output_dir):
     fd = open(path, "r")
     try:
         reader = csv.reader(fd, delimiter=module.delimiter_char)
-        header = next(reader)
+        next(reader)
         row = next(reader)
         assert len(row) == 2
         assert row[0] == "my_measurement"
@@ -627,9 +650,7 @@ def test_img_887_no_experiment_file(output_dir):
     m = cellprofiler_core.measurement.Measurements()
     m.add_experiment_measurement("Exit_Status", "Complete")
     image_measurements = numpy.random.uniform(size=4)
-    m.add_all_measurements(
-        "Image", "my_measurement", image_measurements
-    )
+    m.add_all_measurements("Image", "my_measurement", image_measurements)
     image_set_list = cellprofiler_core.image.ImageSetList()
     image_set = image_set_list.get_image_set(0)
     object_set = cellprofiler_core.object.ObjectSet()
@@ -659,9 +680,7 @@ def test_prefix(output_dir):
     module.wants_everything.value = True
     m = cellprofiler_core.measurement.Measurements()
     image_measurements = numpy.random.uniform(size=4)
-    m.add_all_measurements(
-        "Image", "my_measurement", image_measurements
-    )
+    m.add_all_measurements("Image", "my_measurement", image_measurements)
     image_set_list = cellprofiler_core.image.ImageSetList()
     image_set = image_set_list.get_image_set(0)
     object_set = cellprofiler_core.object.ObjectSet()
@@ -922,7 +941,7 @@ def test_nan_measurements(output_dir):
     m = cellprofiler_core.measurement.Measurements()
     numpy.random.seed(0)
     mvalues = numpy.random.uniform(size=(2,))
-    mvalues[1] = numpy.NaN
+    mvalues[1] = numpy.nan
     m.add_measurement("my_object", "my_measurement", mvalues)
     m.add_image_measurement("Count_my_object", 2)
     image_set_list = cellprofiler_core.image.ImageSetList()
@@ -946,7 +965,7 @@ def test_nan_measurements(output_dir):
         assert round(abs(float(row[2]) - mvalues[0]), 4) == 0
         row = next(reader)
         assert len(row) == 3
-        assert row[2] == str(numpy.NaN)
+        assert row[2] == str(numpy.nan)
         with pytest.raises(StopIteration):
             reader.__next__()
     finally:
@@ -968,7 +987,7 @@ def test_null_measurements(output_dir):
     m = cellprofiler_core.measurement.Measurements()
     numpy.random.seed(0)
     mvalues = numpy.random.uniform(size=(2,))
-    mvalues[1] = numpy.NaN
+    mvalues[1] = numpy.nan
     m.add_measurement("my_object", "my_measurement", mvalues)
     m.add_image_measurement("Count_my_object", 2)
     image_set_list = cellprofiler_core.image.ImageSetList()
@@ -1068,7 +1087,7 @@ def test_nan_image_measurements(output_dir):
         image_set_number=1,
         data_type=numpy.float64,
     )
-    mvalues = numpy.array([numpy.NaN, numpy.NaN])
+    mvalues = numpy.array([numpy.nan, numpy.nan])
     m.add_measurement(
         OBJECTS_NAME, OBJ_MEAS, mvalues, image_set_number=1, data_type=numpy.float64
     )
@@ -1081,7 +1100,7 @@ def test_nan_image_measurements(output_dir):
     m.add_measurement(
         "Image",
         IMG_MEAS,
-        numpy.NaN,
+        numpy.nan,
         image_set_number=2,
         data_type=numpy.float64,
     )
@@ -1102,13 +1121,13 @@ def test_nan_image_measurements(output_dir):
     with open(path, "r") as fd:
         reader = csv.reader(fd, delimiter=module.delimiter_char)
         header = next(reader)
-        d = dict([(h, i) for i, h in enumerate(header)])
+        d = {h: i for i, h in enumerate(header)}
         agg_meas = "Mean_%s_%s" % (OBJECTS_NAME, OBJ_MEAS)
         assert agg_meas in d
         assert IMG_MEAS in d
         row = next(reader)
         value = row[d[agg_meas]]
-        assert value == str(numpy.NaN), "Expected nan %s measurement, got %s" % (
+        assert value == str(numpy.nan), "Expected nan %s measurement, got %s" % (
             agg_meas,
             value,
         )
@@ -1116,7 +1135,7 @@ def test_nan_image_measurements(output_dir):
         row = next(reader)
         for meas in agg_meas, IMG_MEAS:
             value = row[d[meas]]
-            assert value == str(numpy.NaN), "Expected nan %s measurement, got %s" % (
+            assert value == str(numpy.nan), "Expected nan %s measurement, got %s" % (
                 meas,
                 value,
             )
@@ -1145,7 +1164,7 @@ def test_null_image_measurements(output_dir):
         image_set_number=1,
         data_type=numpy.float64,
     )
-    mvalues = numpy.array([numpy.NaN, numpy.NaN])
+    mvalues = numpy.array([numpy.nan, numpy.nan])
     m.add_measurement(
         OBJECTS_NAME, OBJ_MEAS, mvalues, image_set_number=1, data_type=numpy.float64
     )
@@ -1158,7 +1177,7 @@ def test_null_image_measurements(output_dir):
     m.add_measurement(
         "Image",
         IMG_MEAS,
-        numpy.NaN,
+        numpy.nan,
         image_set_number=2,
         data_type=numpy.float64,
     )
@@ -1179,7 +1198,7 @@ def test_null_image_measurements(output_dir):
     with open(path, "r") as fd:
         reader = csv.reader(fd, delimiter=module.delimiter_char)
         header = next(reader)
-        d = dict([(h, i) for i, h in enumerate(header)])
+        d = {h: i for i, h in enumerate(header)}
         agg_meas = "Mean_%s_%s" % (OBJECTS_NAME, OBJ_MEAS)
         assert agg_meas in d
         assert IMG_MEAS in d
@@ -1232,7 +1251,7 @@ def test_blob_image_measurements(output_dir):
     with open(path, "r") as fd:
         reader = csv.reader(fd, delimiter=module.delimiter_char)
         header = next(reader)
-        d = dict([(h, i) for i, h in enumerate(header)])
+        d = {h: i for i, h in enumerate(header)}
         assert IMG_MEAS in d
         row = next(reader)
         stringbytes = ast.literal_eval(row[d[IMG_MEAS]])
@@ -1271,7 +1290,7 @@ def test_blob_experiment_measurements(output_dir):
     module.post_run(workspace)
     with open(path, "r") as fd:
         reader = csv.reader(fd, delimiter=module.delimiter_char)
-        header = next(reader)
+        next(reader)
         for feature, value in reader:
             if feature == IMG_MEAS:
                 value = ast.literal_eval(value)
@@ -1339,7 +1358,7 @@ def test_01_object_with_metadata(output_dir):
             fd.close()
 
 
-@pytest.mark.skipif("win32" not in sys.platform,reason="only works on Windows")
+@pytest.mark.skipif("win32" not in sys.platform, reason="only works on Windows")
 def test_02_object_with_path_metadata(output_dir):
     #
     # Regression test of issue #1142
@@ -1457,8 +1476,7 @@ def test_image_with_metadata(output_dir):
             fd.close()
 
 
-
-@pytest.mark.skipif("win32" not in sys.platform,reason="only works on Windows")
+@pytest.mark.skipif("win32" not in sys.platform, reason="only works on Windows")
 def test_image_with_path_metadata(output_dir):
     """Test writing image data with 2 pairs of 2 image sets w same metadata"""
     path = os.path.join(output_dir, "+++backslash+++g<tag>")
@@ -1639,7 +1657,7 @@ def test_overwrite_files_everything(output_dir):
 
 
 def test_overwrite_files_group(output_dir):
-    m = make_measurements(dict(Metadata_tag=["foo", "bar"]))
+    m = make_measurements({"Metadata_tag": ["foo", "bar"]})
     pipeline = make_measurements_pipeline(m)
     #
     # This will give ExportToSpreadsheet some objects to deal with
@@ -1723,7 +1741,7 @@ def test_aggregate_image_columns(output_dir):
                 if agg == AGG_STD_DEV
                 else numpy.median(data)
                 if agg == AGG_MEDIAN
-                else numpy.NAN
+                else numpy.nan
             )
             assert (
                 round(
@@ -2144,7 +2162,7 @@ def test_missing_measurements(output_dir):
                 row = next(reader)
                 assert len(row) == 3
                 if image_idx == 1:
-                    assert row[d["my_measurement"]] == str(numpy.NAN)
+                    assert row[d["my_measurement"]] == str(numpy.nan)
                 else:
                     assert (
                         round(
@@ -2204,9 +2222,7 @@ def test_missing_column_measurements(output_dir):
         "_".join((C_COUNT, OBJECTS_NAME)),
         1,
     ] = 3
-    m[OBJECTS_NAME, M_LOCATION_CENTER_X, 1] = numpy.array(
-        [1, 4, 9], float
-    )
+    m[OBJECTS_NAME, M_LOCATION_CENTER_X, 1] = numpy.array([1, 4, 9], float)
     image_set_list = cellprofiler_core.image.ImageSetList()
     image_set = image_set_list.get_image_set(0)
     object_set = cellprofiler_core.object.ObjectSet()
@@ -2235,8 +2251,9 @@ def test_missing_column_measurements(output_dir):
     finally:
         fd.close()
 
+
 def test_missing_row_measurements(output_dir):
-    """Make sure ExportToSpreadsheet can continue when a whole image's measurements 
+    """Make sure ExportToSpreadsheet can continue when a whole image's measurements
     are missing (because of an FlagImage). See #4467
 
     Take measurements for 3 image sets, all measurements missing
@@ -2263,7 +2280,7 @@ def test_missing_row_measurements(output_dir):
             m.add_image_measurement("my_measurement", 100)
             m.add_measurement("my_objects", "my_measurement", mvalues[image_idx, :])
         else:
-            m.add_image_measurement("Count_my_objects", numpy.NAN)
+            m.add_image_measurement("Count_my_objects", numpy.nan)
             m.add_image_measurement("my_measurement", 100)
             m.add_measurement("my_objects", "my_measurement", mvalues[image_idx, :])
     image_set_list = cellprofiler_core.image.ImageSetList()
@@ -2283,7 +2300,7 @@ def test_missing_row_measurements(output_dir):
         for index, column in enumerate(header):
             d[column] = index
         assert "my_measurement" in d
-        for image_idx in [0,2]:
+        for image_idx in [0, 2]:
             for object_idx in range(mvalues.shape[1]):
                 row = next(reader)
                 assert len(row) == 3
@@ -2302,6 +2319,7 @@ def test_missing_row_measurements(output_dir):
             reader.__next__()
     finally:
         fd.close()
+
 
 def make_pipeline(csv_text):
     import cellprofiler_core.modules.loaddata as L
@@ -2328,7 +2346,7 @@ def make_pipeline(csv_text):
 
 def make_measurements_pipeline(m):
     """Pipeline reports measurements via get_measurement_columns"""
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     columns = []
     if len(m.get_image_numbers()) > 0:
         image_number = m.get_image_numbers()[0]
@@ -2448,31 +2466,31 @@ def test_basic_gct_check():
 
     try:
         m = pipeline.run()
-        assert isinstance(m,cellprofiler_core.measurement.Measurements)
-        p, n = os.path.splitext(output_csv_filename)
+        assert isinstance(m, cellprofiler_core.measurement.Measurements)
+        p, _n = os.path.splitext(output_csv_filename)
         output_gct_filename = p + ".gct"
-        fd = open(output_gct_filename, "r")
-        reader = csv.reader(fd, delimiter="\t")
-        row = next(reader)
-        assert len(row) == 1
-        assert row[0] == "#1.2"
-        row = next(reader)
-        assert len(row) == 2
-        assert row[0] == "2"
-        assert row[1] == "2"
-        row = next(reader)
-        assert len(row) == 4
-        assert row[0].lower() == "name"
-        assert row[1].lower() == "description"
-        assert row[2].lower() == "group_length"
-        assert row[3] == metadata_name
-        row = next(reader)
-        assert row[1] == input_dir
+        with open(output_gct_filename, "r") as fd:
+            reader = csv.reader(fd, delimiter="\t")
+            row = next(reader)
+            assert len(row) == 1
+            assert row[0] == "#1.2"
+            row = next(reader)
+            assert len(row) == 2
+            assert row[0] == "2"
+            assert row[1] == "2"
+            row = next(reader)
+            assert len(row) == 4
+            assert row[0].lower() == "name"
+            assert row[1].lower() == "description"
+            assert row[2].lower() == "group_length"
+            assert row[3] == metadata_name
+            row = next(reader)
+            assert row[1] == input_dir
     finally:
         try:
             os.remove(input_filename)
             os.remove(output_csv_filename)
-        except:
+        except Exception:
             print("Failed to clean up files")
 
 
@@ -2509,8 +2527,8 @@ def test_make_gct_file_with_filename():
 
     try:
         m = pipeline.run()
-        assert isinstance(m,cellprofiler_core.measurement.Measurements)
-        p, n = os.path.splitext(output_csv_filename)
+        assert isinstance(m, cellprofiler_core.measurement.Measurements)
+        p, _n = os.path.splitext(output_csv_filename)
         output_gct_filename = p + ".gct"
         fd = open(output_gct_filename, "r")
         reader = csv.reader(fd, delimiter="\t")
@@ -2561,8 +2579,8 @@ def test_make_gct_file_with_metadata():
 
     try:
         m = pipeline.run()
-        assert isinstance(m,cellprofiler_core.measurement.Measurements)
-        p, n = os.path.splitext(output_csv_filename)
+        assert isinstance(m, cellprofiler_core.measurement.Measurements)
+        p, _n = os.path.splitext(output_csv_filename)
         output_gct_filename = p + ".gct"
         fd = open(output_gct_filename, "r")
         reader = csv.reader(fd, delimiter="\t")
@@ -2580,9 +2598,7 @@ def test_make_gct_file_with_metadata():
 
 
 def test_test_overwrite_gct_file(output_dir):
-    output_csv_filename = os.path.join(
-        output_dir, "%s.gct" % "Image"
-    )
+    output_csv_filename = os.path.join(output_dir, "%s.gct" % "Image")
     m = make_measurements()
     pipeline = make_measurements_pipeline(m)
     module = cellprofiler.modules.exporttospreadsheet.ExportToSpreadsheet()
@@ -2620,7 +2636,7 @@ def test_relationships_file(output_dir):
     module.object_groups[0].wants_automatic_file_name.value = False
     m = cellprofiler_core.measurement.Measurements()
     image_set_list = cellprofiler_core.image.ImageSetList()
-    for i in range(0, 10):
+    for i in range(10):
         image_set = image_set_list.get_image_set(i)
         m.add_image_measurement(IMAGE_NUMBER, i + 1)
         m.add_image_measurement(GROUP_NUMBER, 1)
@@ -2701,7 +2717,7 @@ def test_relationships_file(output_dir):
             if fd is not None:
                 fd.close()
             os.remove(path)
-        except:
+        except Exception:
             pass
 
 

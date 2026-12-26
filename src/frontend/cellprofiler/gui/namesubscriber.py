@@ -1,6 +1,4 @@
-# coding=utf-8
-"""namesubscriber.py - implements a combobox with extra information
-"""
+"""namesubscriber.py - implements a combobox with extra information"""
 
 import platform
 
@@ -87,7 +85,7 @@ class NameSubscriberComboBox(wx.Panel):
         return
 
     def choice_made(self, evt):
-        choice = self.orig_choices[self.combo_dlg.GetSelection()]
+        self.orig_choices[self.combo_dlg.GetSelection()]
         self.update_annotation()
         for cb in self.callbacks:
             cb(evt)
@@ -98,7 +96,7 @@ class NameSubscriberComboBox(wx.Panel):
 
     @staticmethod
     def get_choice_label(choice):
-        name, module_name, module_num, is_input_module = choice[:4]
+        _name, module_name, module_num, is_input_module = choice[:4]
         if module_name:
             if is_input_module:
                 return "(from %s)" % module_name
@@ -196,7 +194,11 @@ class NameSubscriberListBox(wx.Panel):
     multiple items.
     """
 
-    def __init__(self, annotation, choices=None, checked=[], name="", nametype="Image"):
+    def __init__(
+        self, annotation, choices=None, checked=None, name="", nametype="Image"
+    ):
+        if checked is None:
+            checked = []
         wx.Panel.__init__(self, annotation, name=name)
         self.choices = choices
         if self.choices is None:
@@ -225,9 +227,9 @@ class NameSubscriberListBox(wx.Panel):
 
     def right_menu(self, evt):
         menu = wx.Menu()
-        sel_all = wx.MenuItem(menu, wx.NewId(), "Select All")
-        sel_none = wx.MenuItem(menu, wx.NewId(), "Select None")
-        force_refresh = wx.MenuItem(menu, wx.NewId(), "Refresh List")
+        sel_all = wx.MenuItem(menu, wx.NewIdRef(), "Select All")
+        sel_none = wx.MenuItem(menu, wx.NewIdRef(), "Select None")
+        force_refresh = wx.MenuItem(menu, wx.NewIdRef(), "Refresh List")
         menu.Append(sel_all)
         menu.Append(sel_none)
         menu.Append(force_refresh)

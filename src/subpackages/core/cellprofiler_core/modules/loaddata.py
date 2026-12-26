@@ -1,3 +1,4 @@
+import contextlib
 import csv
 import io
 import os
@@ -5,74 +6,79 @@ import urllib.request
 
 import numpy
 
-from ..constants.image import C_HEIGHT
-from ..constants.image import C_MD5_DIGEST
-from ..constants.image import C_SCALING
-from ..constants.image import C_WIDTH
-from ..constants.measurement import C_CHANNEL, C_C, C_Z, C_T, C_OBJECTS_CHANNEL, C_OBJECTS_Z, C_OBJECTS_T
-from ..constants.measurement import COLTYPE_FLOAT
-from ..constants.measurement import COLTYPE_INTEGER
-from ..constants.measurement import COLTYPE_VARCHAR
-from ..constants.measurement import COLTYPE_VARCHAR_FILE_NAME
-from ..constants.measurement import COLTYPE_VARCHAR_FORMAT
-from ..constants.measurement import COLTYPE_VARCHAR_PATH_NAME
-from ..constants.measurement import C_FILE_NAME
-from ..constants.measurement import C_FRAME
-from ..constants.measurement import C_METADATA
-from ..constants.measurement import C_OBJECTS_FILE_NAME
-from ..constants.measurement import C_OBJECTS_FRAME
-from ..constants.measurement import C_OBJECTS_PATH_NAME
-from ..constants.measurement import C_OBJECTS_SERIES
-from ..constants.measurement import C_OBJECTS_URL
-from ..constants.measurement import C_PATH_NAME
-from ..constants.measurement import C_SERIES
-from ..constants.measurement import C_URL
-from ..constants.measurement import FTR_WELL
-from ..constants.measurement import M_WELL
-from ..constants.measurement import PATH_NAME_LENGTH
-from ..constants.measurement import GROUP_LENGTH
+from ..constants.image import C_HEIGHT, C_MD5_DIGEST, C_SCALING, C_WIDTH
+from ..constants.measurement import (
+    C_C,
+    C_CHANNEL,
+    C_FILE_NAME,
+    C_FRAME,
+    C_METADATA,
+    C_OBJECTS_CHANNEL,
+    C_OBJECTS_FILE_NAME,
+    C_OBJECTS_FRAME,
+    C_OBJECTS_PATH_NAME,
+    C_OBJECTS_SERIES,
+    C_OBJECTS_T,
+    C_OBJECTS_URL,
+    C_OBJECTS_Z,
+    C_PATH_NAME,
+    C_SERIES,
+    C_T,
+    C_URL,
+    C_Z,
+    COLTYPE_FLOAT,
+    COLTYPE_INTEGER,
+    COLTYPE_VARCHAR,
+    COLTYPE_VARCHAR_FILE_NAME,
+    COLTYPE_VARCHAR_FORMAT,
+    COLTYPE_VARCHAR_PATH_NAME,
+    FTR_WELL,
+    GROUP_LENGTH,
+    M_WELL,
+    PATH_NAME_LENGTH,
+)
 from ..constants.module import IO_FOLDER_CHOICE_HELP_TEXT
-from ..constants.modules.load_data import DIR_ALL
-from ..constants.modules.load_data import IMAGE_CATEGORIES
-from ..constants.modules.load_data import OBJECTS_CATEGORIES
-from ..constants.modules.load_data import PATH_PADDING
+from ..constants.modules.load_data import (
+    DIR_ALL,
+    IMAGE_CATEGORIES,
+    OBJECTS_CATEGORIES,
+    PATH_PADDING,
+)
 from ..image import FileImage
 from ..measurement import Measurements
 from ..module import Module
 from ..object import Objects
-from ..preferences import NO_FOLDER_NAME
-from ..preferences import URL_FOLDER_NAME
-from ..preferences import get_data_file
-from ..preferences import is_url_path
-from ..setting import Binary
-from ..setting import ValidationError
+from ..preferences import NO_FOLDER_NAME, URL_FOLDER_NAME, get_data_file, is_url_path
+from ..setting import Binary, ValidationError
 from ..setting.do_something import DoSomething
 from ..setting.multichoice import MultiChoice
 from ..setting.range import IntegerRange
-from ..setting.text import Directory
-from ..setting.text import Filename
-from ..utilities.core.module.identify import add_object_count_measurements
-from ..utilities.core.module.identify import add_object_location_measurements
-from ..utilities.core.module.identify import get_object_measurement_columns
-from ..utilities.core.modules.load_data import bad_sizes_warning
-from ..utilities.core.modules.load_data import get_image_name
-from ..utilities.core.modules.load_data import get_loaddata_type
-from ..utilities.core.modules.load_data import get_objects_name
-from ..utilities.core.modules.load_data import header_to_column
-from ..utilities.core.modules.load_data import is_file_name_feature
-from ..utilities.core.modules.load_data import is_objects_file_name_feature
-from ..utilities.core.modules.load_data import is_objects_url_name_feature
-from ..utilities.core.modules.load_data import is_url_name_feature
-from ..utilities.image import convert_image_to_objects
-from ..utilities.image import generate_presigned_url
-from ..utilities.measurement import get_length_from_varchar
-from ..utilities.measurement import is_well_column_token
-from ..utilities.measurement import is_well_row_token
-from ..utilities.pathname import pathname2url
-from ..utilities.pathname import url2pathname
+from ..setting.text import Directory, Filename
+from ..utilities.core.module.identify import (
+    add_object_count_measurements,
+    add_object_location_measurements,
+    get_object_measurement_columns,
+)
+from ..utilities.core.modules.load_data import (
+    bad_sizes_warning,
+    get_image_name,
+    get_loaddata_type,
+    get_objects_name,
+    header_to_column,
+    is_file_name_feature,
+    is_objects_file_name_feature,
+    is_objects_url_name_feature,
+    is_url_name_feature,
+)
+from ..utilities.image import convert_image_to_objects, generate_presigned_url
+from ..utilities.measurement import (
+    get_length_from_varchar,
+    is_well_column_token,
+    is_well_row_token,
+)
+from ..utilities.pathname import pathname2url, url2pathname
 
-__doc__ = """\
-LoadData
+__doc__ = r"""LoadData
 ========
 
 **LoadData** loads text or numerical data to be associated with images,
@@ -291,11 +297,9 @@ class LoadData(Module):
             "Input data file location",
             allow_metadata=False,
             support_urls=True,
-            doc="""\
+            doc=f"""\
 Select the folder containing the CSV file to be loaded. {IO_FOLDER_CHOICE_HELP_TEXT}
-""".format(
-                **{"IO_FOLDER_CHOICE_HELP_TEXT": IO_FOLDER_CHOICE_HELP_TEXT}
-            ),
+""",
         )
 
         def get_directory_fn():
@@ -325,10 +329,8 @@ Select the folder containing the CSV file to be loaded. {IO_FOLDER_CHOICE_HELP_T
             True,
             doc="""\
 Select *{YES}* to have **LoadData** load images based on the
-*Image\_FileName* column and the *Image\_PathName* column (if specified).
-""".format(
-                **{"YES": "Yes"}
-            ),
+*Image\\_FileName* column and the *Image\\_PathName* column (if specified).
+""".format(YES="Yes"),
         )
 
         self.rescale = Binary(
@@ -350,9 +352,7 @@ image metadata, if available, else by the datatype of the image).
 Select *{NO}* to ignore the image metadata and rescale the image to a
 maximum of 1.0 by dividing by max possible intensity value of the
 image datatype (e.g. 255 or 65535).
-""".format(
-                **{"YES": "Yes", "NO": "No"}
-            ),
+""".format(YES="Yes", NO="No"),
         )
 
         self.image_directory = Directory(
@@ -368,7 +368,7 @@ the following options:
 
 -  *Default Input Folder:* Use the Default Input Folder.
 -  *Default Output Folder:* Use the Default Output Folder.
--  *None:* You have an *Image\_PathName* field that supplies an absolute
+-  *None:* You have an *Image\\_PathName* field that supplies an absolute
    path.
 -  *Elsewhere…*: Use a particular folder you specify.""",
         )
@@ -382,9 +382,7 @@ Each set of files that share your selected metadata tags will be processed
 together. For example, see **CreateBatchFiles** for details on submitting a
 CellProfiler pipeline to a computing cluster for processing groups
 separately, and see the **Groups** module for other examples.
-""".format(
-                **{"YES": "Yes"}
-            ),
+""".format(YES="Yes"),
         )
 
         self.metadata_fields = MultiChoice(
@@ -396,7 +394,7 @@ separately, and see the **Groups** module for other examples.
 Select the tags by which you want to group the image files. You can
 select multiple tags. For example, if a set of images had metadata for
 “Run”, “Plate”, “Well”, and “Site”, selecting *Run* and *Plate* will
-create groups containing images that share the same [*Run*,\ *Plate*]
+create groups containing images that share the same [*Run*,\\ *Plate*]
 pair of tags.""",
         )
 
@@ -409,9 +407,7 @@ file. In the boxes below, enter the number of the row you want to begin processi
 with in the box on the left. Then, enter the number of the row you want to
 end processing with in the box on the right. Rows are numbered starting at 1
 (but do not count the header line). **LoadData** will process up to and including the end row.
-""".format(
-                **{"YES": "Yes"}
-            ),
+""".format(YES="Yes"),
         )
 
         self.row_range = IntegerRange(
@@ -428,8 +424,8 @@ Enter the row numbers of the first and last row to be processed.""",
             global header_cache
             header_cache = {}
             try:
-                self.open_csv()
-            except:
+                self.open_csv().close()
+            except Exception:
                 pass
 
         self.clear_cache_button = DoSomething(
@@ -467,15 +463,14 @@ safe to press it.""",
     def validate_module(self, pipeline):
         csv_path = self.csv_path
 
-        if self.csv_directory.dir_choice != URL_FOLDER_NAME:
-            if not os.path.isfile(csv_path):
-                raise ValidationError(
-                    "No such CSV file: %s" % csv_path, self.csv_file_name
-                )
+        if self.csv_directory.dir_choice != URL_FOLDER_NAME and not os.path.isfile(
+            csv_path
+        ):
+            raise ValidationError("No such CSV file: %s" % csv_path, self.csv_file_name)
 
         try:
-            self.open_csv()
-        except IOError as e:
+            self.open_csv().close()
+        except OSError as e:
             import errno
 
             if e.errno == errno.EWOULDBLOCK:
@@ -551,7 +546,7 @@ safe to press it.""",
                     if self.has_synthetic_well_metadata():
                         fields += [FTR_WELL]
                     self.metadata_fields.choices = fields
-                except:
+                except Exception:
                     self.metadata_fields.choices = ["No CSV file"]
 
         result += [self.wants_rows]
@@ -581,8 +576,7 @@ safe to press it.""",
 
     def get_cache_info(self):
         """Get the cached information for the data file"""
-        global header_cache
-        entry = header_cache.get(self.csv_path, dict(ctime=0))
+        entry = header_cache.get(self.csv_path, {"ctime": 0})
         if is_url_path(self.csv_path):
             if self.csv_path not in header_cache:
                 header_cache[self.csv_path] = entry
@@ -595,7 +589,6 @@ safe to press it.""",
 
     def open_csv(self, do_not_cache=False):
         """Open the csv file or URL, returning a file descriptor"""
-        global header_cache
 
         if is_url_path(self.csv_path):
             if self.csv_path not in header_cache:
@@ -613,15 +606,16 @@ safe to press it.""",
                     url_fd = urllib.request.urlopen(url)
                 except Exception as e:
                     entry["URLEXCEPTION"] = e
-                    raise e
-                fd = io.StringIO()
-                while True:
-                    text = url_fd.read()
-                    if isinstance(text, bytes):
-                        text = text.decode()
-                    if len(text) == 0:
-                        break
-                    fd.write(text)
+                    raise
+                with url_fd:
+                    fd = io.StringIO()
+                    while True:
+                        text = url_fd.read()
+                        if isinstance(text, bytes):
+                            text = text.decode()
+                        if len(text) == 0:
+                            break
+                        fd.write(text)
                 fd.seek(0)
                 entry["URLDATA"] = fd.getvalue()
             return fd
@@ -632,28 +626,27 @@ safe to press it.""",
         import wx
         from cellprofiler.gui.utilities.icon import get_cp_icon
 
-        try:
-            fd = self.open_csv()
-        except:
-            wx.MessageBox("Could not read %s" % self.csv_path)
-            return
-        reader = csv.reader(fd)
-        header = next(reader)
-        frame = wx.Frame(wx.GetApp().frame, title=self.csv_path)
-        sizer = wx.BoxSizer(wx.VERTICAL)
-        frame.SetSizer(sizer)
-        list_ctl = wx.ListCtrl(frame, style=wx.LC_REPORT)
-        sizer.Add(list_ctl, 1, wx.EXPAND)
-        for i, field in enumerate(header):
-            list_ctl.InsertColumn(i, field)
-        for line in reader:
-            list_ctl.Append(
-                [s if isinstance(s, str) else s for s in line[: len(header)]]
-            )
-        frame.SetMinSize((640, 480))
-        frame.SetIcon(get_cp_icon())
-        frame.Fit()
-        frame.Show()
+        with contextlib.ExitStack() as stack:
+            try:
+                fd = stack.enter_context(self.open_csv())
+            except Exception:
+                wx.MessageBox("Could not read %s" % self.csv_path)
+                return
+            reader = csv.reader(fd)
+            header = next(reader)
+            frame = wx.Frame(wx.GetApp().frame, title=self.csv_path)
+            sizer = wx.BoxSizer(wx.VERTICAL)
+            frame.SetSizer(sizer)
+            list_ctl = wx.ListCtrl(frame, style=wx.LC_REPORT)
+            sizer.Add(list_ctl, 1, wx.EXPAND)
+            for i, field in enumerate(header):
+                list_ctl.InsertColumn(i, field)
+            for line in reader:
+                list_ctl.Append(list(line[: len(header)]))
+            frame.SetMinSize((640, 480))
+            frame.SetIcon(get_cp_icon())
+            frame.Fit()
+            frame.Show()
 
     def get_header(self, do_not_cache=False):
         """Read the header fields from the csv file
@@ -665,34 +658,28 @@ safe to press it.""",
         if "header" in entry:
             return entry["header"]
 
-        fd = self.open_csv(do_not_cache=do_not_cache)
-        reader = csv.reader(fd)
-        header = next(reader)
-        fd.close()
+        with self.open_csv(do_not_cache=do_not_cache) as fd:
+            reader = csv.reader(fd)
+            header = next(reader)
         entry["header"] = [header_to_column(column) for column in header]
         return entry["header"]
 
     def get_image_names(self, do_not_cache=False):
         header = self.get_header(do_not_cache=do_not_cache)
-        image_names = set(
-            [
-                get_image_name(field)
-                for field in header
-                if is_file_name_feature(field) or is_url_name_feature(field)
-            ]
-        )
+        image_names = {
+            get_image_name(field)
+            for field in header
+            if is_file_name_feature(field) or is_url_name_feature(field)
+        }
         return list(image_names)
 
     def get_object_names(self, do_not_cache=False):
         header = self.get_header(do_not_cache=do_not_cache)
-        object_names = set(
-            [
-                get_objects_name(field)
-                for field in header
-                if is_objects_file_name_feature(field)
-                or is_objects_url_name_feature(field)
-            ]
-        )
+        object_names = {
+            get_objects_name(field)
+            for field in header
+            if is_objects_file_name_feature(field) or is_objects_url_name_feature(field)
+        }
         return list(object_names)
 
     def other_providers(self, group):
@@ -701,13 +688,13 @@ safe to press it.""",
             try:
                 # do not load URLs automatically
                 return self.get_image_names(do_not_cache=True)
-            except Exception as e:
+            except Exception:
                 return []
         elif group == "objectgroup" and self.wants_images:
             try:
                 # do not load URLs automatically
                 return self.get_object_names(do_not_cache=True)
-            except Exception as e:
+            except Exception:
                 return []
 
         return []
@@ -728,33 +715,28 @@ safe to press it.""",
         """Load the CSV file at the outset and populate the image set list"""
         if pipeline.in_batch_mode():
             return True
-        fd = self.open_csv()
-        reader = csv.reader(fd)
-        header = [header_to_column(column) for column in next(reader)]
-        if self.wants_rows.value:
-            # skip initial rows
-            rows = []
-            for idx, row in enumerate(reader):
-                if idx + 1 < self.row_range.min:
-                    continue
-                if idx + 1 > self.row_range.max:
-                    break
-                if len(row) == 0:
-                    continue
-                row = [s if isinstance(s, str) else s for s in row]
-                if len(row) != len(header):
-                    raise ValueError(
-                        "Row # %d has the wrong number of elements: %d. Expected %d"
-                        % (idx, len(row), len(header))
-                    )
-                rows.append(row)
-        else:
-            rows = [
-                [s if isinstance(s, str) else s for s in row]
-                for row in reader
-                if len(row) > 0
-            ]
-        fd.close()
+        with self.open_csv() as fd:
+            reader = csv.reader(fd)
+            header = [header_to_column(column) for column in next(reader)]
+            if self.wants_rows.value:
+                # skip initial rows
+                rows = []
+                for idx, row in enumerate(reader):
+                    if idx + 1 < self.row_range.min:
+                        continue
+                    if idx + 1 > self.row_range.max:
+                        break
+                    if len(row) == 0:
+                        continue
+                    row = list(row)
+                    if len(row) != len(header):
+                        raise ValueError(
+                            "Row # %d has the wrong number of elements: %d. Expected %d"
+                            % (idx, len(row), len(header))
+                        )
+                    rows.append(row)
+            else:
+                rows = [list(row) for row in reader if len(row) > 0]
         #
         # Check for correct # of columns
         #
@@ -762,7 +744,7 @@ safe to press it.""",
         for i, row in enumerate(rows):
             if len(row) < n_fields:
                 text = (
-                    "Error on line %d of %s.\n" '\n"%s"\n' "%d rows found, expected %d"
+                    'Error on line %d of %s.\n\n"%s"\n%d rows found, expected %d'
                 ) % (i + 2, self.csv_file_name.value, ",".join(row), len(row), n_fields)
                 raise ValueError(text)
             elif len(row) > n_fields:
@@ -817,7 +799,12 @@ safe to press it.""",
             else:
                 path_base = self.image_path
             for d, url_category, file_name_category, path_name_category in (
-                (image_columns, C_URL, C_FILE_NAME, C_PATH_NAME,),
+                (
+                    image_columns,
+                    C_URL,
+                    C_FILE_NAME,
+                    C_PATH_NAME,
+                ),
                 (
                     object_columns,
                     C_OBJECTS_URL,
@@ -901,13 +888,11 @@ safe to press it.""",
         for column in self.get_measurement_columns(pipeline):
             column_type[column[1]] = column[2]
 
-        previous_column_types = dict(
-            [
-                (c[1], c[2])
-                for c in pipeline.get_measurement_columns(self)
-                if c[0] == "Image"
-            ]
-        )
+        previous_column_types = {
+            c[1]: c[2]
+            for c in pipeline.get_measurement_columns(self)
+            if c[0] == "Image"
+        }
         #
         # Arrange the metadata into columns
         #
@@ -950,17 +935,21 @@ safe to press it.""",
         if self.wants_image_groupings and len(self.metadata_fields.selections) > 0:
             keys = ["_".join((C_METADATA, k)) for k in self.metadata_fields.selections]
             m.set_grouping_tags(keys)
-            groupkeys, groupvals = self.get_groupings(workspace)
+            _groupkeys, groupvals = self.get_groupings(workspace)
             group_lengths = []
             for eachval in groupvals:
                 group_lengths += [len(eachval[1])] * len(eachval[1])
             m.add_all_measurements(
-                "Image", GROUP_LENGTH, group_lengths,
+                "Image",
+                GROUP_LENGTH,
+                group_lengths,
             )
         else:
             group_lengths = [len(rows)] * len(rows)
             m.add_all_measurements(
-                "Image", GROUP_LENGTH, group_lengths,
+                "Image",
+                GROUP_LENGTH,
+                group_lengths,
             )
 
         return True
@@ -988,7 +977,12 @@ safe to press it.""",
             image_numbers = m.get_image_numbers()
             all_image_features = m.get_feature_names("Image")
             for url_category, file_category, path_category, names in (
-                (C_URL, C_FILE_NAME, C_PATH_NAME, self.get_image_names(),),
+                (
+                    C_URL,
+                    C_FILE_NAME,
+                    C_PATH_NAME,
+                    self.get_image_names(),
+                ),
                 (
                     C_OBJECTS_URL,
                     C_OBJECTS_FILE_NAME,
@@ -1005,10 +999,11 @@ safe to press it.""",
                     if file_feature not in all_image_features:
                         file_feature = None
                     urls = m.get_measurement(
-                        "Image", url_feature, image_set_number=image_numbers,
+                        "Image",
+                        url_feature,
+                        image_set_number=image_numbers,
                     )
                     for image_number, url in zip(image_numbers, urls):
-                        url = url
                         if url.lower().startswith("file:"):
                             fullname = url2pathname(url)
                             fullname = fn_alter_path(fullname)
@@ -1058,8 +1053,13 @@ safe to press it.""",
         full_filename = url2pathname(url)
         path, filename = os.path.split(full_filename)
         keyword_args = {}
-        for feature in (series_feature, frame_feature, channel_feature,
-                        plane_feature, timepoint_feature):
+        for feature in (
+            series_feature,
+            frame_feature,
+            channel_feature,
+            plane_feature,
+            timepoint_feature,
+        ):
             if measurements.has_feature("Image", feature) or (
                 is_image_name
                 and feature == C_CHANNEL
@@ -1108,16 +1108,20 @@ safe to press it.""",
                 image = image_set.get_image(image_name)
                 pixel_data = image.pixel_data
                 m.add_image_measurement(
-                    "_".join((C_MD5_DIGEST, image_name)), provider.get_md5_hash(m),
+                    "_".join((C_MD5_DIGEST, image_name)),
+                    provider.get_md5_hash(m),
                 )
                 m.add_image_measurement(
-                    "_".join((C_SCALING, image_name)), image.scale,
+                    "_".join((C_SCALING, image_name)),
+                    image.scale,
                 )
                 m.add_image_measurement(
-                    "_".join((C_HEIGHT, image_name)), int(pixel_data.shape[0]),
+                    "_".join((C_HEIGHT, image_name)),
+                    int(pixel_data.shape[0]),
                 )
                 m.add_image_measurement(
-                    "_".join((C_WIDTH, image_name)), int(pixel_data.shape[1]),
+                    "_".join((C_WIDTH, image_name)),
+                    int(pixel_data.shape[1]),
                 )
                 if image_size is None:
                     image_size = tuple(pixel_data.shape[:2])
@@ -1182,32 +1186,32 @@ safe to press it.""",
 
     def get_measurement_columns(self, pipeline):
         """Return column definitions for measurements produced by this module"""
-        entry = None
-        try:
-            entry = self.get_cache_info()
-            if "measurement_columns" in entry:
-                return entry["measurement_columns"]
-            fd = self.open_csv()
-            reader = csv.reader(fd)
-            header = [header_to_column(x) for x in next(reader)]
-        except:
-            if entry is not None:
-                entry["measurement_columns"] = []
-            return []
-        previous_columns = pipeline.get_measurement_columns(self)
-        previous_fields = set([x[1] for x in previous_columns if x[0] == "Image"])
-        already_output = [x in previous_fields for x in header]
-        coltypes = [COLTYPE_INTEGER] * len(header)
-        #
-        # Make sure the well_column column type is a string
-        #
-        for i in range(len(header)):
-            if header[i].startswith(C_METADATA + "_") and is_well_column_token(
-                header[i].split("_")[1]
-            ):
-                coltypes[i] = COLTYPE_VARCHAR
-            if any(
-                [
+        with contextlib.ExitStack() as stack:
+            entry = None
+            try:
+                entry = self.get_cache_info()
+                if "measurement_columns" in entry:
+                    return entry["measurement_columns"]
+                fd = stack.enter_context(self.open_csv())
+                reader = csv.reader(fd)
+                header = [header_to_column(x) for x in next(reader)]
+            except Exception:
+                if entry is not None:
+                    entry["measurement_columns"] = []
+                return []
+            previous_columns = pipeline.get_measurement_columns(self)
+            previous_fields = {x[1] for x in previous_columns if x[0] == "Image"}
+            already_output = [x in previous_fields for x in header]
+            coltypes = [COLTYPE_INTEGER] * len(header)
+            #
+            # Make sure the well_column column type is a string
+            #
+            for i in range(len(header)):
+                if header[i].startswith(C_METADATA + "_") and is_well_column_token(
+                    header[i].split("_")[1]
+                ):
+                    coltypes[i] = COLTYPE_VARCHAR
+                if any(
                     header[i].startswith(x)
                     for x in (
                         C_PATH_NAME,
@@ -1217,137 +1221,181 @@ safe to press it.""",
                         C_URL,
                         C_OBJECTS_URL,
                     )
-                ]
-            ):
-                coltypes[i] = COLTYPE_VARCHAR
-
-        collen = [0] * len(header)
-        key_is_path_or_file_name = [
-            (
-                key.startswith(C_PATH_NAME)
-                or key.startswith(C_FILE_NAME)
-                or key.startswith(C_OBJECTS_FILE_NAME)
-                or key.startswith(C_OBJECTS_PATH_NAME)
-            )
-            for key in header
-        ]
-        key_is_path_or_url = [
-            (
-                key.startswith(C_PATH_NAME)
-                or key.startswith(C_OBJECTS_PATH_NAME)
-                or key.startswith(C_URL)
-                or key.startswith(C_OBJECTS_URL)
-            )
-            for key in header
-        ]
-
-        for row in reader:
-            if len(row) > len(header):
-                row = row[: len(header)]
-            for index, field in enumerate(row):
-                if already_output[index]:
-                    continue
-                if (not self.wants_images) and key_is_path_or_file_name[index]:
-                    continue
-                try:
-                    len_field = len(field)
-                except TypeError:
-                    field = str(field)
-                    len_field = len(field)
-                if key_is_path_or_url[index]:
-                    # Account for possible rewrite of the pathname
-                    # in batch data
-                    len_field = max(PATH_NAME_LENGTH, len_field + PATH_PADDING,)
-                if coltypes[index] != COLTYPE_VARCHAR:
-                    ldtype = get_loaddata_type(field)
-                    if coltypes[index] == COLTYPE_INTEGER:
-                        coltypes[index] = ldtype
-                    elif coltypes[index] == COLTYPE_FLOAT and ldtype != COLTYPE_INTEGER:
-                        coltypes[index] = ldtype
-
-                if collen[index] < len(field):
-                    collen[index] = len(field)
-
-        for index in range(len(header)):
-            if coltypes[index] == COLTYPE_VARCHAR:
-                coltypes[index] = COLTYPE_VARCHAR_FORMAT % collen[index]
-
-        image_names = self.other_providers("imagegroup")
-        result = [
-            ("Image", colname, coltype)
-            for colname, coltype in zip(header, coltypes)
-            if colname not in previous_fields
-        ]
-        if self.wants_images:
-            for feature, coltype in (
-                (C_URL, COLTYPE_VARCHAR_PATH_NAME,),
-                (C_PATH_NAME, COLTYPE_VARCHAR_PATH_NAME,),
-                (C_FILE_NAME, COLTYPE_VARCHAR_FILE_NAME,),
-                (C_MD5_DIGEST, COLTYPE_VARCHAR_FORMAT % 32,),
-                (C_SCALING, COLTYPE_FLOAT,),
-                (C_HEIGHT, COLTYPE_INTEGER,),
-                (C_WIDTH, COLTYPE_INTEGER,),
-            ):
-                for image_name in image_names:
-                    measurement = feature + "_" + image_name
-                    if not any([measurement == c[1] for c in result]):
-                        result.append(("Image", measurement, coltype,))
-            #
-            # Add the object features
-            #
-            for object_name in self.get_object_names():
-                result += get_object_measurement_columns(object_name)
-                for feature, coltype in (
-                    (C_OBJECTS_URL, COLTYPE_VARCHAR_PATH_NAME,),
-                    (C_OBJECTS_PATH_NAME, COLTYPE_VARCHAR_PATH_NAME,),
-                    (C_OBJECTS_FILE_NAME, COLTYPE_VARCHAR_FILE_NAME,),
                 ):
-                    mname = C_OBJECTS_URL + "_" + object_name
-                    result.append(("Image", mname, coltype))
-        #
-        # Try to make a well column out of well row and well column
-        #
-        well_column = None
-        well_row_column = None
-        well_col_column = None
-        for column in result:
-            if not column[1].startswith(C_METADATA + "_"):
-                continue
-            category, feature = column[1].split("_", 1)
-            if is_well_column_token(feature):
-                well_col_column = column
-            elif is_well_row_token(feature):
-                well_row_column = column
-            elif feature.lower() == FTR_WELL.lower():
-                well_column = column
-        if (
-            well_column is None
-            and well_row_column is not None
-            and well_col_column is not None
-        ):
-            length = get_length_from_varchar(well_row_column[2])
-            length += get_length_from_varchar(well_col_column[2])
-            result += [
+                    coltypes[i] = COLTYPE_VARCHAR
+
+            collen = [0] * len(header)
+            key_is_path_or_file_name = [
                 (
-                    "Image",
-                    "_".join((C_METADATA, FTR_WELL,)),
-                    COLTYPE_VARCHAR_FORMAT % length,
+                    key.startswith(
+                        (
+                            C_PATH_NAME,
+                            C_FILE_NAME,
+                            C_OBJECTS_FILE_NAME,
+                            C_OBJECTS_PATH_NAME,
+                        )
+                    )
                 )
+                for key in header
             ]
-        entry["measurement_columns"] = result
-        return result
+            key_is_path_or_url = [
+                (
+                    key.startswith(
+                        (C_PATH_NAME, C_OBJECTS_PATH_NAME, C_URL, C_OBJECTS_URL)
+                    )
+                )
+                for key in header
+            ]
+
+            for row in reader:
+                if len(row) > len(header):
+                    row = row[: len(header)]
+                for index, field in enumerate(row):
+                    if already_output[index]:
+                        continue
+                    if (not self.wants_images) and key_is_path_or_file_name[index]:
+                        continue
+                    try:
+                        len_field = len(field)
+                    except TypeError:
+                        field = str(field)
+                        len_field = len(field)
+                    if key_is_path_or_url[index]:
+                        # Account for possible rewrite of the pathname
+                        # in batch data
+                        len_field = max(
+                            PATH_NAME_LENGTH,
+                            len_field + PATH_PADDING,
+                        )
+                    if coltypes[index] != COLTYPE_VARCHAR:
+                        ldtype = get_loaddata_type(field)
+                        if coltypes[index] == COLTYPE_INTEGER or (
+                            coltypes[index] == COLTYPE_FLOAT
+                            and ldtype != COLTYPE_INTEGER
+                        ):
+                            coltypes[index] = ldtype
+
+                    collen[index] = max(collen[index], len(field))
+
+            for index in range(len(header)):
+                if coltypes[index] == COLTYPE_VARCHAR:
+                    coltypes[index] = COLTYPE_VARCHAR_FORMAT % collen[index]
+
+            image_names = self.other_providers("imagegroup")
+            result = [
+                ("Image", colname, coltype)
+                for colname, coltype in zip(header, coltypes)
+                if colname not in previous_fields
+            ]
+            if self.wants_images:
+                for feature, coltype in (
+                    (
+                        C_URL,
+                        COLTYPE_VARCHAR_PATH_NAME,
+                    ),
+                    (
+                        C_PATH_NAME,
+                        COLTYPE_VARCHAR_PATH_NAME,
+                    ),
+                    (
+                        C_FILE_NAME,
+                        COLTYPE_VARCHAR_FILE_NAME,
+                    ),
+                    (
+                        C_MD5_DIGEST,
+                        COLTYPE_VARCHAR_FORMAT % 32,
+                    ),
+                    (
+                        C_SCALING,
+                        COLTYPE_FLOAT,
+                    ),
+                    (
+                        C_HEIGHT,
+                        COLTYPE_INTEGER,
+                    ),
+                    (
+                        C_WIDTH,
+                        COLTYPE_INTEGER,
+                    ),
+                ):
+                    for image_name in image_names:
+                        measurement = feature + "_" + image_name
+                        if not any(measurement == c[1] for c in result):
+                            result.append(
+                                (
+                                    "Image",
+                                    measurement,
+                                    coltype,
+                                )
+                            )
+                #
+                # Add the object features
+                #
+                for object_name in self.get_object_names():
+                    result += get_object_measurement_columns(object_name)
+                    for feature, coltype in (
+                        (
+                            C_OBJECTS_URL,
+                            COLTYPE_VARCHAR_PATH_NAME,
+                        ),
+                        (
+                            C_OBJECTS_PATH_NAME,
+                            COLTYPE_VARCHAR_PATH_NAME,
+                        ),
+                        (
+                            C_OBJECTS_FILE_NAME,
+                            COLTYPE_VARCHAR_FILE_NAME,
+                        ),
+                    ):
+                        mname = C_OBJECTS_URL + "_" + object_name
+                        result.append(("Image", mname, coltype))
+            #
+            # Try to make a well column out of well row and well column
+            #
+            well_column = None
+            well_row_column = None
+            well_col_column = None
+            for column in result:
+                if not column[1].startswith(C_METADATA + "_"):
+                    continue
+                _category, feature = column[1].split("_", 1)
+                if is_well_column_token(feature):
+                    well_col_column = column
+                elif is_well_row_token(feature):
+                    well_row_column = column
+                elif feature.lower() == FTR_WELL.lower():
+                    well_column = column
+            if (
+                well_column is None
+                and well_row_column is not None
+                and well_col_column is not None
+            ):
+                length = get_length_from_varchar(well_row_column[2])
+                length += get_length_from_varchar(well_col_column[2])
+                result += [
+                    (
+                        "Image",
+                        "_".join(
+                            (
+                                C_METADATA,
+                                FTR_WELL,
+                            )
+                        ),
+                        COLTYPE_VARCHAR_FORMAT % length,
+                    )
+                ]
+            entry["measurement_columns"] = result
+            return result
 
     def has_synthetic_well_metadata(self):
-        """Determine if we should synthesize a well metadata feature
-
-        """
+        """Determine if we should synthesize a well metadata feature"""
         fields = self.get_header()
         has_well_col = False
         has_well_row = False
         for field in fields:
             if not field.startswith(C_METADATA + "_"):
                 continue
-            category, feature = field.split("_", 1)
+            _category, feature = field.split("_", 1)
             if is_well_column_token(feature):
                 has_well_col = True
             elif is_well_row_token(feature):
@@ -1359,15 +1407,13 @@ safe to press it.""",
     def get_categories(self, pipeline, object_name):
         try:
             columns = self.get_measurement_columns(pipeline)
-            result = set(
-                [
-                    column[1].split("_")[0]
-                    for column in columns
-                    if column[0] == object_name
-                ]
-            )
+            result = {
+                column[1].split("_")[0]
+                for column in columns
+                if column[0] == object_name
+            }
             return list(result)
-        except:
+        except Exception:
             return []
 
     def get_measurements(self, pipeline, object_name, category):
@@ -1390,9 +1436,7 @@ safe to press it.""",
         Override this and return True if changing the given setting means
         that you'll have to do "prepare_run".
         """
-        if self.wants_images or setting == self.wants_images:
-            return True
-        return False
+        return bool(self.wants_images or setting == self.wants_images)
 
     def upgrade_settings(self, setting_values, variable_revision_number, module_name):
 
@@ -1418,7 +1462,7 @@ safe to press it.""",
                 )
             variable_revision_number = 3
         if variable_revision_number == 3:
-            module_name = self.module_name
+            pass
 
         if variable_revision_number == 3:
             # directory choice, custom directory merged
@@ -1469,7 +1513,10 @@ safe to press it.""",
                 wants_image_groupings,
                 metadata_fields,
             ) = setting_values
-            (dir_choice, custom_dir,) = Directory.split_string(csv_directory)
+            (
+                dir_choice,
+                custom_dir,
+            ) = Directory.split_string(csv_directory)
             if dir_choice == URL_FOLDER_NAME:
                 csv_file_name = custom_dir + "/" + csv_file_name
                 csv_directory = Directory.static_join_string(dir_choice, "")

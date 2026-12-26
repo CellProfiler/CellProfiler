@@ -1,14 +1,14 @@
-import os
-import tempfile
-import logging
 import functools
 import hashlib
-import numpy
+import logging
+import os
+import tempfile
 import unittest
-from urllib.request import URLopener
-import skimage.io
+from urllib.request import urlretrieve
 
 import cellprofiler_core.utilities.legacy
+import numpy
+import skimage.io
 
 LOGGER = logging.getLogger(__name__)
 
@@ -100,6 +100,7 @@ def maybe_download_example_image(folders, file_name, shape=None):
         random_state.seed()
         image = (random_state.uniform(size=shape) * 255).astype(numpy.uint8)
         import skimage.io
+
         skimage.io.imsave(local_path, image.astype("uint8"))
     return local_path
 
@@ -124,7 +125,7 @@ def make_12_bit_image(folder, filename, shape):
         os.makedirs(os.path.dirname(path))
 
     if len(shape) > 2:
-        skimage.io.imsave(path, numpy.transpose(img, (2,0,1)), imagej=True)
+        skimage.io.imsave(path, numpy.transpose(img, (2, 0, 1)), imagej=True)
     else:
         skimage.io.imsave(path, img)
 
@@ -140,7 +141,7 @@ def make_12_bit_image(folder, filename, shape):
     # Get the IFDs we don't modify
     for idx in range(nentries):
         ifd = data[offset + 2 + idx * 12 : offset + 14 + idx * 12]
-        code = ifd[0] + 256 * ifd[1]
+        code = int(ifd[0]) + 256 * int(ifd[1])
         if code not in (258, 281):
             ifds.append(ifd)
     ifds += [
@@ -225,11 +226,11 @@ def maybe_download_tesst_image(file_name):
     if not os.path.exists(local_path):
         url = testimages_url() + "/" + file_name
         try:
-            URLopener().retrieve(url, local_path)
-        except IOError as e:
+            urlretrieve(url, local_path)
+        except OSError as e:
             # This raises the "expected failure" exception.
             def bad_url(e=e):
-                raise e
+                raise e  # noqa: TRY201
 
             unittest.expectedFailure(bad_url)()
     return local_path
@@ -244,7 +245,7 @@ def read_example_image(folder, file_name, **kwargs):
 
     **kwargs - any keyword arguments are passed onto load_image
     """
-    import imageio
+    import imageio.v2 as imageio
 
     path = os.path.join(example_images_directory(), folder, file_name)
     maybe_download_example_image([folder], file_name)

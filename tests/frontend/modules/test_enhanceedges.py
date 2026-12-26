@@ -1,16 +1,13 @@
+import cellprofiler.modules.enhanceedges
+import cellprofiler_core.image
+import cellprofiler_core.measurement
+import cellprofiler_core.object
+import cellprofiler_core.pipeline
+import cellprofiler_core.workspace
 import centriole.filter
 import centriole.kirsch
 import centriole.otsu
 import numpy
-
-import cellprofiler_core.image
-import cellprofiler_core.measurement
-
-
-import cellprofiler.modules.enhanceedges
-import cellprofiler_core.object
-import cellprofiler_core.pipeline
-import cellprofiler_core.workspace
 from cellprofiler_library.opts.enhanceedges import EdgeDirection, EdgeFindingMethod
 
 INPUT_IMAGE_NAME = "inputimage"
@@ -165,7 +162,7 @@ def test_log_manual():
 def test_canny():
     """Test the canny method"""
     i, j = numpy.mgrid[-20:20, -20:20]
-    image = numpy.logical_and(i > j, i ** 2 + j ** 2 < 300).astype(numpy.float32)
+    image = numpy.logical_and(i > j, i**2 + j**2 < 300).astype(numpy.float32)
     numpy.random.seed(0)
     image = image * 0.5 + numpy.random.uniform(size=image.shape) * 0.3
     image = numpy.ascontiguousarray(image, numpy.float32)

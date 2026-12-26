@@ -2,9 +2,7 @@ from ._do_something import DoSomething
 
 
 class ImageSetDisplay(DoSomething):
-    """A button that refreshes the image set display when pressed
-
-    """
+    """A button that refreshes the image set display when pressed"""
 
     def __init__(self, *args, **kwargs):
         super(self.__class__, self).__init__(

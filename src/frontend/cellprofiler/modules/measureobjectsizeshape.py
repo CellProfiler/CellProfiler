@@ -1,12 +1,19 @@
 from cellprofiler_core.constants.measurement import COLTYPE_FLOAT
 from cellprofiler_core.module import Module
-from cellprofiler_core.setting import Divider, Binary, ValidationError
+from cellprofiler_core.setting import Binary, Divider, ValidationError
 from cellprofiler_core.setting.subscriber import LabelListSubscriber
+from cellprofiler_library.modules import measureobjectsizeshape
+from cellprofiler_library.opts.objectsizeshapefeatures import (
+    F_ADV_2D,
+    F_ADV_3D,
+    F_STANDARD,
+    F_STD_2D,
+    F_STD_3D,
+    ObjectSizeShapeFeatures,
+    get_zernike_indexes,
+)
 
 import cellprofiler.gui.help.content
-
-from cellprofiler_library.modules import measureobjectsizeshape
-from cellprofiler_library.opts.objectsizeshapefeatures import get_zernike_indexes, ObjectSizeShapeFeatures, F_STD_2D, F_STD_3D, F_ADV_2D, F_ADV_3D, F_STANDARD
 
 __doc__ = """\
 MeasureObjectSizeShape
@@ -57,7 +64,7 @@ ellipse with the same second-moments as each object.
    region in the image.
 -  *SurfaceArea:* *(3D only)* The total number of voxels around the boundary of
    each region in the image.
--  *FormFactor:* *(2D only)* Calculated as 4\*π\*Area/Perimeter\ :sup:`2`. Equals 1
+-  *FormFactor:* *(2D only)* Calculated as 4\\*π\\*Area/Perimeter\\ :sup:`2`. Equals 1
    for a perfectly circular object.
 -  *Convex Area:* The area of a convex polygon containing the whole object.
    Best imagined as a rubber band stretched around the object. 
@@ -68,12 +75,12 @@ ellipse with the same second-moments as each object.
    by the area/volume of the bounding box.
 -  *EulerNumber:* The number of objects in the region minus the number
    of holes in those objects, assuming 8-connectivity.
--  *Center\_X, Center\_Y, Center\_Z:* The *x*-, *y*-, and (for 3D objects) *z-*
+-  *Center\\_X, Center\\_Y, Center\\_Z:* The *x*-, *y*-, and (for 3D objects) *z-*
    coordinates of the point farthest away from any object edge (the *centroid*).
    Note that this is not the same as the *Location-X* and *-Y* measurements
    produced by the **Identify** or **Watershed**
    modules or the *Location-Z* measurement produced by the **Watershed** module.
--  *BoundingBoxMinimum/Maximum\_X/Y/Z:* The minimum/maximum *x*-, *y*-, and (for 3D objects)
+-  *BoundingBoxMinimum/Maximum\\_X/Y/Z:* The minimum/maximum *x*-, *y*-, and (for 3D objects)
    *z-* coordinates of the object.
 -  *BoundingBoxArea:* *(2D only)* The area of a box containing the object.
 -  *BoundingBoxVolume:* *(3D only)* The volume of a box containing the object.
@@ -98,7 +105,7 @@ ellipse with the same second-moments as each object.
 -  *Orientation:* *(2D only)* The angle (in degrees ranging from -90 to 90 degrees)
    between the x-axis and the major axis of the ellipse that has the
    same second-moments as the region.
--  *Compactness:* *(2D only)* Calculated as Perimeter\ :sup:`2`/4\*π\*Area, related to 
+-  *Compactness:* *(2D only)* Calculated as Perimeter\\ :sup:`2`/4\\*π\\*Area, related to 
    Form Factor. A filled circle will have a compactness of 1, with irregular objects or 
    objects with holes having a value greater than 1.
 -  *MaximumRadius:* *(2D only)* The maximum distance of any pixel in the object to
@@ -179,11 +186,9 @@ References
 .. _(link): https://ieeexplore.ieee.org/abstract/document/1057692
 .. |MOSS_image0| image:: {ECCENTRICITY_ICON}
 """.format(
-    **{
-        "ECCENTRICITY_ICON": cellprofiler.gui.help.content.image_resource(
-            "MeasureObjectSizeShape_Eccentricity.png"
-        )
-    }
+    ECCENTRICITY_ICON=cellprofiler.gui.help.content.image_resource(
+        "MeasureObjectSizeShape_Eccentricity.png"
+    )
 )
 
 
@@ -215,9 +220,7 @@ to calculate, but do add many additional columns to the resulting output
 files.
 
 In **3D mode** this setting enables the Solidity measurement, which can be time-consuming
-to calculate.""".format(
-                **{"YES": "Yes"}
-            ),
+to calculate.""".format(YES="Yes"),
         )
 
         self.calculate_zernikes = Binary(
@@ -228,9 +231,7 @@ Select *{YES}* to calculate the Zernike shape features. Because the
 first 10 Zernike polynomials (from order 0 to order 9) are calculated,
 this operation can be time consuming if the image contains a lot of
 objects. Select *{NO}* if you are measuring 3D objects with this
-module.""".format(
-                **{"YES": "Yes", "NO": "No"}
-            ),
+module.""".format(YES="Yes", NO="No"),
         )
 
     def settings(self):
@@ -271,8 +272,7 @@ module.""".format(
         for object_set in self.objects_list.value:
             if object_set == object_name:
                 return [ObjectSizeShapeFeatures.AREA_SHAPE.value]
-        else:
-            return []
+        return []
 
     def get_zernike_name(self, zernike_index):
         """Return the name of a Zernike feature, given a (N,M) 2-tuple
@@ -307,9 +307,8 @@ module.""".format(
                       (or 'Image' for image measurements)
         category - return measurements made in this category
         """
-        if (
-            category == ObjectSizeShapeFeatures.AREA_SHAPE.value
-            and self.get_categories(pipeline, object_name)
+        if category == ObjectSizeShapeFeatures.AREA_SHAPE.value and self.get_categories(
+            pipeline, object_name
         ):
             return self.get_feature_names(pipeline)
         return []
@@ -328,7 +327,6 @@ module.""".format(
 
             workspace.display_data.statistics = []
         for object_name in self.objects_list.value:
-
             objects = workspace.get_objects(object_name)
 
             res = measureobjectsizeshape(
@@ -349,10 +347,15 @@ module.""".format(
                 lib_measurements = res
 
             # Unpack LibraryMeasurements into workspace
-            for obj_name, features in lib_measurements.objects.items():
+            for features in lib_measurements.objects.values():
                 for feature_name, values in features.items():
-                    if not feature_name.startswith(ObjectSizeShapeFeatures.AREA_SHAPE.value):
-                        f = "%s_%s" % (ObjectSizeShapeFeatures.AREA_SHAPE.value, feature_name)
+                    if not feature_name.startswith(
+                        ObjectSizeShapeFeatures.AREA_SHAPE.value
+                    ):
+                        f = "%s_%s" % (
+                            ObjectSizeShapeFeatures.AREA_SHAPE.value,
+                            feature_name,
+                        )
                     else:
                         f = feature_name
                     workspace.measurements.add_measurement(object_name, f, values)

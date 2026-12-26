@@ -1,5 +1,5 @@
-from ._choice import Choice
 from .._setting import Setting
+from ._choice import Choice
 
 
 class CustomChoice(Choice):
@@ -9,11 +9,11 @@ class CustomChoice(Choice):
         choices - a sequence of string choices to be displayed in the drop-down
         value - the default choice or None to choose the first of the choices.
         """
-        super(CustomChoice, self).__init__(text, choices, value, *args, **kwargs)
+        super().__init__(text, choices, value, *args, **kwargs)
 
     def get_choices(self):
         """Put the custom choice at the top"""
-        choices = list(super(CustomChoice, self).get_choices())
+        choices = list(super().get_choices())
         if self.value not in choices:
             choices.insert(0, self.value)
         return choices

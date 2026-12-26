@@ -1,9 +1,8 @@
+import cellprofiler.modules.medialaxis
+import cellprofiler_core.image
 import numpy.testing
 import skimage.color
 import skimage.morphology
-
-import cellprofiler_core.image
-import cellprofiler.modules.medialaxis
 
 instance = cellprofiler.modules.medialaxis.MedialAxis()
 

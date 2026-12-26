@@ -1,29 +1,27 @@
 import numpy
 
 from ..constants.image import CT_OBJECTS
-from ..constants.measurement import COLTYPE_INTEGER, COLTYPE_VARCHAR, IMAGE
-from ..constants.measurement import C_FILE_NAME
-from ..constants.measurement import C_METADATA
-from ..constants.measurement import C_OBJECTS_FILE_NAME
-from ..constants.measurement import C_OBJECTS_PATH_NAME
-from ..constants.measurement import C_PATH_NAME
-from ..constants.measurement import EXPERIMENT
-from ..constants.measurement import GROUP_INDEX
-from ..constants.measurement import GROUP_NUMBER
-from ..constants.measurement import GROUP_LENGTH
-from ..constants.measurement import M_GROUPING_TAGS
+from ..constants.measurement import (
+    C_FILE_NAME,
+    C_METADATA,
+    C_OBJECTS_FILE_NAME,
+    C_OBJECTS_PATH_NAME,
+    C_PATH_NAME,
+    COLTYPE_INTEGER,
+    COLTYPE_VARCHAR,
+    EXPERIMENT,
+    GROUP_INDEX,
+    GROUP_LENGTH,
+    GROUP_NUMBER,
+    IMAGE,
+    M_GROUPING_TAGS,
+)
 from ..measurement import Measurements
 from ..module import Module
 from ..pipeline import Pipeline
-from ..setting import Binary
-from ..setting import Divider
-from ..setting import HTMLText
-from ..setting import HiddenCount
-from ..setting import SettingsGroup
-from ..setting import Table
+from ..setting import Binary, Divider, HiddenCount, HTMLText, SettingsGroup, Table
 from ..setting.choice import Choice
-from ..setting.do_something import DoSomething
-from ..setting.do_something import RemoveSettingButton
+from ..setting.do_something import DoSomething, RemoveSettingButton
 from ..utilities.image import image_resource
 
 __doc__ = """\
@@ -139,11 +137,11 @@ metadata category is selected:
 Measurements made by this module
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
--  *Group\_Number:* The index of each grouping, as defined by the unique
+-  *Group\\_Number:* The index of each grouping, as defined by the unique
    combinations of the metadata tags specified. These are written to the
    per-image table.
--  *Group\_Index:* The index of each image set within each grouping, as
-   defined by the *Group\_Number*. These are written to the per-image
+-  *Group\\_Index:* The index of each image set within each grouping, as
+   defined by the *Group\\_Number*. These are written to the per-image
    table.
 
 Technical notes
@@ -154,9 +152,7 @@ CellProfiler) will be allocated to handle each group. This means that
 you may have multiple workers created (as set under the Preferences),
 but only a subset of them may actually be active, depending on the
 number of groups you have.
-""".format(
-    **{"GROUPS_DISPLAY_TABLE": image_resource("Groups_ExampleDisplayTable.png")}
-)
+""".format(GROUPS_DISPLAY_TABLE=image_resource("Groups_ExampleDisplayTable.png"))
 
 
 class Groups(Module):
@@ -185,9 +181,7 @@ class Groups(Module):
 Select "*{YES}*" if you need to split your images into image subsets (or
 *groups*) such that each group is processed independently of each other.
 See the main module help for more details.
-""".format(
-                **{"YES": "Yes"}
-            ),
+""".format(YES="Yes"),
         )
 
         self.grouping_text = HTMLText(
@@ -256,8 +250,7 @@ wells/plate ×2 sites/well = 2304 rows.
                 "Metadata category",
                 choices,
                 choices_fn=get_group_metadata_choices,
-                doc="""\
-Specify the metadata category with which to define a group. Once a
+                doc=r"""Specify the metadata category with which to define a group. Once a
 selection is made, the two listings below will display the updated
 values:
 
@@ -417,7 +410,7 @@ desired behavior.
             for group in self.grouping_metadata:
                 try:
                     group.metadata_choice.test_valid(self.pipeline)
-                except:
+                except Exception:
                     is_valid = False
             if is_valid:
                 self.update_tables()
@@ -447,11 +440,11 @@ desired behavior.
         for group in self.grouping_metadata:
             try:
                 group.metadata_choice.test_valid(pipeline)
-            except:
+            except Exception:
                 is_valid = False
         if is_valid:
             if needs_prepare_run:
-                result = self.prepare_run(self.workspace, changed_setting = True)
+                result = self.prepare_run(self.workspace, changed_setting=True)
                 if not result:
                     return
             self.update_tables()
@@ -461,7 +454,7 @@ desired behavior.
             try:
                 if not self.workspace.refresh_image_set():
                     return
-            except:
+            except Exception:
                 return
             m = self.workspace.measurements
             assert isinstance(m, Measurements)
@@ -496,8 +489,16 @@ desired behavior.
             self.grouping_list.insert_column(len(metadata_key_names), "Count")
 
             image_numbers = m.get_image_numbers()
-            group_indexes = m["Image", GROUP_INDEX, image_numbers,][:]
-            group_numbers = m["Image", GROUP_NUMBER, image_numbers,][:]
+            group_indexes = m[
+                "Image",
+                GROUP_INDEX,
+                image_numbers,
+            ][:]
+            group_numbers = m[
+                "Image",
+                GROUP_NUMBER,
+                image_numbers,
+            ][:]
             counts = numpy.bincount(group_numbers)
             first_indexes = numpy.argwhere(group_indexes == 1).flatten()
             group_keys = [
@@ -581,7 +582,12 @@ desired behavior.
         if not self.wants_groups:
             return None
         return [
-            "_".join((C_METADATA, g.metadata_choice.value,))
+            "_".join(
+                (
+                    C_METADATA,
+                    g.metadata_choice.value,
+                )
+            )
             for g in self.grouping_metadata
         ]
 
@@ -604,7 +610,7 @@ desired behavior.
     def is_input_module(self):
         return True
 
-    def prepare_run(self, workspace, changed_setting = False):
+    def prepare_run(self, workspace, changed_setting=False):
         """Reorder the image sets and assign group number and index"""
         if workspace.pipeline.in_batch_mode():
             return True
@@ -628,7 +634,7 @@ desired behavior.
         result = self.get_groupings(workspace)
         if result is None:
             return False
-        key_list, groupings = result
+        _key_list, groupings = result
         #
         # Create arrays of group number, group_index and image_number
         #
@@ -665,13 +671,19 @@ desired behavior.
         new_image_numbers[image_numbers[order]] = numpy.arange(len(image_numbers)) + 1
         m.reorder_image_measurements(new_image_numbers)
         m.add_all_measurements(
-            "Image", GROUP_NUMBER, group_numbers,
+            "Image",
+            GROUP_NUMBER,
+            group_numbers,
         )
         m.add_all_measurements(
-            "Image", GROUP_INDEX, group_indexes,
+            "Image",
+            GROUP_INDEX,
+            group_indexes,
         )
         m.add_all_measurements(
-            "Image", GROUP_LENGTH, group_lens,
+            "Image",
+            GROUP_LENGTH,
+            group_lens,
         )
         m.set_grouping_tags(self.get_grouping_tags_or_metadata())
         return True
@@ -686,7 +698,13 @@ desired behavior.
         """
         result = []
         if self.wants_groups:
-            result.append((EXPERIMENT, M_GROUPING_TAGS, COLTYPE_VARCHAR,))
+            result.append(
+                (
+                    EXPERIMENT,
+                    M_GROUPING_TAGS,
+                    COLTYPE_VARCHAR,
+                )
+            )
             result.append((IMAGE, GROUP_LENGTH, COLTYPE_INTEGER))
             #
             # These are bound to be produced elsewhere, but it is quite
@@ -694,7 +712,13 @@ desired behavior.
             # duplicated by another module, no big deal.
             #
             for ftr in self.get_grouping_tags_or_metadata():
-                result.append(("Image", ftr, COLTYPE_VARCHAR,))
+                result.append(
+                    (
+                        "Image",
+                        ftr,
+                        COLTYPE_VARCHAR,
+                    )
+                )
         return result
 
     def upgrade_settings(self, setting_values, variable_revision_number, module_name):

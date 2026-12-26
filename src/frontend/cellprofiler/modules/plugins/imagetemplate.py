@@ -14,8 +14,8 @@ import scipy.ndimage
 ##################################
 
 # Reference
-# 
-# If you're using a technique or method that's used in this module 
+#
+# If you're using a technique or method that's used in this module
 # and has a publication attached to it, please include the paper link below.
 # Otherwise, remove the line below and remove the "References" section from __doc__.
 #
@@ -171,14 +171,17 @@ class ImageTemplate(ImageProcessing):
     #
     # Citation
     #
-    # If you're using a technique or method that's used in this module 
+    # If you're using a technique or method that's used in this module
     # and has a publication attached to it, please include the paper link below.
     # Edit accordingly and add the link for the paper as "https://doi.org/XXXX".
-    # If no citation is necessary, remove the "doi" dictionary below. 
+    # If no citation is necessary, remove the "doi" dictionary below.
     #
 
-    doi = {"Please cite the following when using ImageTemplate:": 'https://doi.org/10.1016/1047-3203(90)90014-M', 
-           "If you're also using specific technique X, cite:": 'https://doi.org/10.1016/1047-3203(90)90014-M'}
+    doi = {
+        "Please cite the following when using ImageTemplate:": "https://doi.org/10.1016/1047-3203(90)90014-M",
+        "If you're also using specific technique X, cite:": "https://doi.org/10.1016/1047-3203(90)90014-M",
+    }
+
     #
     # "create_settings" is where you declare the user interface elements
     # (the "settings") which the user will use to customize your module.
@@ -198,7 +201,7 @@ class ImageTemplate(ImageProcessing):
         #    in your module.
         # -  y_name: an ImageName makes the image available to subsequent
         #    modules.
-        super(ImageTemplate, self).create_settings()
+        super().create_settings()
 
         #
         # reST help that gets displayed when the user presses the
@@ -236,7 +239,7 @@ that is made available by a prior module.
             # for the "GRADIENT_" names and paste them in where it sees
             # a matching {GRADIENT_...}.
             #
-            doc="""\
+            doc=f"""\
 Choose what to calculate:
 
 -  *{GRADIENT_MAGNITUDE}*: calculate the magnitude of the gradient at
@@ -247,13 +250,7 @@ Choose what to calculate:
    X).
 -  *{GRADIENT_DIRECTION_Y}*: get the relative contribution of the
    gradient in the Y direction.
-""".format(
-                **{
-                    "GRADIENT_MAGNITUDE": GRADIENT_MAGNITUDE,
-                    "GRADIENT_DIRECTION_X": GRADIENT_DIRECTION_X,
-                    "GRADIENT_DIRECTION_Y": GRADIENT_DIRECTION_Y,
-                }
-            ),
+""",
         )
 
         #
@@ -296,7 +293,7 @@ scales will give you short-range gradients.
         # The superclass's "settings" method returns [self.x_name, self.y_name],
         # which are the input and output image settings.
         #
-        settings = super(ImageTemplate, self).settings()
+        settings = super().settings()
 
         # Append additional settings here.
         return settings + [self.gradient_choice, self.automatic_smoothing, self.scale]
@@ -314,7 +311,7 @@ scales will give you short-range gradients.
         # The superclass's "visible_settings" method returns [self.x_name,
         # self.y_name], which are the input and output image settings.
         #
-        visible_settings = super(ImageTemplate, self).visible_settings()
+        visible_settings = super().visible_settings()
 
         # Configure the visibility of additional settings below.
         visible_settings += [self.gradient_choice, self.automatic_smoothing]
@@ -345,7 +342,7 @@ scales will give you short-range gradients.
         #
         self.function = gradient_image
 
-        super(ImageTemplate, self).run(workspace)
+        super().run(workspace)
 
     #
     # "volumetric" indicates whether or not this module supports 3D images.
@@ -390,7 +387,7 @@ def gradient_image(pixels, gradient_choice, automatic_smoothing, scale):
         # http://scikit-image.org/docs/dev/user_guide/numpy_images.html#coordinate-conventions
         x = scipy.ndimage.correlate1d(gradient_magnitude, [-1, 0, 1], 1)
         y = scipy.ndimage.correlate1d(gradient_magnitude, [-1, 0, 1], 0)
-        norm = numpy.sqrt(x ** 2 + y ** 2)
+        norm = numpy.sqrt(x**2 + y**2)
         if gradient_choice == GRADIENT_DIRECTION_X:
             gradient_image = 0.5 + x / norm / 2
         else:

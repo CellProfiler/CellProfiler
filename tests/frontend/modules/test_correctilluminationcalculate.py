@@ -1,26 +1,24 @@
-import numpy
-import pytest
-from six.moves import StringIO
-
+import cellprofiler.modules.correctilluminationcalculate
 import cellprofiler_core.image
 import cellprofiler_core.measurement
-import cellprofiler.modules.correctilluminationcalculate
 import cellprofiler_core.modules.injectimage
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.setting
 import cellprofiler_core.workspace
-
-import tests.frontend.modules
-
+import numpy
+import pytest
 from cellprofiler_library.opts.correctilluminationcalculate import (
+    CalculateFunctionTarget,
     IntensityChoice,
     RescaleIlluminationFunction,
-    CalculateFunctionTarget,
-    SmoothingMethod,
     SmoothingFilterSize,
-    SplineBackgroundMode
+    SmoothingMethod,
+    SplineBackgroundMode,
 )
+from six.moves import StringIO
+
+import tests.frontend.modules
 
 INPUT_IMAGE_NAME = "MyImage"
 OUTPUT_IMAGE_NAME = "MyResult"
@@ -81,9 +79,7 @@ def test_zeros():
         inj_module = cellprofiler_core.modules.injectimage.InjectImage("MyImage", image)
         inj_module.set_module_num(1)
         pipeline.add_module(inj_module)
-        module = (
-            cellprofiler.modules.correctilluminationcalculate.CorrectIlluminationCalculate()
-        )
+        module = cellprofiler.modules.correctilluminationcalculate.CorrectIlluminationCalculate()
         module.set_module_num(2)
         pipeline.add_module(module)
         module.image_name.value = "MyImage"
@@ -154,15 +150,14 @@ def test_zeros():
                                 module.run(workspace)
                                 image = image_set.get_image("OutputImage")
                                 assert image is not None
-                                assert numpy.all(image.pixel_data == 0), (
-                                    """Failure case:
+                                assert numpy.all(
+                                    image.pixel_data == 0
+                                ), """Failure case:
                             intensity_choice = %(intensity_choice)s
                             dilate_objects = %(dilate_objects)s
                             rescale_option = %(rescale_option)s
                             smoothing_method = %(smoothing_method)s
-                            automatic_object_width = %(ow)s"""
-                                    % locals()
-                                )
+                            automatic_object_width = %(ow)s""" % locals()
 
 
 def test_ones_image():
@@ -173,9 +168,7 @@ def test_ones_image():
         inj_module = cellprofiler_core.modules.injectimage.InjectImage("MyImage", image)
         inj_module.set_module_num(1)
         pipeline.add_module(inj_module)
-        module = (
-            cellprofiler.modules.correctilluminationcalculate.CorrectIlluminationCalculate()
-        )
+        module = cellprofiler.modules.correctilluminationcalculate.CorrectIlluminationCalculate()
         module.set_module_num(2)
         pipeline.add_module(module)
         module.image_name.value = "MyImage"
@@ -232,15 +225,14 @@ def test_ones_image():
                             module.run(workspace)
                             image = image_set.get_image("OutputImage")
                             assert image is not None
-                            assert numpy.all(numpy.std(image.pixel_data) < 0.00001), (
-                                """Failure case:
+                            assert numpy.all(
+                                numpy.std(image.pixel_data) < 0.00001
+                            ), """Failure case:
                         each_or_all            = %(ea)s
                         intensity_choice       = %(intensity_choice)s
                         dilate_objects         = %(dilate_objects)s
                         smoothing_method       = %(smoothing_method)s
-                        automatic_object_width = %(ow)s"""
-                                % locals()
-                            )
+                        automatic_object_width = %(ow)s""" % locals()
 
 
 def test_masked_image():
@@ -260,9 +252,7 @@ def test_masked_image():
         )
         inj_module.set_module_num(1)
         pipeline.add_module(inj_module)
-        module = (
-            cellprofiler.modules.correctilluminationcalculate.CorrectIlluminationCalculate()
-        )
+        module = cellprofiler.modules.correctilluminationcalculate.CorrectIlluminationCalculate()
         module.set_module_num(2)
         pipeline.add_module(module)
         module.image_name.value = "MyImage"
@@ -317,14 +307,13 @@ def test_masked_image():
                         module.run(workspace)
                         image = image_set.get_image("OutputImage")
                         assert image is not None
-                        assert numpy.all(abs(image.pixel_data[mask] - 1 < 0.00001)), (
-                            """Failure case:
+                        assert numpy.all(
+                            abs(image.pixel_data[mask] - 1 < 0.00001)
+                        ), """Failure case:
                         each_or_all            = %(ea)s
                         intensity_choice       = %(intensity_choice)s
                         smoothing_method       = %(smoothing_method)s
-                        automatic_object_width = %(ow)s"""
-                            % locals()
-                        )
+                        automatic_object_width = %(ow)s""" % locals()
 
 
 def test_filtered():
@@ -340,12 +329,8 @@ def test_filtered():
     i1 = r.uniform(size=(11, 13))
     i2 = r.uniform(size=(11, 13))
     workspaces, module = make_workspaces(((i0, None), (i1, None), (i2, None)))
-    module.each_or_all.value = (
-        CalculateFunctionTarget.ALL.value
-    )
-    module.smoothing_method.value = (
-        SmoothingMethod.TO_AVERAGE.value
-    )
+    module.each_or_all.value = CalculateFunctionTarget.ALL.value
+    module.smoothing_method.value = SmoothingMethod.TO_AVERAGE.value
     module.save_average_image.value = True
     module.save_dilated_image.value = True
 
@@ -379,12 +364,8 @@ def test_not_filtered():
     i1 = r.uniform(size=(11, 13))
     i2 = r.uniform(size=(11, 13))
     workspaces, module = make_workspaces(((i0, None), (i1, None), (i2, None)))
-    module.each_or_all.value = (
-        CalculateFunctionTarget.ALL.value
-    )
-    module.smoothing_method.value = (
-        SmoothingMethod.TO_AVERAGE.value
-    )
+    module.each_or_all.value = CalculateFunctionTarget.ALL.value
+    module.smoothing_method.value = SmoothingMethod.TO_AVERAGE.value
     module.save_average_image.value = True
     module.save_dilated_image.value = True
 
@@ -428,16 +409,12 @@ def test_Background():
     pipeline.add_module(module)
     module.image_name.value = "MyImage"
     module.illumination_image_name.value = "OutputImage"
-    module.intensity_choice.value = (
-        IntensityChoice.BACKGROUND.value
-    )
-    module.each_or_all.value == CalculateFunctionTarget.EACH.value
+    module.intensity_choice.value = IntensityChoice.BACKGROUND.value
+    module.each_or_all.value = CalculateFunctionTarget.EACH.value
     module.block_size.value = 20
     module.rescale_option.value = RescaleIlluminationFunction.NO.value
     module.dilate_objects.value = False
-    module.smoothing_method.value = (
-        SmoothingMethod.NONE.value
-    )
+    module.smoothing_method.value = SmoothingMethod.NONE.value
     measurements = cellprofiler_core.measurement.Measurements()
     image_set_list = cellprofiler_core.image.ImageSetList()
     workspace = cellprofiler_core.workspace.Workspace(
@@ -478,13 +455,9 @@ def test_no_smoothing():
     pipeline.add_module(module)
     module.image_name.value = image_name
     module.illumination_image_name.value = "OutputImage"
-    module.intensity_choice.value = (
-        IntensityChoice.REGULAR.value
-    )
-    module.each_or_all.value == CalculateFunctionTarget.EACH.value
-    module.smoothing_method.value = (
-        SmoothingMethod.NONE.value
-    )
+    module.intensity_choice.value = IntensityChoice.REGULAR.value
+    module.each_or_all.value = CalculateFunctionTarget.EACH.value
+    module.smoothing_method.value = SmoothingMethod.NONE.value
     module.rescale_option.value = RescaleIlluminationFunction.NO.value
     module.dilate_objects.value = False
     measurements = cellprofiler_core.measurement.Measurements()
@@ -514,8 +487,8 @@ def test_FitPolynomial():
     y, x = (numpy.mgrid[0:20, 0:20]).astype(float) / 20.0
     image_x = x
     image_y = y
-    image_x2 = x ** 2
-    image_y2 = y ** 2
+    image_x2 = x**2
+    image_y2 = y**2
     image_xy = x * y
     for input_image, image_name in (
         (image_x, "XImage"),
@@ -531,20 +504,14 @@ def test_FitPolynomial():
         )
         inj_module.set_module_num(1)
         pipeline.add_module(inj_module)
-        module = (
-            cellprofiler.modules.correctilluminationcalculate.CorrectIlluminationCalculate()
-        )
+        module = cellprofiler.modules.correctilluminationcalculate.CorrectIlluminationCalculate()
         module.set_module_num(2)
         pipeline.add_module(module)
         module.image_name.value = image_name
         module.illumination_image_name.value = "OutputImage"
-        module.intensity_choice.value = (
-            IntensityChoice.REGULAR.value
-        )
-        module.each_or_all.value == CalculateFunctionTarget.EACH.value
-        module.smoothing_method.value = (
-            SmoothingMethod.FIT_POLYNOMIAL.value
-        )
+        module.intensity_choice.value = IntensityChoice.REGULAR.value
+        module.each_or_all.value = CalculateFunctionTarget.EACH.value
+        module.smoothing_method.value = SmoothingMethod.FIT_POLYNOMIAL.value
         module.rescale_option.value = RescaleIlluminationFunction.NO.value
         module.dilate_objects.value = False
         measurements = cellprofiler_core.measurement.Measurements()
@@ -574,7 +541,7 @@ def test_gaussian_filter():
     input_image[50, 50] = 1
     image_name = "InputImage"
     i, j = numpy.mgrid[-50:51, -50:51]
-    expected_image = numpy.e ** (-(i ** 2 + j ** 2) / (2 * (10.0 / 2.35) ** 2))
+    expected_image = numpy.e ** (-(i**2 + j**2) / (2 * (10.0 / 2.35) ** 2))
     pipeline = cellprofiler_core.pipeline.Pipeline()
     pipeline.add_listener(error_callback)
     inj_module = cellprofiler_core.modules.injectimage.InjectImage(
@@ -589,16 +556,10 @@ def test_gaussian_filter():
     pipeline.add_module(module)
     module.image_name.value = image_name
     module.illumination_image_name.value = "OutputImage"
-    module.intensity_choice.value = (
-        IntensityChoice.REGULAR.value
-    )
-    module.each_or_all.value == CalculateFunctionTarget.EACH.value
-    module.smoothing_method.value = (
-        SmoothingMethod.GAUSSIAN_FILTER.value
-    )
-    module.automatic_object_width.value = (
-        SmoothingFilterSize.MANUALLY.value
-    )
+    module.intensity_choice.value = IntensityChoice.REGULAR.value
+    module.each_or_all.value = CalculateFunctionTarget.EACH.value
+    module.smoothing_method.value = SmoothingMethod.GAUSSIAN_FILTER.value
+    module.automatic_object_width.value = SmoothingFilterSize.MANUALLY.value
     module.size_of_smoothing_filter.value = 10
     module.rescale_option.value = RescaleIlluminationFunction.NO.value
     module.dilate_objects.value = False
@@ -649,16 +610,10 @@ def test_median_filter():
     pipeline.add_module(module)
     module.image_name.value = image_name
     module.illumination_image_name.value = "OutputImage"
-    module.intensity_choice.value = (
-        IntensityChoice.REGULAR.value
-    )
-    module.each_or_all.value == CalculateFunctionTarget.EACH.value
-    module.smoothing_method.value = (
-        SmoothingMethod.MEDIAN_FILTER.value
-    )
-    module.automatic_object_width.value = (
-        SmoothingFilterSize.MANUALLY.value
-    )
+    module.intensity_choice.value = IntensityChoice.REGULAR.value
+    module.each_or_all.value = CalculateFunctionTarget.EACH.value
+    module.smoothing_method.value = SmoothingMethod.MEDIAN_FILTER.value
+    module.automatic_object_width.value = SmoothingFilterSize.MANUALLY.value
     module.size_of_smoothing_filter.value = 10
     module.rescale_option.value = RescaleIlluminationFunction.NO.value
     module.dilate_objects.value = False
@@ -701,16 +656,10 @@ def test_smooth_to_average():
     pipeline.add_module(module)
     module.image_name.value = image_name
     module.illumination_image_name.value = "OutputImage"
-    module.intensity_choice.value = (
-        IntensityChoice.REGULAR.value
-    )
-    module.each_or_all.value == CalculateFunctionTarget.EACH.value
-    module.smoothing_method.value = (
-        SmoothingMethod.TO_AVERAGE.value
-    )
-    module.automatic_object_width.value = (
-        SmoothingFilterSize.MANUALLY.value
-    )
+    module.intensity_choice.value = IntensityChoice.REGULAR.value
+    module.each_or_all.value = CalculateFunctionTarget.EACH.value
+    module.smoothing_method.value = SmoothingMethod.TO_AVERAGE.value
+    module.automatic_object_width.value = SmoothingFilterSize.MANUALLY.value
     module.size_of_smoothing_filter.value = 10
     module.rescale_option.value = RescaleIlluminationFunction.NO.value
     module.dilate_objects.value = False
@@ -732,25 +681,158 @@ def test_smooth_to_average():
     image = image_set.get_image("OutputImage")
     numpy.testing.assert_almost_equal(image.pixel_data, expected_image)
 
+
 @pytest.mark.parametrize(
-        "automatic, bg_mode, spline_points, threshold, convergence, offset, hi, lo, succeed",
-        [
-            (True, SplineBackgroundMode.AUTO.value, 5, 2, 0.001, 0, True, False, True,),
-            (True, SplineBackgroundMode.AUTO.value, 5, 2, 0.001, 0.7, False, True, True,),
-            (True, SplineBackgroundMode.AUTO.value, 5, 2, 0.001, 0.5, True, True, True,),
-            (False, SplineBackgroundMode.AUTO.value, 5, 2, 0.001, 0, True, False, True,),
-            (False, SplineBackgroundMode.AUTO.value, 5, 2, 0.001, 0.7, False, True, True,),
-            (False, SplineBackgroundMode.AUTO.value, 5, 2, 0.001, 0.5, True, True, True,),
-            (False, SplineBackgroundMode.BRIGHT.value, 5, 2, 0.001, 0.7, False, True, True,),
-            (False, SplineBackgroundMode.DARK.value, 5, 2, 0.001, 0, True, False, True,),
-            (False, SplineBackgroundMode.GRAY.value, 5, 2, 0.001, 0.5, True, True, True,),
-            (False, SplineBackgroundMode.AUTO.value, 7, 2, 0.001, 0, True, False, True,),
-            (False, SplineBackgroundMode.AUTO.value, 4, 2, 0.001, 0, True, False, True,),
-            (False, SplineBackgroundMode.DARK.value, 5, 2, 0.001, 0.7, False, True, False,),
-            (False, SplineBackgroundMode.BRIGHT.value, 5, 2, 0.001, 0, True, False, False,),
-        ]
+    "automatic, bg_mode, spline_points, threshold, convergence, offset, hi, lo, succeed",
+    [
+        (
+            True,
+            SplineBackgroundMode.AUTO.value,
+            5,
+            2,
+            0.001,
+            0,
+            True,
+            False,
+            True,
+        ),
+        (
+            True,
+            SplineBackgroundMode.AUTO.value,
+            5,
+            2,
+            0.001,
+            0.7,
+            False,
+            True,
+            True,
+        ),
+        (
+            True,
+            SplineBackgroundMode.AUTO.value,
+            5,
+            2,
+            0.001,
+            0.5,
+            True,
+            True,
+            True,
+        ),
+        (
+            False,
+            SplineBackgroundMode.AUTO.value,
+            5,
+            2,
+            0.001,
+            0,
+            True,
+            False,
+            True,
+        ),
+        (
+            False,
+            SplineBackgroundMode.AUTO.value,
+            5,
+            2,
+            0.001,
+            0.7,
+            False,
+            True,
+            True,
+        ),
+        (
+            False,
+            SplineBackgroundMode.AUTO.value,
+            5,
+            2,
+            0.001,
+            0.5,
+            True,
+            True,
+            True,
+        ),
+        (
+            False,
+            SplineBackgroundMode.BRIGHT.value,
+            5,
+            2,
+            0.001,
+            0.7,
+            False,
+            True,
+            True,
+        ),
+        (
+            False,
+            SplineBackgroundMode.DARK.value,
+            5,
+            2,
+            0.001,
+            0,
+            True,
+            False,
+            True,
+        ),
+        (
+            False,
+            SplineBackgroundMode.GRAY.value,
+            5,
+            2,
+            0.001,
+            0.5,
+            True,
+            True,
+            True,
+        ),
+        (
+            False,
+            SplineBackgroundMode.AUTO.value,
+            7,
+            2,
+            0.001,
+            0,
+            True,
+            False,
+            True,
+        ),
+        (
+            False,
+            SplineBackgroundMode.AUTO.value,
+            4,
+            2,
+            0.001,
+            0,
+            True,
+            False,
+            True,
+        ),
+        (
+            False,
+            SplineBackgroundMode.DARK.value,
+            5,
+            2,
+            0.001,
+            0.7,
+            False,
+            True,
+            False,
+        ),
+        (
+            False,
+            SplineBackgroundMode.BRIGHT.value,
+            5,
+            2,
+            0.001,
+            0,
+            True,
+            False,
+            False,
+        ),
+    ],
 )
-def test_splines(automatic, bg_mode, spline_points, threshold, convergence, offset, hi, lo, succeed):
+def test_splines(
+    automatic, bg_mode, spline_points, threshold, convergence, offset, hi, lo, succeed
+):
     #
     # Make an image with a random background
     #
@@ -782,16 +864,10 @@ def test_splines(automatic, bg_mode, spline_points, threshold, convergence, offs
         module,
         cellprofiler.modules.correctilluminationcalculate.CorrectIlluminationCalculate,
     )
-    module.intensity_choice.value = (
-        IntensityChoice.BACKGROUND.value
-    )
-    module.each_or_all.value = (
-        CalculateFunctionTarget.EACH.value
-    )
+    module.intensity_choice.value = IntensityChoice.BACKGROUND.value
+    module.each_or_all.value = CalculateFunctionTarget.EACH.value
     module.rescale_option.value = RescaleIlluminationFunction.NO.value
-    module.smoothing_method.value = (
-        SmoothingMethod.SPLINES.value
-    )
+    module.smoothing_method.value = SmoothingMethod.SPLINES.value
     module.automatic_splines.value = automatic
     module.spline_bg_mode.value = bg_mode
     module.spline_convergence.value = convergence
@@ -833,14 +909,10 @@ def test_splines_scaled():
         module,
         cellprofiler.modules.correctilluminationcalculate.CorrectIlluminationCalculate,
     )
-    module.intensity_choice.value = (
-        IntensityChoice.BACKGROUND.value
-    )
+    module.intensity_choice.value = IntensityChoice.BACKGROUND.value
     module.each_or_all.value = CalculateFunctionTarget.EACH.value
     module.rescale_option.value = RescaleIlluminationFunction.NO.value
-    module.smoothing_method.value = (
-        SmoothingMethod.SPLINES.value
-    )
+    module.smoothing_method.value = SmoothingMethod.SPLINES.value
     module.automatic_splines.value = False
     module.spline_rescale.value = 2
     module.prepare_group(workspaces[0], {}, [1])
@@ -878,14 +950,10 @@ def test_splines_masked():
         module,
         cellprofiler.modules.correctilluminationcalculate.CorrectIlluminationCalculate,
     )
-    module.intensity_choice.value = (
-        IntensityChoice.BACKGROUND.value
-    )
+    module.intensity_choice.value = IntensityChoice.BACKGROUND.value
     module.each_or_all.value = CalculateFunctionTarget.EACH.value
     module.rescale_option.value = RescaleIlluminationFunction.NO.value
-    module.smoothing_method.value = (
-        SmoothingMethod.SPLINES.value
-    )
+    module.smoothing_method.value = SmoothingMethod.SPLINES.value
     module.automatic_splines.value = True
     module.prepare_group(workspaces[0], {}, [1])
     module.run(workspaces[0])
@@ -901,14 +969,10 @@ def test_splines_masked():
         module,
         cellprofiler.modules.correctilluminationcalculate.CorrectIlluminationCalculate,
     )
-    module.intensity_choice.value = (
-        IntensityChoice.BACKGROUND.value
-    )
+    module.intensity_choice.value = IntensityChoice.BACKGROUND.value
     module.each_or_all.value = CalculateFunctionTarget.EACH.value
     module.rescale_option.value = RescaleIlluminationFunction.NO.value
-    module.smoothing_method.value = (
-        SmoothingMethod.SPLINES.value
-    )
+    module.smoothing_method.value = SmoothingMethod.SPLINES.value
     module.automatic_splines.value = True
     module.prepare_group(workspaces[0], {}, [1])
     module.run(workspaces[0])
@@ -946,14 +1010,10 @@ def test_splines_cropped():
         module,
         cellprofiler.modules.correctilluminationcalculate.CorrectIlluminationCalculate,
     )
-    module.intensity_choice.value = (
-        IntensityChoice.BACKGROUND.value
-    )
+    module.intensity_choice.value = IntensityChoice.BACKGROUND.value
     module.each_or_all.value = CalculateFunctionTarget.EACH.value
     module.rescale_option.value = RescaleIlluminationFunction.NO.value
-    module.smoothing_method.value = (
-        SmoothingMethod.SPLINES.value
-    )
+    module.smoothing_method.value = SmoothingMethod.SPLINES.value
     module.automatic_splines.value = True
     module.prepare_group(workspaces[0], {}, [1])
     module.run(workspaces[0])
@@ -969,14 +1029,10 @@ def test_splines_cropped():
         module,
         cellprofiler.modules.correctilluminationcalculate.CorrectIlluminationCalculate,
     )
-    module.intensity_choice.value = (
-        IntensityChoice.BACKGROUND.value
-    )
+    module.intensity_choice.value = IntensityChoice.BACKGROUND.value
     module.each_or_all.value = CalculateFunctionTarget.EACH.value
     module.rescale_option.value = RescaleIlluminationFunction.NO.value
-    module.smoothing_method.value = (
-        SmoothingMethod.SPLINES.value
-    )
+    module.smoothing_method.value = SmoothingMethod.SPLINES.value
     module.automatic_splines.value = True
     module.prepare_group(workspaces[0], {}, [1])
     module.run(workspaces[0])
@@ -1001,9 +1057,7 @@ def test_intermediate_images():
         )
         inj_module.set_module_num(1)
         pipeline.add_module(inj_module)
-        module = (
-            cellprofiler.modules.correctilluminationcalculate.CorrectIlluminationCalculate()
-        )
+        module = cellprofiler.modules.correctilluminationcalculate.CorrectIlluminationCalculate()
         module.set_module_num(2)
         pipeline.add_module(module)
         module.image_name.value = "InputImage"
@@ -1028,12 +1082,12 @@ def test_intermediate_images():
         inj_module.run(workspace)
         module.run(workspace)
         if average_flag:
-            img = image_set.get_image("AverageImage")
+            image_set.get_image("AverageImage")
         else:
             with pytest.raises(AssertionError):
                 image_set.get_image("AverageImage")
         if dilated_flag:
-            img = image_set.get_image("DilatedImage")
+            image_set.get_image("DilatedImage")
         else:
             with pytest.raises(AssertionError):
                 image_set.get_image("DilatedImage")
@@ -1059,16 +1113,10 @@ def test_rescale():
     pipeline.add_module(module)
     module.image_name.value = image_name
     module.illumination_image_name.value = "OutputImage"
-    module.intensity_choice.value = (
-        IntensityChoice.REGULAR.value
-    )
-    module.each_or_all.value == CalculateFunctionTarget.EACH.value
-    module.smoothing_method.value = (
-        SmoothingMethod.NONE.value
-    )
-    module.automatic_object_width.value = (
-        SmoothingFilterSize.MANUALLY.value
-    )
+    module.intensity_choice.value = IntensityChoice.REGULAR.value
+    module.each_or_all.value = CalculateFunctionTarget.EACH.value
+    module.smoothing_method.value = SmoothingMethod.NONE.value
+    module.automatic_object_width.value = SmoothingFilterSize.MANUALLY.value
     module.size_of_smoothing_filter.value = 10
     module.rescale_option.value = RescaleIlluminationFunction.YES.value
     module.dilate_objects.value = False
@@ -1113,16 +1161,10 @@ def test_rescale_outlier():
     pipeline.add_module(module)
     module.image_name.value = image_name
     module.illumination_image_name.value = "OutputImage"
-    module.intensity_choice.value = (
-        IntensityChoice.REGULAR.value
-    )
-    module.each_or_all.value == CalculateFunctionTarget.EACH.value
-    module.smoothing_method.value = (
-        SmoothingMethod.NONE.value
-    )
-    module.automatic_object_width.value = (
-        SmoothingFilterSize.MANUALLY.value
-    )
+    module.intensity_choice.value = IntensityChoice.REGULAR.value
+    module.each_or_all.value = CalculateFunctionTarget.EACH.value
+    module.smoothing_method.value = SmoothingMethod.NONE.value
+    module.automatic_object_width.value = SmoothingFilterSize.MANUALLY.value
     module.size_of_smoothing_filter.value = 10
     module.rescale_option.value = RescaleIlluminationFunction.YES.value
     module.dilate_objects.value = False
@@ -1167,25 +1209,14 @@ def test_load_v2():
     )
     assert module.image_name == "Masked"
     assert module.illumination_image_name == "Illum"
-    assert (
-        module.intensity_choice
-        == IntensityChoice.BACKGROUND.value
-    )
+    assert module.intensity_choice == IntensityChoice.BACKGROUND.value
     assert not module.dilate_objects
     assert module.object_dilation_radius == 2
     assert module.block_size == 55
     assert module.rescale_option == "No"
-    assert (
-        module.each_or_all == CalculateFunctionTarget.EACH.value
-    )
-    assert (
-        module.smoothing_method
-        == SmoothingMethod.SPLINES.value
-    )
-    assert (
-        module.automatic_object_width
-        == SmoothingFilterSize.AUTOMATIC.value
-    )
+    assert module.each_or_all == CalculateFunctionTarget.EACH.value
+    assert module.smoothing_method == SmoothingMethod.SPLINES.value
+    assert module.automatic_object_width == SmoothingFilterSize.AUTOMATIC.value
     assert module.object_width == 11
     assert module.size_of_smoothing_filter == 12
     assert not module.save_average_image
@@ -1193,10 +1224,7 @@ def test_load_v2():
     assert not module.save_dilated_image
     assert module.dilated_image_name == "IllumDilated"
     assert not module.automatic_splines
-    assert (
-        module.spline_bg_mode
-        == SplineBackgroundMode.BRIGHT.value
-    )
+    assert module.spline_bg_mode == SplineBackgroundMode.BRIGHT.value
     assert module.spline_points == 4
     assert module.spline_threshold == 2
     assert module.spline_rescale == 2
@@ -1220,7 +1248,4 @@ def test_load_v2():
         assert module.spline_bg_mode == spline_bg_mode
 
     module = pipeline.modules()[4]
-    assert (
-        module.smoothing_method
-        == SmoothingMethod.CONVEX_HULL.value
-    )
+    assert module.smoothing_method == SmoothingMethod.CONVEX_HULL.value

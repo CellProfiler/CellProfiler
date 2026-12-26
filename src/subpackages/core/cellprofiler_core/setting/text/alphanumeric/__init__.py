@@ -1,10 +1,12 @@
-from ._alphanumeric import Alphanumeric
-from ._character import Character
-from .name import CropImageName
-from .name import ExternalImageName
-from .name import FileImageName
-from .name import GridName
-from .name import ImageName
-from .name import LabelName
-from .name import Name
-from .name import OutlineImageName
+from ._alphanumeric import Alphanumeric as Alphanumeric
+from ._character import Character as Character
+from .name import (
+    CropImageName as CropImageName,
+    ExternalImageName as ExternalImageName,
+    FileImageName as FileImageName,
+    GridName as GridName,
+    ImageName as ImageName,
+    LabelName as LabelName,
+    Name as Name,
+    OutlineImageName as OutlineImageName,
+)

@@ -1,5 +1,6 @@
 from enum import Enum
 
+
 class SecondaryObjectMethod(str, Enum):
     PROPAGATION = "Propagation"
     WATERSHED_GRADIENT = "Watershed - Gradient"

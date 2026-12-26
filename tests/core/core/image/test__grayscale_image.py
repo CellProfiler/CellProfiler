@@ -1,7 +1,5 @@
 import numpy.random
-
-from cellprofiler_core.image import GrayscaleImage
-from cellprofiler_core.image import Image
+from cellprofiler_core.image import GrayscaleImage, Image
 
 
 class TestGrayscaleImage:

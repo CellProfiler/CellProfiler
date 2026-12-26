@@ -1,4 +1,5 @@
 import cellprofiler_core.utilities.legacy
+
 from ._setting import Setting
 
 

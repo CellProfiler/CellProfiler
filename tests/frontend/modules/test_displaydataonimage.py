@@ -1,16 +1,15 @@
+import warnings
+
+import cellprofiler.modules.displaydataonimage
+import cellprofiler_core.image
+import cellprofiler_core.measurement
+import cellprofiler_core.object
+import cellprofiler_core.pipeline
+import cellprofiler_core.workspace
 import centriole.cpmorphology
 import numpy
 import pytest
 import six.moves
-
-import cellprofiler_core.image
-import cellprofiler_core.measurement
-
-
-import cellprofiler.modules.displaydataonimage
-import cellprofiler_core.object
-import cellprofiler_core.pipeline
-import cellprofiler_core.workspace
 
 import tests.frontend.modules
 
@@ -20,8 +19,54 @@ OBJECTS_NAME = "objects"
 MEASUREMENT_NAME = "measurement"
 
 
+@pytest.mark.parametrize("measurement", [123.45, "First Second Third"])
+def test_default_font_renders_annotation(monkeypatch, measurement):
+    monkeypatch.setattr(
+        cellprofiler.modules.displaydataonimage,
+        "font_list",
+        ["STIXSizeOneSym", "DejaVu Sans"],
+    )
+    workspace, module = make_workspace(measurement)
+    try:
+        module.saved_image_contents.value = (
+            cellprofiler.modules.displaydataonimage.E_IMAGE
+        )
+        module.text_color.value = "red"
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            module.run(workspace)
+        assert not [
+            warning
+            for warning in caught
+            if "Glyph" in str(warning.message) and "missing" in str(warning.message)
+        ]
+        pixels = workspace.image_set.get_image(OUTPUT_IMAGE_NAME).pixel_data
+        assert pixels.shape == (50, 120, 3)
+        assert numpy.any(pixels[:, :, 0] > 0)
+        assert module.font_choice.choices == ["STIXSizeOneSym", "DejaVu Sans"]
+    finally:
+        workspace.measurements.close()
+
+
+@pytest.mark.parametrize("font", ["STIXGeneral", "DejaVu Serif"])
+def test_pipeline_preserves_selected_font(font):
+    module = cellprofiler.modules.displaydataonimage.DisplayDataOnImage()
+    module.font_choice.value = font
+    module.set_module_num(1)
+    pipeline = cellprofiler_core.pipeline.Pipeline()
+    pipeline.add_module(module)
+    stream = six.moves.StringIO()
+    pipeline.dump(stream)
+    stream.seek(0)
+    restored = cellprofiler_core.pipeline.Pipeline()
+    restored.load(stream)
+    assert restored.modules()[0].font_choice.value == font
+
+
 def test_load_v4():
-    file = tests.frontend.modules.get_test_resources_directory("displaydataonimage/v4.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "displaydataonimage/v4.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -53,7 +98,9 @@ def test_load_v4():
 
 
 def test_load_v5():
-    file = tests.frontend.modules.get_test_resources_directory("displaydataonimage/v5.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "displaydataonimage/v5.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -92,7 +139,9 @@ def test_load_v5():
 
 @pytest.mark.skip(reason="Outdated pipeline")
 def test_load_v6():
-    file = tests.frontend.modules.get_test_resources_directory("displaydataonimage/v6.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "displaydataonimage/v6.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -190,7 +239,7 @@ def test_display_image():
         workspace, module = make_workspace(0)
         module.saved_image_contents.value = display
         module.run(workspace)
-        image = workspace.image_set.get_image(OUTPUT_IMAGE_NAME)
+        workspace.image_set.get_image(OUTPUT_IMAGE_NAME)
 
 
 def test_display_objects():
@@ -206,13 +255,13 @@ def test_display_objects():
         workspace, module = make_workspace([0, 1, 2], labels)
         module.saved_image_contents.value = display
         module.run(workspace)
-        image = workspace.image_set.get_image(OUTPUT_IMAGE_NAME)
+        workspace.image_set.get_image(OUTPUT_IMAGE_NAME)
 
 
 def test_display_no_objects():
     workspace, module = make_workspace([], numpy.zeros((50, 120)))
     module.run(workspace)
-    image = workspace.image_set.get_image(OUTPUT_IMAGE_NAME)
+    workspace.image_set.get_image(OUTPUT_IMAGE_NAME)
 
 
 def test_display_nan_objects():
@@ -226,7 +275,7 @@ def test_display_nan_objects():
     ):
         workspace, module = make_workspace(measurements, labels)
         module.run(workspace)
-        image = workspace.image_set.get_image(OUTPUT_IMAGE_NAME)
+        workspace.image_set.get_image(OUTPUT_IMAGE_NAME)
 
 
 def test_display_objects_wrong_size():
@@ -243,7 +292,7 @@ def test_display_objects_wrong_size():
         workspace, module = make_workspace([0, 1, 2], labels, input_image)
         module.saved_image_contents.value = display
         module.run(workspace)
-        image = workspace.image_set.get_image(OUTPUT_IMAGE_NAME)
+        workspace.image_set.get_image(OUTPUT_IMAGE_NAME)
 
 
 def test_display_text():
@@ -259,7 +308,7 @@ def test_display_text():
         workspace, module = make_workspace(["First", "Second", "Third"], labels)
         module.saved_image_contents.value = display
         module.run(workspace)
-        image = workspace.image_set.get_image(OUTPUT_IMAGE_NAME)
+        workspace.image_set.get_image(OUTPUT_IMAGE_NAME)
 
 
 def test_display_colors():
@@ -273,7 +322,7 @@ def test_display_colors():
     )
     module.color_or_text.value = cellprofiler.modules.displaydataonimage.CT_COLOR
     module.run(workspace)
-    image = workspace.image_set.get_image(OUTPUT_IMAGE_NAME)
+    workspace.image_set.get_image(OUTPUT_IMAGE_NAME)
 
 
 def test_display_colors_missing_measurement():
@@ -290,7 +339,7 @@ def test_display_colors_missing_measurement():
     )
     module.color_or_text.value = cellprofiler.modules.displaydataonimage.CT_COLOR
     module.run(workspace)
-    image = workspace.image_set.get_image(OUTPUT_IMAGE_NAME)
+    workspace.image_set.get_image(OUTPUT_IMAGE_NAME)
 
 
 def test_display_colors_nan_measurement():
@@ -307,7 +356,7 @@ def test_display_colors_nan_measurement():
     )
     module.color_or_text.value = cellprofiler.modules.displaydataonimage.CT_COLOR
     module.run(workspace)
-    image = workspace.image_set.get_image(OUTPUT_IMAGE_NAME)
+    workspace.image_set.get_image(OUTPUT_IMAGE_NAME)
 
 
 def test_display_colors_manual():
@@ -329,4 +378,4 @@ def test_display_colors_manual():
     module.color_map_scale.min = 2.0
     module.color_map_scale.max = 3.0
     module.run(workspace)
-    image = workspace.image_set.get_image(OUTPUT_IMAGE_NAME)
+    workspace.image_set.get_image(OUTPUT_IMAGE_NAME)

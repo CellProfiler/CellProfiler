@@ -1,6 +1,8 @@
 import numpy
+from cellprofiler_library.functions.image_processing import (
+    crop_image_similarly as _crop_image_similarly,
+)
 
-from cellprofiler_library.functions.image_processing import crop_image_similarly as _crop_image_similarly 
 
 class Image:
     """
@@ -64,7 +66,7 @@ class Image:
         scale=None,
         dimensions=2,
         spacing=None,
-        channelstack=False
+        channelstack=False,
     ):
         self.__image = None
 
@@ -105,14 +107,11 @@ class Image:
 
     @property
     def multichannel(self):
-        return True if self.pixel_data.ndim == self.dimensions + 1 else False
+        return self.pixel_data.ndim == self.dimensions + 1
 
     @property
     def volumetric(self):
-        if self.dimensions == 3:
-            return True
-
-        return False
+        return self.dimensions == 3
 
     @property
     def spacing(self):
@@ -196,8 +195,7 @@ class Image:
 
     @property
     def mask(self):
-        """Return the mask (pixels to be considered) for the primary image
-        """
+        """Return the mask (pixels to be considered) for the primary image"""
         if self.__mask is not None:
             return self.__mask
 
@@ -230,7 +228,7 @@ class Image:
         """
         m = numpy.array(mask)
 
-        if (m.dtype.type is not bool):
+        if m.dtype.type is not bool:
             m = m != 0
 
         self.__mask = m

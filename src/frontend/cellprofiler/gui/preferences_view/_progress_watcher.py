@@ -5,7 +5,7 @@ import wx
 
 
 class ProgressWatcher:
-    """ Tracks pipeline progress and estimates time to completion """
+    """Tracks pipeline progress and estimates time to completion"""
 
     def __init__(self, parent, update_callback, multiprocessing=False):
         self.update_callback = update_callback
@@ -24,7 +24,7 @@ class ProgressWatcher:
 
         self.multiprocessing = multiprocessing
 
-        timer_id = wx.NewId()
+        timer_id = self.timer_id = wx.NewIdRef()
         self.timer = wx.Timer(parent, timer_id)
         self.timer.Start(500)
         if not multiprocessing:
@@ -113,7 +113,7 @@ class ProgressWatcher:
 
     def elapsed_time(self):
         """Return the number of seconds that have elapsed since start
-           as a float.  Pauses are taken into account.
+        as a float.  Pauses are taken into account.
         """
         return self.adjusted_time() - self.start_time
 

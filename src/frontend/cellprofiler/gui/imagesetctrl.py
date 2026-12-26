@@ -1,7 +1,4 @@
-# coding=utf-8
-"""ImageSetCtrl.py - A control to display an imageset
-"""
-
+"""ImageSetCtrl.py - A control to display an imageset"""
 
 import functools
 import re
@@ -11,30 +8,45 @@ import numpy
 import wx
 import wx.adv
 import wx.grid
-import wx.lib.mixins.gridlabelrenderer as wxglr
-from cellprofiler_core.constants.image import C_FRAME, CT_GRAYSCALE, CT_COLOR, CT_MASK, CT_OBJECTS, CT_FUNCTION
-from cellprofiler_core.constants.image import C_SERIES
-from cellprofiler_core.constants.measurement import C_FILE_NAME, C_C, C_Z, C_T, C_SERIES_NAME
-from cellprofiler_core.constants.measurement import C_METADATA
-from cellprofiler_core.constants.measurement import C_OBJECTS_FILE_NAME
-from cellprofiler_core.constants.measurement import C_OBJECTS_PATH_NAME
-from cellprofiler_core.constants.measurement import C_OBJECTS_URL
-from cellprofiler_core.constants.measurement import C_PATH_NAME
-from cellprofiler_core.constants.measurement import C_URL
-from cellprofiler_core.constants.measurement import IMAGE
+from cellprofiler_core.constants.image import (
+    C_FRAME,
+    C_SERIES,
+    CT_COLOR,
+    CT_FUNCTION,
+    CT_GRAYSCALE,
+    CT_MASK,
+    CT_OBJECTS,
+)
+from cellprofiler_core.constants.measurement import (
+    C_C,
+    C_FILE_NAME,
+    C_METADATA,
+    C_OBJECTS_FILE_NAME,
+    C_OBJECTS_PATH_NAME,
+    C_OBJECTS_URL,
+    C_PATH_NAME,
+    C_SERIES_NAME,
+    C_T,
+    C_URL,
+    C_Z,
+    IMAGE,
+)
 from cellprofiler_core.measurement import Measurements
 from cellprofiler_core.preferences import report_progress
 from cellprofiler_core.setting import FileCollectionDisplay
-from cellprofiler_core.setting.filter import DirectoryPredicate
-from cellprofiler_core.setting.filter import ExtensionPredicate
-from cellprofiler_core.setting.filter import FilePredicate
-from cellprofiler_core.setting.filter import Filter
+from cellprofiler_core.setting.filter import (
+    DirectoryPredicate,
+    ExtensionPredicate,
+    FilePredicate,
+    Filter,
+)
 from cellprofiler_core.utilities.image import url_to_modpath
 from cellprofiler_core.utilities.legacy import cmp
 
 import cellprofiler.gui
-from cellprofiler.gui.help.content import CREATING_A_PROJECT_CAPTION
 import cellprofiler.gui.gridrenderers as cpglr
+from cellprofiler.gui._wx_compat import GridWithLabelRenderersMixin
+from cellprofiler.gui.help.content import CREATING_A_PROJECT_CAPTION
 from cellprofiler.icons import get_builtin_image
 
 """Table column displays metadata"""
@@ -69,7 +81,7 @@ class ImageSetGridTable(wx.grid.GridTableBase):
     ERROR_ATTR = wx.grid.GridCellAttr()
     ERROR_ATTR.SetTextColour(ERROR_COLOR)
 
-    class ImageSetColumn(object):
+    class ImageSetColumn:
         def __init__(
             self, name, channel, feature, column_type, channel_type, is_key=False
         ):
@@ -138,19 +150,15 @@ class ImageSetGridTable(wx.grid.GridTableBase):
                     name = feature.split("_", 1)[1]
                     if feature in metadata_tags:
                         is_key = True
-                elif feature.startswith(C_FILE_NAME) or feature.startswith(
-                    C_OBJECTS_FILE_NAME
-                ):
+                elif feature.startswith((C_FILE_NAME, C_OBJECTS_FILE_NAME)):
                     column_type = COL_FILENAME
                     channel = feature.split("_", 1)[1]
                     name = "%s File Name" % channel
-                elif feature.startswith(C_PATH_NAME) or feature.startswith(
-                    C_OBJECTS_PATH_NAME
-                ):
+                elif feature.startswith((C_PATH_NAME, C_OBJECTS_PATH_NAME)):
                     column_type = COL_PATHNAME
                     channel = feature.split("_", 1)[1]
                     name = "%s Path Name" % channel
-                elif feature.startswith(C_URL) or feature.startswith(C_OBJECTS_URL):
+                elif feature.startswith((C_URL, C_OBJECTS_URL)):
                     column_type = COL_URL
                     channel = feature.split("_", 1)[1]
                     name = "%s URL" % channel
@@ -164,11 +172,19 @@ class ImageSetGridTable(wx.grid.GridTableBase):
                     name = "%s Frame" % channel
                 else:
                     continue
-            elif self.display_mode == DISPLAY_MODE_COMPLEX and feature.startswith(C_URL) or feature.startswith(C_OBJECTS_URL):
+            elif (
+                self.display_mode == DISPLAY_MODE_COMPLEX
+                and feature.startswith(C_URL)
+                or feature.startswith(C_OBJECTS_URL)
+            ):
                 column_type = COL_URL
                 channel = feature.split("_", 1)[1]
                 name = channel
-            elif self.display_mode == DISPLAY_MODE_ALTERNATE and feature.startswith(C_FILE_NAME) or feature.startswith(C_OBJECTS_FILE_NAME):
+            elif (
+                self.display_mode == DISPLAY_MODE_ALTERNATE
+                and feature.startswith(C_FILE_NAME)
+                or feature.startswith(C_OBJECTS_FILE_NAME)
+            ):
                 column_type = COL_FILENAME
                 channel = feature.split("_", 1)[1]
                 name = channel
@@ -258,16 +274,18 @@ class ImageSetGridTable(wx.grid.GridTableBase):
             last_slash = value.rfind("/")
             return urllib.parse.unquote(value[(last_slash + 1) :])
         elif (
-                column.column_type == COL_FILENAME
-                and self.display_mode == DISPLAY_MODE_ALTERNATE
-                and value is not None
+            column.column_type == COL_FILENAME
+            and self.display_mode == DISPLAY_MODE_ALTERNATE
+            and value is not None
         ):
             # Check for and add a series name to the plane label
             meas = f"{C_SERIES_NAME}_{column.channel}"
             if self.measurements.has_measurements(
-                    IMAGE, meas, image_set_number=image_set):
+                IMAGE, meas, image_set_number=image_set
+            ):
                 res = self.measurements.get_measurement(
-                    IMAGE, meas, image_set_number=image_set)
+                    IMAGE, meas, image_set_number=image_set
+                )
                 if res:
                     value += f" ({res})"
             # Now check for and add CZT indexes
@@ -275,9 +293,11 @@ class ImageSetGridTable(wx.grid.GridTableBase):
             for key in keys:
                 meas = f"{key}_{column.channel}"
                 if self.measurements.has_measurements(
-                        IMAGE, meas, image_set_number=image_set):
+                    IMAGE, meas, image_set_number=image_set
+                ):
                     res = self.measurements.get_measurement(
-                        IMAGE, meas, image_set_number=image_set)
+                        IMAGE, meas, image_set_number=image_set
+                    )
                     if res is not None:
                         value += f", {key[0]} {res}"
         return value
@@ -417,12 +437,12 @@ class ImageSetCache:
     def decimate(self):
         """Reduce the cache size by 1/2"""
         # Get the cache, sorted from low values to high
-        cache_kv = sorted(list(self.cache.items()), key=lambda x: x[1][1])
+        cache_kv = sorted(self.cache.items(), key=lambda x: x[1][1])
         # Take 1/2 of the max size
         self.cache = dict(cache_kv[-int(self.max_size / 2) :])
 
 
-class ImageSetCtrl(wx.grid.Grid, wxglr.GridWithLabelRenderersMixin):
+class ImageSetCtrl(wx.grid.Grid, GridWithLabelRenderersMixin):
     def __init__(self, workspace, *args, **kwargs):
         """Initialize the ImageSetCtrl
 
@@ -445,9 +465,15 @@ class ImageSetCtrl(wx.grid.Grid, wxglr.GridWithLabelRenderersMixin):
             display_mode = DISPLAY_MODE_ALTERNATE
 
         wx.grid.Grid.__init__(self, *args, **kwargs)
-        wxglr.GridWithLabelRenderersMixin.__init__(self)
-        self.SetCornerLabelRenderer(cpglr.CornerLabelRenderer(
-            self, self.on_update, tooltip="Update and display the image set", label="Update"))
+        GridWithLabelRenderersMixin.__init__(self)
+        self.SetCornerLabelRenderer(
+            cpglr.CornerLabelRenderer(
+                self,
+                self.on_update,
+                tooltip="Update and display the image set",
+                label="Update",
+            )
+        )
         self.SetDefaultRowLabelRenderer(cpglr.RowLabelRenderer())
 
         gclw = self.GetGridColLabelWindow()
@@ -505,14 +531,11 @@ class ImageSetCtrl(wx.grid.Grid, wxglr.GridWithLabelRenderersMixin):
         self.table.workspace.refresh_image_set()
         n_imagesets = self.table.workspace.measurements.image_set_count
         if n_imagesets == 0:
-
             wx.MessageBox(
                 "Sorry, your pipeline doesn't produce any valid image sets "
                 "as currently configured. Check your Input module settings, "
-                "or see Help > {caption} for additional assistance "
-                "on using the Input modules.".format(
-                    caption=CREATING_A_PROJECT_CAPTION
-                ),
+                f"or see Help > {CREATING_A_PROJECT_CAPTION} for additional assistance "
+                "on using the Input modules.",
                 caption="No Image Sets Available",
                 style=wx.OK | wx.ICON_INFORMATION,
                 parent=self,
@@ -561,9 +584,9 @@ class ImageSetCtrl(wx.grid.Grid, wxglr.GridWithLabelRenderersMixin):
         bkgnd_brush.Destroy()
         if self.table.GetNumberCols() == 0:
             return
-        selected_col, hit_code, pressed = self.pressed_button
+        _selected_col, _hit_code, _pressed = self.pressed_button
         cols = self.CalcColLabelsExposed(self.GetGridColLabelWindow().GetUpdateRegion())
-        x, y = self.CalcUnscrolledPosition((0, 0))
+        x, _y = self.CalcUnscrolledPosition((0, 0))
         pt = dc.GetDeviceOrigin()
         dc.SetDeviceOrigin(pt.x - x, pt.y)
         for col in cols:
@@ -640,7 +663,7 @@ class ImageSetCtrl(wx.grid.Grid, wxglr.GridWithLabelRenderersMixin):
             event.Skip(True)
 
     def on_gclw_left_mouse_up(self, event):
-        pb_col, pb_hit_code, pb_show = self.pressed_button
+        pb_col, pb_hit_code, _pb_show = self.pressed_button
 
         if pb_hit_code is None:
             event.Skip(True)
@@ -703,7 +726,7 @@ class ImageSetCtrl(wx.grid.Grid, wxglr.GridWithLabelRenderersMixin):
             )
 
     def on_gclw_mouse_capture_lost(self, event):
-        pb_col, pb_hit_code, pb_show = self.pressed_button
+        pb_col, pb_hit_code, _pb_show = self.pressed_button
         self.pressed_button = (-1, None, False)
         if pb_hit_code in (
             self.HIT_CHANNEL_TYPE_BUTTON,
@@ -828,35 +851,31 @@ class ImageSetCtrl(wx.grid.Grid, wxglr.GridWithLabelRenderersMixin):
 
     def on_filter_pressed(self, col):
         channel_name = self.table.columns[col].channel
-        channel_name_dict = dict(
-            [(x.channel, (i, x)) for i, x in enumerate(self.table.columns)]
-        )
+        channel_name_dict = {
+            x.channel: (i, x) for i, x in enumerate(self.table.columns)
+        }
 
         def on_select_all(channel_name, fn_filter):
-            idx, column = channel_name_dict[channel_name]
+            idx, _column = channel_name_dict[channel_name]
             self.SelectCol(idx, True)
 
         def on_select_none(channel_name, fn_filter):
-            idx, column = channel_name_dict[channel_name]
+            idx, _column = channel_name_dict[channel_name]
             self.DeselectCol(idx)
 
         def on_select(channel_name, fn_filter):
-            col_idx, column = channel_name_dict[channel_name]
+            col_idx, _column = channel_name_dict[channel_name]
             for row_idx in range(self.GetNumberRows()):
                 url = self.table.get_url(row_idx, col_idx)
-                if url is not None:
-                    url = url
-                    if fn_filter(url):
-                        self.SelectBlock(row_idx, col_idx, row_idx, col_idx, True)
+                if url is not None and fn_filter(url):
+                    self.SelectBlock(row_idx, col_idx, row_idx, col_idx, True)
 
         def on_deselect(channel_name, fn_filter):
-            col_idx, column = channel_name_dict[channel_name]
+            col_idx, _column = channel_name_dict[channel_name]
             for row_idx in range(self.GetNumberRows()):
                 url = self.table.get_url(row_idx, col_idx)
-                if url is not None:
-                    url = url
-                    if fn_filter(url):
-                        self.DeselectCell(row_idx, col_idx)
+                if url is not None and fn_filter(url):
+                    self.DeselectCell(row_idx, col_idx)
 
         function_list = (
             (
@@ -983,7 +1002,7 @@ class ImageSetCtrl(wx.grid.Grid, wxglr.GridWithLabelRenderersMixin):
 
         return (
             wx.DragNone
-            if any([x is None for x in self.drop_location])
+            if any(x is None for x in self.drop_location)
             else default_result
         )
 
@@ -1004,9 +1023,8 @@ class ImageSetCtrl(wx.grid.Grid, wxglr.GridWithLabelRenderersMixin):
 
     def on_drop_files(self, x, y, filenames):
         self.refresh_drop_location()
-        row, col = self.drop_location
+        _row, _col = self.drop_location
         self.drop_location = None
-        pass
 
     def refresh_drop_location(self):
         if self.drop_location is None:
@@ -1055,7 +1073,7 @@ class ImageSetCtrl(wx.grid.Grid, wxglr.GridWithLabelRenderersMixin):
             to_remove[col].append(row)
         for rows in to_remove:
             if len(rows) > 0:
-                image_sets = self.table
+                pass
 
     def recompute(self):
         """Recompute the layout after a change to the image set"""
@@ -1107,9 +1125,7 @@ class ImageSetCtrl(wx.grid.Grid, wxglr.GridWithLabelRenderersMixin):
 
 
 class EllipsisGridCellRenderer(wx.grid.GridCellRenderer):
-    """Renders a grid cell with ellipsis in the middle if can't fit
-
-    """
+    """Renders a grid cell with ellipsis in the middle if can't fit"""
 
     def __init__(self, padding=2):
         super(self.__class__, self).__init__()
@@ -1200,15 +1216,15 @@ class EllipsisGridCellRenderer(wx.grid.GridCellRenderer):
                     half_height = int(grid.DROP_HEIGHT) / 2
                     dc.DrawPolygon(
                         [
-                            (rect.GetX(), y - half_height - 1),
-                            (rect.GetX() + half_height + 1, y),
-                            (rect.GetX() + rect.GetWidth() - half_height - 1, y),
-                            (rect.GetX() + rect.GetWidth(), y - half_height - 1),
-                            (rect.GetX() + rect.GetWidth(), y + half_height + 1),
-                            (rect.GetX() + rect.GetWidth() - half_height, y + 1),
-                            (rect.GetX() + half_height, y + 1),
-                            (rect.GetX(), y + half_height + 1),
-                            (rect.GetX(), y - half_height),
+                            (rect.GetX(), int(y - half_height - 1)),
+                            (int(rect.GetX() + half_height + 1), y),
+                            (int(rect.GetX() + rect.GetWidth() - half_height - 1), y),
+                            (rect.GetX() + rect.GetWidth(), int(y - half_height - 1)),
+                            (rect.GetX() + rect.GetWidth(), int(y + half_height + 1)),
+                            (int(rect.GetX() + rect.GetWidth() - half_height), y + 1),
+                            (int(rect.GetX() + half_height), y + 1),
+                            (rect.GetX(), int(y + half_height + 1)),
+                            (rect.GetX(), int(y - half_height)),
                         ]
                     )
         finally:
@@ -1273,7 +1289,7 @@ class ColLabelRenderer(cpglr.ColLabelRenderer):
                     draw_simple = True
                     channel_type = channel_descriptors[column.channel]
             if draw_simple:
-                x, y, width, height = self.label_rect(b_rect, label_size, last, only)
+                x, y, _width, _height = self.label_rect(b_rect, label_size, last, only)
                 if grid.editor_column is None:
                     for line_number, line in enumerate(label.split("\n")):
                         mdc.DrawText(line, x, y + label_size[1] * line_number)
@@ -1311,7 +1327,7 @@ class ColLabelRenderer(cpglr.ColLabelRenderer):
                 x = (rect.width - label_size[0] + 1) / 2
                 y = self.icon_padding + self.gap_size
                 for line_number, line in enumerate(label.split("\n")):
-                    mdc.DrawText(line, x, y + label_size[1] * line_number)
+                    mdc.DrawText(line, int(x), y + label_size[1] * line_number)
             dc.Blit(rect.X, rect.Y, rect.width, rect.height, mdc, 0, 0)
         finally:
             mdc.SelectObject(wx.NullBitmap)
@@ -1356,7 +1372,7 @@ class ColLabelRenderer(cpglr.ColLabelRenderer):
         last - True if the last column (needs +)
         only - True if this is the only column (no -)
         """
-        label_width, label_height = label_size
+        _label_width, label_height = label_size
         n_icons = 3 if last else 2
         if not only:
             n_icons += 1
@@ -1399,7 +1415,7 @@ class ColLabelRenderer(cpglr.ColLabelRenderer):
             width, height = dc.GetTextExtent(bitmap)
             x = rect.GetX() + (rect.GetWidth() - width) / 2
             y = rect.GetY() + (rect.GetHeight() - height) / 2
-            dc.DrawText(bitmap, x, y)
+            dc.DrawText(bitmap, int(x), int(y))
             dc.SetFont(wx.NullFont)
 
     def label_rect(self, rect, label_size, last, only):
@@ -1417,7 +1433,7 @@ class ColLabelRenderer(cpglr.ColLabelRenderer):
             available_width = first_button_rect.GetX() - self.gap_size - rect.X
         x = rect.x + self.gap_size + (available_width - label_width) / 2
         y = self.icon_padding + self.gap_size
-        return wx.Rect(x, y, label_width, max(self.icon_size, label_height))
+        return wx.Rect(int(x), y, label_width, max(self.icon_size, label_height))
 
     def minimum_width(self, label_size, last, only):
         if self.read_only:
@@ -1447,7 +1463,7 @@ class ColumnNameValidator(wx.Validator):
 
     def Validate(self, win):
         value = self.GetWindow().GetValue()
-        if any([value.lower() == column.channel for column in self.table.columns]):
+        if any(value.lower() == column.channel for column in self.table.columns):
             return False
         pattern = "^[A-Za-z_]\\w*$"
         return re.match(pattern, value) is not None
@@ -1595,7 +1611,7 @@ class FilterPanelDlg(wx.Dialog):
                         fn_filter is a function that takes a URL
                         and returns True if the file passes the filter and
                         False if it doesn't.
-                        """
+        """
         super(self.__class__, self).__init__(parent, size=(640, 480))
         self.SetTitle("Select images using a filter")
 
@@ -1617,7 +1633,11 @@ class FilterPanelDlg(wx.Dialog):
         """A filter function that applies the current filter to a URL"""
         modpath = url_to_modpath(url)
         return self.filter_setting.evaluate(
-            (FileCollectionDisplay.NODE_IMAGE_PLANE, modpath, None,)
+            (
+                FileCollectionDisplay.NODE_IMAGE_PLANE,
+                modpath,
+                None,
+            )
         )
 
     def on_value_change(self, setting, panel, new_text, event, timeout):

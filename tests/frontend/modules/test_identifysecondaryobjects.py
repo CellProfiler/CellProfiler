@@ -1,21 +1,31 @@
 import io
 
-import centriole.threshold
-import numpy
-from cellprofiler_core.constants.measurement import FF_COUNT, COLTYPE_FLOAT, COLTYPE_INTEGER, R_FIRST_IMAGE_NUMBER, \
-    R_SECOND_IMAGE_NUMBER, R_FIRST_OBJECT_NUMBER, R_SECOND_OBJECT_NUMBER
-from cellprofiler_core.constants.module._identify import TS_GLOBAL, O_TWO_CLASS, O_FOREGROUND
-from cellprofiler_library.opts.identifysecondaryobjects import SecondaryObjectMethod
-
-
-import tests.frontend.modules
-import cellprofiler_core.image
-import cellprofiler_core.measurement
 import cellprofiler.modules.identifysecondaryobjects
 import cellprofiler.modules.threshold
+import cellprofiler_core.image
+import cellprofiler_core.measurement
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
+import centriole.threshold
+import numpy
+from cellprofiler_core.constants.measurement import (
+    COLTYPE_FLOAT,
+    COLTYPE_INTEGER,
+    FF_COUNT,
+    R_FIRST_IMAGE_NUMBER,
+    R_FIRST_OBJECT_NUMBER,
+    R_SECOND_IMAGE_NUMBER,
+    R_SECOND_OBJECT_NUMBER,
+)
+from cellprofiler_core.constants.module._identify import (
+    O_FOREGROUND,
+    O_TWO_CLASS,
+    TS_GLOBAL,
+)
+from cellprofiler_library.opts.identifysecondaryobjects import SecondaryObjectMethod
+
+import tests.frontend.modules
 
 INPUT_OBJECTS_NAME = "input_objects"
 OUTPUT_OBJECTS_NAME = "output_objects"
@@ -52,9 +62,7 @@ def test_load_v9():
     assert not module.wants_discard_primary
     assert module.new_primary_objects_name == "FilteredChocolateChips"
     assert module.fill_holes
-    assert (
-        module.threshold.threshold_scope == TS_GLOBAL
-    )
+    assert module.threshold.threshold_scope == TS_GLOBAL
     assert (
         module.threshold.global_operation.value == cellprofiler.modules.threshold.TM_LI
     )
@@ -64,14 +72,8 @@ def test_load_v9():
     assert module.threshold.threshold_range.max == 1.0
     assert module.threshold.manual_threshold == 0.3
     assert module.threshold.thresholding_measurement == "Count_Cookies"
-    assert (
-        module.threshold.two_class_otsu
-        == O_TWO_CLASS
-    )
-    assert (
-        module.threshold.assign_middle_to_foreground
-        == O_FOREGROUND
-    )
+    assert module.threshold.two_class_otsu == O_TWO_CLASS
+    assert module.threshold.assign_middle_to_foreground == O_FOREGROUND
     assert module.threshold.adaptive_window_size == 9
 
 
@@ -146,7 +148,7 @@ def test_zeros_propagation():
     assert "Image" in m.get_object_names()
     assert "Count_%s" % OUTPUT_OBJECTS_NAME in m.get_feature_names("Image")
     counts = m.get_current_measurement("Image", "Count_%s" % OUTPUT_OBJECTS_NAME)
-    assert numpy.product(counts.shape) == 1
+    assert numpy.prod(counts.shape) == 1
     assert counts == 0
     columns = module.get_measurement_columns(workspace.pipeline)
     for object_name in (
@@ -157,7 +159,7 @@ def test_zeros_propagation():
         ocolumns = [x for x in columns if x[0] == object_name]
         features = m.get_feature_names(object_name)
         assert len(ocolumns) == len(features)
-        assert all([column[1] in features for column in ocolumns])
+        assert all(column[1] in features for column in ocolumns)
     assert "my_outlines" not in workspace.get_outline_names()
 
 
@@ -178,7 +180,7 @@ def test_one_object_propagation():
     assert "Count_%s" % OUTPUT_OBJECTS_NAME in m.get_feature_names("Image")
     objects_out = workspace.object_set.get_objects(OUTPUT_OBJECTS_NAME)
     counts = m.get_current_measurement("Image", "Count_%s" % OUTPUT_OBJECTS_NAME)
-    assert numpy.product(counts.shape) == 1
+    assert numpy.prod(counts.shape) == 1
     assert counts == 1
     expected = numpy.zeros((10, 10), int)
     expected[2:7, 2:7] = 1
@@ -214,7 +216,7 @@ def test_two_objects_propagation_image():
     assert "Image" in m.get_object_names()
     assert "Count_%s" % OUTPUT_OBJECTS_NAME in m.get_feature_names("Image")
     counts = m.get_current_measurement("Image", "Count_%s" % OUTPUT_OBJECTS_NAME)
-    assert numpy.product(counts.shape) == 1
+    assert numpy.prod(counts.shape) == 1
     assert counts == 2
     objects_out = workspace.object_set.get_objects(OUTPUT_OBJECTS_NAME)
     expected = numpy.zeros((10, 10), int)
@@ -261,7 +263,7 @@ def test_two_objects_propagation_distance():
     assert "Image" in m.get_object_names()
     assert "Count_%s" % OUTPUT_OBJECTS_NAME in m.get_feature_names("Image")
     counts = m.get_current_measurement("Image", "Count_%s" % OUTPUT_OBJECTS_NAME)
-    assert numpy.product(counts.shape) == 1
+    assert numpy.prod(counts.shape) == 1
     assert counts == 2
     objects_out = o_s.get_objects(OUTPUT_OBJECTS_NAME)
     expected = numpy.zeros((10, 20), int)
@@ -298,7 +300,7 @@ def test_zeros_watershed_gradient():
     assert "Image" in m.get_object_names()
     assert "Count_%s" % OUTPUT_OBJECTS_NAME in m.get_feature_names("Image")
     counts = m.get_current_measurement("Image", "Count_%s" % OUTPUT_OBJECTS_NAME)
-    assert numpy.product(counts.shape) == 1
+    assert numpy.prod(counts.shape) == 1
     assert counts == 0
 
 
@@ -324,9 +326,7 @@ def test_one_object_watershed_gradient():
     module.y_name.value = OUTPUT_OBJECTS_NAME
     module.image_name.value = IMAGE_NAME
     module.method.value = SecondaryObjectMethod.WATERSHED_GRADIENT.value
-    module.threshold.threshold_scope.value = (
-        TS_GLOBAL
-    )
+    module.threshold.threshold_scope.value = TS_GLOBAL
     module.threshold.global_operation.value = centriole.threshold.TM_OTSU
     module.set_module_num(1)
     p.add_module(module)
@@ -336,7 +336,7 @@ def test_one_object_watershed_gradient():
     assert "Image" in m.get_object_names()
     assert "Count_%s" % OUTPUT_OBJECTS_NAME in m.get_feature_names("Image")
     counts = m.get_current_measurement("Image", "Count_%s" % OUTPUT_OBJECTS_NAME)
-    assert numpy.product(counts.shape) == 1
+    assert numpy.prod(counts.shape) == 1
     assert counts == 1
     objects_out = o_s.get_objects(OUTPUT_OBJECTS_NAME)
     expected = numpy.zeros((10, 10), int)
@@ -344,11 +344,11 @@ def test_one_object_watershed_gradient():
     assert numpy.all(objects_out.segmented == expected)
     assert "Location_Center_X" in m.get_feature_names(OUTPUT_OBJECTS_NAME)
     values = m.get_current_measurement(OUTPUT_OBJECTS_NAME, "Location_Center_X")
-    assert numpy.product(values.shape) == 1
+    assert numpy.prod(values.shape) == 1
     assert values[0] == 4
     assert "Location_Center_Y" in m.get_feature_names(OUTPUT_OBJECTS_NAME)
     values = m.get_current_measurement(OUTPUT_OBJECTS_NAME, "Location_Center_Y")
-    assert numpy.product(values.shape) == 1
+    assert numpy.prod(values.shape) == 1
     assert values[0] == 4
 
 
@@ -389,7 +389,7 @@ def test_two_objects_watershed_gradient():
     assert "Image" in m.get_object_names()
     assert "Count_%s" % OUTPUT_OBJECTS_NAME in m.get_feature_names("Image")
     counts = m.get_current_measurement("Image", "Count_%s" % OUTPUT_OBJECTS_NAME)
-    assert numpy.product(counts.shape) == 1
+    assert numpy.prod(counts.shape) == 1
     assert counts == 2
     objects_out = o_s.get_objects(OUTPUT_OBJECTS_NAME)
     expected = numpy.zeros((10, 20), int)
@@ -426,7 +426,7 @@ def test_zeros_watershed_image():
     assert "Image" in m.get_object_names()
     assert "Count_%s" % OUTPUT_OBJECTS_NAME in m.get_feature_names("Image")
     counts = m.get_current_measurement("Image", "Count_%s" % OUTPUT_OBJECTS_NAME)
-    assert numpy.product(counts.shape) == 1
+    assert numpy.prod(counts.shape) == 1
     assert counts == 0
 
 
@@ -453,9 +453,7 @@ def test_one_object_watershed_image():
     module.image_name.value = IMAGE_NAME
     module.method.value = SecondaryObjectMethod.WATERSHED_IMAGE.value
     workspace = cellprofiler_core.workspace.Workspace(p, module, i_s, o_s, m, i_l)
-    module.threshold.threshold_scope.value = (
-        TS_GLOBAL
-    )
+    module.threshold.threshold_scope.value = TS_GLOBAL
     module.threshold.global_operation.value = centriole.threshold.TM_OTSU
     module.set_module_num(1)
     p.add_module(module)
@@ -464,7 +462,7 @@ def test_one_object_watershed_image():
     assert "Image" in m.get_object_names()
     assert "Count_%s" % OUTPUT_OBJECTS_NAME in m.get_feature_names("Image")
     counts = m.get_current_measurement("Image", "Count_%s" % OUTPUT_OBJECTS_NAME)
-    assert numpy.product(counts.shape) == 1
+    assert numpy.prod(counts.shape) == 1
     assert counts == 1
     objects_out = o_s.get_objects(OUTPUT_OBJECTS_NAME)
     expected = numpy.zeros((10, 10), int)
@@ -479,7 +477,7 @@ def test_two_objects_watershed_image():
     img = numpy.zeros((10, 20))
     # There should be a saddle at 7 which should serve
     # as the watershed barrier
-    x, y = numpy.mgrid[0:10, 0:20]
+    _x, y = numpy.mgrid[0:10, 0:20]
     img[2:7, 2:7] = 0.05 * (7 - y[2:7, 2:7])
     img[2:7, 7:17] = 0.05 * (y[2:7, 7:17] - 6)
     image = cellprofiler_core.image.Image(img)
@@ -510,7 +508,7 @@ def test_two_objects_watershed_image():
     assert "Image" in m.get_object_names()
     assert "Count_%s" % OUTPUT_OBJECTS_NAME in m.get_feature_names("Image")
     counts = m.get_current_measurement("Image", "Count_%s" % OUTPUT_OBJECTS_NAME)
-    assert numpy.product(counts.shape) == 1
+    assert numpy.prod(counts.shape) == 1
     assert counts == 2
     objects_out = o_s.get_objects(OUTPUT_OBJECTS_NAME)
     expected = numpy.zeros((10, 20), int)
@@ -547,7 +545,7 @@ def test_zeros_distance_n():
     assert "Image" in m.get_object_names()
     assert "Count_%s" % OUTPUT_OBJECTS_NAME in m.get_feature_names("Image")
     counts = m.get_current_measurement("Image", "Count_%s" % OUTPUT_OBJECTS_NAME)
-    assert numpy.product(counts.shape) == 1
+    assert numpy.prod(counts.shape) == 1
     assert counts == 0
 
 
@@ -581,7 +579,7 @@ def test_one_object_distance_n():
     assert "Image" in m.get_object_names()
     assert "Count_%s" % OUTPUT_OBJECTS_NAME in m.get_feature_names("Image")
     counts = m.get_current_measurement("Image", "Count_%s" % OUTPUT_OBJECTS_NAME)
-    assert numpy.product(counts.shape) == 1
+    assert numpy.prod(counts.shape) == 1
     assert counts == 1
     objects_out = o_s.get_objects(OUTPUT_OBJECTS_NAME)
     expected = numpy.zeros((10, 10), int)
@@ -623,7 +621,7 @@ def test_two_objects_distance_n():
     assert "Image" in m.get_object_names()
     assert "Count_%s" % OUTPUT_OBJECTS_NAME in m.get_feature_names("Image")
     counts = m.get_current_measurement("Image", "Count_%s" % OUTPUT_OBJECTS_NAME)
-    assert numpy.product(counts.shape) == 1
+    assert numpy.prod(counts.shape) == 1
     assert counts == 2
     objects_out = o_s.get_objects(OUTPUT_OBJECTS_NAME)
     expected = numpy.zeros((10, 20), int)
@@ -643,14 +641,11 @@ def test_measurements_no_new_primary():
 
         categories = module.get_categories(None, "Image")
         assert len(categories) == 2
-        assert all([any([x == y for x in categories]) for y in ("Count", "Threshold")])
+        assert all(any(x == y for x in categories) for y in ("Count", "Threshold"))
         categories = module.get_categories(None, OUTPUT_OBJECTS_NAME)
         assert len(categories) == 3
         assert all(
-            [
-                any([x == y for x in categories])
-                for y in ("Location", "Parent", "Number")
-            ]
+            any(x == y for x in categories) for y in ("Location", "Parent", "Number")
         )
         categories = module.get_categories(None, INPUT_OBJECTS_NAME)
         assert len(categories) == 1
@@ -659,15 +654,11 @@ def test_measurements_no_new_primary():
         categories = module.get_categories(None, NEW_OBJECTS_NAME)
         assert len(categories) == 0
 
-        features = module.get_measurements(
-            None, "Image", "Count"
-        )
+        features = module.get_measurements(None, "Image", "Count")
         assert len(features) == 1
         assert features[0] == OUTPUT_OBJECTS_NAME
 
-        features = module.get_measurements(
-            None, "Image", "Threshold"
-        )
+        features = module.get_measurements(None, "Image", "Threshold")
         threshold_features = (
             "OrigThreshold",
             "FinalThreshold",
@@ -675,7 +666,7 @@ def test_measurements_no_new_primary():
             "SumOfEntropies",
         )
         assert len(features) == 4
-        assert all([any([x == y for x in features]) for y in threshold_features])
+        assert all(any(x == y for x in features) for y in threshold_features)
         for threshold_feature in threshold_features:
             objects = module.get_measurement_objects(
                 None,
@@ -688,9 +679,7 @@ def test_measurements_no_new_primary():
 
         features = module.get_measurements(None, INPUT_OBJECTS_NAME, "Children")
         assert len(features) == 1
-        assert (
-            features[0] == "%s_Count" % OUTPUT_OBJECTS_NAME
-        )
+        assert features[0] == "%s_Count" % OUTPUT_OBJECTS_NAME
 
         features = module.get_measurements(None, OUTPUT_OBJECTS_NAME, "Parent")
         assert len(features) == 1
@@ -699,10 +688,7 @@ def test_measurements_no_new_primary():
         features = module.get_measurements(None, OUTPUT_OBJECTS_NAME, "Location")
         assert len(features) == 3
         assert all(
-            [
-                any([x == y for x in features])
-                for y in ("Center_X", "Center_Y", "Center_Z")
-            ]
+            any(x == y for x in features) for y in ("Center_X", "Center_Y", "Center_Z")
         )
         features = module.get_measurements(None, OUTPUT_OBJECTS_NAME, "Number")
         assert len(features) == 1
@@ -757,10 +743,8 @@ def test_measurements_no_new_primary():
         assert len(columns) == len(expected_columns)
         for column in expected_columns:
             assert any(
-                [
-                    all([fa == fb for fa, fb in zip(column, expected_column)])
-                    for expected_column in expected_columns
-                ]
+                all(fa == fb for fa, fb in zip(column, expected_column))
+                for expected_column in expected_columns
             )
 
 
@@ -774,11 +758,11 @@ def test_measurements_new_primary():
 
     categories = module.get_categories(None, "Image")
     assert len(categories) == 2
-    assert all([any([x == y for x in categories]) for y in ("Count", "Threshold")])
+    assert all(any(x == y for x in categories) for y in ("Count", "Threshold"))
     categories = module.get_categories(None, OUTPUT_OBJECTS_NAME)
     assert len(categories) == 3
     assert all(
-        [any([x == y for x in categories]) for y in ("Location", "Parent", "Number")]
+        any(x == y for x in categories) for y in ("Location", "Parent", "Number")
     )
     categories = module.get_categories(None, INPUT_OBJECTS_NAME)
     assert len(categories) == 1
@@ -787,22 +771,16 @@ def test_measurements_new_primary():
     categories = module.get_categories(None, NEW_OBJECTS_NAME)
     assert len(categories) == 4
     assert all(
-        [
-            any([x == y for x in categories])
-            for y in ("Location", "Parent", "Children", "Number")
-        ]
+        any(x == y for x in categories)
+        for y in ("Location", "Parent", "Children", "Number")
     )
 
-    features = module.get_measurements(
-        None, "Image", "Count"
-    )
+    features = module.get_measurements(None, "Image", "Count")
     assert len(features) == 2
     assert OUTPUT_OBJECTS_NAME in features
     assert NEW_OBJECTS_NAME in features
 
-    features = module.get_measurements(
-        None, "Image", "Threshold"
-    )
+    features = module.get_measurements(None, "Image", "Threshold")
     threshold_features = (
         "OrigThreshold",
         "FinalThreshold",
@@ -810,7 +788,7 @@ def test_measurements_new_primary():
         "SumOfEntropies",
     )
     assert len(features) == 4
-    assert all([any([x == y for x in features]) for y in threshold_features])
+    assert all(any(x == y for x in features) for y in threshold_features)
     for threshold_feature in threshold_features:
         objects = module.get_measurement_objects(
             None, "Image", "Threshold", threshold_feature
@@ -821,32 +799,24 @@ def test_measurements_new_primary():
     features = module.get_measurements(None, INPUT_OBJECTS_NAME, "Children")
     assert len(features) == 2
     assert all(
-        [
-            any([x == y for x in features])
-            for y in (
-                "%s_Count" % OUTPUT_OBJECTS_NAME,
-                "%s_Count" % NEW_OBJECTS_NAME,
-            )
-        ]
+        any(x == y for x in features)
+        for y in (
+            "%s_Count" % OUTPUT_OBJECTS_NAME,
+            "%s_Count" % NEW_OBJECTS_NAME,
+        )
     )
 
     features = module.get_measurements(None, OUTPUT_OBJECTS_NAME, "Parent")
     assert len(features) == 2
     assert all(
-        [
-            any([x == y for x in features])
-            for y in (INPUT_OBJECTS_NAME, NEW_OBJECTS_NAME)
-        ]
+        any(x == y for x in features) for y in (INPUT_OBJECTS_NAME, NEW_OBJECTS_NAME)
     )
 
     for oname in (OUTPUT_OBJECTS_NAME, NEW_OBJECTS_NAME):
         features = module.get_measurements(None, oname, "Location")
         assert len(features) == 3
         assert all(
-            [
-                any([x == y for x in features])
-                for y in ("Center_X", "Center_Y", "Center_Z")
-            ]
+            any(x == y for x in features) for y in ("Center_X", "Center_Y", "Center_Z")
         )
 
     columns = module.get_measurement_columns(None)
@@ -895,10 +865,8 @@ def test_measurements_new_primary():
     assert len(columns) == len(expected_columns)
     for column in expected_columns:
         assert any(
-            [
-                all([fa == fb for fa, fb in zip(column, expected_column)])
-                for expected_column in expected_columns
-            ]
+            all(fa == fb for fa, fb in zip(column, expected_column))
+            for expected_column in expected_columns
         )
 
 
@@ -954,9 +922,7 @@ def test_filter_edge():
     module.set_module_num(1)
     p.add_module(module)
     workspace = cellprofiler_core.workspace.Workspace(p, module, i_s, o_s, m, i_l)
-    module.threshold.threshold_scope.value = (
-        TS_GLOBAL
-    )
+    module.threshold.threshold_scope.value = TS_GLOBAL
     module.threshold.global_operation.value = centriole.threshold.TM_OTSU
     module.run(workspace)
     object_out = workspace.object_set.get_objects(OUTPUT_OBJECTS_NAME)
@@ -1036,9 +1002,7 @@ def test_filter_unedited():
     module.wants_discard_edge.value = True
     module.wants_discard_primary.value = True
     module.new_primary_objects_name.value = NEW_OBJECTS_NAME
-    module.threshold.threshold_scope.value = (
-        TS_GLOBAL
-    )
+    module.threshold.threshold_scope.value = TS_GLOBAL
     module.threshold.global_operation.value = centriole.threshold.TM_OTSU
     module.set_module_num(1)
     p.add_module(module)
@@ -1253,7 +1217,7 @@ def test_relationships_zero():
     )
     module.run(workspace)
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     result = m.get_relationships(
         module.module_num,
         cellprofiler.modules.identifysecondaryobjects.R_PARENT,
@@ -1275,7 +1239,7 @@ def test_relationships_one():
     module.threshold.manual_threshold.value = 0.25
     module.run(workspace)
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     result = m.get_relationships(
         module.module_num,
         cellprofiler.modules.identifysecondaryobjects.R_PARENT,
@@ -1306,9 +1270,7 @@ def test_relationships_missing():
             module,
             cellprofiler.modules.identifysecondaryobjects.IdentifySecondaryObjects,
         )
-        module.method.value = (
-            SecondaryObjectMethod.PROPAGATION.value
-        )
+        module.method.value = SecondaryObjectMethod.PROPAGATION.value
         module.threshold.threshold_scope.value = (
             cellprofiler.modules.threshold.TS_GLOBAL
         )
@@ -1320,7 +1282,7 @@ def test_relationships_missing():
         module.threshold.manual_threshold.value = 0.25
         module.run(workspace)
         m = workspace.measurements
-        assert isinstance(m,cellprofiler_core.measurement.Measurements)
+        assert isinstance(m, cellprofiler_core.measurement.Measurements)
         result = m.get_relationships(
             module.module_num,
             cellprofiler.modules.identifysecondaryobjects.R_PARENT,
@@ -1334,11 +1296,5 @@ def test_relationships_missing():
                 first_object_number += 1
             assert result[R_FIRST_IMAGE_NUMBER][i] == 1
             assert result[R_SECOND_IMAGE_NUMBER][i] == 1
-            assert (
-                result[R_FIRST_OBJECT_NUMBER][i]
-                == first_object_number
-            )
-            assert (
-                result[R_SECOND_OBJECT_NUMBER][i]
-                == second_object_number
-            )
+            assert result[R_FIRST_OBJECT_NUMBER][i] == first_object_number
+            assert result[R_SECOND_OBJECT_NUMBER][i] == second_object_number

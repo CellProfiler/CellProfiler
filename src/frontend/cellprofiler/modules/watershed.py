@@ -1,11 +1,10 @@
-import skimage
-
 import cellprofiler_core.object
+import skimage
 from cellprofiler_core.module.image_segmentation import ImageSegmentation
 from cellprofiler_core.setting import Binary, StructuringElement
 from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.subscriber import ImageSubscriber
-from cellprofiler_core.setting.text import Integer, Float
+from cellprofiler_core.setting.text import Float, Integer
 from cellprofiler_library.modules import watershed
 
 O_DISTANCE = "Distance"
@@ -91,7 +90,7 @@ class Watershed(ImageSegmentation):
     variable_revision_number = 4
 
     def create_settings(self):
-        super(Watershed, self).create_settings()
+        super().create_settings()
 
         self.use_advanced = Binary(
             "Use advanced settings?",
@@ -107,7 +106,7 @@ according to the basic settings.
             "Select watershed method",
             choices=[O_DISTANCE, O_MARKERS, O_INTENSITY],
             value=O_DISTANCE,
-            doc="""\
+            doc=f"""\
 Select a method of inputs for the watershed algorithm:
 
 -  *{O_DISTANCE}* (default): This is the classical object segmentation method 
@@ -119,20 +118,14 @@ Select a method of inputs for the watershed algorithm:
 
 - *{O_INTENSITY}*: Use this method to calculate seeds based on intensity maxima
   of the provided intensity image.
-""".format(
-                **{
-                    "O_DISTANCE": O_DISTANCE, 
-                    "O_MARKERS": O_MARKERS, 
-                    "O_INTENSITY": O_INTENSITY
-                }
-            ),
+""",
         )
 
         self.seed_method = Choice(
             "Select seed generation method",
             choices=[O_LOCAL, O_REGIONAL],
             value=basic_mode_defaults["seed_method"],
-            doc="""\
+            doc=f"""\
 -  *{O_LOCAL}*: Seed objects will be found within the footprint. One 
     seed object will be proposed within each footprint 'window'.
 
@@ -141,9 +134,7 @@ Select a method of inputs for the watershed algorithm:
     automatic in finding seed objcets. However, *{O_LOCAL}* behaves identically
     at higher footprint values. Furthermore, *{O_REGIONAL}* is more
     computationally intensive to use when compared to local.
-""".format(
-                **{"O_LOCAL": O_LOCAL, "O_REGIONAL": O_REGIONAL}
-            )
+""",
         )
 
         self.display_maxima = Binary(
@@ -151,9 +142,7 @@ Select a method of inputs for the watershed algorithm:
             value=False,
             doc="""\
 Select "*{YES}*" to display the seeds used for watershed.
-            """.format(
-                **{"YES": "Yes"}
-            )
+            """.format(YES="Yes"),
         )
 
         self.markers_name = ImageSubscriber(
@@ -263,7 +252,7 @@ than allowing them to touch. The line has the same label as the background.
             text="Declump method",
             choices=[O_SHAPE, O_INTENSITY, O_NONE],
             value=O_SHAPE,
-            doc="""\
+            doc=f"""\
 This setting allows you to choose the method that is used to draw the line
 between segmented objects. 
 
@@ -284,10 +273,7 @@ between segmented objects.
     used to identify local maxima as seeds (i.e. the centers of the individual
     objects). Those seeds are then used as markers for a watershed on the
     inverted original intensity image.
-        """.format(**{
-                "O_SHAPE": O_SHAPE,
-                "O_INTENSITY": O_INTENSITY
-            })
+        """,
         )
 
         self.gaussian_sigma = Float(
@@ -296,7 +282,7 @@ between segmented objects.
             doc="""\
 Sigma defines how 'smooth' the Gaussian kernel makes the distance transformed
 input image. A higher sigma means a smoother image.
-"""
+""",
         )
 
         self.min_distance = Integer(
@@ -307,17 +293,17 @@ input image. A higher sigma means a smoother image.
 Minimum number of pixels separating peaks in a region of `2 * min_distance + 1 `
 (i.e. peaks are separated by at least min_distance). To find the maximum number
 of peaks, set this value to `1`. 
-"""
+""",
         )
 
         self.min_intensity = Float(
             text="Specify the minimum intensity of a peak",
             value=basic_mode_defaults["min_intensity"],
-            minval=0.,
+            minval=0.0,
             doc="""\
 Intensity peaks below this threshold value will be excluded. Use this to ensure
 that your local maxima are within objects of interest.
-"""
+""",
         )
 
         self.exclude_border = Binary(
@@ -333,7 +319,7 @@ that your local maxima are within objects of interest.
 Maximum number of seeds to generate. Default is no limit, defined by `-1`. When
 the number of seeds exceeds this number, seeds are chosen based on largest
 internal distance.
-        """
+        """,
         )
 
         self.structuring_element = StructuringElement(
@@ -341,11 +327,11 @@ internal distance.
             doc="""\
 Structuring element to use for dilating the seeds. Volumetric images will
 require volumetric structuring elements.
-        """
+        """,
         )
 
     def settings(self):
-        __settings__ = super(Watershed, self).settings()
+        __settings__ = super().settings()
 
         return __settings__ + [
             self.use_advanced,
@@ -371,14 +357,11 @@ require volumetric structuring elements.
 
     def visible_settings(self):
         __settings__ = [self.use_advanced]
-        __settings__ += super(Watershed, self).visible_settings()
+        __settings__ += super().visible_settings()
         # If no declumping, there's no reason to offer watershed options
         if self.declump_method == O_NONE:
-            __settings__.pop(0) # Remove the advanced option
-            __settings__ += [
-                self.mask_name,
-                self.declump_method
-                ]
+            __settings__.pop(0)  # Remove the advanced option
+            __settings__ += [self.mask_name, self.declump_method]
             return __settings__
 
         __settings__ += [
@@ -387,11 +370,11 @@ require volumetric structuring elements.
         ]
 
         if self.watershed_method == O_MARKERS:
-                __settings__ += [
-                    self.markers_name,
-                ]
+            __settings__ += [
+                self.markers_name,
+            ]
 
-        if self.use_advanced: 
+        if self.use_advanced:
             if self.watershed_method != O_MARKERS:
                 __settings__ += [
                     self.seed_method,
@@ -412,7 +395,7 @@ require volumetric structuring elements.
                 self.connectivity,
                 self.compactness,
                 self.watershed_line,
-                ]
+            ]
 
         __settings__ += [
             self.exclude_border,
@@ -423,14 +406,12 @@ require volumetric structuring elements.
 
         if self.watershed_method == O_INTENSITY or self.declump_method == O_INTENSITY:
             # Provide the intensity image setting
-            __settings__ += [
-                self.intensity_name
-            ]
+            __settings__ += [self.intensity_name]
 
         __settings__ += [
             self.structuring_element,
-            ]
-        
+        ]
+
         __settings__ += [
             self.display_maxima,
         ]
@@ -475,38 +456,46 @@ require volumetric structuring elements.
             intensity_image = images.get_image(self.intensity_name.value)
             intensity_data = intensity_image.pixel_data
             if intensity_image.multichannel:
-                    intensity_data = skimage.color.rgb2gray(intensity_data)
+                intensity_data = skimage.color.rgb2gray(intensity_data)
 
         y_data, seeds = watershed(
-                input_image=x_data,
-                mask=mask_data,
-                watershed_method=self.watershed_method.value,
-                declump_method=self.declump_method.value,
-                seed_method=self.seed_method.value if self.use_advanced \
-                    else basic_mode_defaults["seed_method"],
-                intensity_image=intensity_data,
-                markers_image=markers_data,
-                max_seeds=self.max_seeds.value if self.use_advanced \
-                    else basic_mode_defaults["max_seeds"],
-                downsample=self.downsample.value,
-                min_distance=self.min_distance.value if self.use_advanced \
-                    else basic_mode_defaults["min_distance"],
-                min_intensity=self.min_intensity.value if self.use_advanced \
-                    else basic_mode_defaults["min_intensity"],
-                footprint=self.footprint.value,
-                connectivity=self.connectivity.value if self.use_advanced \
-                    else basic_mode_defaults["connectivity"],
-                compactness=self.compactness.value if self.use_advanced \
-                    else basic_mode_defaults["compactness"],
-                exclude_border=self.exclude_border.value,
-                watershed_line=self.watershed_line.value if self.use_advanced \
-                    else basic_mode_defaults["watershed_line"],
-                gaussian_sigma=self.gaussian_sigma.value if self.use_advanced \
-                    else basic_mode_defaults["gaussian_sigma"],
-                structuring_element=self.structuring_element.shape,
-                structuring_element_size=self.structuring_element.size,
-                return_seeds=True,
-                )
+            input_image=x_data,
+            mask=mask_data,
+            watershed_method=self.watershed_method.value,
+            declump_method=self.declump_method.value,
+            seed_method=self.seed_method.value
+            if self.use_advanced
+            else basic_mode_defaults["seed_method"],
+            intensity_image=intensity_data,
+            markers_image=markers_data,
+            max_seeds=self.max_seeds.value
+            if self.use_advanced
+            else basic_mode_defaults["max_seeds"],
+            downsample=self.downsample.value,
+            min_distance=self.min_distance.value
+            if self.use_advanced
+            else basic_mode_defaults["min_distance"],
+            min_intensity=self.min_intensity.value
+            if self.use_advanced
+            else basic_mode_defaults["min_intensity"],
+            footprint=self.footprint.value,
+            connectivity=self.connectivity.value
+            if self.use_advanced
+            else basic_mode_defaults["connectivity"],
+            compactness=self.compactness.value
+            if self.use_advanced
+            else basic_mode_defaults["compactness"],
+            exclude_border=self.exclude_border.value,
+            watershed_line=self.watershed_line.value
+            if self.use_advanced
+            else basic_mode_defaults["watershed_line"],
+            gaussian_sigma=self.gaussian_sigma.value
+            if self.use_advanced
+            else basic_mode_defaults["gaussian_sigma"],
+            structuring_element=self.structuring_element.shape,
+            structuring_element_size=self.structuring_element.size,
+            return_seeds=True,
+        )
 
         objects = cellprofiler_core.object.Objects()
 
@@ -526,24 +515,28 @@ require volumetric structuring elements.
             workspace.display_data.y_data_name = self.y_name.value
 
             # If declumping is None then maxima are not calculated
-            if self.display_maxima and not self.declump_method == O_NONE:
+            if self.display_maxima and self.declump_method != O_NONE:
                 # Find object boundaries and combine with seeds
-                object_outlines = skimage.segmentation.find_boundaries(y_data, mode="inner")
+                object_outlines = skimage.segmentation.find_boundaries(
+                    y_data, mode="inner"
+                )
                 outlines_and_seeds = seeds + object_outlines
                 # Colour the boundaries based on the object label from y_data and mask out background
-                workspace.display_data.outlines_and_seeds = (outlines_and_seeds > 0) * y_data
+                workspace.display_data.outlines_and_seeds = (
+                    outlines_and_seeds > 0
+                ) * y_data
 
             workspace.display_data.dimensions = dimensions
 
     def display(self, workspace, figure):
         if self.show_window:
-            if self.display_maxima and not self.declump_method == O_NONE:
+            if self.display_maxima and self.declump_method != O_NONE:
                 subplots = (2, 2)
             else:
                 subplots = (2, 1)
             figure.set_subplots(
                 dimensions=workspace.display_data.dimensions, subplots=subplots
-                )
+            )
             cmap = figure.return_cmap()
 
             ax = figure.subplot_imshow_grayscale(
@@ -551,7 +544,7 @@ require volumetric structuring elements.
                 0,
                 workspace.display_data.x_data,
                 workspace.display_data.x_data_name,
-                )
+            )
             figure.subplot_imshow_labels(
                 1,
                 0,
@@ -560,7 +553,7 @@ require volumetric structuring elements.
                 sharexy=ax,
                 colormap=cmap,
             )
-            if self.display_maxima and not self.declump_method == O_NONE:
+            if self.display_maxima and self.declump_method != O_NONE:
                 figure.subplot_imshow_labels(
                     0,
                     1,
@@ -569,7 +562,6 @@ require volumetric structuring elements.
                     sharexy=ax,
                     colormap=cmap,
                 )
-
 
     def upgrade_settings(self, setting_values, variable_revision_number, module_name):
 

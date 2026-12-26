@@ -54,16 +54,14 @@ See also the help for the **Input** modules.
 """
 
 import numpy
-from cellprofiler_core.image import AbstractImage
-from cellprofiler_core.image import Image
+from cellprofiler_core.image import AbstractImage, Image
 from cellprofiler_core.module import Module
 from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.subscriber import ImageSubscriber
 from cellprofiler_core.setting.text import ImageName
 from cellprofiler_core.setting.text.number import Float
-
 from cellprofiler_library.modules._makeprojection import makeprojection
-from cellprofiler_library.opts.makeprojection import ProjectionType, P_ALL
+from cellprofiler_library.opts.makeprojection import P_ALL, ProjectionType
 
 K_PROVIDER = "Provider"
 
@@ -83,21 +81,21 @@ class MakeProjection(Module):
         self.projection_type = Choice(
             "Type of projection",
             P_ALL,
-            doc="""\
+            doc=f"""\
 The final projection image can be created by the following methods:
 
--  *{P_AVERAGE}:* Use the average pixel intensity at each pixel
+-  *{ProjectionType.AVERAGE.value}:* Use the average pixel intensity at each pixel
    position.
--  *{P_MAXIMUM}:* Use the maximum pixel value at each pixel position.
--  *{P_MINIMUM}:* Use the minimum pixel value at each pixel position.
--  *{P_SUM}:* Add the pixel values at each pixel position.
--  *{P_VARIANCE}:* Compute the variance at each pixel position.
+-  *{ProjectionType.MAXIMUM.value}:* Use the maximum pixel value at each pixel position.
+-  *{ProjectionType.MINIMUM.value}:* Use the minimum pixel value at each pixel position.
+-  *{ProjectionType.SUM.value}:* Add the pixel values at each pixel position.
+-  *{ProjectionType.VARIANCE.value}:* Compute the variance at each pixel position.
    The variance method is described in Selinummi et al (2009). The
    method is designed to operate on a Z-stack of brightfield images
    taken at different focus planes. Background pixels will have
    relatively uniform illumination whereas cytoplasm pixels will have
    higher variance across the Z-stack.
--  *{P_POWER}:* Compute the power at a given frequency at each pixel
+-  *{ProjectionType.POWER.value}:* Compute the power at a given frequency at each pixel
    position.
    The power method is experimental. The method computes the power at a
    given frequency through the Z-stack. It might be used with a phase
@@ -106,7 +104,7 @@ The final projection image can be created by the following methods:
    and pixels that vary with the given frequency will have a higher
    score than other pixels with similar variance, but different
    frequencies.
--  *{P_BRIGHTFIELD}:* Perform the brightfield projection at each
+-  *{ProjectionType.BRIGHTFIELD.value}:* Perform the brightfield projection at each
    pixel position.
    Artifacts such as dust appear as black spots that are most strongly
    resolved at their focal plane with gradually increasing signals
@@ -114,7 +112,7 @@ The final projection image can be created by the following methods:
    appears in the early Z-stacks. These pixels have a high score for the
    variance method but have a reduced score when using the brightfield
    method.
--  *{P_MASK}:* Compute a binary image of the pixels that are masked
+-  *{ProjectionType.MASK.value}:* Compute a binary image of the pixels that are masked
    in any of the input images.
    The mask method operates on any masks that might have been applied to
    the images in a group. The output is a binary image where the “1”
@@ -135,40 +133,30 @@ References
    4(10): e7497 `(link)`_.
 
 .. _(link): https://doi.org/10.1371/journal.pone.0007497
-""".format(
-            **{
-                "P_AVERAGE": ProjectionType.AVERAGE.value,
-                "P_MAXIMUM": ProjectionType.MAXIMUM.value,
-                "P_MINIMUM": ProjectionType.MINIMUM.value,
-                "P_SUM": ProjectionType.SUM.value,
-                "P_VARIANCE": ProjectionType.VARIANCE.value,
-                "P_POWER": ProjectionType.POWER.value,
-                "P_BRIGHTFIELD": ProjectionType.BRIGHTFIELD.value,
-                "P_MASK": ProjectionType.MASK.value,
-            })
+""",
         )
 
         self.projection_image_name = ImageName(
             "Name the output image",
             "ProjectionBlue",
             doc="Enter the name for the projected image.",
-            provided_attributes={"aggregate_image": True, "available_on_last": True,},
+            provided_attributes={
+                "aggregate_image": True,
+                "available_on_last": True,
+            },
         )
         self.frequency = Float(
             "Frequency",
             6.0,
             minval=1.0,
-            doc="""\
-*(Used only if "{P_PROJECTION}" is selected as the projection method)*
+            doc=f"""\
+*(Used only if "{ProjectionType.POWER.value}" is selected as the projection method)*
 
 This setting controls the frequency at which the power is measured. A
 frequency of 2 will respond most strongly to pixels that alternate
 between dark and light in successive z-stack slices. A frequency of N
 will respond most strongly to pixels whose brightness cycles every N
-slices.""".format(**
-        {
-           "P_PROJECTION": ProjectionType.POWER.value,
-        })
+slices.""",
         )
 
     def settings(self):
@@ -271,7 +259,7 @@ class ImageProvider(AbstractImage):
 
         name - name of the image provided
         """
-        super(ImageProvider, self).__init__()
+        super().__init__()
         self._name = name
         self.method = ProjectionType(method)
         self.frequency = frequency
@@ -305,7 +293,7 @@ class ImageProvider(AbstractImage):
         frequency = d[ImageProvider.D_FREQUENCY]
         method = d[ImageProvider.D_METHOD]
         library_accumulator = d.get(ImageProvider.D_LIBRARY_STATE, None)
-        
+
         provider = ImageProvider.create(name, method, frequency)
         provider.library_accumulator = library_accumulator
         return provider
@@ -323,31 +311,31 @@ class ImageProvider(AbstractImage):
         self._cached_image = None
         self.library_accumulator = makeprojection(
             self.method,
-            image.pixel_data, 
+            image.pixel_data,
             image.mask,
             self.frequency,
         )
 
     def accumulate_image(self, image):
         self._cached_image = None
-        
+
         pixels = image.pixel_data
         mask = image.mask if image.has_mask else None
-        
+
         self.library_accumulator = self.library_accumulator.accumulate(pixels, mask)
 
     def provide_image(self, image_set):
         """Return the final projected image."""
         if self._cached_image is not None:
             return self._cached_image
-            
+
         pixels, mask = self.library_accumulator.finalize()
-        
+
         if numpy.all(mask):
             self._cached_image = Image(pixels)
         else:
             self._cached_image = Image(pixels, mask=mask)
-            
+
         return self._cached_image
 
     def get_name(self):
@@ -356,4 +344,3 @@ class ImageProvider(AbstractImage):
 
     def release_memory(self):
         """Don't discard the image at end of image set"""
-        pass

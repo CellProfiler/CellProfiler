@@ -8,29 +8,25 @@ import sys
 import tempfile
 import traceback
 import unittest
-from pathlib import Path
 from importlib.util import find_spec
 
 import numpy
-import numpy.lib.index_tricks
 import six
 import six.moves
-
-import tests.core.modules
 from cellprofiler_core.constants.measurement import (
+    COLTYPE_FLOAT,
     COLTYPE_INTEGER,
     EXPERIMENT,
-    MCA_AVAILABLE_POST_RUN,
-    GROUP_NUMBER,
-    COLTYPE_FLOAT,
     GROUP_INDEX,
+    GROUP_NUMBER,
+    MCA_AVAILABLE_POST_RUN,
 )
 from cellprofiler_core.constants.modules import all_modules
 from cellprofiler_core.constants.pipeline import (
-    M_PIPELINE,
-    M_VERSION,
-    M_TIMESTAMP,
     M_MODIFICATION_TIMESTAMP,
+    M_PIPELINE,
+    M_TIMESTAMP,
+    M_VERSION,
 )
 from cellprofiler_core.image import Image, ImageSetList
 from cellprofiler_core.measurement import Measurements
@@ -38,33 +34,34 @@ from cellprofiler_core.module import Module
 from cellprofiler_core.modules.injectimage import InjectImage
 from cellprofiler_core.modules.measurementfixture import MeasurementFixture
 from cellprofiler_core.pipeline import (
+    ImageDependency,
+    LoadException,
+    MeasurementDependency,
+    ObjectDependency,
     Pipeline,
     RunException,
-    ImageDependency,
-    ObjectDependency,
-    MeasurementDependency,
-    LoadException,
 )
 from cellprofiler_core.pipeline.io._v6 import dump, load
 from cellprofiler_core.preferences import (
-    set_default_output_directory,
+    get_default_image_directory,
     get_default_output_directory,
     set_default_image_directory,
-    get_default_image_directory,
+    set_default_output_directory,
 )
-from cellprofiler_core.setting.text import ImageName, LabelName
 from cellprofiler_core.setting import Measurement
 from cellprofiler_core.setting.choice import Choice
-from cellprofiler_core.setting.text import Text
+from cellprofiler_core.setting.text import ImageName, LabelName, Text
 from cellprofiler_core.utilities.core.modules import fill_modules, instantiate_module
 from cellprofiler_core.utilities.core.pipeline import (
+    encapsulate_string,
+    encapsulate_strings_in_arrays,
     read_file_list,
     write_file_list,
-    encapsulate_strings_in_arrays,
-    encapsulate_string,
 )
 from cellprofiler_core.utilities.pathname import pathname2url
 from cellprofiler_core.workspace import Workspace
+
+import tests.core.modules
 
 IMAGE_NAME = "myimage"
 ALT_IMAGE_NAME = "altimage"
@@ -85,14 +82,14 @@ def module_directory():
 
 def image_with_one_cell(size=(100, 100)):
     img = numpy.zeros(size)
-    mgrid = numpy.lib.index_tricks.nd_grid()
-    g = mgrid[0: size[0], 0: size[1]] - 50
+    mgrid = numpy.mgrid
+    g = mgrid[0 : size[0], 0 : size[1]] - 50
     dist = (
-            g[0, :, :] * g[0, :, :] + g[1, :, :] * g[1, :, :]
+        g[0, :, :] * g[0, :, :] + g[1, :, :] * g[1, :, :]
     )  # squared Euclidean distance.
     img[dist < 25] = (
-                             25.0 - dist.astype(float)[dist < 25]
-                     ) / 25  # A circle centered at (50, 50)
+        25.0 - dist.astype(float)[dist < 25]
+    ) / 25  # A circle centered at (50, 50)
     return img
 
 
@@ -104,8 +101,7 @@ def get_empty_pipeline():
 
 
 def exploding_pipeline(test):
-    """Return a pipeline that fails if the run exception callback is called during a run
-    """
+    """Return a pipeline that fails if the run exception callback is called during a run"""
     x = get_empty_pipeline()
 
     def fn(pipeline, event):
@@ -133,17 +129,17 @@ class TestPipeline(unittest.TestCase):
         for filename in os.listdir(subdir):
             try:
                 os.remove(os.path.join(subdir, filename))
-            except:
+            except Exception:
                 sys.stderr.write("Failed to remove %s" % filename)
                 traceback.print_exc()
         try:
             os.rmdir(subdir)
-        except:
+        except Exception:
             sys.stderr.write("Failed to remove temporary %s directory" % subdir)
             traceback.print_exc()
 
     def test_init(self):
-        x = Pipeline()
+        Pipeline()
 
     def test_is_txt_fd_sorry_for_your_proofpoint(self):
         # Regression test of issue #1318
@@ -170,7 +166,7 @@ HasImagePlaneDetails:False"""
         # Can't copy an empty pipeline
         #
         pipeline = Pipeline()
-        p2 = pipeline.copy()
+        pipeline.copy()
 
     def test_run_pipeline(self):
         x = exploding_pipeline(self)
@@ -189,77 +185,64 @@ HasImagePlaneDetails:False"""
         columns = x.get_measurement_columns()
         assert len(columns) == 10
         assert any(
-            [
-                column[0] == "Image"
-                and column[1] == "Group_Number"
-                and column[2] == COLTYPE_INTEGER
-                for column in columns
-            ]
+            column[0] == "Image"
+            and column[1] == "Group_Number"
+            and column[2] == COLTYPE_INTEGER
+            for column in columns
         )
         assert any(
-            [
-                column[0] == "Image"
-                and column[1] == "Group_Index"
-                and column[2] == COLTYPE_INTEGER
-                for column in columns
-            ]
+            column[0] == "Image"
+            and column[1] == "Group_Index"
+            and column[2] == COLTYPE_INTEGER
+            for column in columns
         )
         assert any(
-            [
-                column[0] == "Image"
-                and column[1] == "Group_Length"
-                and column[2] == COLTYPE_INTEGER
-                for column in columns
-            ]
+            column[0] == "Image"
+            and column[1] == "Group_Length"
+            and column[2] == COLTYPE_INTEGER
+            for column in columns
         )
         assert any(
-            [
-                column[0] == "Image" and column[1] == "ModuleError_01MeasurementFixture"
-                for column in columns
-            ]
+            column[0] == "Image" and column[1] == "ModuleError_01MeasurementFixture"
+            for column in columns
         )
         assert any(
-            [
-                column[0] == "Image"
-                and column[1] == "ExecutionTime_01MeasurementFixture"
-                for column in columns
-            ]
+            column[0] == "Image" and column[1] == "ExecutionTime_01MeasurementFixture"
+            for column in columns
         )
         assert any(
-            [column[0] == EXPERIMENT and column[1] == M_PIPELINE for column in columns]
+            column[0] == EXPERIMENT and column[1] == M_PIPELINE for column in columns
         )
         assert any(
-            [column[0] == EXPERIMENT and column[1] == M_VERSION for column in columns]
+            column[0] == EXPERIMENT and column[1] == M_VERSION for column in columns
         )
         assert any(
-            [column[0] == EXPERIMENT and column[1] == M_TIMESTAMP for column in columns]
+            column[0] == EXPERIMENT and column[1] == M_TIMESTAMP for column in columns
         )
         assert any(
-            [
-                len(columns) > 3
-                and column[0] == EXPERIMENT
-                and column[1] == M_MODIFICATION_TIMESTAMP
-                and column[3][MCA_AVAILABLE_POST_RUN]
-                for column in columns
-            ]
+            len(columns) > 3
+            and column[0] == EXPERIMENT
+            and column[1] == M_MODIFICATION_TIMESTAMP
+            and column[3][MCA_AVAILABLE_POST_RUN]
+            for column in columns
         )
 
-        assert any([column[1] == "foo" for column in columns])
+        assert any(column[1] == "foo" for column in columns)
         module.my_variable.value = "bar"
         columns = x.get_measurement_columns()
         assert len(columns) == 10
-        assert any([column[1] == "bar" for column in columns])
+        assert any(column[1] == "bar" for column in columns)
         module = MeasurementFixture()
         module.set_module_num(2)
         module.my_variable.value = "foo"
         x.add_module(module)
         columns = x.get_measurement_columns()
         assert len(columns) == 13
-        assert any([column[1] == "foo" for column in columns])
-        assert any([column[1] == "bar" for column in columns])
+        assert any(column[1] == "foo" for column in columns)
+        assert any(column[1] == "bar" for column in columns)
         columns = x.get_measurement_columns(module)
         assert len(columns) == 10
-        assert any([column[1] == "bar" for column in columns])
+        assert any(column[1] == "bar" for column in columns)
 
     def test_all_groups(self):
         """Test running a pipeline on all groups"""
@@ -272,16 +255,19 @@ HasImagePlaneDetails:False"""
         )
 
         def prepare_run(workspace):
-            image_set_list = workspace.image_set_list
             assert expects[0] == "PrepareRun"
             for group_number_idx, (grouping, image_numbers) in enumerate(groupings):
                 for group_idx, image_number in enumerate(image_numbers):
-                    workspace.measurements["Image", GROUP_NUMBER, image_number,] = (
-                            group_number_idx + 1
-                    )
-                    workspace.measurements["Image", GROUP_INDEX, image_number,] = (
-                            group_idx + 1
-                    )
+                    workspace.measurements[
+                        "Image",
+                        GROUP_NUMBER,
+                        image_number,
+                    ] = group_number_idx + 1
+                    workspace.measurements[
+                        "Image",
+                        GROUP_INDEX,
+                        image_number,
+                    ] = group_idx + 1
             expects[0], expects[1] = ("PrepareGroup", 0)
             return True
 
@@ -330,7 +316,13 @@ HasImagePlaneDetails:False"""
             expects[0], expects[1] = ("Done", 0)
 
         def get_measurement_columns(pipeline):
-            return [("Image", "mymeasurement", COLTYPE_INTEGER,)]
+            return [
+                (
+                    "Image",
+                    "mymeasurement",
+                    COLTYPE_INTEGER,
+                )
+            ]
 
         module = GroupModule()
         module.setup(
@@ -346,12 +338,18 @@ HasImagePlaneDetails:False"""
         pipeline.add_module(module)
         measurements = pipeline.run()
         assert expects[0] == "Done"
-        image_numbers = measurements.get_all_measurements("Image", "mymeasurement")
+        image_numbers = measurements.get_measurement(
+            "Image", "mymeasurement", measurements.get_image_numbers()
+        )
         assert len(image_numbers) == 4
         assert numpy.all(image_numbers == numpy.array([1, 2, 3, 4]))
-        group_numbers = measurements.get_all_measurements("Image", "Group_Number")
+        group_numbers = measurements.get_measurement(
+            "Image", "Group_Number", measurements.get_image_numbers()
+        )
         assert numpy.all(group_numbers == numpy.array([1, 1, 2, 2]))
-        group_indexes = measurements.get_all_measurements("Image", "Group_Index")
+        group_indexes = measurements.get_measurement(
+            "Image", "Group_Index", measurements.get_image_numbers()
+        )
         assert numpy.all(group_indexes == numpy.array([1, 2, 1, 2]))
 
     def test_one_group(self):
@@ -369,12 +367,16 @@ HasImagePlaneDetails:False"""
             assert expects[0] == "PrepareRun"
             for group_number_idx, (grouping, image_numbers) in enumerate(groupings):
                 for group_idx, image_number in enumerate(image_numbers):
-                    workspace.measurements["Image", GROUP_NUMBER, image_number,] = (
-                            group_number_idx + 1
-                    )
-                    workspace.measurements["Image", GROUP_INDEX, image_number,] = (
-                            group_idx + 1
-                    )
+                    workspace.measurements[
+                        "Image",
+                        GROUP_NUMBER,
+                        image_number,
+                    ] = group_number_idx + 1
+                    workspace.measurements[
+                        "Image",
+                        GROUP_INDEX,
+                        image_number,
+                    ] = group_idx + 1
             expects[0], expects[1] = ("PrepareGroup", 1)
             return True
 
@@ -415,7 +417,13 @@ HasImagePlaneDetails:False"""
             expects[0], expects[1] = ("Done", 0)
 
         def get_measurement_columns(pipeline):
-            return [("Image", "mymeasurement", COLTYPE_INTEGER,)]
+            return [
+                (
+                    "Image",
+                    "mymeasurement",
+                    COLTYPE_INTEGER,
+                )
+            ]
 
         module = GroupModule()
         module.setup(
@@ -429,7 +437,7 @@ HasImagePlaneDetails:False"""
         )
         module.set_module_num(1)
         pipeline.add_module(module)
-        measurements = pipeline.run(grouping={"foo": "foo-B", "bar": "bar-B"})
+        pipeline.run(grouping={"foo": "foo-B", "bar": "bar-B"})
         assert expects[0] == "Done"
 
     def test_display(self):
@@ -441,8 +449,16 @@ HasImagePlaneDetails:False"""
         callbacks_called = set()
 
         def prepare_run(workspace):
-            workspace.measurements["Image", GROUP_NUMBER, 1,] = 1
-            workspace.measurements["Image", GROUP_INDEX, 1,] = 1
+            workspace.measurements[
+                "Image",
+                GROUP_NUMBER,
+                1,
+            ] = 1
+            workspace.measurements[
+                "Image",
+                GROUP_INDEX,
+                1,
+            ] = 1
             return True
 
         def prepare_group(workspace, grouping, *args):
@@ -475,7 +491,13 @@ HasImagePlaneDetails:False"""
             callbacks_called.add("post_run_display_handler")
 
         def get_measurement_columns(pipeline):
-            return [("Image", "mymeasurement", COLTYPE_INTEGER,)]
+            return [
+                (
+                    "Image",
+                    "mymeasurement",
+                    COLTYPE_INTEGER,
+                )
+            ]
 
         module.setup(
             ((), ({}, (1,))),
@@ -556,10 +578,8 @@ HasImagePlaneDetails:False"""
         all_keys.sort()
         for k in all_keys:
             v = all_modules[k]
-            try:
-                v.module_name
-            except:
-                print(("%s needs to define module_name as a class variable" % k))
+            if not hasattr(v, "module_name"):
+                print("%s needs to define module_name as a class variable" % k)
                 success = False
         assert success
 
@@ -569,17 +589,25 @@ HasImagePlaneDetails:False"""
 
         if self.cpinstalled:
             v5_pathname = os.path.realpath(
-                os.path.join(os.path.dirname(__file__), "../data/pipeline/v5_ExampleFly.cppipe")
+                os.path.join(
+                    os.path.dirname(__file__), "../data/pipeline/v5_ExampleFly.cppipe"
+                )
             )
             v6_pathname = os.path.realpath(
-                os.path.join(os.path.dirname(__file__), "../data/pipeline/v6_ExampleFly.json")
+                os.path.join(
+                    os.path.dirname(__file__), "../data/pipeline/v6_ExampleFly.json"
+                )
             )
         else:
             v5_pathname = os.path.realpath(
-                os.path.join(os.path.dirname(__file__), "../data/pipeline/v5_coreOnly.cppipe")
+                os.path.join(
+                    os.path.dirname(__file__), "../data/pipeline/v5_coreOnly.cppipe"
+                )
             )
             v6_pathname = os.path.realpath(
-                os.path.join(os.path.dirname(__file__), "../data/pipeline/v6_coreOnly.json")
+                os.path.join(
+                    os.path.dirname(__file__), "../data/pipeline/v6_coreOnly.json"
+                )
             )
 
         pipeline_v5.load(v5_pathname)
@@ -589,7 +617,9 @@ HasImagePlaneDetails:False"""
         modules_v5 = pipeline_v5.modules()
         modules_v6 = pipeline_v6.modules()
         for module_v5, module_v5 in zip(modules_v5, modules_v6):
-            for setting_in, setting_out in zip(module_v5.settings(), module_v5.settings()):
+            for setting_in, setting_out in zip(
+                module_v5.settings(), module_v5.settings()
+            ):
                 assert setting_in.value == setting_out.value
 
     def test_dump_json(self):
@@ -597,27 +627,35 @@ HasImagePlaneDetails:False"""
         module = instantiate_module("Images")
         module.set_module_num(1)
         pipeline.add_module(module)
-        temp_file = tempfile.NamedTemporaryFile(mode="w+b", suffix=".json", delete=False)
+        temp_file = tempfile.NamedTemporaryFile(
+            mode="w+b", suffix=".json", delete=False
+        )
+        self.addCleanup(os.unlink, temp_file.name)
+        temp_file.close()
         print(temp_file.name)
         with open(temp_file.name, "w") as fp:
             dump(pipeline, fp, save_image_plane_details=True)
             fp.seek(0)
-        temp_file.flush()
-        fp.close()
 
         import json
-        with open(os.path.realpath(
-            os.path.join(os.path.dirname(__file__), "../data/pipeline/images.json")
-            ), 
-            "r") as fd:
+
+        with open(
+            os.path.realpath(
+                os.path.join(os.path.dirname(__file__), "../data/pipeline/images.json")
+            ),
+            "r",
+        ) as fd:
             pipeline_groundtruth = json.load(fd)
         with open(temp_file.name, "r") as fp:
             pipeline_v6 = json.load(fp)
 
         assert len(pipeline_groundtruth.keys()) == len(pipeline_v6.keys())
-        for key in pipeline_groundtruth.keys():
+        for key in pipeline_groundtruth:
             if "modules" in key:
-                for setting_v6, setting_gt in zip(pipeline_v6["modules"][0]["settings"], pipeline_groundtruth["modules"][0]["settings"]):
+                for setting_v6, setting_gt in zip(
+                    pipeline_v6["modules"][0]["settings"],
+                    pipeline_groundtruth["modules"][0]["settings"],
+                ):
                     assert setting_v6["value"] == setting_gt["value"]
                     assert setting_v6["name"] == setting_gt["name"]
                     assert setting_v6["text"] == setting_gt["text"]
@@ -628,16 +666,20 @@ HasImagePlaneDetails:False"""
     def test_load_and_dump_json(self):
         pipeline = get_empty_pipeline()
         pathname = os.path.realpath(
-            os.path.join(os.path.dirname(__file__), "../data/pipeline/v5_ExampleFly.cppipe")
+            os.path.join(
+                os.path.dirname(__file__), "../data/pipeline/v5_ExampleFly.cppipe"
+            )
         )
         pipeline.load(pathname)
 
-        temp_file = tempfile.NamedTemporaryFile(mode="w+b", suffix=".json", delete=False)
+        temp_file = tempfile.NamedTemporaryFile(
+            mode="w+b", suffix=".json", delete=False
+        )
+        self.addCleanup(os.unlink, temp_file.name)
+        temp_file.close()
         with open(temp_file.name, "w") as fp:
             dump(pipeline, fp, save_image_plane_details=True)
             fp.seek(0)
-        temp_file.flush()
-        fp.close()
 
         new_pipeline = get_empty_pipeline()
         with open(temp_file.name, "r") as fp:
@@ -647,7 +689,9 @@ HasImagePlaneDetails:False"""
         modules_in = pipeline.modules()
         modules_out = new_pipeline.modules()
         for module_in, module_out in zip(modules_in, modules_out):
-            for setting_in, setting_out in zip(module_in.settings(), module_out.settings()):
+            for setting_in, setting_out in zip(
+                module_in.settings(), module_out.settings()
+            ):
                 assert setting_in.value == setting_out.value
                 assert setting_in.text == setting_out.text
 
@@ -764,13 +808,13 @@ HasImagePlaneDetails:False"""
         result = fd.getvalue()
         lines = result.split("\n")
         assert len(lines) == 11
-        text, value = lines[-3].split(":")
+        _text, value = lines[-3].split(":")
         assert value == "∑"
-        text, value = lines[-2].split(":")
+        _text, value = lines[-2].split(":")
         assert value == "∢8"
         mline = lines[7]
         idx0 = mline.find("notes:")
-        mline = mline[(idx0 + 6):]
+        mline = mline[(idx0 + 6) :]
         idx1 = mline.find("|")
         value = eval(mline[:idx1])
         assert value == module.notes
@@ -801,7 +845,10 @@ HasImagePlaneDetails:False"""
         pipeline.loadtxt(fd)
         assert len(pipeline.modules()) == 1
         result_module = pipeline.modules()[0]
-        assert isinstance(result_module, MeasurementFixture, )
+        assert isinstance(
+            result_module,
+            MeasurementFixture,
+        )
         assert module.notes == result_module.notes
         assert module.my_variable.value == result_module.my_variable.value
 
@@ -809,9 +856,9 @@ HasImagePlaneDetails:False"""
         import cellprofiler_core.constants.modules
         from cellprofiler_core.utilities.core.modules import fill_modules
 
-        cellprofiler_core.constants.modules.builtin_modules[
-            "measurementfixture"
-        ] = "MeasurementFixture"
+        cellprofiler_core.constants.modules.builtin_modules["measurementfixture"] = (
+            "MeasurementFixture"
+        )
         fill_modules()
         pipeline = get_empty_pipeline()
         deprecated_pipeline_file = os.path.realpath(
@@ -824,7 +871,10 @@ HasImagePlaneDetails:False"""
         module.notes = "αβ"
         assert len(pipeline.modules()) == 1
         result_module = pipeline.modules()[0]
-        assert isinstance(result_module, MeasurementFixture, )
+        assert isinstance(
+            result_module,
+            MeasurementFixture,
+        )
         assert module.notes == result_module.notes
         assert module.my_variable.value == result_module.my_variable.value
 
@@ -887,16 +937,16 @@ HasImagePlaneDetails:False"""
 
     def test_get_provider_dictionary_nothing(self):
         for module in (
-                ATestModule(),
-                ATestModule([Choice("foo", ["Hello", "World"])]),
+            ATestModule(),
+            ATestModule([Choice("foo", ["Hello", "World"])]),
         ):
             pipeline = get_empty_pipeline()
             module.set_module_num(1)
             pipeline.add_module(module)
             for groupname in (
-                    "imagegroup",
-                    "objectgroup",
-                    "measurementsgroup",
+                "imagegroup",
+                "objectgroup",
+                "measurementsgroup",
             ):
                 d = pipeline.get_provider_dictionary(groupname)
                 assert len(d) == 0
@@ -909,7 +959,7 @@ HasImagePlaneDetails:False"""
         pipeline.add_module(module)
         d = pipeline.get_provider_dictionary("imagegroup")
         assert len(d) == 1
-        assert list(d.keys())[0] == IMAGE_NAME
+        assert next(iter(d.keys())) == IMAGE_NAME
         providers = d[IMAGE_NAME]
         assert len(providers) == 1
         provider = providers[0]
@@ -926,7 +976,7 @@ HasImagePlaneDetails:False"""
         pipeline.add_module(module)
         d = pipeline.get_provider_dictionary("objectgroup")
         assert len(d) == 1
-        assert list(d.keys())[0] == OBJECT_NAME
+        assert next(iter(d.keys())) == OBJECT_NAME
         providers = d[OBJECT_NAME]
         assert len(providers) == 1
         provider = providers[0]
@@ -938,13 +988,19 @@ HasImagePlaneDetails:False"""
     def test_get_provider_dictionary_measurement(self):
         pipeline = get_empty_pipeline()
         module = ATestModule(
-            measurement_columns=[(OBJECT_NAME, FEATURE_NAME, COLTYPE_FLOAT,)]
+            measurement_columns=[
+                (
+                    OBJECT_NAME,
+                    FEATURE_NAME,
+                    COLTYPE_FLOAT,
+                )
+            ]
         )
         module.set_module_num(1)
         pipeline.add_module(module)
         d = pipeline.get_provider_dictionary("measurementsgroup")
         assert len(d) == 1
-        key = list(d.keys())[0]
+        key = next(iter(d.keys()))
         assert len(key) == 2
         assert key[0] == OBJECT_NAME
         assert key[1] == FEATURE_NAME
@@ -962,7 +1018,7 @@ HasImagePlaneDetails:False"""
         pipeline.add_module(module)
         d = pipeline.get_provider_dictionary("imagegroup")
         assert len(d) == 1
-        assert list(d.keys())[0] == IMAGE_NAME
+        assert next(iter(d.keys())) == IMAGE_NAME
         providers = d[IMAGE_NAME]
         assert len(providers) == 1
         provider = providers[0]
@@ -974,7 +1030,13 @@ HasImagePlaneDetails:False"""
         pipeline = get_empty_pipeline()
         image_setting = ImageName("foo", IMAGE_NAME)
         object_setting = LabelName("foo", OBJECT_NAME)
-        measurement_columns = [(OBJECT_NAME, FEATURE_NAME, COLTYPE_FLOAT,)]
+        measurement_columns = [
+            (
+                OBJECT_NAME,
+                FEATURE_NAME,
+                COLTYPE_FLOAT,
+            )
+        ]
         other_providers = {"imagegroup": [ALT_IMAGE_NAME]}
         module = ATestModule(
             settings=[image_setting, object_setting],
@@ -1010,7 +1072,7 @@ HasImagePlaneDetails:False"""
 
         d = pipeline.get_provider_dictionary("measurementsgroup")
         assert len(d) == 1
-        key = list(d.keys())[0]
+        key = next(iter(d.keys()))
         assert len(key) == 2
         assert key[0] == OBJECT_NAME
         assert key[1] == FEATURE_NAME
@@ -1044,7 +1106,7 @@ HasImagePlaneDetails:False"""
         assert IMAGE_NAME in d
         assert len(d[IMAGE_NAME]) == 2
         for module in (module1, module3):
-            assert any([x[0] == module for x in d[IMAGE_NAME]])
+            assert any(x[0] == module for x in d[IMAGE_NAME])
 
         d = pipeline.get_provider_dictionary("imagegroup", module1)
         assert len(d) == 0
@@ -1062,10 +1124,10 @@ HasImagePlaneDetails:False"""
 
     def test_get_dependency_graph_empty(self):
         for module in (
-                ATestModule(),
-                ATestModule([Choice("foo", ["Hello", "World"])]),
-                ATestModule([ImageName("foo", IMAGE_NAME)]),
-                ATestModule([ImageName("foo", IMAGE_NAME)]),
+            ATestModule(),
+            ATestModule([Choice("foo", ["Hello", "World"])]),
+            ATestModule([ImageName("foo", IMAGE_NAME)]),
+            ATestModule([ImageName("foo", IMAGE_NAME)]),
         ):
             pipeline = Pipeline()
             module.set_module_num(1)
@@ -1076,11 +1138,11 @@ HasImagePlaneDetails:False"""
     def test_get_dependency_graph_image(self):
         pipeline = Pipeline()
         for i, module in enumerate(
-                (
-                        ATestModule([ImageName("foo", IMAGE_NAME)]),
-                        ATestModule([ImageName("foo", ALT_IMAGE_NAME)]),
-                        ATestModule([ImageName("foo", IMAGE_NAME)]),
-                )
+            (
+                ATestModule([ImageName("foo", IMAGE_NAME)]),
+                ATestModule([ImageName("foo", ALT_IMAGE_NAME)]),
+                ATestModule([ImageName("foo", IMAGE_NAME)]),
+            )
         ):
             module.module_num = i + 1
             pipeline.add_module(module)
@@ -1097,11 +1159,11 @@ HasImagePlaneDetails:False"""
     def test_get_dependency_graph_object(self):
         pipeline = Pipeline()
         for i, module in enumerate(
-                (
-                        ATestModule([LabelName("foo", OBJECT_NAME)]),
-                        ATestModule([ImageName("foo", IMAGE_NAME)]),
-                        ATestModule([LabelName("foo", OBJECT_NAME)]),
-                )
+            (
+                ATestModule([LabelName("foo", OBJECT_NAME)]),
+                ATestModule([ImageName("foo", IMAGE_NAME)]),
+                ATestModule([LabelName("foo", OBJECT_NAME)]),
+            )
         ):
             module.module_num = i + 1
             pipeline.add_module(module)
@@ -1117,14 +1179,20 @@ HasImagePlaneDetails:False"""
 
     def test_get_dependency_graph_measurement(self):
         pipeline = Pipeline()
-        measurement_columns = [(OBJECT_NAME, FEATURE_NAME, COLTYPE_FLOAT,)]
+        measurement_columns = [
+            (
+                OBJECT_NAME,
+                FEATURE_NAME,
+                COLTYPE_FLOAT,
+            )
+        ]
         measurement_setting = Measurement("text", lambda: OBJECT_NAME, FEATURE_NAME)
         for i, module in enumerate(
-                (
-                        ATestModule(measurement_columns=measurement_columns),
-                        ATestModule([ImageName("foo", ALT_IMAGE_NAME)]),
-                        ATestModule([measurement_setting]),
-                )
+            (
+                ATestModule(measurement_columns=measurement_columns),
+                ATestModule([ImageName("foo", ALT_IMAGE_NAME)]),
+                ATestModule([measurement_setting]),
+            )
         ):
             module.module_num = i + 1
             pipeline.add_module(module)
@@ -1167,11 +1235,16 @@ HasImagePlaneDetails:False"""
         )
 
         for metadata_columns, body_lines, expected in test_data:
-            s = '"%s":"%d","%s":"%d"\n' % ("Version", 1, "PlaneCount", len(body_lines),)
+            s = '"%s":"%d","%s":"%d"\n' % (
+                "Version",
+                1,
+                "PlaneCount",
+                len(body_lines),
+            )
             s += (
-                    '"'
-                    + '","'.join(["URL", "Series", "Index", "Channel"] + metadata_columns)
-                    + '"\n'
+                '"'
+                + '","'.join(["URL", "Series", "Index", "Channel"] + metadata_columns)
+                + '"\n'
             )
 
             s += "\n".join(body_lines) + "\n"
@@ -1239,6 +1312,8 @@ HasImagePlaneDetails:False"""
         temp_file = tempfile.NamedTemporaryFile(
             mode="w+b", suffix=".cppipe", delete=False
         )
+        self.addCleanup(os.unlink, temp_file.name)
+        temp_file.close()
         with open(temp_file.name, "w") as fp:
             fp.write(content)
 
@@ -1285,11 +1360,11 @@ def profile_pipeline(pipeline_filename, output_filename=None, always_run=True):
 
     # helper function
     def run_pipeline(
-            pipeline_filename,
-            image_set_start=None,
-            image_set_end=None,
-            groups=None,
-            measurements_filename=None,
+        pipeline_filename,
+        image_set_start=None,
+        image_set_end=None,
+        groups=None,
+        measurements_filename=None,
     ):
         pipeline = Pipeline()
         measurements = None
@@ -1305,11 +1380,12 @@ def profile_pipeline(pipeline_filename, output_filename=None, always_run=True):
     if not output_filename:
         pipeline_name = os.path.basename(pipeline_filename).split(".")[0]
         output_filename = os.path.join(
-            get_default_output_directory(), pipeline_name + "_profile",
+            get_default_output_directory(),
+            pipeline_name + "_profile",
         )
 
     if not os.path.exists(output_filename) or always_run:
-        print(("Profiling %s" % pipeline_filename))
+        print("Profiling %s" % pipeline_filename)
         cProfile.runctx(
             "run_pipeline(pipeline_filename)", globals(), locals(), output_filename
         )
@@ -1324,7 +1400,13 @@ class ATestModule(Module):
     module_name = "ATestModule"
     variable_revision_number = 1
 
-    def __init__(self, settings=[], measurement_columns=[], other_providers={}):
+    def __init__(self, settings=None, measurement_columns=None, other_providers=None):
+        if settings is None:
+            settings = []
+        if measurement_columns is None:
+            measurement_columns = []
+        if other_providers is None:
+            other_providers = {}
         super(type(self), self).__init__()
         self.__settings = settings
         self.__measurement_columns = measurement_columns
@@ -1344,7 +1426,7 @@ class ATestModule(Module):
     def get_categories(self, pipeline, object_name):
         categories = set()
         for cobject_name, cfeature_name, ctype in self.get_measurement_columns(
-                pipeline
+            pipeline
         ):
             if cobject_name == object_name:
                 categories.add(cfeature_name.split("_")[0])
@@ -1353,10 +1435,10 @@ class ATestModule(Module):
     def get_measurements(self, pipeline, object_name, category):
         measurements = set()
         for cobject_name, cfeature_name, ctype in self.get_measurement_columns(
-                pipeline
+            pipeline
         ):
             ccategory, measurement = cfeature_name.split("_", 1)
-            if cobject_name == object_name and category == category:
+            if cobject_name == object_name and ccategory == category:
                 measurements.add(measurement)
         return list(measurements)
 
@@ -1375,7 +1457,7 @@ class MyClassForTest1101(Module):
         return "cellprofiler_core.tests.Test_Pipeline.MyClassForTest1101"
 
     def prepare_run(self, workspace, *args):
-        image_set = workspace.image_set_list.get_image_set(0)
+        workspace.image_set_list.get_image_set(0)
         workspace.measurements.add_measurement("Image", "Foo", 1)
         return True
 
@@ -1396,17 +1478,17 @@ class GroupModule(Module):
     variable_revision_number = 1
 
     def setup(
-            self,
-            groupings,
-            prepare_run_callback=None,
-            prepare_group_callback=None,
-            run_callback=None,
-            post_group_callback=None,
-            post_run_callback=None,
-            get_measurement_columns_callback=None,
-            display_callback=None,
-            display_post_group_callback=None,
-            display_post_run_callback=None,
+        self,
+        groupings,
+        prepare_run_callback=None,
+        prepare_group_callback=None,
+        run_callback=None,
+        post_group_callback=None,
+        post_run_callback=None,
+        get_measurement_columns_callback=None,
+        display_callback=None,
+        display_post_group_callback=None,
+        display_post_run_callback=None,
     ):
         self.prepare_run_callback = prepare_run_callback
         self.prepare_group_callback = prepare_group_callback
@@ -1455,17 +1537,17 @@ class GroupModule(Module):
     def display(self, workspace, figure):
         if self.display_callback is not None:
             return self.display_callback(workspace, figure)
-        return super(GroupModule, self).display(workspace, figure)
+        return super().display(workspace, figure)
 
     def display_post_group(self, workspace, figure):
         if self.display_post_group_callback is not None:
             return self.display_post_group_callback(workspace, figure)
-        return super(GroupModule, self).display_post_group(workspace, figure)
+        return super().display_post_group(workspace, figure)
 
     def display_post_run(self, workspace, figure):
         if self.display_post_run is not None:
             return self.display_post_run_callback(workspace, figure)
-        return super(GroupModule, self).display_post_run(workspace, figure)
+        return super().display_post_run(workspace, figure)
 
 
 class TestUtils(unittest.TestCase):
@@ -1506,3 +1588,29 @@ class TestUtils(unittest.TestCase):
         encapsulate_strings_in_arrays(cell)
         assert isinstance(struct["foo"][0, 0], numpy.ndarray)
         assert struct["foo"][0, 0][0] == "Hello, world"
+
+
+def test_load_closes_owned_files_and_preserves_caller_streams(tmp_path, monkeypatch):
+    import builtins
+    import importlib
+
+    module = importlib.import_module("cellprofiler_core.pipeline._pipeline")
+    pipeline = module.Pipeline()
+    text = io.StringIO()
+    pipeline.dump(text)
+    path = tmp_path / "empty.cppipe"
+    path.write_text(text.getvalue())
+    handles = []
+
+    def open_file(*args, **kwargs):
+        handle = builtins.open(*args, **kwargs)
+        handles.append(handle)
+        return handle
+
+    monkeypatch.setattr(module, "open", open_file, raising=False)
+    pipeline.load(str(path))
+    assert handles and all(handle.closed for handle in handles)
+    text.seek(0)
+    pipeline.load(text)
+    assert not text.closed
+    text.close()

@@ -1,3 +1,5 @@
+import cellprofiler.modules.watershed
+import cellprofiler_core.image
 import mahotas
 import numpy
 import numpy.testing
@@ -10,10 +12,8 @@ import skimage.filters.rank
 import skimage.segmentation
 import skimage.transform
 
-import cellprofiler_core.image
-import cellprofiler.modules.watershed
-
 instance = cellprofiler.modules.watershed.Watershed()
+
 
 # Override conftest images with bioimages
 @pytest.fixture(
@@ -114,7 +114,9 @@ def test_run_distance_declump_intensity(
         image.pixel_data = skimage.color.rgb2gray(image.pixel_data)
 
     # Create an intensity image that is similar to the input
-    intensity_image = skimage.filters.rank.median(image.pixel_data)
+    intensity_image = skimage.filters.rank.median(
+        skimage.util.img_as_ubyte(image.pixel_data)
+    )
 
     image_set.add(
         "intensity",
@@ -167,16 +169,16 @@ def test_run_distance_declump_intensity(
             threshold_rel=0,
             footprint=maxima_footprint,
             num_peaks=numpy.inf,
-            exclude_border=False
+            exclude_border=False,
         )
         seeds = numpy.zeros(distance.shape, dtype=bool)
         seeds[tuple(seed_coords.T)] = True
-        seeds = skimage.morphology.binary_dilation(seeds, strel)
+        seeds = scipy.ndimage.binary_dilation(seeds, structure=strel)
         seeds = scipy.ndimage.label(seeds)[0]
 
     elif maxima_method.casefold() == "regional":
         seeds = mahotas.regmax(distance, maxima_footprint)
-        seeds = skimage.morphology.binary_dilation(seeds, strel)
+        seeds = scipy.ndimage.binary_dilation(seeds, structure=strel)
         seeds = scipy.ndimage.label(seeds)[0]
 
     expected = skimage.segmentation.watershed(
@@ -270,16 +272,16 @@ def test_run_distance_declump_shape(
             threshold_rel=0,
             footprint=maxima_footprint,
             num_peaks=numpy.inf,
-            exclude_border=False
+            exclude_border=False,
         )
         seeds = numpy.zeros(distance.shape, dtype=bool)
         seeds[tuple(seed_coords.T)] = True
-        seeds = skimage.morphology.binary_dilation(seeds, strel)
+        seeds = scipy.ndimage.binary_dilation(seeds, structure=strel)
         seeds = scipy.ndimage.label(seeds)[0]
 
     elif maxima_method.casefold() == "regional":
         seeds = mahotas.regmax(distance, maxima_footprint)
-        seeds = skimage.morphology.binary_dilation(seeds, strel)
+        seeds = scipy.ndimage.binary_dilation(seeds, structure=strel)
         seeds = scipy.ndimage.label(seeds)[0]
 
     expected = skimage.segmentation.watershed(
@@ -323,7 +325,7 @@ def test_run_markers_declump_shape(
         min_distance=1,
         threshold_rel=0,
         num_peaks=numpy.inf,
-        exclude_border=False
+        exclude_border=False,
     )
     markers_image = numpy.zeros(image.pixel_data.shape, dtype=bool)
     markers_image[tuple(seed_coords.T)] = True
@@ -367,13 +369,6 @@ def test_run_markers_declump_shape(
     else:
         factors = (downsample, downsample)
 
-    footprint = 8
-
-    if input_image.ndim == 3:
-        maxima_footprint = numpy.ones((footprint, footprint, footprint))
-    else:
-        maxima_footprint = numpy.ones((footprint, footprint))
-
     input_image = skimage.transform.downscale_local_mean(input_image, factors)
     markers_image = skimage.transform.downscale_local_mean(markers_image, factors)
     smoothed_input_image = skimage.filters.gaussian(input_image, sigma=gaussian_sigma)
@@ -384,7 +379,7 @@ def test_run_markers_declump_shape(
     )
 
     seeds = markers_image
-    seeds = skimage.morphology.binary_dilation(seeds, strel)
+    seeds = scipy.ndimage.binary_dilation(seeds, structure=strel)
 
     expected = skimage.segmentation.watershed(
         watershed_input_image,
@@ -429,7 +424,7 @@ def test_run_markers_declump_intensity(
         min_distance=1,
         threshold_rel=0,
         num_peaks=numpy.inf,
-        exclude_border=False
+        exclude_border=False,
     )
     markers_image = numpy.zeros(image.pixel_data.shape, dtype=bool)
     markers_image[tuple(seed_coords.T)] = True
@@ -452,7 +447,9 @@ def test_run_markers_declump_intensity(
     )
 
     # Create an intensity image that is similar to the input
-    intensity_image = skimage.filters.rank.median(image.pixel_data)
+    intensity_image = skimage.filters.rank.median(
+        skimage.util.img_as_ubyte(image.pixel_data)
+    )
 
     image_set.add(
         "intensity",
@@ -483,25 +480,16 @@ def test_run_markers_declump_intensity(
     else:
         factors = (downsample, downsample)
 
-    footprint = 8
-
-    if input_image.ndim == 3:
-        maxima_footprint = numpy.ones((footprint, footprint, footprint))
-    else:
-        maxima_footprint = numpy.ones((footprint, footprint))
-
     input_image = skimage.transform.downscale_local_mean(input_image, factors)
     markers_image = skimage.transform.downscale_local_mean(markers_image, factors)
     intensity_image = skimage.transform.downscale_local_mean(intensity_image, factors)
-    smoothed_input_image = skimage.filters.gaussian(input_image, sigma=gaussian_sigma)
-    distance = scipy.ndimage.distance_transform_edt(smoothed_input_image)
     watershed_input_image = 1 - intensity_image
     strel = getattr(skimage.morphology, structuring_element.casefold())(
         structuring_element_size
     )
 
     seeds = markers_image
-    seeds = skimage.morphology.binary_dilation(seeds, strel)
+    seeds = scipy.ndimage.binary_dilation(seeds, structure=strel)
 
     expected = skimage.segmentation.watershed(
         watershed_input_image,
@@ -583,11 +571,11 @@ def test_non_advanced(
         min_distance=1,
         threshold_rel=0,
         num_peaks=numpy.inf,
-        exclude_border=False
+        exclude_border=False,
     )
     seeds = numpy.zeros(image.pixel_data.shape, dtype=bool)
     seeds[tuple(seed_coords.T)] = True
-    seeds = skimage.morphology.binary_dilation(seeds, strel)
+    seeds = scipy.ndimage.binary_dilation(seeds, structure=strel)
     seeds = scipy.ndimage.label(seeds)[0]
 
     expected = skimage.segmentation.watershed(
@@ -636,7 +624,9 @@ def test_run_intensity_declump_shape(
         image.pixel_data = skimage.color.rgb2gray(image.pixel_data)
 
     # Create an intensity image that is similar to the input
-    intensity_image = skimage.filters.rank.median(image.pixel_data)
+    intensity_image = skimage.filters.rank.median(
+        skimage.util.img_as_ubyte(image.pixel_data)
+    )
 
     image_set.add(
         "intensity",
@@ -681,16 +671,16 @@ def test_run_intensity_declump_shape(
             threshold_rel=0,
             footprint=maxima_footprint,
             num_peaks=numpy.inf,
-            exclude_border=False
+            exclude_border=False,
         )
         seeds = numpy.zeros(intensity_image.shape, dtype=bool)
         seeds[tuple(seed_coords.T)] = True
-        seeds = skimage.morphology.binary_dilation(seeds, strel)
+        seeds = scipy.ndimage.binary_dilation(seeds, structure=strel)
         seeds = scipy.ndimage.label(seeds)[0]
 
     elif maxima_method.casefold() == "regional":
         seeds = mahotas.regmax(intensity_image, maxima_footprint)
-        seeds = skimage.morphology.binary_dilation(seeds, strel)
+        seeds = scipy.ndimage.binary_dilation(seeds, structure=strel)
         seeds = scipy.ndimage.label(seeds)[0]
 
     expected = skimage.segmentation.watershed(

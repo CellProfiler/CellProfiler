@@ -12,16 +12,20 @@ from skimage.exposure import rescale_intensity
 from skimage.util import img_as_float32
 
 import cellprofiler_core.preferences
-from .._abstract_image import AbstractImage
-from ..._image import Image
+
+from ....constants.image import FILE_SCHEME, NO_RESCALE, PASSTHROUGH_SCHEMES
 from ....reader import get_image_reader, get_image_reader_class
-from ....utilities.image import is_numpy_file, download_to_temp_file
-from ....utilities.image import is_matlab_file
-from ....utilities.image import loadmat
-from ....utilities.image import load_data_file
-from ....utilities.image import generate_presigned_url
-from ....constants.image import FILE_SCHEME, PASSTHROUGH_SCHEMES, NO_RESCALE
+from ....utilities.image import (
+    download_to_temp_file,
+    generate_presigned_url,
+    is_matlab_file,
+    is_numpy_file,
+    load_data_file,
+    loadmat,
+)
 from ....utilities.pathname import pathname2url, url2pathname
+from ..._image import Image
+from .._abstract_image import AbstractImage
 
 LOGGER = logging.getLogger(__name__)
 
@@ -37,7 +41,7 @@ class FileImage(AbstractImage):
         name,
         pathname,
         filename,
-        rescale_range=None, # autoscale by default
+        rescale_range=None,  # autoscale by default
         metadata_rescale=False,
         series=None,
         index=None,
@@ -45,7 +49,7 @@ class FileImage(AbstractImage):
         volume=False,
         spacing=None,
         z=None,
-        t=None
+        t=None,
     ):
         """
         :param name: Name of image to be provided
@@ -89,7 +93,7 @@ class FileImage(AbstractImage):
 
         if pathname is None:
             self.__url = filename
-        elif any([pathname.startswith(s + ":") for s in PASSTHROUGH_SCHEMES]):
+        elif any(pathname.startswith(s + ":") for s in PASSTHROUGH_SCHEMES):
             if filename is not None:
                 self.__url = pathname + "/" + filename
             else:
@@ -100,7 +104,9 @@ class FileImage(AbstractImage):
             self.__url = pathname2url(os.path.join(pathname, filename))
         self.__scale = None
         if rescale_range != None and metadata_rescale != False:
-            LOGGER.error("Cannot specify both rescale_range and metadata_rescale, prioritizing rescale_range")
+            LOGGER.error(
+                "Cannot specify both rescale_range and metadata_rescale, prioritizing rescale_range"
+            )
             metadata_rescale = False
         self.__rescale_range = rescale_range
         self.__metadata_rescale = metadata_rescale
@@ -111,9 +117,11 @@ class FileImage(AbstractImage):
         self.__spacing = spacing
         if volume:
             if z is not None and t is not None:
-                raise ValueError(f"T- and Z-plane indexes were specified while in 3D mode."
-                                 f"If extracting planes you should disable separation of an axis to "
-                                 f"work in 3D.")
+                raise ValueError(
+                    "T- and Z-plane indexes were specified while in 3D mode."
+                    "If extracting planes you should disable separation of an axis to "
+                    "work in 3D."
+                )
             self.__z = z
             self.__t = t
         else:
@@ -123,36 +131,40 @@ class FileImage(AbstractImage):
     @staticmethod
     def __validate_rescale_range(rescale_range):
         if not isinstance(rescale_range, tuple):
-            raise ValueError(f"rescale_range must be a tuple, got {type(rescale_range)}")
+            raise TypeError(f"rescale_range must be a tuple, got {type(rescale_range)}")
         if len(rescale_range) != 2:
             raise ValueError("rescale_range must be a tuple of length 2")
         if rescale_range == NO_RESCALE:
             return
         if not isinstance(rescale_range[0], (float, int)):
-            raise ValueError("rescale_range must be a tuple of floats")
+            raise TypeError("rescale_range must be a tuple of floats")
         if not isinstance(rescale_range[1], (float, int)):
-            raise ValueError("rescale_range must be a tuple of floats")
+            raise TypeError("rescale_range must be a tuple of floats")
         if rescale_range[0] > rescale_range[1]:
             raise ValueError("rescale_range must be min-max")
 
     @staticmethod
     def __uint_to_float32(data, wants_inscale=False):
-        scale = float(2**(8*data.dtype.itemsize) - 1)
+        scale = float(2 ** (8 * data.dtype.itemsize) - 1)
         # out_range set to float64 seems wasteful for small types like
         # [u]int[8,16] (and it is), but it gets us a bit of extra precision
         # before a final cast to float32, and the internals of
         # rescale_intensity do it *anyway* (it does np.clip, w/ min/max values
         # set to float64, causing the img to become float64) so we don't
         # incur *extra* inefficiencies on top of what skimage is already doing
-        data = rescale_intensity(data, in_range="dtype", out_range="float64").astype("float32")
+        data = rescale_intensity(data, in_range="dtype", out_range="float64").astype(
+            "float32"
+        )
         if wants_inscale:
             return data, scale
         return data
 
     @staticmethod
     def __int_to_float32(data, wants_inscale=False):
-        scale = float(2**(8*data.dtype.itemsize) - 1)
-        data = rescale_intensity(data, in_range="dtype", out_range=(0., 1.)).astype("float32")
+        scale = float(2 ** (8 * data.dtype.itemsize) - 1)
+        data = rescale_intensity(data, in_range="dtype", out_range=(0.0, 1.0)).astype(
+            "float32"
+        )
         if wants_inscale:
             return data, scale
         return data
@@ -169,19 +181,18 @@ class FileImage(AbstractImage):
             scale = 2.0
             # a bit nasty to cast to 64,
             # but it buys us some extra precision until final cast to 32
-            data = (data.astype("float64") + 1) / 2.
+            data = (data.astype("float64") + 1) / 2.0
             data = img_as_float32(data)
         # data is unnormalized, with non-negative values
         # treat as uint of the same bitdepth and normalize
         elif data.min() >= 0:
-            scale = float(2**(8*data.dtype.itemsize)-1)
+            scale = float(2 ** (8 * data.dtype.itemsize) - 1)
             data = FileImage.__uint_to_float32(data.astype(f"u{data.dtype.itemsize}"))
         # data is unnormalized, with negative values
         # treat as int of the same bitdepth and normalize
         else:
             data, scale = FileImage.__int_to_float32(
-                data.astype(f"i{data.dtype.itemsize}"),
-                wants_inscale=True
+                data.astype(f"i{data.dtype.itemsize}"), wants_inscale=True
             )
 
         if wants_inscale:
@@ -190,7 +201,7 @@ class FileImage(AbstractImage):
 
     @staticmethod
     def normalize_to_float32(data, in_range=None, wants_inscale=False):
-        '''
+        """
         Convert an array of given data of some type to float32,
         normalizing it to the range 0-1.
 
@@ -225,7 +236,7 @@ class FileImage(AbstractImage):
                           dictating the range of values in the input data
                           if equal to (None, None) no rescaling or type converstion will be performed
         param: wants_inscale - if True, return the rescaled data, and scale factor used to rescale it
-        '''
+        """
 
         if in_range is not None:
             if in_range == NO_RESCALE:
@@ -234,7 +245,9 @@ class FileImage(AbstractImage):
             if in_range != NO_RESCALE:
                 scale = float(in_range[1] - in_range[0])
                 # see notes above about casting to float64
-                data = rescale_intensity(data.astype("float64"), in_range=in_range, out_range=(0., 1.)).astype("float32")
+                data = rescale_intensity(
+                    data.astype("float64"), in_range=in_range, out_range=(0.0, 1.0)
+                ).astype("float32")
         elif numpy.issubdtype(data.dtype, numpy.floating):
             data, scale = FileImage.__float_to_float32(data, wants_inscale=True)
         elif numpy.issubdtype(data.dtype, numpy.signedinteger):
@@ -313,10 +326,11 @@ class FileImage(AbstractImage):
         if rescale_range != None:
             FileImage.__validate_rescale_range(rescale_range)
 
-        if (self.__rescale_range != None):
-            LOGGER.warning(f"Rescale range was {str(self.__rescale_range)}, now {str(rescale_range)}")
+        if self.__rescale_range != None:
+            LOGGER.warning(
+                f"Rescale range was {self.__rescale_range!s}, now {rescale_range!s}"
+            )
         self.__rescale_range = rescale_range
-
 
     @property
     def metadata_rescale(self):
@@ -325,7 +339,7 @@ class FileImage(AbstractImage):
     @metadata_rescale.setter
     def metadata_rescale(self, metadata_rescale):
         if not isinstance(metadata_rescale, bool):
-            raise ValueError("metadata_rescale must be a boolean")
+            raise TypeError("metadata_rescale must be a boolean")
         self.__metadata_rescale = metadata_rescale
 
     def get_reader(self, create=True, volume=False):
@@ -364,7 +378,7 @@ class FileImage(AbstractImage):
             parsed_path = urllib.parse.urlparse(filename)
             url = filename
             if len(parsed_path.scheme) < 2:
-                raise IOError("Test for access to file failed. File: %s" % filename)
+                raise OSError("Test for access to file failed. File: %s" % filename)
         elif os.path.exists(path):
             return False
         else:
@@ -375,7 +389,7 @@ class FileImage(AbstractImage):
             # Scheme length == 1 - probably DOS drive letter
             #
             if len(parsed_path.scheme) < 2:
-                raise IOError(
+                raise OSError(
                     "Test for access to directory failed. Directory: %s" % path
                 )
         if parsed_path.scheme == "file":
@@ -390,16 +404,17 @@ class FileImage(AbstractImage):
             self.__cached_file = temppath
             try:
                 url = generate_presigned_url(url)
-                self.__cached_file, headers = urllib.request.urlretrieve(
+                self.__cached_file, _headers = urllib.request.urlretrieve(
                     url, filename=temppath
                 )
             finally:
                 os.close(tempfd)
         else:
             from ....pipeline import ImageFile
+
             image_file = self.get_image_file()
             rdr_class = get_image_reader_class(image_file, volume=self.__volume)
-            if not rdr_class.supports_url() and parsed_path.scheme.lower() != 'omero':
+            if not rdr_class.supports_url() and parsed_path.scheme.lower() != "omero":
                 cached_file = download_to_temp_file(image_file.url)
                 if cached_file is None:
                     return False
@@ -440,7 +455,7 @@ class FileImage(AbstractImage):
             if not os.path.isfile(path):
                 # No file here - hash the image
                 image = self.provide_image(measurements)
-                hasher.update(image.pixel_data.tostring())
+                hasher.update(image.pixel_data.tobytes())
             else:
                 with open(self.get_full_name(), "rb") as fd:
                     while True:
@@ -462,7 +477,7 @@ class FileImage(AbstractImage):
             if is_matlab_file(self.__filename) or is_numpy_file(self.__filename):
                 try:
                     os.remove(self.__cached_file)
-                except:
+                except Exception:
                     LOGGER.warning(
                         "Could not delete file %s", self.__cached_file, exc_info=True
                     )
@@ -486,6 +501,7 @@ class FileImage(AbstractImage):
     def get_image_file(self):
         if self.__image_file is None:
             from ....pipeline import ImageFile
+
             self.__image_file = ImageFile(self.get_url())
             self.__image_file.preferred_reader = self.__preferred_reader
         return self.__image_file
@@ -554,22 +570,23 @@ class FileImage(AbstractImage):
                 # but that's okay
                 self.rescale_range = _rescale_range
 
-            img, self.__scale = FileImage.normalize_to_float32(img, in_range=self.rescale_range, wants_inscale=True)
+            img, self.__scale = FileImage.normalize_to_float32(
+                img, in_range=self.rescale_range, wants_inscale=True
+            )
 
         self.__image = Image(
             img,
             path_name=self.get_pathname(),
             file_name=self.get_filename(),
             scale=self.__scale,
-            channelstack=img.ndim == 3 and img.shape[-1]>3
+            channelstack=img.ndim == 3 and img.shape[-1] > 3,
         )
 
         if img.ndim == 3 and len(channel_names) == img.shape[2]:
             self.__image.channel_names = list(channel_names)
 
     def provide_image(self, image_set):
-        """Load an image from a pathname
-        """
+        """Load an image from a pathname"""
         if self.__image is None:
             self.__set_image()
         return self.__image
@@ -587,11 +604,13 @@ class FileImage(AbstractImage):
                 c=self.channel,
                 z=self.z,
                 t=self.t,
-                series=self.series
+                series=self.series,
             )
 
         if self.metadata_rescale:
-            img, self.__scale = FileImage.normalize_to_float32(img, in_range=self.rescale_range, wants_inscale=True)
+            img, self.__scale = FileImage.normalize_to_float32(
+                img, in_range=self.rescale_range, wants_inscale=True
+            )
         else:
             img, self.__scale = FileImage.normalize_to_float32(img, wants_inscale=True)
 

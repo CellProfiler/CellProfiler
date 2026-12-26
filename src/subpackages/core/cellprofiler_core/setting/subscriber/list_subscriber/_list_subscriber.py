@@ -1,5 +1,5 @@
-from .._subscriber import Subscriber
 from ..._validation_error import ValidationError
+from .._subscriber import Subscriber
 
 
 class ListSubscriber(Subscriber):
@@ -19,9 +19,7 @@ class ListSubscriber(Subscriber):
     ):
         if value is None:
             value = ""
-        super(ListSubscriber, self).__init__(
-            text, group, value, can_be_blank, blank_text, *args, **kwargs
-        )
+        super().__init__(text, group, value, can_be_blank, blank_text, *args, **kwargs)
         self.value = value
 
     def get_value_text(self):

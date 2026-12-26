@@ -1,21 +1,28 @@
 import os
 import tempfile
-import traceback
-
-import numpy
-import six.moves
-
-import cellprofiler_core.image
-import cellprofiler_core.measurement
-from cellprofiler_core.constants.measurement import GROUP_NUMBER, GROUP_INDEX, COLTYPE_FLOAT, COLTYPE_INTEGER
 
 import cellprofiler.modules.measureobjectskeleton
+import cellprofiler_core.image
+import cellprofiler_core.measurement
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.preferences
 import cellprofiler_core.workspace
+import numpy
+import six.moves
+from cellprofiler_core.constants.measurement import (
+    COLTYPE_FLOAT,
+    COLTYPE_INTEGER,
+    GROUP_INDEX,
+    GROUP_NUMBER,
+)
+from cellprofiler_library.opts.measureobjectskeleton import (
+    C_OBJSKELETON,
+    F_ALL,
+    SkeletonMeasurements,
+)
+
 import tests.frontend.modules
-from cellprofiler_library.opts.measureobjectskeleton import SkeletonMeasurements, C_OBJSKELETON, F_ALL
 
 IMAGE_NAME = "MyImage"
 INTENSITY_IMAGE_NAME = "MyIntensityImage"
@@ -27,21 +34,17 @@ VERTEX_FILE = "my_vertices.csv"
 temp_dir = tempfile.mkdtemp()
 
 
-def tearDown():
-    if hasattr("temp_dir"):
-        for file_name in (EDGE_FILE, VERTEX_FILE):
-            p = os.path.join(temp_dir, file_name)
-            try:
-                if os.path.exists(p):
-                    os.remove(p)
-            except:
-                print(("Failed to remove %s" % p))
-                traceback.print_exc()
-        os.rmdir(temp_dir)
+def teardown_function(function):
+    for file_name in (EDGE_FILE, VERTEX_FILE):
+        p = os.path.join(temp_dir, file_name)
+        if os.path.exists(p):
+            os.remove(p)
 
 
 def test_load_v1():
-    file = tests.frontend.modules.get_test_resources_directory("measureobjectskeleton/v1.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "measureobjectskeleton/v1.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -124,10 +127,8 @@ def test_empty():
     columns = module.get_measurement_columns(None)
     features = [c[1] for c in columns]
     features.sort()
-    expected = F_ALL
-    expected.sort()
     coltypes = {}
-    for feature, expected in zip(features, expected):
+    for feature, expected in zip(features, sorted(F_ALL)):
         expected_feature = "_".join(
             (
                 C_OBJSKELETON,
@@ -138,35 +139,23 @@ def test_empty():
         assert feature == expected_feature
         coltypes[expected_feature] = (
             COLTYPE_FLOAT
-            if expected
-            == SkeletonMeasurements.TOTAL_OBJSKELETON_LENGTH
+            if expected == SkeletonMeasurements.TOTAL_OBJSKELETON_LENGTH
             else COLTYPE_INTEGER
         )
-    assert all([c[0] == OBJECT_NAME for c in columns])
-    assert all([c[2] == coltypes[c[1]] for c in columns])
+    assert all(c[0] == OBJECT_NAME for c in columns)
+    assert all(c[2] == coltypes[c[1]] for c in columns)
 
     categories = module.get_categories(None, OBJECT_NAME)
     assert len(categories) == 1
     assert categories[0] == C_OBJSKELETON
     assert len(module.get_categories(None, "Foo")) == 0
 
-    measurements = module.get_measurements(
-        None, OBJECT_NAME, C_OBJSKELETON
-    )
+    measurements = module.get_measurements(None, OBJECT_NAME, C_OBJSKELETON)
     assert len(measurements) == len(F_ALL)
     assert measurements[0] != measurements[1]
-    assert all(
-        [m in F_ALL for m in measurements]
-    )
+    assert all(m in F_ALL for m in measurements)
 
-    assert (
-        len(
-            module.get_measurements(
-                None, "Foo", C_OBJSKELETON
-            )
-        )
-        == 0
-    )
+    assert len(module.get_measurements(None, "Foo", C_OBJSKELETON)) == 0
     assert len(module.get_measurements(None, OBJECT_NAME, "Foo")) == 0
 
     for feature in F_ALL:
@@ -181,7 +170,7 @@ def test_empty():
 
     module.run(workspace)
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     for feature in F_ALL:
         mname = "_".join(
             (
@@ -203,7 +192,7 @@ def test_trunk():
     workspace, module = make_workspace(labels, image)
     module.run(workspace)
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     for feature, expected in (
         (SkeletonMeasurements.NUMBER_NON_TRUNK_BRANCHES, 0),
         (SkeletonMeasurements.NUMBER_TRUNKS, 1),
@@ -230,7 +219,7 @@ def test_trunks():
     workspace, module = make_workspace(labels, image)
     module.run(workspace)
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     for feature, expected in (
         (
             SkeletonMeasurements.NUMBER_NON_TRUNK_BRANCHES,
@@ -262,7 +251,7 @@ def test_branch():
     workspace, module = make_workspace(labels, image)
     module.run(workspace)
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     for feature, expected in (
         (SkeletonMeasurements.NUMBER_NON_TRUNK_BRANCHES, 1),
         (SkeletonMeasurements.NUMBER_TRUNKS, 1),
@@ -293,7 +282,7 @@ def test_img_667():
     workspace, module = make_workspace(labels, image)
     module.run(workspace)
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     for feature, expected in (
         (SkeletonMeasurements.NUMBER_NON_TRUNK_BRANCHES, 1),
         (SkeletonMeasurements.NUMBER_TRUNKS, 2),
@@ -337,7 +326,7 @@ def test_quadrabranch():
     workspace, module = make_workspace(labels, image)
     module.run(workspace)
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     for feature, expected in (
         (SkeletonMeasurements.NUMBER_NON_TRUNK_BRANCHES, 0),
         (SkeletonMeasurements.NUMBER_TRUNKS, 3),
@@ -372,7 +361,7 @@ def test_wrong_size():
     workspace, module = make_workspace(labels, image)
     module.run(workspace)
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     for feature, expected in (
         (
             SkeletonMeasurements.NUMBER_NON_TRUNK_BRANCHES,
@@ -417,31 +406,31 @@ def test_skeleton_length():
 
 
 def read_graph_file(file_name):
-    type_dict = dict(
-        image_number="i4",
-        v1="i4",
-        v2="i4",
-        length="i4",
-        total_intensity="f8",
-        i="i4",
-        j="i4",
-        vertex_number="i4",
-        labels="i4",
-        kind="S1",
-    )
+    type_dict = {
+        "image_number": "i4",
+        "v1": "i4",
+        "v2": "i4",
+        "length": "i4",
+        "total_intensity": "f8",
+        "i": "i4",
+        "j": "i4",
+        "vertex_number": "i4",
+        "labels": "i4",
+        "kind": "S1",
+    }
 
     path = os.path.join(temp_dir, file_name)
-    fd = open(path, "r")
-    fields = fd.readline().strip().split(",")
-    dt = numpy.dtype(dict(names=fields, formats=[type_dict[x] for x in fields]))
-    pos = fd.tell()
-    if len(fd.readline()) == 0:
-        return numpy.recarray(0, dt)
-    fd.seek(pos)
-    return numpy.loadtxt(fd, dt, delimiter=",")
+    with open(path, "r") as fd:
+        fields = fd.readline().strip().split(",")
+        dt = numpy.dtype({"names": fields, "formats": [type_dict[x] for x in fields]})
+        pos = fd.tell()
+        if len(fd.readline()) == 0:
+            return numpy.recarray(0, dt)
+        fd.seek(pos)
+        return numpy.loadtxt(fd, dt, delimiter=",")
 
 
-def test_graph():
+def test_graph_empty_image():
     """Does graph neurons work on an empty image?"""
     workspace, module = make_workspace(
         numpy.zeros((20, 10), int),

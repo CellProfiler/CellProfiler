@@ -1,25 +1,22 @@
-from cellprofiler_core.constants.measurement import COLTYPE_INTEGER
-from cellprofiler_core.constants.measurement import FF_CHILDREN_COUNT
-from cellprofiler_core.constants.measurement import FF_PARENT
+from cellprofiler_core.constants.measurement import (
+    COLTYPE_INTEGER,
+    FF_CHILDREN_COUNT,
+    FF_PARENT,
+)
 from cellprofiler_core.image import ObjectsImage
 from cellprofiler_core.module import Identify
 from cellprofiler_core.setting.choice import Choice
-from cellprofiler_core.setting.subscriber import ImageSubscriber
-from cellprofiler_core.setting.subscriber import LabelSubscriber
+from cellprofiler_core.setting.subscriber import ImageSubscriber, LabelSubscriber
 from cellprofiler_core.setting.text import LabelName
 from cellprofiler_core.utilities.core.module.identify import (
     add_object_count_measurements,
-)
-from cellprofiler_core.utilities.core.module.identify import (
     add_object_location_measurements_ijv,
-)
-from cellprofiler_core.utilities.core.module.identify import (
     get_object_measurement_columns,
 )
 
 from cellprofiler.modules import _help
 
-__doc__ = """\
+__doc__ = f"""\
 EditObjectsManually
 ===================
 
@@ -54,7 +51,7 @@ Measurements made by this module
 
 **Object measurements:**
 
--  *Location\_X, Location\_Y:* The pixel (X,Y) coordinates of the center
+-  *Location\\_X, Location\\_Y:* The pixel (X,Y) coordinates of the center
    of mass of the edited objects.
 
 See also
@@ -63,18 +60,15 @@ See also
 See also **FilterObjects**, **MaskObject**, **OverlayOutlines**,
 **ConvertToImage**.
 
-{HELP_ON_SAVING_OBJECTS}
+{_help.HELP_ON_SAVING_OBJECTS}
 
-""".format(
-    **{"HELP_ON_SAVING_OBJECTS": _help.HELP_ON_SAVING_OBJECTS}
-)
+"""
 
 import os
-import numpy
 
+import numpy
 from cellprofiler_core.object import Objects
 from cellprofiler_core.setting import Binary
-
 from cellprofiler_core.utilities.pathname import pathname2url
 
 ###########################################
@@ -132,8 +126,7 @@ another. Objects such as worms or the neurites of neurons may cross each
 other and might need to be edited with overlapping allowed, whereas a
 monolayer of cells might be best edited with overlapping off.
 Select "*Yes*" to allow overlaps or select "*No*" to prevent them.
-"""
-            % globals(),
+""",
         )
 
         self.renumber_choice = Choice(
@@ -166,8 +159,7 @@ controls how edited objects are associated with their predecessors:
 Select "*Yes*" to display an image and outlines of the objects.
 
 Select "*No*" if you do not want a guide image while editing.
-"""
-            % globals(),
+""",
         )
 
         self.image_name = ImageSubscriber(
@@ -283,10 +275,14 @@ supplied by a previous module.
         m = workspace.measurements
         child_count, parents = orig_objects.relate_children(filtered_objects)
         m.add_measurement(
-            filtered_objects_name, FF_PARENT % orig_objects_name, parents,
+            filtered_objects_name,
+            FF_PARENT % orig_objects_name,
+            parents,
         )
         m.add_measurement(
-            orig_objects_name, FF_CHILDREN_COUNT % filtered_objects_name, child_count,
+            orig_objects_name,
+            FF_CHILDREN_COUNT % filtered_objects_name,
+            child_count,
         )
         #
         # The object count
@@ -320,11 +316,12 @@ supplied by a previous module.
         )
 
     def run_as_data_tool(self):
-        from cellprofiler.gui.editobjectsdlg import EditObjectsDialog
+        import imageio.v2 as imageio
         import wx
-        from wx.lib.filebrowsebutton import FileBrowseButton
         from cellprofiler_core.reader import get_image_reader
-        import imageio
+        from wx.lib.filebrowsebutton import FileBrowseButton
+
+        from cellprofiler.gui.editobjectsdlg import EditObjectsDialog
 
         with wx.Dialog(None) as dlg:
             dlg.Title = "Choose files for editing"
@@ -406,7 +403,6 @@ supplied by a previous module.
                 return
             labels = dialog_box.labels
         with wx.FileDialog(None, style=wx.FD_SAVE | wx.FD_OVERWRITE_PROMPT) as dlg:
-
             dlg.Path = fullname
             dlg.Wildcard = (
                 "Object image file (*.tif,*.tiff)|*.tif;*.tiff|"
@@ -448,7 +444,7 @@ supplied by a previous module.
             npts = numpy.prod(mask.shape)
             if npts > subsample:
                 r = numpy.random.RandomState()
-                r.seed(numpy.sum(mask) % (2 ** 16))
+                r.seed(numpy.sum(mask) % (2**16))
                 i, j = numpy.mgrid[0 : mask.shape[0], 0 : mask.shape[1]]
                 i0 = i[mask == 1]
                 j0 = j[mask == 1]
@@ -478,8 +474,9 @@ supplied by a previous module.
             project_labels[0, 0, :, :, 0] = mask
 
     def handle_interaction(self, orig_labels, guide_image, image_set_number):
-        from cellprofiler.gui.editobjectsdlg import EditObjectsDialog
         from wx import OK
+
+        from cellprofiler.gui.editobjectsdlg import EditObjectsDialog
 
         title = "%s #%d, image cycle #%d: " % (
             self.module_name,
@@ -509,7 +506,11 @@ supplied by a previous module.
                 FF_CHILDREN_COUNT % filtered_image_name,
                 COLTYPE_INTEGER,
             ),
-            (filtered_image_name, FF_PARENT % orig_image_name, COLTYPE_INTEGER,),
+            (
+                filtered_image_name,
+                FF_PARENT % orig_image_name,
+                COLTYPE_INTEGER,
+            ),
         ]
         return columns
 

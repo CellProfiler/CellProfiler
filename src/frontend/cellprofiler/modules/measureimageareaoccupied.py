@@ -43,6 +43,9 @@ Measurements made by this module
    regions.
 """
 
+import functools
+import operator
+
 import numpy
 from cellprofiler_core.constants.measurement import COLTYPE_FLOAT
 from cellprofiler_core.module import Module
@@ -52,9 +55,19 @@ from cellprofiler_core.setting.subscriber import (
     ImageListSubscriber,
     LabelListSubscriber,
 )
-from cellprofiler_core.utilities.core.workspace import add_library_measurements_to_workspace_measurements
-from cellprofiler_library.modules._measureimageareaoccupied import measure_image_area_perimeter, measure_objects_area_perimeter
-from cellprofiler_library.opts.measureimageareaoccupied import MeasurementType, Target, C_AREA_OCCUPIED
+from cellprofiler_core.utilities.core.workspace import (
+    add_library_measurements_to_workspace_measurements,
+)
+from cellprofiler_library.modules._measureimageareaoccupied import (
+    measure_image_area_perimeter,
+    measure_objects_area_perimeter,
+)
+from cellprofiler_library.opts.measureimageareaoccupied import (
+    C_AREA_OCCUPIED,
+    MeasurementType,
+    Target,
+)
+
 # The number of settings per image or object group
 IMAGE_SETTING_COUNT = 1
 
@@ -70,14 +83,12 @@ class MeasureImageAreaOccupied(Module):
         self.operand_choice = Choice(
             "Measure the area occupied by",
             [Target.BINARY_IMAGE.value, Target.OBJECTS.value, Target.BOTH.value],
-            doc="""\
+            doc=f"""\
 Area occupied can be measured in two ways:
 
--  *{O_BINARY_IMAGE}:* The area occupied by the foreground in a binary (black and white) image.
--  *{O_OBJECTS}:* The area occupied by previously-identified objects.
-                    """.format(
-                **{"O_BINARY_IMAGE": Target.BINARY_IMAGE.value, "O_OBJECTS": Target.OBJECTS.value}
-            ),
+-  *{Target.BINARY_IMAGE.value}:* The area occupied by the foreground in a binary (black and white) image.
+-  *{Target.OBJECTS.value}:* The area occupied by previously-identified objects.
+                    """,
         )
 
         self.divider = Divider()
@@ -85,23 +96,19 @@ Area occupied can be measured in two ways:
         self.images_list = ImageListSubscriber(
             "Select binary images to measure",
             [],
-            doc="""*(Used only if ‘{O_BINARY_IMAGE}’ is to be measured)*
+            doc=f"""*(Used only if ‘{Target.BINARY_IMAGE.value}’ is to be measured)*
 
 These should be binary images created earlier in the pipeline, where you would
 like to measure the area occupied by the foreground in the image.
-                    """.format(
-                **{"O_BINARY_IMAGE": Target.BINARY_IMAGE.value}
-            ),
+                    """,
         )
 
         self.objects_list = LabelListSubscriber(
             "Select object sets to measure",
             [],
-            doc="""*(Used only if ‘{O_OBJECTS}’ are to be measured)*
+            doc=f"""*(Used only if ‘{Target.OBJECTS.value}’ are to be measured)*
 
-Select the previously identified objects you would like to measure.""".format(
-                **{"O_OBJECTS": Target.OBJECTS.value}
-            ),
+Select the previously identified objects you would like to measure.""",
         )
 
     def validate_module(self, pipeline):
@@ -146,18 +153,22 @@ Select the previously identified objects you would like to measure.""".format(
             if len(self.images_list.value) == 0:
                 raise ValueError("No images were selected for analysis.")
             for binary_image_name in self.images_list.value:
-                binary_image = workspace.image_set.get_image(binary_image_name, must_be_binary=True)
+                binary_image = workspace.image_set.get_image(
+                    binary_image_name, must_be_binary=True
+                )
                 pipeline_volumetric = workspace.pipeline.volumetric()
                 _lib_measurements, _lib_display = measure_image_area_perimeter(
-                    binary_image.pixel_data, 
+                    binary_image.pixel_data,
                     binary_image_name,
-                    binary_image.volumetric, 
+                    binary_image.volumetric,
                     binary_image.spacing,
-                    pipeline_volumetric, 
+                    pipeline_volumetric,
                     return_visualization_data=True,
-                    )
+                )
                 add_library_measurements_to_workspace_measurements(
-                    workspace.measurements, _lib_measurements, module_num=self.module_num,
+                    workspace.measurements,
+                    _lib_measurements,
+                    module_num=self.module_num,
                 )
                 statistics += _lib_display.statistics
         if self.operand_choice.value in (Target.BOTH, Target.OBJECTS):
@@ -167,20 +178,26 @@ Select the previously identified objects you would like to measure.""".format(
                 objects = workspace.get_objects(object_set)
                 label_image = objects.segmented
                 mask = objects.parent_image.mask if objects.has_parent_image else None
-                spacing = objects.parent_image.spacing if (objects.volumetric and objects.has_parent_image) else None
+                spacing = (
+                    objects.parent_image.spacing
+                    if (objects.volumetric and objects.has_parent_image)
+                    else None
+                )
                 pipeline_volumetric = workspace.pipeline.volumetric()
                 object_name = object_set
                 _lib_measurements, _lib_display = measure_objects_area_perimeter(
-                    label_image, 
+                    label_image,
                     object_name,
-                    mask, 
-                    objects.volumetric, 
-                    spacing, 
-                    pipeline_volumetric, 
+                    mask,
+                    objects.volumetric,
+                    spacing,
+                    pipeline_volumetric,
                     return_visualization_data=True,
                 )
                 add_library_measurements_to_workspace_measurements(
-                    workspace.measurements, _lib_measurements, module_num=self.module_num,
+                    workspace.measurements,
+                    _lib_measurements,
+                    module_num=self.module_num,
                 )
                 statistics += _lib_display.statistics
 
@@ -206,17 +223,23 @@ Select the previously identified objects you would like to measure.""".format(
 
     def _add_image_measurement(self, name, feature_name, features, measurements):
         measurements.add_image_measurement(
-            "{:s}_{:s}_{:s}".format(C_AREA_OCCUPIED, feature_name, name),
+            f"{C_AREA_OCCUPIED:s}_{feature_name:s}_{name:s}",
             numpy.array([features], dtype=float),
         )
 
-
-
     def _get_feature_names(self, pipeline):
         if pipeline.volumetric():
-            return [MeasurementType.VOLUME_OCCUPIED.value, MeasurementType.SURFACE_AREA.value, MeasurementType.TOTAL_VOLUME.value]
+            return [
+                MeasurementType.VOLUME_OCCUPIED.value,
+                MeasurementType.SURFACE_AREA.value,
+                MeasurementType.TOTAL_VOLUME.value,
+            ]
 
-        return [MeasurementType.AREA_OCCUPIED.value, MeasurementType.PERIMETER.value, MeasurementType.TOTAL_AREA.value]
+        return [
+            MeasurementType.AREA_OCCUPIED.value,
+            MeasurementType.PERIMETER.value,
+            MeasurementType.TOTAL_AREA.value,
+        ]
 
     def get_measurement_columns(self, pipeline):
         """Return column definitions for measurements made by this module"""
@@ -228,9 +251,7 @@ Select the previously identified objects you would like to measure.""".format(
                     columns.append(
                         (
                             "Image",
-                            "{:s}_{:s}_{:s}".format(
-                                C_AREA_OCCUPIED, feature, object_set,
-                            ),
+                            f"{C_AREA_OCCUPIED:s}_{feature:s}_{object_set:s}",
                             COLTYPE_FLOAT,
                         )
                     )
@@ -240,9 +261,7 @@ Select the previously identified objects you would like to measure.""".format(
                     columns.append(
                         (
                             "Image",
-                            "{:s}_{:s}_{:s}".format(
-                                C_AREA_OCCUPIED, feature, image_set,
-                            ),
+                            f"{C_AREA_OCCUPIED:s}_{feature:s}_{image_set:s}",
                             COLTYPE_FLOAT,
                         )
                     )
@@ -297,7 +316,7 @@ Select the previously identified objects you would like to measure.""".format(
 
             new_setting_values = [str(count)]
 
-            for i in range(0, count):
+            for i in range(count):
                 new_setting_values += [
                     "Objects",
                     setting_values[(i * 3)],
@@ -317,7 +336,8 @@ Select the previously identified objects you would like to measure.""".format(
             operand_objects = setting_values[2::5][:n_objects]
             binary_name = setting_values[5::5][:n_objects]
 
-            object_settings = sum(
+            object_settings = functools.reduce(
+                operator.iadd,
                 [
                     list(settings)
                     for settings in zip(operand_choices, operand_objects, binary_name)
@@ -329,7 +349,6 @@ Select the previously identified objects you would like to measure.""".format(
 
             variable_revision_number = 4
         if variable_revision_number == 4:
-            num_sets = setting_values[0]
             setting_values = setting_values[1:]
             images_set = set()
             objects_set = set()
@@ -339,10 +358,8 @@ Select the previously identified objects you would like to measure.""".format(
                     images_set.add(name2)
                 elif condition == Target.OBJECTS.value:
                     objects_set.add(name1)
-            if "None" in images_set:
-                images_set.remove("None")
-            if "None" in objects_set:
-                objects_set.remove("None")
+            images_set.discard("None")
+            objects_set.discard("None")
             if len(images_set) > 0 and len(objects_set) > 0:
                 mode = Target.BOTH.value
             elif len(images_set) == 0:

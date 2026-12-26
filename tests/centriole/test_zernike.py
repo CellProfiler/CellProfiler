@@ -1,11 +1,10 @@
-from __future__ import absolute_import
-from __future__ import division
+import unittest
+
+import centriole.zernike as z
 import numpy as np
 import scipy.ndimage as scind
-import unittest
-import centriole.zernike as z
-from centriole.cpmorphology import fill_labeled_holes, draw_line
 from centriole._np_compat import np_product
+from centriole.cpmorphology import draw_line, fill_labeled_holes
 
 
 class TestZernike(unittest.TestCase):
@@ -34,12 +33,12 @@ class TestZernike(unittest.TestCase):
         y, x = (
             np.mgrid[-radius : radius + 1, -radius : radius + 1].astype(float) / radius
         )
-        anti_mask = x ** 2 + y ** 2 > 1
+        anti_mask = x**2 + y**2 > 1
         x[anti_mask] = 0
         y[anti_mask] = 0
         min_pixels = 100000
         max_pixels = 0
-        for i in range(0, n):
+        for i in range(n):
             angle = 360 * i // n  # believe it or not, in degrees!
             off_x = labels.shape[0] * i
             off_y = 0
@@ -51,9 +50,9 @@ class TestZernike(unittest.TestCase):
             y_mask = y.copy()
             x_mask[rotated_labels == 0] = 0
             y_mask[rotated_labels == 0] = 0
-            test_labels[
-                off_x : off_x + diameter, off_y : off_y + diameter
-            ] = rotated_labels * (i + 1)
+            test_labels[off_x : off_x + diameter, off_y : off_y + diameter] = (
+                rotated_labels * (i + 1)
+            )
             test_x[off_x : off_x + diameter, off_y : off_y + diameter] = x_mask
             test_y[off_x : off_x + diameter, off_y : off_y + diameter] = y_mask
         zf = z.construct_zernike_polynomials(test_x, test_y, zi)
@@ -70,7 +69,7 @@ class TestZernike(unittest.TestCase):
         )
         self.assertEqual(labels.shape[0] & 1, 1, "Must be odd width/height")
 
-        width = labels.shape[0] * 3 ** n
+        width = labels.shape[0] * 3**n
         height = width * (n + 1)
         zi = self.make_zernike_indexes()
         test_labels = np.zeros((height, width))
@@ -78,7 +77,7 @@ class TestZernike(unittest.TestCase):
         test_y = np.zeros((height, width))
         radii = []
         for i in range(n + 1):
-            scaled_labels = scind.zoom(labels, 3 ** i, order=0)
+            scaled_labels = scind.zoom(labels, 3**i, order=0)
             diameter = scaled_labels.shape[0]
             radius = scaled_labels.shape[0] // 2
             radii.append(radius)
@@ -86,16 +85,16 @@ class TestZernike(unittest.TestCase):
                 np.mgrid[-radius : radius + 1, -radius : radius + 1].astype(float)
                 / radius
             )
-            anti_mask = x ** 2 + y ** 2 > 1
+            anti_mask = x**2 + y**2 > 1
             x[anti_mask] = 0
             y[anti_mask] = 0
             off_x = width * i
             off_y = 0
             x[scaled_labels == 0] = 0
             y[scaled_labels == 0] = 0
-            test_labels[
-                off_x : off_x + diameter, off_y : off_y + diameter
-            ] = scaled_labels * (i + 1)
+            test_labels[off_x : off_x + diameter, off_y : off_y + diameter] = (
+                scaled_labels * (i + 1)
+            )
             test_x[off_x : off_x + diameter, off_y : off_y + diameter] = x
             test_y[off_x : off_x + diameter, off_y : off_y + diameter] = y
         zf = z.construct_zernike_polynomials(test_x, test_y, zi)
@@ -123,7 +122,7 @@ class TestZernike(unittest.TestCase):
         """Test Zernike on one single circle"""
         zi = self.make_zernike_indexes()
         y, x = np.mgrid[-50:51, -50:51].astype(float) / 50
-        labels = x ** 2 + y ** 2 <= 1
+        labels = x**2 + y**2 <= 1
         x[labels == 0] = 0
         y[labels == 0] = 0
         zf = z.construct_zernike_polynomials(x, y, zi)
@@ -136,7 +135,7 @@ class TestZernike(unittest.TestCase):
 
     def test_02_01_half_circle_rotate(self):
         y, x = np.mgrid[-10:11, -10:11].astype(float) / 10
-        labels = x ** 2 + y ** 2 <= 1
+        labels = x**2 + y**2 <= 1
         labels[y > 0] = False
         labels = labels.astype(int)
         self.score_rotations(labels, 12)
@@ -152,14 +151,11 @@ class TestZernike(unittest.TestCase):
 
     def test_02_03_random_objects_rotate(self):
         np.random.seed(0)
-        y, x = np.mgrid[-50:50, -50:50].astype(float) / 50
         min = int(50 / np.sqrt(2)) + 1
         max = 100 - min
         for points in range(4, 12):
             labels = np.zeros((101, 101), int)
             coords = np.random.uniform(low=min, high=max, size=(points, 2)).astype(int)
-            angles = np.array([np.arctan2(y[yi, xi], x[yi, xi]) for xi, yi in coords])
-            order = np.argsort(angles)
             for i in range(points - 1):
                 draw_line(labels, coords[i], coords[i + 1])
             draw_line(labels, coords[i], coords[0])
@@ -168,7 +164,7 @@ class TestZernike(unittest.TestCase):
 
     def test_03_01_half_circle_scale(self):
         y, x = np.mgrid[-10:11, -10:11].astype(float) / 10
-        labels = x ** 2 + y ** 2 <= 1
+        labels = x**2 + y**2 <= 1
         labels[y >= 0] = False
         self.score_scales(labels, 2)
 
@@ -183,14 +179,11 @@ class TestZernike(unittest.TestCase):
 
     def test_03_03_random_objects_scale(self):
         np.random.seed(0)
-        y, x = np.mgrid[-20:20, -20:20].astype(float) / 20
         min = int(20 / np.sqrt(2)) + 1
         max = 40 - min
         for points in range(4, 12):
             labels = np.zeros((41, 41), int)
             coords = np.random.uniform(low=min, high=max, size=(points, 2)).astype(int)
-            angles = np.array([np.arctan2(y[yi, xi], x[yi, xi]) for xi, yi in coords])
-            order = np.argsort(angles)
             for i in range(points - 1):
                 draw_line(labels, coords[i], coords[i + 1])
             draw_line(labels, coords[i], coords[0])

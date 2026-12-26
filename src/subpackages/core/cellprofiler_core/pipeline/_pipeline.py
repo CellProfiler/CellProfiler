@@ -1,4 +1,5 @@
 import bisect
+import contextlib
 import datetime
 import gc
 import hashlib
@@ -12,96 +13,102 @@ import tempfile
 import timeit
 import urllib.parse
 import urllib.request
-import requests
-
 import uuid
 import weakref
 from ast import literal_eval
-from packaging.version import Version
 
 import numpy
-
-from . import ImageFile
-from .io import dump as dumpit
-from ..constants.reader import ALL_READERS
-from ..setting.multichoice import ImageNameSubscriberMultiChoice
-from ..setting.subscriber import ImageSubscriber
-from ..setting.subscriber import ImageListSubscriber
-from ..utilities.core.modules import instantiate_module, reload_modules
-from ..utilities.core.pipeline import read_file_list
-from ._listener import Listener
-from .dependency import ImageDependency
-from .dependency import MeasurementDependency
-from .dependency import ObjectDependency
-from .event import CancelledException
-from .event import EndRun
-from .event import FileWalkEnded
-from .event import IPDLoadException
-from .event import LoadException
-from .event import ModuleAdded
-from .event import ModuleDisabled
-from .event import ModuleEdited
-from .event import ModuleEnabled
-from .event import ModuleMoved
-from .event import ModuleRemoved
-from .event import ModuleShowWindow
-from .event import PipelineCleared
-from .event import PipelineLoaded
-from .event import PostRunException
-from .event import PrepareRunError
-from .event import PrepareRunException
-from .event import RunException
-from .event import URLsAdded
-from .event import URLsCleared
-from .event import URLsRemoved
-from ..constants.measurement import COLTYPE_FLOAT
-from ..constants.measurement import COLTYPE_INTEGER
-from ..constants.measurement import COLTYPE_LONGBLOB
-from ..constants.measurement import COLTYPE_VARCHAR
-from ..constants.measurement import C_FRAME
-from ..constants.measurement import C_METADATA
-from ..constants.measurement import C_SERIES
-from ..constants.measurement import EXPERIMENT
-from ..constants.measurement import IMAGE
-from ..constants.measurement import IMAGE_NUMBER
-from ..constants.measurement import MCA_AVAILABLE_POST_RUN
-from ..constants.pipeline import DIRECTION_DOWN
-from ..constants.pipeline import DIRECTION_UP
-from ..constants.pipeline import EXIT_STATUS
-from ..constants.pipeline import GROUP_INDEX
-from ..constants.pipeline import GROUP_NUMBER
-from ..constants.pipeline import GROUP_LENGTH
-from ..constants.pipeline import H_DATE_REVISION
-from ..constants.pipeline import H_GIT_HASH
-from ..constants.pipeline import H_HAS_IMAGE_PLANE_DETAILS
-from ..constants.pipeline import H_MESSAGE_FOR_USER
-from ..constants.pipeline import H_MODULE_COUNT
-from ..constants.pipeline import H_SVN_REVISION
-from ..constants.pipeline import M_MODIFICATION_TIMESTAMP
-from ..constants.pipeline import M_PIPELINE
-from ..constants.pipeline import M_TIMESTAMP
-from ..constants.pipeline import M_USER_PIPELINE
-from ..constants.pipeline import M_VERSION
-from ..constants.pipeline import NATIVE_VERSION
-from ..constants.pipeline import SAD_PROOFPOINT_COOKIE
-from ..constants.workspace import DISPOSITION_CANCEL
-from ..constants.workspace import DISPOSITION_PAUSE
-from ..constants.workspace import DISPOSITION_SKIP
-from ..constants.image import PASSTHROUGH_SCHEMES
-from ..constants.modules.metadata import X_AUTOMATIC_EXTRACTION
-from ..image import ImageSetList
-from ..measurement import Measurements
-from ..object import ObjectSet
-from ..preferences import get_always_continue, get_headless
-from ..preferences import get_conserve_memory
-from ..preferences import report_progress
-from ..setting import Measurement
-from ..setting.text import Name
-from ..utilities.measurement import load_measurements
-from ..workspace import Workspace
+import requests
+from packaging.version import Version
 
 from cellprofiler_core import __version__ as core_version
 
+from ..constants.image import PASSTHROUGH_SCHEMES
+from ..constants.measurement import (
+    C_FRAME,
+    C_METADATA,
+    C_SERIES,
+    COLTYPE_FLOAT,
+    COLTYPE_INTEGER,
+    COLTYPE_LONGBLOB,
+    COLTYPE_VARCHAR,
+    EXPERIMENT,
+    IMAGE,
+    IMAGE_NUMBER,
+    MCA_AVAILABLE_POST_RUN,
+)
+from ..constants.modules.metadata import X_AUTOMATIC_EXTRACTION
+from ..constants.pipeline import (
+    DIRECTION_DOWN,
+    DIRECTION_UP,
+    EXIT_STATUS,
+    GROUP_INDEX,
+    GROUP_LENGTH,
+    GROUP_NUMBER,
+    H_DATE_REVISION,
+    H_GIT_HASH,
+    H_HAS_IMAGE_PLANE_DETAILS,
+    H_MESSAGE_FOR_USER,
+    H_MODULE_COUNT,
+    H_SVN_REVISION,
+    M_MODIFICATION_TIMESTAMP,
+    M_PIPELINE,
+    M_TIMESTAMP,
+    M_USER_PIPELINE,
+    M_VERSION,
+    NATIVE_VERSION,
+    SAD_PROOFPOINT_COOKIE,
+)
+from ..constants.reader import ALL_READERS
+from ..constants.workspace import (
+    DISPOSITION_CANCEL,
+    DISPOSITION_PAUSE,
+    DISPOSITION_SKIP,
+)
+from ..image import ImageSetList
+from ..measurement import Measurements
+from ..object import ObjectSet
+from ..preferences import (
+    get_always_continue,
+    get_conserve_memory,
+    get_headless,
+    report_progress,
+)
+from ..setting import Measurement
+from ..setting.multichoice import ImageNameSubscriberMultiChoice
+from ..setting.subscriber import ImageListSubscriber, ImageSubscriber
+from ..setting.text import Name
+from ..utilities.core.modules import instantiate_module, reload_modules
+from ..utilities.core.pipeline import read_file_list
+from ..utilities.measurement import load_measurements
+from ..workspace import Workspace
+from . import ImageFile
+from ._listener import Listener
+from .dependency import ImageDependency, MeasurementDependency, ObjectDependency
+from .event import (
+    CancelledException,
+    EndRun,
+    FileWalkEnded,
+    IPDLoadException,
+    LoadException,
+    ModuleAdded,
+    ModuleDisabled,
+    ModuleEdited,
+    ModuleEnabled,
+    ModuleMoved,
+    ModuleRemoved,
+    ModuleShowWindow,
+    PipelineCleared,
+    PipelineLoaded,
+    PostRunException,
+    PrepareRunError,
+    PrepareRunException,
+    RunException,
+    URLsAdded,
+    URLsCleared,
+    URLsRemoved,
+)
+from .io import dump as dumpit
 
 LOGGER = logging.getLogger(__name__)
 
@@ -147,13 +154,13 @@ class Pipeline:
         # whether the cache is valid
         #
         self.__filtered_file_list = []
-        self.__filtered_file_list_images_settings = tuple()
+        self.__filtered_file_list_images_settings = ()
         #
         # The image plane details are generated by the metadata module
         # from the file list
         #
         self.__image_plane_details = []
-        self.__image_plane_details_metadata_settings = tuple()
+        self.__image_plane_details_metadata_settings = ()
         #
         # The image plane list represents the individual planes within
         # each image. It is generated by the Images module.
@@ -162,7 +169,7 @@ class Pipeline:
         self.__image_plane_list = []
 
         self.__needs_headless_extraction = False
-        
+
         self.__undo_stack = []
         self.__volumetric = False
 
@@ -179,7 +186,7 @@ class Pipeline:
 
     def volumetric(self):
         return self.__volumetric
-    
+
     def set_needs_headless_extraction(self, value):
         self.__needs_headless_extraction = value
 
@@ -222,7 +229,7 @@ class Pipeline:
     @staticmethod
     def instantiate_module(module_name):
         # Needed to populate modules list in workers
-        import cellprofiler_core.modules
+        import cellprofiler_core.modules  # noqa: F401
 
         return instantiate_module(module_name)
 
@@ -232,7 +239,7 @@ class Pipeline:
 
         """
         # clear previously seen errors on reload
-        import cellprofiler_core.modules
+        import cellprofiler_core.modules  # noqa: F401
 
         reload_modules()
         # attempt to reinstantiate pipeline with new modules
@@ -243,7 +250,7 @@ class Pipeline:
             fd.seek(0)
             self.loadtxt(fd, raise_on_error=True)
             return True
-        except Exception as e:
+        except Exception:
             LOGGER.warning(
                 "Modules reloaded, but could not reinstantiate pipeline with new versions.",
                 exc_info=True,
@@ -281,79 +288,82 @@ class Pipeline:
         self.__undo_stack = []
         self.__undo_start = None
 
-        filename = None
+        with contextlib.ExitStack() as stack:
+            filename = None
 
-        if hasattr(fd_or_filename, "seek") and hasattr(fd_or_filename, "read"):
-            fd = fd_or_filename
-            needs_close = False
-        elif hasattr(fd_or_filename, "read") and hasattr(fd_or_filename, "url"):
-            # This is a URL file descriptor. Read into a StringIO so that
-            # seek is available.
-            fd = io.StringIO()
-            while True:
-                text = fd_or_filename.read()
-                if len(text) == 0:
-                    break
-                fd.write(text)
-            fd.seek(0)
-            needs_close = False
-        elif os.path.exists(fd_or_filename):
-            fd = open(fd_or_filename, "r", encoding="utf-8")
-            # Verify that we can read from the file in utf-8 mode
-            try:
-                fd.read()
+            if hasattr(fd_or_filename, "seek") and hasattr(fd_or_filename, "read"):
+                fd = fd_or_filename
+                needs_close = False
+            elif hasattr(fd_or_filename, "read") and hasattr(fd_or_filename, "url"):
+                # This is a URL file descriptor. Read into a StringIO so that
+                # seek is available.
+                fd = io.StringIO()
+                while True:
+                    text = fd_or_filename.read()
+                    if len(text) == 0:
+                        break
+                    fd.write(text)
                 fd.seek(0)
-            except UnicodeDecodeError:
-                # Newer pipelines may need unicode encoding
+                needs_close = False
+            elif os.path.exists(fd_or_filename):
+                fd = stack.enter_context(open(fd_or_filename, "r", encoding="utf-8"))
+                # Verify that we can read from the file in utf-8 mode
+                try:
+                    fd.read()
+                    fd.seek(0)
+                except UnicodeDecodeError:
+                    # Newer pipelines may need unicode encoding
+                    fd.close()
+                    fd = stack.enter_context(
+                        open(fd_or_filename, "r", encoding="unicode_escape")
+                    )
+                needs_close = True
+                filename = fd_or_filename
+            else:
+                # Assume is string URL
+                parsed_path = urllib.parse.urlparse(fd_or_filename)
+                if len(parsed_path.scheme) < 2:
+                    raise OSError("Could not find file, " + fd_or_filename)
+                fd = stack.enter_context(urllib.request.urlopen(fd_or_filename))
+                return self.load(fd)
+
+            if hasattr(fd, "name") and fd.name.endswith(".json"):
+                # Load a JSON format pipeline
+                from cellprofiler_core.pipeline.io._v6 import load
+
+                load(self, fd)
+                # Perform proper pipeline setup after loading.
+                self.__settings = [
+                    self.capture_module_settings(module)
+                    for module in self.modules(False)
+                ]
+                for module in self.modules(False):
+                    module.post_pipeline_load(self)
+                self.notify_listeners(PipelineLoaded())
+                self.__undo_stack = []
+                return
+            if Pipeline.is_pipeline_txt_fd(fd):
+                self.loadtxt(fd)
+                return
+
+            if needs_close:
                 fd.close()
-                fd = open(fd_or_filename, "r", encoding="unicode_escape")
-            needs_close = True
-            filename = fd_or_filename
-        else:
-            # Assume is string URL
-            parsed_path = urllib.parse.urlparse(fd_or_filename)
-            if len(parsed_path.scheme) < 2:
-                raise IOError("Could not find file, " + fd_or_filename)
-            fd = urllib.request.urlopen(fd_or_filename)
-            return self.load(fd)
+            else:
+                fd.seek(0)
 
-        if hasattr(fd, 'name') and fd.name.endswith('.json'):
-            # Load a JSON format pipeline
-            from cellprofiler_core.pipeline.io._v6 import load
-            load(self, fd)
-            # Perform proper pipeline setup after loading.
-            self.__settings = [
-                self.capture_module_settings(module) for module in
-                self.modules(False)
-            ]
-            for module in self.modules(False):
-                module.post_pipeline_load(self)
-            self.notify_listeners(PipelineLoaded())
-            self.__undo_stack = []
-            return
-        if Pipeline.is_pipeline_txt_fd(fd):
-            self.loadtxt(fd)
-            return
-
-        if needs_close:
-            fd.close()
-        else:
-            fd.seek(0)
-
-        if filename is None:
-            fid, filename = tempfile.mkstemp(".h5")
-            fd_out = os.fdopen(fid, "wb")
-            fd_out.write(fd.read())
-            fd_out.close()
-            self.load(filename)
-            os.unlink(filename)
-            return
-        else:
-            m = load_measurements(filename)
-            pipeline_text = m.get_experiment_measurement(M_PIPELINE)
-            pipeline_text = pipeline_text
-            self.load(io.StringIO(pipeline_text))
-            return
+            if filename is None:
+                fid, filename = tempfile.mkstemp(".h5")
+                fd_out = os.fdopen(fid, "wb")
+                fd_out.write(fd.read())
+                fd_out.close()
+                self.load(filename)
+                os.unlink(filename)
+                return
+            else:
+                m = load_measurements(filename)
+                pipeline_text = m.get_experiment_measurement(M_PIPELINE)
+                self.load(io.StringIO(pipeline_text))
+                return
 
     @staticmethod
     def respond_to_version_mismatch_error(message):
@@ -402,7 +412,9 @@ class Pipeline:
             module.post_pipeline_load(self)
         self.notify_listeners(PipelineLoaded())
         if details:
-            self.notify_listeners(URLsAdded(self.__file_list))
+            self.notify_listeners(
+                URLsAdded([image_file.url for image_file in self.__file_list])
+            )
         self.__undo_stack = []
         return checksum, version
 
@@ -431,18 +443,18 @@ class Pipeline:
                 version = int(value)
                 if version > NATIVE_VERSION:
                     raise ValueError(
-                        "Pipeline file version is {}.\nCellProfiler can only read version {} or less.\nPlease upgrade to the latest version of CellProfiler.".format(
-                            version, NATIVE_VERSION
-                        )
+                        f"Pipeline file version is {version}.\nCellProfiler can only read version {NATIVE_VERSION} or less.\nPlease upgrade to the latest version of CellProfiler."
                     )
-            elif kwd in (H_SVN_REVISION, H_DATE_REVISION,):
+            elif kwd in (
+                H_SVN_REVISION,
+                H_DATE_REVISION,
+            ):
                 pipeline_version = int(value)
             elif kwd == H_MODULE_COUNT:
                 module_count = int(value)
             elif kwd == H_HAS_IMAGE_PLANE_DETAILS:
                 has_image_plane_details = value == "True"
             elif kwd == H_MESSAGE_FOR_USER:
-                value = value
                 self.caption_for_user, self.message_for_user = value.split("|", 1)
             elif kwd == H_GIT_HASH:
                 git_hash = value
@@ -461,18 +473,16 @@ class Pipeline:
         if 20080101000000 < pipeline_version < 30080101000000:
             # being optomistic... a millenium should be OK, no?
             second, minute, hour, day, month = [
-                int(pipeline_version / (100 ** i)) % 100 for i in range(5)
+                int(pipeline_version / (100**i)) % 100 for i in range(5)
             ]
-            year = int(pipeline_version / (100 ** 5))
+            year = int(pipeline_version / (100**5))
             pipeline_date = datetime.datetime(
                 year, month, day, hour, minute, second
             ).strftime(" @ %c")
         else:
             pipeline_date = ""
         if pipeline_version > current_version:
-            message = "Your pipeline version is {} but you are running CellProfiler version {}. Loading this pipeline may fail or have unpredictable results.".format(
-                pipeline_version, current_version
-            )
+            message = f"Your pipeline version is {pipeline_version} but you are running CellProfiler version {current_version}. Loading this pipeline may fail or have unpredictable results."
 
             self.respond_to_version_mismatch_error(message)
         else:
@@ -480,7 +490,7 @@ class Pipeline:
                 if git_hash is not None:
                     message = (
                         "\n\tYour pipeline was saved using an old version\n"
-                        "\tof CellProfiler (rev {}{}).\n"
+                        f"\tof CellProfiler (rev {git_hash}{pipeline_date}).\n"
                         "\tThe current version of CellProfiler can load\n"
                         "\tand run this pipeline, but if you make changes\n"
                         "\tto it and save, the older version of CellProfiler\n"
@@ -489,7 +499,7 @@ class Pipeline:
                         "\tYou can ignore this warning if you do not plan to save\n"
                         "\tthis pipeline or if you will only use it with this or\n"
                         "\tlater versions of CellProfiler."
-                    ).format(git_hash, pipeline_date)
+                    )
                     LOGGER.warning(message)
                 else:
                     # pipeline versions pre-3.0.0 have unpredictable formatting
@@ -502,7 +512,7 @@ class Pipeline:
 
                     message = (
                         "Your pipeline was saved using an old version\n"
-                        "of CellProfiler (version {}). The current version\n"
+                        f"of CellProfiler (version {pipeline_version}). The current version\n"
                         "of CellProfiler can load and run this pipeline, but\n"
                         "if you make changes to it and save, the older version\n"
                         "of CellProfiler (perhaps the version your collaborator\n"
@@ -510,14 +520,15 @@ class Pipeline:
                         "You can ignore this warning if you do not plan to save\n"
                         "this pipeline or if you will only use it with this or\n"
                         "later versions of CellProfiler."
-                    ).format(pipeline_version)
+                    )
                     LOGGER.warning(message)
 
         return pipeline_version
 
     def setup_modules(self, fd, module_count, raise_on_error):
-        from cellprofiler_core.modules.metadata import Metadata
         from cellprofiler_core.modules.images import Images
+        from cellprofiler_core.modules.metadata import Metadata
+
         #
         # The module section
         #
@@ -540,17 +551,15 @@ class Pipeline:
                 #
                 # Decode the settings
                 #
-                last_module = False
                 while True:
                     line = readline(fd)
                     if line is None:
-                        last_module = True
                         break
                     if len(line.strip()) == 0:
                         break
                     if len(line.split(":", 1)) != 2:
                         raise ValueError("Invalid format for setting: %s" % line)
-                    text, setting = line.split(":", 1)
+                    _text, setting = line.split(":", 1)
                     # handle metadata from v3 pipelines
                     if r"\\\\g<" in setting:
                         if r"\x7C" in setting:
@@ -560,7 +569,7 @@ class Pipeline:
                     if "\\x" in setting:
                         try:
                             setting = setting.encode("utf-8").decode("unicode_escape")
-                        except UnicodeDecodeError as e:
+                        except UnicodeDecodeError:
                             setting = setting.encode("utf-8").decode("utf-8")
                     if len(setting) > 1:
                         setting = setting.replace("\x00", "").strip("ÿþ")
@@ -576,7 +585,7 @@ class Pipeline:
             except Exception as instance:
                 if raise_on_error:
                     raise
-                LOGGER.error("Failed to load pipeline", exc_info=True)
+                LOGGER.exception("Failed to load pipeline")
                 event = LoadException(instance, module, module_name, settings)
                 self.notify_listeners(event)
                 if event.cancel_run:
@@ -592,7 +601,7 @@ class Pipeline:
                 # extracting from image file headers; and reset the default
                 # extraction method
                 if module.extraction_method_count.value == 0:
-                    module.wants_metadata.value = 'No'
+                    module.wants_metadata.value = "No"
                     module.add_extraction_method(False)
         return new_modules
 
@@ -616,14 +625,16 @@ class Pipeline:
             raise ValueError("Invalid format for attributes: %s" % attribute_string)
         # Fix for array dtypes which contain split separator
         attribute_string = attribute_string.replace("dtype='|S", "dtype='S")
-        if len(re.split("(?P<note>\|notes:\[.*?\]\|)",attribute_string)) ==3:
+        if len(re.split("(?P<note>\\|notes:\\[.*?\\]\\|)", attribute_string)) == 3:
             # 4674- sometimes notes have pipes
-            prenote,note,postnote = re.split("(?P<note>\|notes:\[.*?\]\|)",attribute_string)
+            prenote, note, postnote = re.split(
+                "(?P<note>\\|notes:\\[.*?\\]\\|)", attribute_string
+            )
             attribute_strings = prenote[1:].split("|")
             attribute_strings += [note[1:-1]]
-            attribute_strings += postnote[:-1].split("|") 
+            attribute_strings += postnote[:-1].split("|")
         else:
-            #old or weird pipeline without notes
+            # old or weird pipeline without notes
             attribute_strings = attribute_string[1:-1].split("|")
         variable_revision_number = None
 
@@ -639,9 +650,9 @@ class Pipeline:
             if attribute == "notes":
                 try:
                     value = literal_eval(value)
-                except SyntaxError as e:
+                except SyntaxError:
                     value = value[1:-1].replace('"', "").replace("'", "").split(",")
-                if any([chr(226) in line for line in value]):
+                if any(chr(226) in line for line in value):
                     # There were some unusual UTF-8 characters present, let's try to fix them.
                     try:
                         value = [
@@ -704,26 +715,28 @@ class Pipeline:
         """
         lines = []
         headers = {
-                      'Accept': 'text/x-bibliography; style=apa',
-                    }
-        
-        lines.append("Please cite the following when using CellProfiler: Stirling, D. R., Swain-Bowden, M. J., Lucas, A. M., Carpenter, A. E., Cimini, B. A., & Goodman, A. (2021). CellProfiler 4: improvements in speed, utility and usability. In BMC Bioinformatics (Vol. 22, Issue 1). Springer Science and Business Media LLC. https://doi.org/10.1186/s12859-021-04344-9")
+            "Accept": "text/x-bibliography; style=apa",
+        }
+
+        lines.append(
+            "Please cite the following when using CellProfiler: Stirling, D. R., Swain-Bowden, M. J., Lucas, A. M., Carpenter, A. E., Cimini, B. A., & Goodman, A. (2021). CellProfiler 4: improvements in speed, utility and usability. In BMC Bioinformatics (Vol. 22, Issue 1). Springer Science and Business Media LLC. https://doi.org/10.1186/s12859-021-04344-9"
+        )
         lines.append("")
         for module in self.modules(exclude_disabled=False):
             if module.enabled:
                 fmt = "[%4.d] [%s]"
             else:
                 fmt = "[%4.d] [%s] (disabled)"
-            doi_link_list=module.doi
-            if len(doi_link_list)>0:
+            doi_link_list = module.doi
+            if len(doi_link_list) > 0:
                 citation_list = [
                     f"{doi_text} {requests.get(doi_link, headers=headers).content.decode('utf-8')}"
                     for doi_text, doi_link in doi_link_list.items()
                 ]
-                
+
                 lines.append(fmt % (module.module_num, module.module_name))
                 lines.append("\n".join(citation_list))
-                
+
                 lines.append("")
         fd.write("\n".join(lines))
 
@@ -741,7 +754,9 @@ class Pipeline:
         fd = io.StringIO()
         self.dump(fd, save_image_plane_details=False)
         m.add_measurement(
-            EXPERIMENT, M_USER_PIPELINE if user_pipeline else M_PIPELINE, fd.getvalue(),
+            EXPERIMENT,
+            M_USER_PIPELINE if user_pipeline else M_PIPELINE,
+            fd.getvalue(),
         )
 
     def clear_measurements(self, m):
@@ -848,14 +863,22 @@ class Pipeline:
                     continue
 
                 if initial_measurements is not None and all(
-                    [
-                        initial_measurements.has_feature(IMAGE, f)
-                        for f in (GROUP_NUMBER, GROUP_INDEX,)
-                    ]
+                    initial_measurements.has_feature(IMAGE, f)
+                    for f in (
+                        GROUP_NUMBER,
+                        GROUP_INDEX,
+                    )
                 ):
                     group_number, group_index = [
-                        initial_measurements[IMAGE, f, image_number,]
-                        for f in (GROUP_NUMBER, GROUP_INDEX,)
+                        initial_measurements[
+                            IMAGE,
+                            f,
+                            image_number,
+                        ]
+                        for f in (
+                            GROUP_NUMBER,
+                            GROUP_INDEX,
+                        )
                     ]
                 else:
                     group_number = gn + 1
@@ -863,8 +886,13 @@ class Pipeline:
                     group_index = gi + 1
 
                 if need_to_run_prepare_group:
-                    yield group_number, group_index, image_number, lambda: self.prepare_group(
-                        workspace, grouping_keys, image_numbers
+                    yield (
+                        group_number,
+                        group_index,
+                        image_number,
+                        lambda grouping_keys=grouping_keys, image_numbers=image_numbers: (
+                            self.prepare_group(workspace, grouping_keys, image_numbers)
+                        ),
                     )
                 else:
                     yield group_number, group_index, image_number, lambda: True
@@ -872,8 +900,13 @@ class Pipeline:
                 need_to_run_prepare_group = False
 
             if not need_to_run_prepare_group:
-                yield None, None, None, lambda workspace: self.post_group(
-                    workspace, grouping_keys
+                yield (
+                    None,
+                    None,
+                    None,
+                    lambda workspace, grouping_keys=grouping_keys: self.post_group(
+                        workspace, grouping_keys
+                    ),
                 )
 
     def run_with_yield(
@@ -899,12 +932,12 @@ class Pipeline:
 
         can_display = not get_headless()
 
-        columns = self.get_measurement_columns()
+        self.get_measurement_columns()
 
         if image_set_start is not None:
-            assert isinstance(
-                image_set_start, int
-            ), "Image set start must be an integer"
+            assert isinstance(image_set_start, int), (
+                "Image set start must be an integer"
+            )
 
         if image_set_end is not None:
             assert isinstance(image_set_end, int), "Image set end must be an integer"
@@ -919,15 +952,21 @@ class Pipeline:
         workspace = Workspace(
             self, None, None, None, measurements, image_set_list, frame
         )
-        
-        if len(self.__modules)>1:
+
+        if len(self.__modules) > 1:
             from cellprofiler_core.modules.metadata import Metadata
-            if type(self.__modules[1]) == Metadata:
-                if self.__modules[1].wants_metadata.value:
-                    for extraction_group in self.__modules[1].extraction_methods:
-                        if extraction_group.extraction_method.value == X_AUTOMATIC_EXTRACTION:
-                            self.set_needs_headless_extraction(True)
-                            break
+
+            if (
+                type(self.__modules[1]) == Metadata
+                and self.__modules[1].wants_metadata.value
+            ):
+                for extraction_group in self.__modules[1].extraction_methods:
+                    if (
+                        extraction_group.extraction_method.value
+                        == X_AUTOMATIC_EXTRACTION
+                    ):
+                        self.set_needs_headless_extraction(True)
+                        break
 
         try:
             if not self.prepare_run(workspace):
@@ -951,16 +990,21 @@ class Pipeline:
                 image_numbers = [x for x in image_numbers if x <= image_set_end]
 
             if grouping is not None:
-                keys, groupings = self.get_groupings(workspace)
+                _keys, groupings = self.get_groupings(workspace)
 
                 for grouping_keys, grouping_image_numbers in groupings:
                     if grouping_keys != grouping:
                         to_remove += list(grouping_image_numbers)
 
-            if len(to_remove) > 0 and measurements.has_feature("Image", IMAGE_NUMBER,):
+            if len(to_remove) > 0 and measurements.has_feature(
+                "Image",
+                IMAGE_NUMBER,
+            ):
                 for image_number in numpy.unique(to_remove):
                     measurements.remove_measurement(
-                        "Image", IMAGE_NUMBER, image_number,
+                        "Image",
+                        IMAGE_NUMBER,
+                        image_number,
                     )
 
             # Keep track of progress for the benefit of the progress window.
@@ -969,8 +1013,6 @@ class Pipeline:
             image_set_count = -1
 
             is_first_image_set = True
-
-            last_image_number = None
 
             LOGGER.info("Times reported are CPU and Wall-clock times for each module")
 
@@ -996,8 +1038,6 @@ class Pipeline:
                 if not closure():
                     return
 
-                last_image_number = image_number
-
                 measurements.clear_cache()
 
                 for provider in measurements.providers:
@@ -1015,10 +1055,6 @@ class Pipeline:
                 measurements.group_number = group_number
 
                 measurements.group_index = group_index
-
-                numberof_windows = 0
-
-                slot_number = 0
 
                 object_set = ObjectSet()
 
@@ -1080,10 +1116,9 @@ class Pipeline:
                         self.run_module(module, workspace)
                     except Exception as instance:
                         print("pipeline_exception")
-                        LOGGER.error(
+                        LOGGER.exception(
                             "Error detected during run of module %s",
                             module.module_name,
-                            exc_info=True,
                         )
 
                         exception = instance
@@ -1119,10 +1154,9 @@ class Pipeline:
 
                             fig.Refresh()
                         except Exception as instance:
-                            LOGGER.error(
+                            LOGGER.exception(
                                 "Failed to display results for module %s",
                                 module.module_name,
-                                exc_info=True,
                             )
 
                             exception = instance
@@ -1234,10 +1268,12 @@ class Pipeline:
         """
         measurements.next_image_set(image_set_number)
         measurements.group_number = measurements[
-            "Image", GROUP_NUMBER,
+            "Image",
+            GROUP_NUMBER,
         ]
         measurements.group_index = measurements[
-            "Image", GROUP_INDEX,
+            "Image",
+            GROUP_INDEX,
         ]
         object_set = ObjectSet()
         image_set = measurements
@@ -1275,10 +1311,15 @@ class Pipeline:
                     display_handler(module, workspace.display_data, image_set_number)
                 try:
                     if self.redundancy_map is not None:
-                        if module in self.redundancy_map and len(self.modules()) > module.module_num:
+                        if (
+                            module in self.redundancy_map
+                            and len(self.modules()) > module.module_num
+                        ):
                             to_forget = self.redundancy_map[module]
                             for image_name in to_forget:
-                                LOGGER.info(f"Releasing memory for redundant image {image_name}")
+                                LOGGER.info(
+                                    f"Releasing memory for redundant image {image_name}"
+                                )
                                 workspace.image_set.clear_image(image_name)
                         gc.collect()
                 except Exception as e:
@@ -1288,12 +1329,14 @@ class Pipeline:
                 # the UI has cancelled the run. Forward exception upward.
                 raise
             except Exception as exception:
-                print("run_image_set_exception, get_always_continue",get_always_continue())
-                LOGGER.error(
+                print(
+                    "run_image_set_exception, get_always_continue",
+                    get_always_continue(),
+                )
+                LOGGER.exception(
                     "Error detected during run of module %s#%d",
                     module.module_name,
                     module.module_num,
-                    exc_info=True,
                 )
                 if should_write_measurements:
                     measurements[
@@ -1401,7 +1444,7 @@ class Pipeline:
                     else:
                         self.run_module(module, w)
                     if progress_dialog is not None:
-                        should_continue, skip = progress_dialog.Update(i + 1)
+                        should_continue, _skip = progress_dialog.Update(i + 1)
                         if not should_continue:
                             progress_dialog.EndModal(0)
                             return
@@ -1466,10 +1509,12 @@ class Pipeline:
         assert isinstance(m, Measurements)
         self.write_pipeline_measurement(m)
         m.add_experiment_measurement(
-            M_VERSION, core_version,
+            M_VERSION,
+            core_version,
         )
         m.add_experiment_measurement(
-            M_TIMESTAMP, datetime.datetime.now().isoformat(),
+            M_TIMESTAMP,
+            datetime.datetime.now().isoformat(),
         )
         m.flush()
 
@@ -1503,10 +1548,12 @@ class Pipeline:
             # Legacy - there may be cached group number/group index
             #          image measurements which may be incorrect.
             m.remove_measurement(
-                "Image", GROUP_INDEX,
+                "Image",
+                GROUP_INDEX,
             )
             m.remove_measurement(
-                "Image", GROUP_NUMBER,
+                "Image",
+                GROUP_NUMBER,
             )
         self.write_experiment_measurements(m)
 
@@ -1526,11 +1573,15 @@ class Pipeline:
                     workspace.set_module(module)
                     if self.needs_headless_extraction():
                         from cellprofiler_core.modules.metadata import Metadata
+
                         if isinstance(module, Metadata):
                             workspace.file_list.add_files_to_filelist(self.file_list)
                             module.on_activated(workspace)
                             for extraction_group in module.extraction_methods:
-                                if extraction_group.extraction_method.value == X_AUTOMATIC_EXTRACTION:
+                                if (
+                                    extraction_group.extraction_method.value
+                                    == X_AUTOMATIC_EXTRACTION
+                                ):
                                     module.do_update_metadata(extraction_group)
                     workspace.show_frame(module.show_window)
                     if (
@@ -1541,10 +1592,9 @@ class Pipeline:
                         self.clear_measurements(workspace.measurements)
                         break
                 except Exception as instance:
-                    LOGGER.error(
+                    LOGGER.exception(
                         "Failed to prepare run for module %s",
                         module.module_name,
-                        exc_info=True,
                     )
                     event = PrepareRunException(instance, module, sys.exc_info()[2])
                     self.notify_listeners(event)
@@ -1561,9 +1611,12 @@ class Pipeline:
                 )
             return False
 
-        if not m.has_feature("Image", GROUP_NUMBER,):
+        if not m.has_feature(
+            "Image",
+            GROUP_NUMBER,
+        ):
             # Legacy pipelines don't populate group # or index
-            key_names, groupings = self.get_groupings(workspace)
+            _key_names, groupings = self.get_groupings(workspace)
             image_numbers = m.get_image_numbers()
             indexes = numpy.zeros(numpy.max(image_numbers) + 1, int)
             indexes[image_numbers] = numpy.arange(len(image_numbers))
@@ -1576,13 +1629,19 @@ class Pipeline:
                 group_indexes[iii] = numpy.arange(len(iii)) + 1
                 group_lengths[iii] = numpy.ones(len(iii), int) * len(iii)
             m.add_all_measurements(
-                "Image", GROUP_NUMBER, group_numbers,
+                "Image",
+                GROUP_NUMBER,
+                group_numbers,
             )
             m.add_all_measurements(
-                "Image", GROUP_INDEX, group_indexes,
+                "Image",
+                GROUP_INDEX,
+                group_indexes,
             )
             m.add_all_measurements(
-                "Image", GROUP_LENGTH, group_lengths,
+                "Image",
+                GROUP_LENGTH,
+                group_lengths,
             )
             #
             # The grouping for legacy pipelines may not be monotonically
@@ -1644,10 +1703,9 @@ class Pipeline:
             try:
                 module.post_run(workspace)
             except Exception as instance:
-                LOGGER.error(
+                LOGGER.exception(
                     "Failed to complete post_run processing for module %s."
                     % module.module_name,
-                    exc_info=True,
                 )
                 event = PostRunException(instance, module, sys.exc_info()[2])
                 self.notify_listeners(event)
@@ -1659,7 +1717,7 @@ class Pipeline:
             ):
                 try:
                     workspace.post_run_display(module)
-                except Exception as instance:
+                except Exception:
                     # Warn about display failure but keep going.
                     LOGGER.warning(
                         "Caught exception during post_run_display for module %s."
@@ -1667,7 +1725,8 @@ class Pipeline:
                         exc_info=True,
                     )
         workspace.measurements.add_experiment_measurement(
-            M_MODIFICATION_TIMESTAMP, datetime.datetime.now().isoformat(),
+            M_MODIFICATION_TIMESTAMP,
+            datetime.datetime.now().isoformat(),
         )
 
         return "Complete"
@@ -1693,10 +1752,9 @@ class Pipeline:
                 workspace.set_module(module)
                 module.prepare_to_create_batch(workspace, fn_alter_path)
             except Exception as instance:
-                LOGGER.error(
+                LOGGER.exception(
                     "Failed to collect batch information for module %s",
                     module.module_name,
-                    exc_info=True,
                 )
                 event = RunException(instance, module, sys.exc_info()[2])
                 self.notify_listeners(event)
@@ -1748,13 +1806,13 @@ class Pipeline:
 
         pattern - a regexp-like pattern that specifies how to insert
                   metadata into a string. Each token has the form:
-                  "\(?<METADATA_TAG>\)" (matlab-style) or
-                  "\g<METADATA_TAG>" (Python-style)
+                  "\\(?<METADATA_TAG>\\)" (matlab-style) or
+                  "\\g<METADATA_TAG>" (Python-style)
         """
         columns = self.get_measurement_columns()
         current_metadata = []
         for column in columns:
-            object_name, feature, coltype = column[:3]
+            object_name, feature, _coltype = column[:3]
             if object_name == "Image" and feature.startswith(C_METADATA):
                 current_metadata.append(feature[(len(C_METADATA) + 1) :])
 
@@ -1765,8 +1823,14 @@ class Pipeline:
             m = list(
                 filter(
                     (
-                        lambda x: not any(
-                            [x.startswith(y) for y in (C_SERIES, C_FRAME,)]
+                        lambda x: (
+                            not any(
+                                x.startswith(y)
+                                for y in (
+                                    C_SERIES,
+                                    C_FRAME,
+                                )
+                            )
                         )
                     ),
                     m,
@@ -1789,10 +1853,9 @@ class Pipeline:
             try:
                 module.prepare_group(workspace, grouping, image_numbers)
             except Exception as instance:
-                LOGGER.error(
+                LOGGER.exception(
                     "Failed to prepare group in module %s",
                     module.module_name,
-                    exc_info=True,
                 )
                 event = RunException(instance, module, sys.exc_info()[2])
                 self.notify_listeners(event)
@@ -1811,10 +1874,9 @@ class Pipeline:
             try:
                 module.post_group(workspace, grouping)
             except Exception as instance:
-                LOGGER.error(
+                LOGGER.exception(
                     "Failed during post-group processing for module %s"
                     % module.module_name,
-                    exc_info=True,
                 )
                 event = RunException(instance, module, sys.exc_info()[2])
                 self.notify_listeners(event)
@@ -1826,7 +1888,7 @@ class Pipeline:
             ):
                 try:
                     workspace.post_group_display(module)
-                except:
+                except Exception:
                     LOGGER.warning(
                         "Failed during post group display for module %s"
                         % module.module_name,
@@ -1875,10 +1937,10 @@ class Pipeline:
 
         Initialize the modules list to contain the four file modules.
         """
+        from cellprofiler_core.modules.groups import Groups
         from cellprofiler_core.modules.images import Images
         from cellprofiler_core.modules.metadata import Metadata
         from cellprofiler_core.modules.namesandtypes import NamesAndTypes
-        from cellprofiler_core.modules.groups import Groups
 
         for i, module in enumerate((Images(), Metadata(), NamesAndTypes(), Groups())):
             module.set_module_num(i + 1)
@@ -1911,7 +1973,7 @@ class Pipeline:
         elif direction == DIRECTION_UP:
             if module_num <= 1:
                 raise ValueError(
-                    "The module is at the top of the pipeline and can" "t move up"
+                    "The module is at the top of the pipeline and cant move up"
                 )
             module = self.__modules[idx]
             prev_module = self.__modules[idx - 1]
@@ -1999,9 +2061,13 @@ class Pipeline:
         if metadata is not None:
             if series_names is None:
                 # series_names should always be supplied with metadata, but just in case...
-                series_names = [''] * len(urls)
-            assert len(metadata) == len(series_names), "Metadata and series name arrays differ in length"
-            urls, metadata, series_names = list(zip(*sorted(zip(urls, metadata, series_names), key=lambda x: x[0])))
+                series_names = [""] * len(urls)
+            assert len(metadata) == len(series_names), (
+                "Metadata and series name arrays differ in length"
+            )
+            urls, metadata, series_names = list(
+                zip(*sorted(zip(urls, metadata, series_names), key=lambda x: x[0]))
+            )
         else:
             urls = sorted(urls)
         start = 0
@@ -2070,33 +2136,33 @@ class Pipeline:
             self.__image_plane_details = []
             self.notify_listeners(URLsCleared())
             if add_undo:
+
                 def undo():
                     self.add_urls(old_urls, False)
+
                 self.__undo_stack.append((undo, "Remove images"))
 
     def load_file_list(self, workspace):
-        """Load the pipeline's file_list from the workspace file list
-
-        """
+        """Load the pipeline's file_list from the workspace file list"""
         file_list = workspace.file_list
         if self.__file_list_generation == file_list.generation:
             return
         try:
             urls, metadata, series_names = file_list.get_filelist(want_metadata=True)
-        except Exception as instance:
-            LOGGER.error("Failed to get file list from workspace", exc_info=True)
+        except Exception:
+            LOGGER.exception("Failed to get file list from workspace")
             x = IPDLoadException("Failed to get file list from workspace")
             self.notify_listeners(x)
             if x.cancel_run:
-                raise instance
+                raise
         if urls:
             self.start_undoable_action()
             self.clear_urls()
             self.add_urls(urls, metadata=metadata, series_names=series_names)
             self.stop_undoable_action(name="Load file list")
             self.__image_plane_details_generation = file_list.generation
-        self.__filtered_image_plane_details_images_settings = tuple()
-        self.__filtered_image_plane_details_metadata_settings = tuple()
+        self.__filtered_image_plane_details_images_settings = ()
+        self.__filtered_image_plane_details_metadata_settings = ()
 
     def read_file_list(self, path_or_fd, add_undo=True):
         """Read a file of one file or URL per line into the file list
@@ -2104,8 +2170,9 @@ class Pipeline:
         path - a path to a file or a URL
         """
         if isinstance(path_or_fd, str):
-            from ..constants.image import FILE_SCHEME
             from cellprofiler_core.utilities.pathname import url2pathname
+
+            from ..constants.image import FILE_SCHEME
 
             pathname = path_or_fd
 
@@ -2114,10 +2181,7 @@ class Pipeline:
 
                 with open(pathname, "r", encoding="utf-8") as fd:
                     self.read_file_list(fd, add_undo=add_undo)
-            elif any(
-                pathname.startswith(protocol)
-                for protocol in PASSTHROUGH_SCHEMES
-            ):
+            elif any(pathname.startswith(protocol) for protocol in PASSTHROUGH_SCHEMES):
                 with urllib.request.urlopen(pathname) as response:
                     data = response.read().decode("utf-8").splitlines()
 
@@ -2129,12 +2193,7 @@ class Pipeline:
             return
 
         self.add_pathnames_to_file_list(
-            list(
-                map(
-                    (lambda x: x.strip()),
-                    list(filter((lambda x: len(x) > 0), path_or_fd)),
-                )
-            ),
+            [x.strip() for x in list(filter((lambda x: len(x) > 0), path_or_fd))],
             add_undo=add_undo,
         )
 
@@ -2190,15 +2249,14 @@ class Pipeline:
         return self.__filtered_file_list_images_settings == images_settings
 
     def get_filtered_file_list(self, workspace):
-        """Return the file list as filtered by the Images module
-
-        """
+        """Return the file list as filtered by the Images module"""
         if not self.has_cached_filtered_file_list():
             self.__image_plane_details_metadata_settings = None
             # Images module should always be the first module.
             # PLEASE never let this be untrue.
             first_module = self.module(1)
             from cellprofiler_core.modules.images import Images
+
             if isinstance(first_module, Images):
                 first_module.filter_file_list(workspace)
         return self.__filtered_file_list
@@ -2217,9 +2275,7 @@ class Pipeline:
         return self.__image_plane_list
 
     def get_image_plane_details(self, workspace):
-        """Return the image plane details with metadata computed
-
-        """
+        """Return the image plane details with metadata computed"""
         if self.has_cached_image_plane_details():
             return self.__image_plane_details
         self.__available_metadata_keys = set()
@@ -2359,9 +2415,9 @@ class Pipeline:
 
     def module(self, module_num):
         module = self.__modules[module_num - 1]
-        assert (
-            module.module_num == module_num
-        ), "Misnumbered module. Expected %d, got %d" % (module_num, module.module_num)
+        assert module.module_num == module_num, (
+            "Misnumbered module. Expected %d, got %d" % (module_num, module.module_num)
+        )
         return module
 
     @staticmethod
@@ -2428,9 +2484,7 @@ class Pipeline:
         )
 
     def edit_module(self, module_num, is_image_set_modification):
-        """Notify listeners of a module edit
-
-        """
+        """Notify listeners of a module edit"""
         idx = module_num - 1
         old_settings = self.__settings[idx]
         module = self.__modules[idx]
@@ -2473,16 +2527,12 @@ class Pipeline:
         self.notify_listeners(FileWalkEnded())
 
     def test_valid(self):
-        """Throw a ValidationError if the pipeline isn't valid
-
-        """
+        """Throw a ValidationError if the pipeline isn't valid"""
         for module in self.modules():
             module.test_valid(self)
 
     def notify_listeners(self, event):
-        """Notify listeners of an event that happened to this pipeline
-
-        """
+        """Notify listeners of an event that happened to this pipeline"""
         for listener in self.__listeners:
             listener(self, event)
 
@@ -2540,18 +2590,42 @@ class Pipeline:
         if terminating_module_num in self.__measurement_columns:
             return self.__measurement_columns[terminating_module_num]
         columns = [
-            (EXPERIMENT, M_PIPELINE, COLTYPE_LONGBLOB,),
-            (EXPERIMENT, M_VERSION, COLTYPE_VARCHAR,),
-            (EXPERIMENT, M_TIMESTAMP, COLTYPE_VARCHAR,),
+            (
+                EXPERIMENT,
+                M_PIPELINE,
+                COLTYPE_LONGBLOB,
+            ),
+            (
+                EXPERIMENT,
+                M_VERSION,
+                COLTYPE_VARCHAR,
+            ),
+            (
+                EXPERIMENT,
+                M_TIMESTAMP,
+                COLTYPE_VARCHAR,
+            ),
             (
                 EXPERIMENT,
                 M_MODIFICATION_TIMESTAMP,
                 COLTYPE_VARCHAR,
                 {MCA_AVAILABLE_POST_RUN: True},
             ),
-            ("Image", GROUP_NUMBER, COLTYPE_INTEGER,),
-            ("Image", GROUP_INDEX, COLTYPE_INTEGER,),
-            ("Image", GROUP_LENGTH, COLTYPE_INTEGER,),
+            (
+                "Image",
+                GROUP_NUMBER,
+                COLTYPE_INTEGER,
+            ),
+            (
+                "Image",
+                GROUP_INDEX,
+                COLTYPE_INTEGER,
+            ),
+            (
+                "Image",
+                GROUP_LENGTH,
+                COLTYPE_INTEGER,
+            ),
         ]
         should_write_columns = True
         for module in self.modules():
@@ -2573,8 +2647,16 @@ class Pipeline:
                     module.module_name,
                 )
                 columns += [
-                    ("Image", module_error_measurement, COLTYPE_INTEGER,),
-                    ("Image", execution_time_measurement, COLTYPE_FLOAT,),
+                    (
+                        "Image",
+                        module_error_measurement,
+                        COLTYPE_INTEGER,
+                    ),
+                    (
+                        "Image",
+                        execution_time_measurement,
+                        COLTYPE_FLOAT,
+                    ),
                 ]
         self.__measurement_columns[terminating_module_num] = columns
         return columns
@@ -2620,36 +2702,42 @@ class Pipeline:
         #
         # Walk through the modules to find subscriber and provider settings
         #
-        for module in self.modules():
+        for other_module in self.modules():
             if (
                 target_module is not None
-                and target_module.module_num <= module.module_num
+                and target_module.module_num <= other_module.module_num
             ):
                 break
             #
             # Find "other_providers" - providers that aren't specified
             # by single settings.
             #
-            p = module.other_providers(groupname)
+            p = other_module.other_providers(groupname)
             for name in p:
                 if (name not in result) or target_module is not None:
                     result[name] = []
-                result[name].append((module, None))
+                result[name].append((other_module, None))
             if groupname == "measurementsgroup":
-                for c in module.get_measurement_columns(self):
+                for c in other_module.get_measurement_columns(self):
                     object_name, feature_name = c[:2]
                     k = (object_name, feature_name)
                     if (k not in result) or target_module is not None:
                         result[k] = []
-                    result[k].append((module, None))
-            for setting in module.visible_settings():
-                if isinstance(setting, Name,) and setting.get_group() == groupname:
+                    result[k].append((other_module, None))
+            for setting in other_module.visible_settings():
+                if (
+                    isinstance(
+                        setting,
+                        Name,
+                    )
+                    and setting.get_group() == groupname
+                ):
                     name = setting.value
                     if name == "Do not use":
                         continue
                     if name not in result or target_module is not None:
                         result[name] = []
-                    result[name].append((module, setting))
+                    result[name].append((other_module, setting))
         return result
 
     def get_dependency_graph(self):
@@ -2669,7 +2757,7 @@ class Pipeline:
         #   second is either None or the setting.
         #
         all_groups = ("objectgroup", "imagegroup", "measurementsgroup")
-        providers = dict([(g, self.get_provider_dictionary(g)) for g in all_groups])
+        providers = {g: self.get_provider_dictionary(g) for g in all_groups}
         #
         # Now match subscribers against providers.
         #

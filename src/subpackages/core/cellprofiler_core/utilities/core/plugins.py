@@ -13,17 +13,26 @@ import zipfile
 
 import requests
 
-from cellprofiler_core.constants.modules import all_modules
-from cellprofiler_core.constants.modules import pymodules
-from cellprofiler_core.constants.reader import ALL_READERS, BAD_READERS, AVAILABLE_READERS
-from cellprofiler_core.preferences import get_plugin_directory, get_user_data_directory, config_read_typed
+from cellprofiler_core.constants.modules import all_modules, pymodules
+from cellprofiler_core.constants.reader import (
+    ALL_READERS,
+    AVAILABLE_READERS,
+    BAD_READERS,
+)
 from cellprofiler_core.module import Module
+from cellprofiler_core.preferences import (
+    config_read_typed,
+    get_plugin_directory,
+    get_user_data_directory,
+)
 from cellprofiler_core.reader import Reader
 
 LOGGER = logging.getLogger(__name__)
 
 OFFICIAL_PLUGINS_URL = "https://plugins.cellprofiler.org/"
-OFFICIAL_PLUGINS_REPO_ZIP_URL = "https://github.com/CellProfiler/CellProfiler-plugins/archive/refs/heads/master.zip"
+OFFICIAL_PLUGINS_REPO_ZIP_URL = (
+    "https://github.com/CellProfiler/CellProfiler-plugins/archive/refs/heads/master.zip"
+)
 OFFICIAL_PLUGINS_ZIP_SUBPATH = "CP5/active_plugins/"
 OFFICIAL_PLUGINS_DIRECTORY_NAME = "official_plugins"
 
@@ -45,7 +54,7 @@ OFFICIAL_PLUGINS_DIRECTORY_NAME = "official_plugins"
 PLUGIN_STATUS = {}
 
 # display-only module name prefix
-PLUGIN_NAME_PREFIX = "\U0001F9E9 "
+PLUGIN_NAME_PREFIX = "\U0001f9e9 "
 
 _PLUGIN_WARNING_OFFICIAL_NON_APPOSE = (
     '"{name}" is an official plugin, however care should still be taken to '
@@ -170,7 +179,7 @@ def download_official_plugins_repo():
                 shutil.rmtree(target_directory)
             os.makedirs(target_directory, exist_ok=True)
             for name in members:
-                prefix, _, relative_path = name.partition(OFFICIAL_PLUGINS_ZIP_SUBPATH)
+                _prefix, _, relative_path = name.partition(OFFICIAL_PLUGINS_ZIP_SUBPATH)
                 destination = os.path.join(target_directory, relative_path)
                 os.makedirs(os.path.dirname(destination), exist_ok=True)
                 with zf.open(name) as src, open(destination, "wb") as dst:
@@ -228,7 +237,9 @@ def load_plugins(modules_only=False):
         sys.path.insert(0, plugin_directory)
         try:
             for plugin in plugin_list(plugin_directory):
-                load_plugin(plugin, directory=plugin_directory, modules_only=modules_only)
+                load_plugin(
+                    plugin, directory=plugin_directory, modules_only=modules_only
+                )
         finally:
             sys.path = old_path
 
@@ -240,7 +251,9 @@ def load_plugin(source, directory=None, modules_only=False):
         m = importlib.import_module(source)
         pymodules.append(m)
         available_classes = inspect.getmembers(
-            m, lambda member: inspect.isclass(member) and member.__module__ == m.__name__)
+            m,
+            lambda member: inspect.isclass(member) and member.__module__ == m.__name__,
+        )
         for name, plugin_class in available_classes:
             if issubclass(plugin_class, Module):
                 loaded, error = add_module(plugin_class)
@@ -276,7 +289,7 @@ def load_plugin(source, directory=None, modules_only=False):
                 "directory": directory,
                 "appose_env_spec": None,
             }
-    except Exception as e:
+    except Exception:
         tb = traceback.format_exc()
         if not modules_only:
             # Figure out and store Reader class name, if present
@@ -285,9 +298,11 @@ def load_plugin(source, directory=None, modules_only=False):
                 with open(spec.origin) as fd:
                     for line in fd:
                         if line.endswith("Reader):\n"):
-                            result = re.search(r'.*class (?P<classname>.*)\(.*Reader\)', line)
+                            result = re.search(
+                                r".*class (?P<classname>.*)\(.*Reader\)", line
+                            )
                             if result:
-                                reader_name = result.group('classname')
+                                reader_name = result.group("classname")
                                 BAD_READERS[reader_name] = tb
                             break
                         elif line.endswith("Module):\n"):
@@ -320,11 +335,12 @@ def add_module(cp_module):
         all_modules[name] = cp_module
         cp_module.is_plugin = True
         from cellprofiler_core.utilities.core.modules import check_module
+
         check_module(cp_module, name)
         # attempt to instantiate
         if not hasattr(cp_module, "do_not_check"):
             cp_module()
-    except Exception as e:
+    except Exception:
         tb = traceback.format_exc()
         LOGGER.warning("Failed to load %s", cp_module, exc_info=True)
         if name in all_modules:
@@ -348,10 +364,10 @@ def add_reader(cp_reader):
                 inspect.getfile(cp_reader),
             )
         ALL_READERS[name] = cp_reader
-        enabled = config_read_typed(f'Reader.{name}.enabled', bool)
+        enabled = config_read_typed(f"Reader.{name}.enabled", bool)
         if enabled or enabled is None:
             AVAILABLE_READERS[name] = cp_reader
-    except Exception as e:
+    except Exception:
         tb = traceback.format_exc()
         LOGGER.warning("Failed to load %s", name, exc_info=True)
         if name in ALL_READERS:

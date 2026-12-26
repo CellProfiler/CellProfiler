@@ -1,5 +1,3 @@
-from __future__ import absolute_import
-from __future__ import division
 import deprecation
 import numpy as np
 import scipy.ndimage as scind
@@ -12,19 +10,20 @@ from scipy.ndimage import (
     map_coordinates,
 )
 
+from centriole._np_compat import np_NaN, np_product
+
 from . import _filter
-from .rankorder import rank_order
-from .smooth import smooth_with_function_and_mask
-from .cpmorphology import fixup_scipy_ndimage_result as fix
 from .cpmorphology import (
     centers_of_labels,
     convex_hull_ijv,
+    fixup_scipy_ndimage_result as fix,
     get_line_pts,
     grey_dilation,
     grey_erosion,
     grey_reconstruction,
 )
-from centriole._np_compat import np_product, np_NaN
+from .rankorder import rank_order
+from .smooth import smooth_with_function_and_mask
 
 """# of points handled in the first pass of the convex hull code"""
 CONVEX_HULL_CHUNKSIZE = 250000
@@ -62,7 +61,6 @@ def stretch(image, mask=None):
             transformed_image = minval
         else:
             transformed_image = (significant_pixels - minval) / (maxval - minval)
-        result = image.copy()
         image[mask] = transformed_image
         return image
 
@@ -245,8 +243,7 @@ def bilateral_filter(
         -kernel_range_limit : kernel_range_limit + 1,
     ]
     kernel = np.exp(
-        -0.5
-        * ((ki ** 2 + kj ** 2) / ds_sigma_spatial ** 2 + kz ** 2 / ds_sigma_range ** 2)
+        -0.5 * ((ki**2 + kj**2) / ds_sigma_spatial**2 + kz**2 / ds_sigma_range**2)
     )
 
     blurred_grid_data = convolve(grid_data, kernel, mode="constant")
@@ -280,7 +277,7 @@ def laplacian_of_gaussian(image, mask, size, sigma):
     i, j = np.mgrid[-half_size : half_size + 1, -half_size : half_size + 1].astype(
         float
     ) / float(sigma)
-    distance = (i ** 2 + j ** 2) / 2
+    distance = (i**2 + j**2) / 2
     gaussian = np.exp(-distance)
     #
     # Normalize the Gaussian
@@ -441,7 +438,6 @@ def canny(image, mask, sigma, low_threshold, high_threshold):
     c1 = magnitude[:, :-1][pts[:, 1:]]
     c2 = magnitude[1:, :-1][pts[:-1, 1:]]
     c_minus = c2 * w + c1 * (1.0 - w) <= m
-    cc = np.logical_and(c_plus, c_minus)
     local_maxima[pts] = np.logical_and(c_plus, c_minus)
     # ----- 135 to 180 degrees ------
     # Mix anti-diagonal and anti-horizontal
@@ -684,11 +680,7 @@ def gabor(image, labels, frequency, theta):
     j -= centers[1, lm]
     sigma = np.sqrt(areas / np.pi) / 3.0
     sigma = sigma[lm]
-    g_exp = (
-        1000.0
-        / (2.0 * np.pi * sigma ** 2)
-        * np.exp(-(i ** 2 + j ** 2) / (2 * sigma ** 2))
-    )
+    g_exp = 1000.0 / (2.0 * np.pi * sigma**2) * np.exp(-(i**2 + j**2) / (2 * sigma**2))
     g_angle = 2 * np.pi / frequency * (i * np.cos(theta) + j * np.sin(theta))
     g_cos = g_exp * np.cos(g_angle)
     g_sin = g_exp * np.sin(g_angle)
@@ -782,15 +774,15 @@ def circular_average_filter(image, radius, mask=None):
     maxxy = np.maximum(abs(x), abs(y))
     minxy = np.minimum(abs(x), abs(y))
 
-    m1 = (radius ** 2 < (maxxy + 0.5) ** 2 + (minxy - 0.5) ** 2) * (minxy - 0.5) + (
-        radius ** 2 >= (maxxy + 0.5) ** 2 + (minxy - 0.5) ** 2
-    ) * np.real(np.sqrt(np.asarray(radius ** 2 - (maxxy + 0.5) ** 2, dtype=complex)))
-    m2 = (radius ** 2 > (maxxy - 0.5) ** 2 + (minxy + 0.5) ** 2) * (minxy + 0.5) + (
-        radius ** 2 <= (maxxy - 0.5) ** 2 + (minxy + 0.5) ** 2
-    ) * np.real(np.sqrt(np.asarray(radius ** 2 - (maxxy - 0.5) ** 2, dtype=complex)))
+    m1 = (radius**2 < (maxxy + 0.5) ** 2 + (minxy - 0.5) ** 2) * (minxy - 0.5) + (
+        radius**2 >= (maxxy + 0.5) ** 2 + (minxy - 0.5) ** 2
+    ) * np.real(np.sqrt(np.asarray(radius**2 - (maxxy + 0.5) ** 2, dtype=complex)))
+    m2 = (radius**2 > (maxxy - 0.5) ** 2 + (minxy + 0.5) ** 2) * (minxy + 0.5) + (
+        radius**2 <= (maxxy - 0.5) ** 2 + (minxy + 0.5) ** 2
+    ) * np.real(np.sqrt(np.asarray(radius**2 - (maxxy - 0.5) ** 2, dtype=complex)))
 
     sgrid = (
-        radius ** 2
+        radius**2
         * (
             0.5 * (np.arcsin(m2 / radius) - np.arcsin(m1 / radius))
             + 0.25
@@ -800,25 +792,19 @@ def circular_average_filter(image, radius, mask=None):
         + (m1 - minxy + 0.5)
     ) * (
         (
-            (
-                (radius ** 2 < (maxxy + 0.5) ** 2 + (minxy + 0.5) ** 2)
-                & (radius ** 2 > (maxxy - 0.5) ** 2 + (minxy - 0.5) ** 2)
-            )
-            | ((minxy == 0) & (maxxy - 0.5 < radius) & (maxxy + 0.5 >= radius))
+            (radius**2 < (maxxy + 0.5) ** 2 + (minxy + 0.5) ** 2)
+            & (radius**2 > (maxxy - 0.5) ** 2 + (minxy - 0.5) ** 2)
         )
+        | ((minxy == 0) & (maxxy - 0.5 < radius) & (maxxy + 0.5 >= radius))
     )
 
-    sgrid = sgrid + ((maxxy + 0.5) ** 2 + (minxy + 0.5) ** 2 < radius ** 2)
-    sgrid[crad, crad] = np.minimum(np.pi * radius ** 2, np.pi / 2)
-    if (
-        (crad > 0)
-        and (radius > crad - 0.5)
-        and (radius ** 2 < (crad - 0.5) ** 2 + 0.25)
-    ):
-        m1 = np.sqrt(radius ** 2 - (crad - 0.5) ** 2)
+    sgrid = sgrid + ((maxxy + 0.5) ** 2 + (minxy + 0.5) ** 2 < radius**2)
+    sgrid[crad, crad] = np.minimum(np.pi * radius**2, np.pi / 2)
+    if (crad > 0) and (radius > crad - 0.5) and (radius**2 < (crad - 0.5) ** 2 + 0.25):
+        m1 = np.sqrt(radius**2 - (crad - 0.5) ** 2)
         m1n = m1 / radius
         sg0 = 2 * (
-            radius ** 2 * (0.5 * np.arcsin(m1n) + 0.25 * np.sin(2 * np.arcsin(m1n)))
+            radius**2 * (0.5 * np.arcsin(m1n) + 0.25 * np.sin(2 * np.arcsin(m1n)))
             - m1 * (crad - 0.5)
         )
         sgrid[2 * crad, crad] = sg0
@@ -853,7 +839,7 @@ def circular_average_filter(image, radius, mask=None):
 #  time-lapse sequences", NATURE METHODS | VOL.5 NO.8 | AUGUST 2008
 #
 #######################################
-class KalmanState(object):
+class KalmanState:
     """A data structure representing the state at a frame
 
     The original method uses "feature" to mean the same thing as
@@ -1197,9 +1183,7 @@ def kalman_filter(kalman_state, old_indices, coordinates, q, r):
             noise_var[:, i] = fix(
                 scind.variance(all_state_noise[:, i], all_state_noise_idx, idx)
             )
-        obs_vec = dot_n(kalman_state.observation_matrix, state_vec[:, :, np.newaxis])[
-            :, :, 0
-        ]
+        dot_n(kalman_state.observation_matrix, state_vec[:, :, np.newaxis])[:, :, 0]
         kalman_state = KalmanState(
             kalman_state.observation_matrix,
             kalman_state.translation_matrix,
@@ -1223,7 +1207,6 @@ def kalman_filter(kalman_state, old_indices, coordinates, q, r):
         # The COV for the hidden, undetermined features should be large
         # and the COV for others should be small
         #
-        nstates = kalman_state.state_len
         nnew_features = len(new_indices)
         cov_vec = SMALL_KALMAN_COV / np.dot(
             observation_matrix_t, np.ones(kalman_state.obs_len)
@@ -1325,8 +1308,8 @@ def variance_transform(img, sigma, mask=None):
     #
     gmask = scind.gaussian_filter(mask.astype(float), sigma, mode="constant")
     img_mean = scind.gaussian_filter(img, sigma, mode="constant") / gmask
-    img_squared = scind.gaussian_filter(img ** 2, sigma, mode="constant") / gmask
-    var = img_squared - img_mean ** 2
+    img_squared = scind.gaussian_filter(img**2, sigma, mode="constant") / gmask
+    var = img_squared - img_mean**2
     return var
     # var = var[kernel_half_width:(kernel_half_width + img.shape[0]),
     # kernel_half_width:(kernel_half_width + img.shape[0])]
@@ -1964,9 +1947,9 @@ def poisson_equation(
             np.mgrid[0 : (sub_pe.shape[0] * 2), 0 : (sub_pe.shape[1] * 2)].astype(float)
             / 2
         )
-        pe[
-            1 : (sub_image.shape[0] * 2 + 1), 1 : (sub_image.shape[1] * 2 + 1)
-        ] = scind.map_coordinates(sub_pe, coordinates, order=1)
+        pe[1 : (sub_image.shape[0] * 2 + 1), 1 : (sub_image.shape[1] * 2 + 1)] = (
+            scind.map_coordinates(sub_pe, coordinates, order=1)
+        )
         pe[: image.shape[0], : image.shape[1]][~image] = 0
     else:
         pe[1:-1, 1:-1] = image

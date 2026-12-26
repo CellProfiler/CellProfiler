@@ -2,13 +2,12 @@ import wx
 from cellprofiler_core.preferences import get_background_color
 from cellprofiler_core.setting import BinaryMatrix
 
-from ._module_view import ModuleView
 from ..utilities.module_view import edit_control_name
+from ._module_view import ModuleView
 
 
 class BinaryMatrixController:
-    """A controller for the BinaryMatrix setting
-    """
+    """A controller for the BinaryMatrix setting"""
 
     def __init__(self, module_view, v):
         """Initialize the controller
@@ -57,9 +56,9 @@ class BinaryMatrixController:
         h, w = self.setting.get_size()
         hh, ww = [(x - 1) / 2 for x in (h, w)]
         if self.height_ctrl.GetValue() != hh:
-            self.height_ctrl.SetValue(hh)
+            self.height_ctrl.SetValue(int(hh))
         if self.width_ctrl.GetValue() != ww:
-            self.width_ctrl.SetValue(ww)
+            self.width_ctrl.SetValue(int(ww))
         r = self.get_matrix_element_rect(h - 1, w - 1)
         b = wx.SystemSettings.GetMetric(wx.SYS_EDGE_X)
         self.matrix_ctrl.SetMinSize(wx.Size(r.GetRight() + b, r.GetBottom() + b))
@@ -178,7 +177,7 @@ class BinaryMatrixController:
 
     def on_width_changed(self, event):
         matrix = self.setting.get_matrix()
-        h, w = self.setting.get_size()
+        _h, w = self.setting.get_size()
         d = self.width_ctrl.GetValue() * 2 + 1 - w
         n = abs(int(d / 2))
         if d < 0:

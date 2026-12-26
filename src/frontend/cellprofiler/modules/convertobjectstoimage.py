@@ -6,7 +6,7 @@ ConvertObjectsToImage
 an image.
 
 This module allows you to take previously identified objects and convert
-them into an image according to a colormap you select, which can then be saved 
+them into an image according to a colormap you select, which can then be saved
 with the **SaveImages** module.
 
 This module does not support overlapping objects, such as those produced by the
@@ -20,7 +20,6 @@ Supports 2D? Supports 3D? Respects masks?
 YES          YES          YES
 ============ ============ ===============
 """
-
 
 from cellprofiler_core.image import Image
 from cellprofiler_core.module import Module
@@ -57,22 +56,22 @@ class ConvertObjectsToImage(Module):
         self.image_mode = Choice(
             "Select the color format",
             [ImageMode.COLOR, ImageMode.BINARY, ImageMode.GRAYSCALE, ImageMode.UINT16],
-            doc="""\
+            doc=f"""\
 Select which colors the resulting image should use. You have the
 following options:
 
--  *{COLOR}:* Allows you to choose a colormap that will produce jumbled
+-  *{ImageMode.COLOR.value}:* Allows you to choose a colormap that will produce jumbled
    colors for your objects.
--  *{BINARY}:* All object pixels will be assigned 1 and
+-  *{ImageMode.BINARY.value}:* All object pixels will be assigned 1 and
    all background pixels will be assigned 0, creating a binary image.
--  *{GRAYSCALE}:* Assigns all background pixels to 0 and assigns each object's pixels with a number 
+-  *{ImageMode.GRAYSCALE.value}:* Assigns all background pixels to 0 and assigns each object's pixels with a number 
    specific to that object. Object numbers can range from 1 to 255 (the maximum value that you can put
-   in an 8-bit integer, use **{uint16}** if you expect more than 255 objects).
+   in an 8-bit integer, use **{ImageMode.UINT16.value}** if you expect more than 255 objects).
    This creates an image where objects in the top left corner of the image are
    very dark and the colors progress to white toward the bottom right corner of the image.
    Use **SaveImages** to save the resulting image as a .npy file or .tiff file if you want
    to process the label matrix image using another program or in a separate CellProfiler pipeline.
--  *{uint16}:* Assigns all background pixels to 0 and assigns each object's pixels with a number 
+-  *{ImageMode.UINT16.value}:* Assigns all background pixels to 0 and assigns each object's pixels with a number 
    specific to that object. Object numbers can range from 1 to 65535 (the maximum value that you can put
    in a 16-bit integer). This creates an image where objects in the top left corner of the image are
    very dark and where the colors progress to white toward the bottom right corner of the image
@@ -83,14 +82,7 @@ following options:
 
 You can choose *Color* with a *Gray* colormap to produce jumbled gray
 objects.
-            """.format(
-                **{
-                    "COLOR": ImageMode.COLOR.value,
-                    "BINARY": ImageMode.BINARY.value,
-                    "GRAYSCALE": ImageMode.GRAYSCALE.value,
-                    "uint16": ImageMode.UINT16.value,
-                }
-            ),
+            """,
         )
 
         self.colormap = Colormap(
@@ -114,7 +106,6 @@ Preferences*.
             settings = settings + [self.colormap]
 
         return settings
-    
 
     def run(self, workspace):
         objects = workspace.object_set.get_objects(self.object_name.value)
@@ -125,11 +116,13 @@ Preferences*.
         if colormap_value == DEFAULT_COLORMAP:
             colormap_value = get_default_colormap()
 
-        pixel_data = convert_objects_to_image(self.image_mode.value, object_labels, objects.shape, str(colormap_value))
+        pixel_data = convert_objects_to_image(
+            self.image_mode.value, object_labels, objects.shape, str(colormap_value)
+        )
 
         if self.image_mode.value not in [i.value for i in ImageMode]:
             raise ValueError(f"Unknown image mode: {self.image_mode.value}")
-        convert = False if self.image_mode.value == ImageMode.UINT16 else True
+        convert = self.image_mode.value != ImageMode.UINT16
         image = Image(
             pixel_data,
             parent_image=objects.parent_image,

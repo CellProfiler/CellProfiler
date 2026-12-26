@@ -3,27 +3,36 @@ import matplotlib.axes
 import numpy
 import wx
 import wx.lib.scrolledpanel
-from cellprofiler_core.constants.measurement import EXPERIMENT
-from cellprofiler_core.constants.measurement import IMAGE
-from cellprofiler_core.constants.measurement import M_LOCATION_CENTER_X
-from cellprofiler_core.constants.measurement import M_LOCATION_CENTER_Y
+from cellprofiler_core.constants.measurement import (
+    EXPERIMENT,
+    IMAGE,
+    M_LOCATION_CENTER_X,
+    M_LOCATION_CENTER_Y,
+)
 from cellprofiler_core.measurement import Measurements
-from cellprofiler_core.preferences import IM_BILINEAR
-from cellprofiler_core.preferences import get_primary_outline_color
-from cellprofiler_core.preferences import get_secondary_outline_color
-from cellprofiler_core.preferences import get_tertiary_outline_color
-from cellprofiler_core.preferences import IM_NEAREST
-from cellprofiler_core.preferences import get_interpolation_mode
+from cellprofiler_core.preferences import (
+    IM_BILINEAR,
+    IM_NEAREST,
+    get_interpolation_mode,
+    get_primary_outline_color,
+    get_secondary_outline_color,
+    get_tertiary_outline_color,
+)
 
-from ..artist import INTERPOLATION_BILINEAR
-from ..artist import INTERPOLATION_NEAREST
-from ..artist import INTERPOLATION_BICUBIC
-from ..artist import MODE_HIDE
-from ..artist import CPImageArtist
-from ..constants.workspace_view import C_CHOOSER, WORKSPACE_VIEWER_HELP
-from ..constants.workspace_view import C_COLOR
-from ..constants.workspace_view import C_SHOW
-from ..constants.workspace_view import C_REMOVE
+from ..artist import (
+    INTERPOLATION_BICUBIC,
+    INTERPOLATION_BILINEAR,
+    INTERPOLATION_NEAREST,
+    MODE_HIDE,
+    CPImageArtist,
+)
+from ..constants.workspace_view import (
+    C_CHOOSER,
+    C_COLOR,
+    C_REMOVE,
+    C_SHOW,
+    WORKSPACE_VIEWER_HELP,
+)
 from ..help.content import FIGURE_HELP
 from ..html.utils import rst_to_html_fragment
 from ..htmldialog import HTMLDialog
@@ -277,9 +286,12 @@ class WorkspaceView:
         row = len(rows) + 1
         if row_class == WorkspaceViewObjectsRow:
             color = (
-                get_primary_outline_color() if row == 1
-                else get_secondary_outline_color() if row == 2
-                else get_tertiary_outline_color() if row == 3
+                get_primary_outline_color()
+                if row == 1
+                else get_secondary_outline_color()
+                if row == 2
+                else get_tertiary_outline_color()
+                if row == 3
                 else wx.WHITE
             )
         else:
@@ -367,7 +379,8 @@ class WorkspaceView:
             flag=wx.ALIGN_CENTER_HORIZONTAL | wx.ALIGN_TOP,
         )
         row.remove_button.Bind(
-            wx.EVT_BUTTON, lambda event: self.remove_measurement_row(row, row.remove_button)
+            wx.EVT_BUTTON,
+            lambda event: self.remove_measurement_row(row, row.remove_button),
         )
         if not can_delete:
             row.remove_button.Hide()
@@ -382,12 +395,12 @@ class WorkspaceView:
             for ii in range(idx, len(self.measurement_rows)):
                 m_row = self.measurement_rows[ii]
                 for j, control in enumerate(
-                        (
-                                m_row.choice_panel,
-                                m_row.font_button,
-                                m_row.show_ctrl,
-                                m_row.remove_button,
-                        )
+                    (
+                        m_row.choice_panel,
+                        m_row.font_button,
+                        m_row.show_ctrl,
+                        m_row.remove_button,
+                    )
                 ):
                     self.m_grid.SetItemPosition(control, (ii + 1, j))
             self.layout()
@@ -446,7 +459,6 @@ class WorkspaceView:
         #
         # Remove all the old text labels
         #
-        to_remove = []
         for artist in list(self.axes.texts):
             artist.remove()
 
@@ -466,7 +478,10 @@ class WorkspaceView:
                 continue
 
             value = m[object_name, feature]
-            if object_name in (IMAGE, EXPERIMENT,):
+            if object_name in (
+                IMAGE,
+                EXPERIMENT,
+            ):
                 if isinstance(value, int):
                     fmt = "%s: %d"
                 elif isinstance(value, float):
@@ -477,10 +492,11 @@ class WorkspaceView:
             else:
                 if object_name not in object_values:
                     if any(
-                        [
-                            not m.has_feature(object_name, lf)
-                            for lf in (M_LOCATION_CENTER_X, M_LOCATION_CENTER_Y,)
-                        ]
+                        not m.has_feature(object_name, lf)
+                        for lf in (
+                            M_LOCATION_CENTER_X,
+                            M_LOCATION_CENTER_Y,
+                        )
                     ):
                         continue
                     object_values[object_name] = []
@@ -494,7 +510,10 @@ class WorkspaceView:
             measurement_rows = [vr[1] for vr in value_rows]
             x, y = [
                 m[object_name, ftr]
-                for ftr in (M_LOCATION_CENTER_X, M_LOCATION_CENTER_Y,)
+                for ftr in (
+                    M_LOCATION_CENTER_X,
+                    M_LOCATION_CENTER_Y,
+                )
             ]
             for i in range(len(x)):
                 xi, yi = x[i], y[i]
@@ -502,7 +521,9 @@ class WorkspaceView:
                     continue
                 height = 0
                 for j, measurement_row in enumerate(measurement_rows):
-                    if len(values[j]) <= i or (not isinstance(values[j][i], str) and numpy.isnan(values[j][i])):
+                    if len(values[j]) <= i or (
+                        not isinstance(values[j][i], str) and numpy.isnan(values[j][i])
+                    ):
                         continue
                     value = values[j][i]
                     font = measurement_row.font
@@ -510,7 +531,6 @@ class WorkspaceView:
                         fontstyle = "italic"
                     else:
                         fontstyle = "normal"
-                    color = measurement_row.foreground_color
                     fontcolor, backgroundcolor = [
                         tuple([float(c) / 255 for c in color][:3])
                         for color in (
@@ -521,7 +541,7 @@ class WorkspaceView:
                     if not isinstance(value, str):
                         fmt = "%%.%df" % measurement_row.precision
                         value = fmt % value
-                    a = self.axes.annotate(
+                    self.axes.annotate(
                         value,
                         (xi, yi),
                         xytext=(0, -height),

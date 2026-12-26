@@ -1,17 +1,15 @@
 from cellprofiler_core.preferences import get_default_colormap
 
-from ._workspace_view_row import WorkspaceViewRow
-from ..artist import MODE_HIDE
-from ..artist import MODE_LINES
-from ..artist import ObjectsData
+from ..artist import MODE_HIDE, MODE_LINES, ObjectsData
 from ..utilities.workspace_view import bind_data_class
+from ._workspace_view_row import WorkspaceViewRow
 
 
 class WorkspaceViewObjectsRow(WorkspaceViewRow):
     """A row of controls for controlling objects"""
 
     def __init__(self, workspace_view, color, can_delete):
-        super(WorkspaceViewObjectsRow, self).__init__(workspace_view, color, can_delete)
+        super().__init__(workspace_view, color, can_delete)
         self.update_chooser(first=True)
         name = self.chooser.GetStringSelection()
         self.data = bind_data_class(

@@ -1,5 +1,4 @@
-"""_workspace.py - the workspace for an imageset
-"""
+"""_workspace.py - the workspace for an imageset"""
 
 import io
 import logging
@@ -7,14 +6,13 @@ import os
 
 import h5py
 
-import cellprofiler_core.utilities.measurement
-from ._disposition_changed_event import DispositionChangedEvent
 from ..constants.measurement import EXPERIMENT
 from ..constants.workspace import DISPOSITION_CONTINUE
 from ..utilities.hdf5_dict import HDF5FileList
-
+from ._disposition_changed_event import DispositionChangedEvent
 
 LOGGER = logging.getLogger(__name__)
+
 
 class Workspace:
     """The workspace contains the processing information and state for
@@ -76,7 +74,7 @@ class Workspace:
         self.post_group_display_handler = None
         self.cancel_handler = None
 
-        class DisplayData(object):
+        class DisplayData:
             pass
 
         self.display_data = DisplayData()
@@ -98,8 +96,7 @@ class Workspace:
     pipeline = property(get_pipeline)
 
     def get_image_set(self):
-        """The image set is the set of images currently being processed
-        """
+        """The image set is the set of images currently being processed"""
         return self.__image_set
 
     def set_image_set_for_testing_only(self, image_set_number):
@@ -114,8 +111,7 @@ class Workspace:
     image_set_list = property(get_image_set_list)
 
     def get_object_set(self):
-        """The object set is the set of image labels for the current image set
-        """
+        """The object set is the set of image labels for the current image set"""
         return self.__object_set
 
     object_set = property(get_object_set)
@@ -128,8 +124,7 @@ class Workspace:
         return self.object_set.get_objects(objects_name)
 
     def get_measurements(self):
-        """The measurements contain measurements made on images and objects
-        """
+        """The measurements contain measurements made on images and objects"""
         return self.__measurements
 
     measurements = property(get_measurements)
@@ -337,13 +332,17 @@ class Workspace:
                         use the current pipeline.
         """
         import shutil
-        from ..constants.pipeline import M_DEFAULT_OUTPUT_FOLDER
-        from ..constants.pipeline import M_DEFAULT_INPUT_FOLDER
-        from ..constants.pipeline import M_PIPELINE
+
         import cellprofiler_core.measurement
         from cellprofiler_core.preferences import (
             set_default_image_directory,
             set_default_output_directory,
+        )
+
+        from ..constants.pipeline import (
+            M_DEFAULT_INPUT_FOLDER,
+            M_DEFAULT_OUTPUT_FOLDER,
+            M_PIPELINE,
         )
 
         image_set_and_measurements_are_same = False
@@ -429,8 +428,9 @@ class Workspace:
 
         filename - name of the workspace file
         """
-        from ..utilities.measurement import make_temporary_file
         from cellprofiler_core.measurement import Measurements
+
+        from ..utilities.measurement import make_temporary_file
 
         if isinstance(self.measurements, Measurements):
             self.close()
@@ -488,10 +488,12 @@ class Workspace:
         self.measurements.flush()
 
     def save_default_folders_to_measurements(self):
-        from ..constants.pipeline import M_DEFAULT_INPUT_FOLDER
-        from ..constants.pipeline import M_DEFAULT_OUTPUT_FOLDER
-        from cellprofiler_core.preferences import get_default_image_directory
-        from cellprofiler_core.preferences import get_default_output_directory
+        from cellprofiler_core.preferences import (
+            get_default_image_directory,
+            get_default_output_directory,
+        )
+
+        from ..constants.pipeline import M_DEFAULT_INPUT_FOLDER, M_DEFAULT_OUTPUT_FOLDER
 
         self.measurements.add_experiment_measurement(
             M_DEFAULT_INPUT_FOLDER, get_default_image_directory()
@@ -537,7 +539,7 @@ class Workspace:
             try:
                 result = self.pipeline.prepare_run(self, stop_module)
                 return result
-            except:
+            except Exception:
                 LOGGER.error("Failed during prepare_run", exc_info=1)
                 return False
             finally:
@@ -562,16 +564,14 @@ class Workspace:
         for callback in self.__notification_callbacks:
             try:
                 callback(event)
-            except:
+            except Exception:
                 LOGGER.error("Notification callback threw an exception", exc_info=1)
 
     def __on_file_list_changed(self):
         self.notify(self.WorkspaceFileListNotification(self))
 
-    class WorkspaceEvent(object):
-        """The base for any event sent to a workspace callback via Workspace.notify
-
-        """
+    class WorkspaceEvent:
+        """The base for any event sent to a workspace callback via Workspace.notify"""
 
         def __init__(self, workspace):
             self.workspace = workspace

@@ -1,5 +1,5 @@
-from ._integer import Integer
 from ...._validation_error import ValidationError
+from ._integer import Integer
 
 
 class OddInteger(Integer):

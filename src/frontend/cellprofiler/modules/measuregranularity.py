@@ -1,17 +1,21 @@
 import logging
+
 import numpy
 from cellprofiler_core.constants.measurement import COLTYPE_FLOAT
 from cellprofiler_core.module import Module
-from cellprofiler_core.setting import Divider, Binary, ValidationError
+from cellprofiler_core.setting import Binary, Divider, ValidationError
 from cellprofiler_core.setting.subscriber import (
     ImageListSubscriber,
     LabelListSubscriber,
 )
 from cellprofiler_core.setting.text import Float, Integer
+from cellprofiler_library.modules._measuregranularity import (
+    ObjectRecord,
+    measure_granularity,
+)
+from cellprofiler_library.opts.measuregranularity import TemplateMeasurementFormat
 
 from cellprofiler.gui.help.content import image_resource
-from cellprofiler_library.modules._measuregranularity import measure_granularity, ObjectRecord
-from cellprofiler_library.opts.measuregranularity import TemplateMeasurementFormat
 
 LOGGER = logging.getLogger(__name__)
 
@@ -80,9 +84,7 @@ References
    Statistics, Moskow, (in Russian)
 
 .. |MeasureGranularity_example| image:: {MEASUREGRANULARITY_EXAMPLE}
-""".format(
-    **{"MEASUREGRANULARITY_EXAMPLE": image_resource("MeasureGranularity_example.png")}
-)
+""".format(MEASUREGRANULARITY_EXAMPLE=image_resource("MeasureGranularity_example.png"))
 
 
 IMAGE_SETTING_COUNT_V2 = 5
@@ -200,9 +202,8 @@ class MeasureGranularity(Module):
         if len(self.images_list.value) == 0:
             raise ValidationError("No images selected", self.images_list)
 
-        if self.wants_objects.value:
-            if len(self.objects_list.value) == 0:
-                raise ValidationError("No object sets selected", self.objects_list)
+        if self.wants_objects.value and len(self.objects_list.value) == 0:
+            raise ValidationError("No object sets selected", self.objects_list)
 
         measurements, sources = self.get_measurement_columns(
             pipeline, return_sources=True
@@ -262,7 +263,6 @@ class MeasureGranularity(Module):
             title="If individual objects were measured, use an Export module to view their results",
         )
 
-
     def run_on_image_setting(self, workspace, image_name):
         im = workspace.image_set.get_image(image_name, must_be_grayscale=True)
         im_pixel_data = im.pixel_data
@@ -271,32 +271,40 @@ class MeasureGranularity(Module):
         image_sample_size = self.image_sample_size.value
         element_size = self.element_size.value
         object_records = [
-            ObjectRecord(objects_name, workspace.object_set.get_objects(objects_name).segmented, im_mask, im_pixel_data) for objects_name in self.objects_list.value
+            ObjectRecord(
+                objects_name,
+                workspace.object_set.get_objects(objects_name).segmented,
+                im_mask,
+                im_pixel_data,
+            )
+            for objects_name in self.objects_list.value
         ]
         granular_spectrum_length = self.granular_spectrum_length.value
         dimensions = im.dimensions
 
         lib_measurements, lib_display = measure_granularity(
             image_name,
-            im_pixel_data, 
-            im_mask, 
-            subsample_size, 
-            image_sample_size, 
-            element_size, 
-            object_records, 
-            granular_spectrum_length, 
+            im_pixel_data,
+            im_mask,
+            subsample_size,
+            image_sample_size,
+            element_size,
+            object_records,
+            granular_spectrum_length,
             dimensions,
             return_visualization_data=True,
         )
-        
+
         # Record Image Measurements
         for feature_name, value in lib_measurements.image.items():
             workspace.measurements.add_image_measurement(feature_name, value)
-            
+
         # Record Object Measurements
         for object_name, features in lib_measurements.objects.items():
             for feature_name, values in features.items():
-                workspace.measurements.add_measurement(object_name, feature_name, values)
+                workspace.measurements.add_measurement(
+                    object_name, feature_name, values
+                )
 
         return lib_display.statistics
 
@@ -307,7 +315,11 @@ class MeasureGranularity(Module):
             gslength = self.granular_spectrum_length.value
             for i in range(1, gslength + 1):
                 result += [
-                    ("Image", self.granularity_feature(i, image_name), COLTYPE_FLOAT,)
+                    (
+                        "Image",
+                        self.granularity_feature(i, image_name),
+                        COLTYPE_FLOAT,
+                    )
                 ]
                 sources += [(image_name, self.granularity_feature(i, image_name))]
             for object_name in self.objects_list.value:
@@ -365,8 +377,7 @@ class MeasureGranularity(Module):
             except ValueError:
                 return []
             if self.granular_spectrum_length.value >= length:
-                for image_name in self.images_list.value:
-                    result.append(image_name)
+                result.extend(self.images_list.value)
         return result
 
     def granularity_feature(self, length, image_name):
@@ -389,7 +400,7 @@ class MeasureGranularity(Module):
             setting_values = new_setting_values
             variable_revision_number = 3
         if variable_revision_number == 3:
-            n_images = int(setting_values[0])
+            int(setting_values[0])
             grouplist = setting_values[1:]
             images_list = []
             objects_list = []
@@ -407,8 +418,7 @@ class MeasureGranularity(Module):
             images_set = set(images_list)
             objects_set = set(objects_list)
             settings_set = set(setting_groups)
-            if "None" in images_set:
-                images_set.remove("None")
+            images_set.discard("None")
             if len(settings_set) > 1:
                 LOGGER.warning(
                     "The pipeline you loaded was converted from an older version of CellProfiler.\n"

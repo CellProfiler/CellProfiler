@@ -60,26 +60,33 @@ Measurements made by this module
 """
 
 import os
+
 import numpy
-from cellprofiler_core.constants.measurement import COLTYPE_FLOAT
-from cellprofiler_core.constants.measurement import COLTYPE_INTEGER
+from cellprofiler_core.constants.measurement import COLTYPE_FLOAT, COLTYPE_INTEGER
 from cellprofiler_core.image import Image
 from cellprofiler_core.measurement import Measurements
 from cellprofiler_core.module import Module
-from cellprofiler_core.preferences import ABSOLUTE_FOLDER_NAME
-from cellprofiler_core.preferences import DEFAULT_INPUT_FOLDER_NAME
-from cellprofiler_core.preferences import DEFAULT_INPUT_SUBFOLDER_NAME
-from cellprofiler_core.preferences import DEFAULT_OUTPUT_FOLDER_NAME
-from cellprofiler_core.preferences import DEFAULT_OUTPUT_SUBFOLDER_NAME
-from cellprofiler_core.preferences import get_default_colormap
+from cellprofiler_core.preferences import (
+    ABSOLUTE_FOLDER_NAME,
+    DEFAULT_INPUT_FOLDER_NAME,
+    DEFAULT_INPUT_SUBFOLDER_NAME,
+    DEFAULT_OUTPUT_FOLDER_NAME,
+    DEFAULT_OUTPUT_SUBFOLDER_NAME,
+    get_default_colormap,
+)
 from cellprofiler_core.setting import Binary
-from cellprofiler_core.setting.subscriber import LabelSubscriber, ImageSubscriber
-from cellprofiler_core.setting.text import ImageName, Directory
-from cellprofiler_core.setting.text import Integer
-from cellprofiler_core.setting.text import Text
+from cellprofiler_core.setting.subscriber import ImageSubscriber, LabelSubscriber
+from cellprofiler_core.setting.text import Directory, ImageName, Integer, Text
 from cellprofiler_core.utilities.core.object import size_similarly
-from cellprofiler_library.opts.measureobjectskeleton import SkeletonMeasurements, C_OBJSKELETON, F_ALL, edge_file_columns, vertex_file_columns
 from cellprofiler_library.modules._measureobjectskeleton import measure_object_skeleton
+from cellprofiler_library.opts.measureobjectskeleton import (
+    C_OBJSKELETON,
+    F_ALL,
+    SkeletonMeasurements,
+    edge_file_columns,
+    vertex_file_columns,
+)
+
 
 class MeasureObjectSkeleton(Module):
     module_name = "MeasureObjectSkeleton"
@@ -112,8 +119,7 @@ by the **Morph** module’s *Skel* operation.""",
             doc="""\
 Select "*Yes*" if you want to save the color image of branchpoints and
 trunks. This is the image that is displayed in the output window for
-this module."""
-            % globals(),
+this module.""",
         )
 
         self.branchpoint_image_name = ImageName(
@@ -133,8 +139,7 @@ in a later module, such as **SaveImages**.""",
 The algorithm reskeletonizes the image and this can leave artifacts
 caused by small holes in the image prior to skeletonizing. These holes
 result in false trunks and branchpoints. Select "*Yes*" to fill in
-these small holes prior to skeletonizing."""
-            % globals(),
+these small holes prior to skeletonizing.""",
         )
 
         self.maximum_hole_size = Integer(
@@ -153,8 +158,7 @@ algorithm will fill in any hole whose area is this size or smaller.""",
             False,
             doc="""\
 Select "*Yes*" to produce an edge file and a vertex file that gives the
-relationships between vertices (trunks, branchpoints and endpoints)."""
-            % globals(),
+relationships between vertices (trunks, branchpoints and endpoints).""",
         )
 
         self.intensity_image_name = ImageSubscriber(
@@ -192,8 +196,8 @@ row is the header; this names the file’s columns. Each subsequent row
 represents a vertex in the skeleton graph: either a trunk, a
 branchpoint or an endpoint. The file has the following columns:
 
--  *image\_number:* The image number of the associated image.
--  *vertex\_number:* The number of the vertex within the image.
+-  *image\\_number:* The image number of the associated image.
+-  *vertex\\_number:* The number of the vertex within the image.
 -  *i:* The I coordinate of the vertex.
 -  *j:* The J coordinate of the vertex.
 -  *label:* The label of the seed object associated with the vertex.
@@ -220,14 +224,14 @@ loops). Note that vertices include trunks, branchpoints, and endpoints.
 
 The file has the following columns:
 
--  *image\_number:* The image number of the associated image.
+-  *image\\_number:* The image number of the associated image.
 -  *v1:* The zero-based index into the vertex table of the first vertex
    in the edge.
 -  *v2:* The zero-based index into the vertex table of the second vertex
    in the edge.
 -  *length:* The number of pixels in the path connecting the two
    vertices, including both vertex pixels.
--  *total\_intensity:* The sum of the intensities of the pixels in the
+-  *total\\_intensity:* The sum of the intensities of the pixels in the
    edge, including both vertex pixel intensities.
 """,
         )
@@ -285,7 +289,6 @@ The file has the following columns:
         vertex_path = os.path.abspath(os.path.join(path, vertex_file))
         return edge_path, vertex_path
 
-
     def prepare_run(self, workspace):
         """Initialize graph files"""
         if not self.wants_objskeleton_graph:
@@ -321,8 +324,6 @@ The file has the following columns:
                 header = ",".join(header)
                 fd.write(header + "\n")
         return True
-    
-    
 
     def run(self, workspace):
         """Run the module on the image set"""
@@ -340,14 +341,16 @@ The file has the following columns:
             skeleton = skeleton & skeleton_image.mask
         try:
             labels = skeleton_image.crop_image_similarly(labels)
-        except:
+        except Exception:
             labels, m1 = size_similarly(skeleton, labels)
             labels[~m1] = 0
         max_hole_size = self.maximum_hole_size.value
         fill_small_holes = self.wants_to_fill_holes.value
         intensity_image = None
         if self.wants_objskeleton_graph:
-            intensity_image = workspace.image_set.get_image(self.intensity_image_name.value, must_be_grayscale=True)
+            intensity_image = workspace.image_set.get_image(
+                self.intensity_image_name.value, must_be_grayscale=True
+            )
 
         lib_res = measure_object_skeleton(
             seed_objects_name,
@@ -359,7 +362,7 @@ The file has the following columns:
             max_hole_size,
             self.wants_objskeleton_graph.value,
             intensity_image.pixel_data if intensity_image else None,
-            self.wants_branchpoint_image.value
+            self.wants_branchpoint_image.value,
         )
         # rare case of not conditioning on self.show_window for display results here
         # since we might need them even if/when show_window is False
@@ -372,13 +375,13 @@ The file has the following columns:
         #
         m = workspace.measurements
         assert isinstance(m, Measurements)
-        
+
         for object_name, features in lib_measurements.objects.items():
             for feature_name, values in features.items():
                 m.add_measurement(object_name, feature_name, values)
-        
+
         for feature_name, value in lib_measurements.image.items():
-             m.add_image_measurement(feature_name, value)
+            m.add_image_measurement(feature_name, value)
         #
         # Collect the graph information
         #
@@ -410,27 +413,25 @@ The file has the following columns:
     def handle_interaction(
         self, image_number, edge_path, edge_graph, vertex_path, vertex_graph
     ):
-        columns = tuple(
-            [vertex_graph[f].tolist() for f in vertex_file_columns[2:]]
-        )
+        columns = tuple([vertex_graph[f].tolist() for f in vertex_file_columns[2:]])
         with open(vertex_path, "at") as fd:
-            for vertex_number, fields in enumerate(zip(*columns)):
-                fd.write(
-                    ("%d,%d," % (image_number, vertex_number + 1))
-                    + ("%d,%d,%d,%s\n" % fields)
-                )
+            fd.writelines(
+                ("%d,%d," % (image_number, vertex_number + 1))
+                + ("%d,%d,%d,%s\n" % fields)
+                for vertex_number, fields in enumerate(zip(*columns))
+            )
 
         columns = tuple([edge_graph[f].tolist() for f in edge_file_columns[1:]])
         with open(edge_path, "at") as fd:
             line_format = "%d,%%d,%%d,%%d,%%.4f\n" % image_number
-            for fields in zip(*columns):
-                fd.write(line_format % fields)
+            fd.writelines(line_format % fields for fields in zip(*columns))
 
     def display(self, workspace, figure):
         """Display a visualization of the results"""
+        import matplotlib.cm
+        import matplotlib.pyplot
         from matplotlib.axes import Axes
         from matplotlib.lines import Line2D
-        import matplotlib.cm
 
         if self.wants_objskeleton_graph:
             figure.set_subplots((2, 1))
@@ -452,12 +453,11 @@ The file has the following columns:
             vertex_graph = workspace.display_data.vertex_graph
             i = vertex_graph["i"]
             j = vertex_graph["j"]
-            kind = vertex_graph["kind"]
             brightness = edge_graph["total_intensity"] / edge_graph["length"]
             brightness = (brightness - numpy.min(brightness)) / (
                 numpy.max(brightness) - numpy.min(brightness) + 0.000001
             )
-            cm = matplotlib.cm.get_cmap(get_default_colormap())
+            cm = matplotlib.pyplot.get_cmap(get_default_colormap())
             cmap = matplotlib.cm.ScalarMappable(cmap=cm)
             edge_color = cmap.to_rgba(brightness)
             for idx in range(len(edge_graph["v1"])):

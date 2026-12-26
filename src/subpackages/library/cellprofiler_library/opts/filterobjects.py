@@ -1,7 +1,9 @@
 from enum import Enum
 
+
 class FilterMethod(str, Enum):
     """Minimal filter - pick a single object per image by minimum measured value"""
+
     MINIMAL = "Minimal"
 
     """Maximal filter - pick a single object per image by maximum measured value"""
@@ -16,6 +18,7 @@ class FilterMethod(str, Enum):
     """Keep all objects whose values fall between set limits"""
     LIMITS = "Limits"
 
+
 FI_ALL = [
     FilterMethod.MINIMAL,
     FilterMethod.MAXIMAL,
@@ -24,15 +27,20 @@ FI_ALL = [
     FilterMethod.LIMITS,
 ]
 
+
 class FilterMode(str, Enum):
     RULES = "Rules"
     CLASSIFIERS = "Classifiers"
     MEASUREMENTS = "Measurements"
     BORDER = "Image or mask border"
 
+
 DIR_CUSTOM = "Custom folder"
+
 
 class OverlapAssignment(str, Enum):
     BOTH = "Both parents"
     PARENT_WITH_MOST_OVERLAP = "Parent with most overlap"
+
+
 PO_ALL = [OverlapAssignment.BOTH, OverlapAssignment.PARENT_WITH_MOST_OVERLAP]

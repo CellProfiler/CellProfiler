@@ -1,5 +1,6 @@
 from enum import Enum
 
+
 # Decimation Method for Earth Mover's Distance
 class DecimationMethod(str, Enum):
     KMEANS = "K Means"
@@ -17,6 +18,7 @@ class Feature(str, Enum):
     RAND_INDEX = "RandIndex"
     ADJUSTED_RAND_INDEX = "AdjustedRandIndex"
     EARTH_MOVERS_DISTANCE = "EarthMoversDistance"
+
 
 ALL_FEATURES = [
     Feature.F_FACTOR,

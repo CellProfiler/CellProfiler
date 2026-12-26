@@ -8,8 +8,6 @@ from urllib.parse import parse_qs, urlsplit
 import numpy as np
 import pytest
 import zarr
-from lxml import etree
-
 from cellprofiler_core.constants.image import (
     MD_SERIES_NAME,
     MD_SIZE_C,
@@ -20,6 +18,7 @@ from cellprofiler_core.constants.image import (
     MD_SIZE_Z,
 )
 from cellprofiler_core.readers.ngff_reader import NGFFReader
+from lxml import etree
 
 
 @pytest.fixture(autouse=True)

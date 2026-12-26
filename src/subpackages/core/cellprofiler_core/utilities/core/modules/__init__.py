@@ -3,39 +3,40 @@ import os
 import re
 import sys
 
-from ....module import Module
 from ....constants.modules import (
-    do_not_override,
-    should_override,
     all_modules,
-    svn_revisions,
-    pymodules,
     badmodules,
     builtin_modules,
-    renamed_modules,
-    unimplemented_modules,
     depricated_modules,
+    do_not_override,
+    pymodules,
+    renamed_modules,
     replaced_modules,
+    should_override,
+    svn_revisions,
+    unimplemented_modules,
 )
+from ....module import Module
 from ..plugins import load_plugins
 
-
 LOGGER = logging.getLogger(__name__)
+
 
 def check_module(module, name):
     if hasattr(module, "do_not_check"):
         return
-    assert (
-        name == module.module_name
-    ), "Module %s should have module_name %s (is %s)" % (name, name, module.module_name)
+    assert name == module.module_name, (
+        "Module %s should have module_name %s (is %s)"
+        % (name, name, module.module_name)
+    )
     for method_name in do_not_override:
-        assert getattr(module, method_name) == getattr(
-            Module, method_name
-        ), "Module %s should not override method %s" % (name, method_name)
+        assert getattr(module, method_name) == getattr(Module, method_name), (
+            "Module %s should not override method %s" % (name, method_name)
+        )
     for method_name in should_override:
-        assert getattr(module, method_name) != getattr(
-            Module, method_name
-        ), "Module %s should override method %s" % (name, method_name)
+        assert getattr(module, method_name) != getattr(Module, method_name), (
+            "Module %s should override method %s" % (name, method_name)
+        )
 
 
 def find_cpmodule(m):
@@ -174,9 +175,10 @@ def get_module_names():
 
 def reload_modules():
     for m in pymodules:
-        try:
-            del sys.modules[m.__name__]
-        except:
-            pass
+        sys.modules.pop(m.__name__, None)
+        parent_name, _, child_name = m.__name__.rpartition(".")
+        parent = sys.modules.get(parent_name)
+        if parent is not None and getattr(parent, child_name, None) is m:
+            delattr(parent, child_name)
     fill_modules()
     load_plugins(modules_only=True)

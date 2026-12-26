@@ -62,10 +62,7 @@ YES          NO
 import numpy
 from cellprofiler_core.image import Image
 from cellprofiler_core.module import Module
-from cellprofiler_core.setting import Binary
-from cellprofiler_core.setting import Divider
-from cellprofiler_core.setting import SettingsGroup
-from cellprofiler_core.setting import ValidationError
+from cellprofiler_core.setting import Binary, Divider, SettingsGroup, ValidationError
 from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.do_something import DoSomething, RemoveSettingButton
 from cellprofiler_core.setting.subscriber import ImageSubscriber
@@ -212,8 +209,7 @@ images in this fashion. The default mode is “comb”, or “typewriter”
 mode; in this mode, when one row is completely tiled in one direction,
 the next row starts near where the first row started and tiles again in
 the same direction.
-"""
-            % globals(),
+""",
         )
 
         self.wants_automatic_rows = Binary(
@@ -228,8 +224,7 @@ to specify the number of rows.
 
 If you check both automatic rows and automatic columns, **Tile** will
 create a grid that has roughly the same number of rows and columns.
-"""
-            % globals(),
+""",
         )
 
         self.wants_automatic_columns = Binary(
@@ -244,8 +239,7 @@ number of rows.
 
 If you check both automatic rows and automatic columns, **Tile** will
 create a grid that has roughly the same number of rows and columns.
-"""
-            % globals(),
+""",
         )
 
     def add_image(self, can_remove=True):
@@ -333,9 +327,6 @@ create a grid that has roughly the same number of rows and columns.
 
         return result
 
-    def is_aggregation_module(self):
-        return self.tile_method == T_ACROSS_CYCLES
-
     def prepare_group(self, workspace, grouping, image_numbers):
         """Prepare to handle a group of images when tiling"""
         d = self.get_dictionary(workspace.image_set_list)
@@ -366,8 +357,7 @@ create a grid that has roughly the same number of rows and columns.
         return self.tile_method == T_ACROSS_CYCLES
 
     def display(self, workspace, figure):
-        """Display
-        """
+        """Display"""
         figure.set_subplots((1, 1))
         pixels = workspace.display_data.image
         name = self.output_image.value
@@ -377,8 +367,7 @@ create a grid that has roughly the same number of rows and columns.
             figure.subplot_imshow_grayscale(0, 0, pixels, title=name)
 
     def tile(self, workspace):
-        """Tile images across image cycles
-        """
+        """Tile images across image cycles"""
         d = self.get_dictionary(workspace.image_set_list)
         rows, columns = self.get_grid_dimensions(d[IMAGE_COUNT])
         image_set = workspace.image_set

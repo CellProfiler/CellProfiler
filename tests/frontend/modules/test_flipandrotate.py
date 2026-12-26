@@ -1,16 +1,17 @@
-import centriole.cpmorphology
-import numpy
-
+import cellprofiler.modules.flipandrotate
 import cellprofiler_core.image
 import cellprofiler_core.measurement
-from cellprofiler_core.constants.measurement import COLTYPE_FLOAT
-
-
-import cellprofiler.modules.flipandrotate
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
-from cellprofiler_library.opts.flipandrotate import FlipDirection, RotateMethod, RotationCoordinateAlignmnet
+import centriole.cpmorphology
+import numpy
+from cellprofiler_core.constants.measurement import COLTYPE_FLOAT
+from cellprofiler_library.opts.flipandrotate import (
+    FlipDirection,
+    RotateMethod,
+    RotationCoordinateAlignmnet,
+)
 
 IMAGE_NAME = "my_image"
 OUTPUT_IMAGE = "my_output_image"
@@ -54,9 +55,7 @@ def run_module(image, mask=None, fn=None):
     )
     module.run(workspace)
     feature = cellprofiler.modules.flipandrotate.M_ROTATION_F % OUTPUT_IMAGE
-    assert feature in measurements.get_feature_names(
-        "Image"
-    )
+    assert feature in measurements.get_feature_names("Image")
     angle = measurements.get_current_image_measurement(feature)
     output_image = image_set.get_image(OUTPUT_IMAGE)
     return output_image, angle
@@ -229,12 +228,10 @@ def test_rotate_coordinates():
         RotationCoordinateAlignmnet.VERTICALLY,
     ):
 
-        def fn(module):
+        def fn(module, option=option):
             assert isinstance(module, cellprofiler.modules.flipandrotate.FlipAndRotate)
             module.flip_choice.value = FlipDirection.NONE
-            module.rotate_choice.value = (
-                RotateMethod.COORDINATES
-            )
+            module.rotate_choice.value = RotateMethod.COORDINATES
             module.horiz_or_vert.value = option
             module.wants_crop.value = False
             module.first_pixel.value = pt0
@@ -299,8 +296,6 @@ def test_crop():
             module.wants_crop.value = True
 
         crop_output_image, angle = run_module(image, fn=fn)
-        crop_mask = crop_output_image.crop_mask
-        crop_image = crop_output_image.pixel_data
         assert numpy.all(crop_output_image.mask[1:-1, 1:-1])
 
         #
@@ -313,11 +308,8 @@ def test_crop():
             module.angle.value = angle
             module.wants_crop.value = False
 
-        output_image, angle = run_module(image, fn=fn)
+        _output_image, angle = run_module(image, fn=fn)
         assert isinstance(crop_output_image, cellprofiler_core.image.Image)
-        pixel_data = output_image.pixel_data
-        slop = (numpy.array(pixel_data.shape) - numpy.array(image.shape)) / 2
-        mask = output_image.mask
         # pixel_data = pixel_data[
         #     slop[0] : image.shape[0] + slop[0], slop[1] : image.shape[1] + slop[1]
         # ]
@@ -356,10 +348,7 @@ def test_get_measurements():
     )
     assert len(measurements) == 1
     assert measurements[0] == OUTPUT_IMAGE
-    assert (
-        len(module.get_measurements(None, "Image", "Foo"))
-        == 0
-    )
+    assert len(module.get_measurements(None, "Image", "Foo")) == 0
     assert (
         len(
             module.get_measurements(

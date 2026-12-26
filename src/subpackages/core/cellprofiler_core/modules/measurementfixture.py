@@ -19,4 +19,10 @@ class MeasurementFixture(Module):
         return "cellprofiler_core.modules.measurementfixture.MeasurementFixture"
 
     def get_measurement_columns(self, pipeline):
-        return [("Image", self.my_variable.value, "varchar(255)",)]
+        return [
+            (
+                "Image",
+                self.my_variable.value,
+                "varchar(255)",
+            )
+        ]

@@ -25,19 +25,19 @@ See also
 
 See also **CorrectIlluminationCalculate**.
 """
+
 import numpy
 from cellprofiler_core.image import Image
 from cellprofiler_core.module import Module
-from cellprofiler_core.setting import Divider, Binary
-from cellprofiler_core.setting import SettingsGroup
-from cellprofiler_core.setting import ValidationError
+from cellprofiler_core.setting import Binary, Divider, SettingsGroup, ValidationError
 from cellprofiler_core.setting.choice import Choice
-from cellprofiler_core.setting.do_something import DoSomething
-from cellprofiler_core.setting.do_something import RemoveSettingButton
+from cellprofiler_core.setting.do_something import DoSomething, RemoveSettingButton
 from cellprofiler_core.setting.subscriber import ImageSubscriber
 from cellprofiler_core.setting.text import ImageName
+from cellprofiler_library.modules._correctilluminationapply import (
+    correct_illumination_apply,
+)
 from cellprofiler_library.opts.correctilluminationapply import Method
-from cellprofiler_library.modules._correctilluminationapply import correct_illumination_apply
 
 ######################################
 #
@@ -56,6 +56,7 @@ RE_MATCH = "Match maximums"
 
 SETTINGS_PER_IMAGE = 4
 
+
 class CorrectIlluminationApply(Module):
     category = "Image Processing"
     variable_revision_number = 5
@@ -67,22 +68,24 @@ class CorrectIlluminationApply(Module):
         self.add_image(can_delete=False)
         self.add_image_button = DoSomething("", "Add another image", self.add_image)
         self.truncate_low = Binary(
-            "Set output image values less than 0 equal to 0?", 
-            True, 
+            "Set output image values less than 0 equal to 0?",
+            True,
             doc="""\
 Values outside the range 0 to 1 might not be handled well by other
 modules. Select *"Yes"* to set negative values to 0, which was previously
 done automatically without ability to override.
-""" )
+""",
+        )
 
         self.truncate_high = Binary(
-            "Set output image values greater than 1 equal to 1?", 
-            True, 
+            "Set output image values greater than 1 equal to 1?",
+            True,
             doc="""\
 Values outside the range 0 to 1 might not be handled well by other
 modules. Select *"Yes"* to set values greater than 1 to a maximum
 value of 1.
-""")
+""",
+        )
 
     def add_image(self, can_delete=True):
         """Add an image and its settings to the list of images"""
@@ -175,8 +178,7 @@ somewhat empirical.
         return result
 
     def visible_settings(self):
-        """Return the list of displayed settings
-        """
+        """Return the list of displayed settings"""
         result = []
         for image in self.images:
             result += [
@@ -230,9 +232,7 @@ somewhat empirical.
             self.run_image(image, workspace)
 
     def run_image(self, image, workspace):
-        """Perform illumination according to the parameters of one image setting group
-
-        """
+        """Perform illumination according to the parameters of one image setting group"""
         #
         # Get the image names from the settings
         #
@@ -294,12 +294,12 @@ somewhat empirical.
                 workspace.display_data.images = {}
             workspace.display_data.images[image_name] = orig_image.pixel_data
             workspace.display_data.images[corrected_image_name] = output_pixels
-            workspace.display_data.images[
-                illum_correct_name
-            ] = illum_function.pixel_data
+            workspace.display_data.images[illum_correct_name] = (
+                illum_function.pixel_data
+            )
 
     def display(self, workspace, figure):
-        """ Display one row of orig / illum / output per image setting group"""
+        """Display one row of orig / illum / output per image setting group"""
         figure.set_subplots((3, len(self.images)))
         nametemplate = "Illumination function:" if len(self.images) < 3 else "Illum:"
         for j, image in enumerate(self.images):
@@ -328,8 +328,10 @@ somewhat empirical.
                 "Original image: %s" % image_name,
                 sharexy=figure.subplot(0, 0),
             )
-            title = f"{nametemplate} {illum_correct_function_image_name}, " \
-                    f"min={illum_image.min():0.4f}, max={illum_image.max():0.4f}"
+            title = (
+                f"{nametemplate} {illum_correct_function_image_name}, "
+                f"min={illum_image.min():0.4f}, max={illum_image.max():0.4f}"
+            )
 
             imshow(1, j, illum_image, title, sharexy=figure.subplot(0, 0))
             imshow(
@@ -393,7 +395,7 @@ somewhat empirical.
 
         if variable_revision_number == 4:
             setting_values = setting_values[:-1]
-            setting_values += [True,True]
+            setting_values += [True, True]
             variable_revision_number = 5
 
         return setting_values, variable_revision_number

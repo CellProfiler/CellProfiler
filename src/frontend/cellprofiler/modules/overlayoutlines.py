@@ -18,15 +18,18 @@ YES          YES          NO
 
 from cellprofiler_core.image import Image
 from cellprofiler_core.module import Module
-from cellprofiler_core.setting import Binary, Divider, SettingsGroup, Color
+from cellprofiler_core.setting import Binary, Color, Divider, SettingsGroup
 from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.do_something import DoSomething, RemoveSettingButton
 from cellprofiler_core.setting.subscriber import ImageSubscriber, LabelSubscriber
 from cellprofiler_core.setting.text import ImageName
-
 from cellprofiler_library.modules._overlayoutlines import overlay_outlines
-from cellprofiler_library.opts.overlayoutlines import BrightnessMode, OutlineMode, COLOR_ORDER, SourceMode
-
+from cellprofiler_library.opts.overlayoutlines import (
+    COLOR_ORDER,
+    BrightnessMode,
+    OutlineMode,
+    SourceMode,
+)
 
 NUM_FIXED_SETTINGS_V1 = 5
 NUM_FIXED_SETTINGS_V2 = 6
@@ -53,9 +56,7 @@ class OverlayOutlines(Module):
 Select "*{YES}*" to produce an image of the outlines on a black background.
 
 Select "*{NO}*" to overlay the outlines on an image you choose.
-""".format(
-                **{"YES": "Yes", "NO": "No"}
-            ),
+""".format(YES="Yes", NO="No"),
         )
 
         self.image_name = ImageSubscriber(
@@ -113,23 +114,21 @@ same intensity as the brightest pixel in the image.
         self.max_type = Choice(
             "Select method to determine brightness of outlines",
             [BrightnessMode.MAX_IMAGE.value, BrightnessMode.MAX_POSSIBLE.value],
-            doc="""\
+            doc=f"""\
 *(Used only when outline display mode is grayscale)*
 
 The following options are possible for setting the intensity
 (brightness) of the outlines:
 
--  *{MAX_IMAGE}:* Set the brightness to the the same as the brightest
+-  *{BrightnessMode.MAX_IMAGE.value}:* Set the brightness to the the same as the brightest
    point in the image.
--  *{MAX_POSSIBLE}:* Set to the maximum possible value for this image
+-  *{BrightnessMode.MAX_POSSIBLE.value}:* Set to the maximum possible value for this image
    format.
 
 If your image is quite dim, then putting bright white lines onto it may
 not be useful. It may be preferable to make the outlines equal to the
 maximal brightness already occurring in the image.
-""".format(
-                **{"MAX_IMAGE": BrightnessMode.MAX_IMAGE.value, "MAX_POSSIBLE": BrightnessMode.MAX_POSSIBLE.value}
-            ),
+""",
         )
 
         self.outlines = []
@@ -212,7 +211,10 @@ maximal brightness already occurring in the image.
             self.line_mode,
             self.spacer,
         ]
-        if self.wants_color.value == OutlineMode.GRAYSCALE and not self.blank_image.value:
+        if (
+            self.wants_color.value == OutlineMode.GRAYSCALE
+            and not self.blank_image.value
+        ):
             result += [self.max_type]
         for outline in self.outlines:
             result += [outline.objects_name]
@@ -223,7 +225,7 @@ maximal brightness already occurring in the image.
         result += [self.add_outline_button]
         return result
 
-    def run(self, workspace):        
+    def run(self, workspace):
         # Extract base image parameters
         if self.blank_image.value:
             _outline = self.outlines[0]
@@ -234,7 +236,7 @@ maximal brightness already occurring in the image.
             im_pixel_data = None
             im_multichannel = False
             im_dimensions = None
-            
+
         else:
             image = workspace.image_set.get_image(self.image_name.value)
 
@@ -243,29 +245,31 @@ maximal brightness already occurring in the image.
             im_pixel_data = image.pixel_data
             im_multichannel = image.multichannel
             im_dimensions = image.dimensions
-        
+
         # Extract outline data for both color and BW modes
         object_labels_list = []
         colors_list = []
         is_volumetric = (im_dimensions or obj_dimensions) > 2
-        
+
         for outline in self.outlines:
             objects = workspace.object_set.get_objects(outline.objects_name.value)
             obj_labels_list = objects.get_labels()
-            
+
             # For BW mode
             object_labels_list.append(obj_labels_list)
-            
+
             # For color mode
             color_rgb = outline.color.to_rgb()
             colors_list.append(color_rgb)
 
         if self.wants_color.value == OutlineMode.GRAYSCALE:
             colors_list = None
-        
+
         # Call dispatcher with all extracted parameters
         pixel_data, base_image, dimensions = overlay_outlines(
-            BrightnessMode.MAX_POSSIBLE if self.blank_image.value else self.max_type.value,
+            BrightnessMode.MAX_POSSIBLE
+            if self.blank_image.value
+            else self.max_type.value,
             self.line_mode.value,
             obj_shape,
             obj_dimensions,
@@ -274,17 +278,17 @@ maximal brightness already occurring in the image.
             im_dimensions,
             object_labels_list,
             colors_list,
-            is_volumetric
+            is_volumetric,
         )
-        
+
         # UI/Framework-specific logic - create output image and update workspace
         output_image = Image(pixel_data, dimensions=dimensions)
         workspace.image_set.add(self.output_image_name.value, output_image)
-        
+
         if not self.blank_image.value:
             image = workspace.image_set.get_image(self.image_name.value)
             output_image.parent_image = image
-        
+
         if self.show_window:
             workspace.display_data.pixel_data = pixel_data
             workspace.display_data.image_pixel_data = base_image
@@ -334,7 +338,6 @@ maximal brightness already occurring in the image.
                     sharexy=figure.subplot(0, 0),
                 )
 
-
     def upgrade_settings(self, setting_values, variable_revision_number, module_name):
         if variable_revision_number == 1:
             #
@@ -379,7 +382,6 @@ maximal brightness already occurring in the image.
             variable_revision_number = 4
 
         return setting_values, variable_revision_number
-
 
     def volumetric(self):
         return True

@@ -1,31 +1,56 @@
 import io
 import os
 
-import centriole.threshold
-import numpy
-import pytest
-import scipy.ndimage
-
 import cellprofiler.modules.identifyprimaryobjects
 import cellprofiler.modules.threshold
-
 import cellprofiler_core.image
 import cellprofiler_core.measurement
-from cellprofiler_core.constants.measurement import FF_COUNT, COLTYPE_INTEGER, FF_FINAL_THRESHOLD, COLTYPE_FLOAT, \
-    FF_ORIG_THRESHOLD, M_NUMBER_OBJECT_NUMBER, M_LOCATION_CENTER_X, M_LOCATION_CENTER_Y, M_LOCATION_CENTER_Z, \
-    FF_SUM_OF_ENTROPIES, FF_WEIGHTED_VARIANCE
-from cellprofiler_core.constants.module._identify import TS_GLOBAL, TS_ADAPTIVE, O_TWO_CLASS, O_FOREGROUND, \
-    O_THREE_CLASS, O_BACKGROUND, RB_MODE, RB_SD, RB_MEAN, RB_MEDIAN, RB_MAD, TS_MANUAL, TS_MEASUREMENT
-from cellprofiler_core.image import VanillaImage
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.setting
 import cellprofiler_core.workspace
+import centriole.threshold
+import numpy
+import pytest
+import scipy.ndimage
+from cellprofiler_core.constants.measurement import (
+    COLTYPE_FLOAT,
+    COLTYPE_INTEGER,
+    FF_COUNT,
+    FF_FINAL_THRESHOLD,
+    FF_ORIG_THRESHOLD,
+    FF_SUM_OF_ENTROPIES,
+    FF_WEIGHTED_VARIANCE,
+    M_LOCATION_CENTER_X,
+    M_LOCATION_CENTER_Y,
+    M_LOCATION_CENTER_Z,
+    M_NUMBER_OBJECT_NUMBER,
+)
+from cellprofiler_core.constants.module._identify import (
+    O_BACKGROUND,
+    O_FOREGROUND,
+    O_THREE_CLASS,
+    O_TWO_CLASS,
+    RB_MAD,
+    RB_MEAN,
+    RB_MEDIAN,
+    RB_MODE,
+    RB_SD,
+    TS_ADAPTIVE,
+    TS_GLOBAL,
+    TS_MANUAL,
+    TS_MEASUREMENT,
+)
+from cellprofiler_core.image import VanillaImage
+from cellprofiler_library.opts.identifyprimaryobjects import (
+    FillHolesMethod,
+    LimitObjects,
+    UnclumpMethod,
+    WatershedMethod,
+)
 
 import tests.frontend
 import tests.frontend.modules
-
-from cellprofiler_library.opts.identifyprimaryobjects import WatershedMethod, UnclumpMethod, FillHolesMethod, LimitObjects
 
 IMAGE_NAME = "my_image"
 OBJECTS_NAME = "my_objects"
@@ -69,7 +94,7 @@ def make_workspace(image, mask=None, labels=None):
 
 
 def test_init():
-    x = cellprofiler.modules.identifyprimaryobjects.IdentifyPrimaryObjects()
+    cellprofiler.modules.identifyprimaryobjects.IdentifyPrimaryObjects()
 
 
 def test_test_zero_objects():
@@ -84,9 +109,7 @@ def test_test_zero_objects():
     image = cellprofiler_core.image.Image(img)
     image_set_list = cellprofiler_core.image.ImageSetList()
     image_set = image_set_list.get_image_set(0)
-    image_set.add_provider(
-        VanillaImage("my_image", image)
-    )
+    image_set.add_provider(VanillaImage("my_image", image))
     object_set = cellprofiler_core.object.ObjectSet()
     measurements = cellprofiler_core.measurement.Measurements()
     pipeline = cellprofiler_core.pipeline.Pipeline()
@@ -135,9 +158,7 @@ def test_test_zero_objects_wa_in_lo_in():
     image = cellprofiler_core.image.Image(img)
     image_set_list = cellprofiler_core.image.ImageSetList()
     image_set = image_set_list.get_image_set(0)
-    image_set.add_provider(
-        VanillaImage("my_image", image)
-    )
+    image_set.add_provider(VanillaImage("my_image", image))
     object_set = cellprofiler_core.object.ObjectSet()
     measurements = cellprofiler_core.measurement.Measurements()
     pipeline = cellprofiler_core.pipeline.Pipeline()
@@ -166,9 +187,7 @@ def test_test_zero_objects_wa_di_lo_in():
     image = cellprofiler_core.image.Image(img)
     image_set_list = cellprofiler_core.image.ImageSetList()
     image_set = image_set_list.get_image_set(0)
-    image_set.add_provider(
-        VanillaImage("my_image", image)
-    )
+    image_set.add_provider(VanillaImage("my_image", image))
     object_set = cellprofiler_core.object.ObjectSet()
     measurements = cellprofiler_core.measurement.Measurements()
     pipeline = cellprofiler_core.pipeline.Pipeline()
@@ -197,9 +216,7 @@ def test_test_zero_objects_wa_in_lo_sh():
     image = cellprofiler_core.image.Image(img)
     image_set_list = cellprofiler_core.image.ImageSetList()
     image_set = image_set_list.get_image_set(0)
-    image_set.add_provider(
-        VanillaImage("my_image", image)
-    )
+    image_set.add_provider(VanillaImage("my_image", image))
     object_set = cellprofiler_core.object.ObjectSet()
     measurements = cellprofiler_core.measurement.Measurements()
     pipeline = cellprofiler_core.pipeline.Pipeline()
@@ -228,9 +245,7 @@ def test_test_zero_objects_wa_di_lo_sh():
     image = cellprofiler_core.image.Image(img)
     image_set_list = cellprofiler_core.image.ImageSetList()
     image_set = image_set_list.get_image_set(0)
-    image_set.add_provider(
-        VanillaImage("my_image", image)
-    )
+    image_set.add_provider(VanillaImage("my_image", image))
     object_set = cellprofiler_core.object.ObjectSet()
     measurements = cellprofiler_core.measurement.Measurements()
     pipeline = cellprofiler_core.pipeline.Pipeline()
@@ -260,9 +275,7 @@ def test_test_one_object():
     image = cellprofiler_core.image.Image(img)
     image_set_list = cellprofiler_core.image.ImageSetList()
     image_set = image_set_list.get_image_set(0)
-    image_set.add_provider(
-        VanillaImage("my_image", image)
-    )
+    image_set.add_provider(VanillaImage("my_image", image))
     object_set = cellprofiler_core.object.ObjectSet()
     measurements = cellprofiler_core.measurement.Measurements()
     pipeline = cellprofiler_core.pipeline.Pipeline()
@@ -310,7 +323,7 @@ def test_test_one_object():
         ocolumns = [x for x in columns if x[0] == object_name]
         features = measurements.get_feature_names(object_name)
         assert len(ocolumns) == len(features)
-        assert all([column[1] in features for column in ocolumns])
+        assert all(column[1] in features for column in ocolumns)
 
 
 def test_test_two_objects():
@@ -327,9 +340,7 @@ def test_test_two_objects():
     image = cellprofiler_core.image.Image(img)
     image_set_list = cellprofiler_core.image.ImageSetList()
     image_set = image_set_list.get_image_set(0)
-    image_set.add_provider(
-        VanillaImage("my_image", image)
-    )
+    image_set.add_provider(VanillaImage("my_image", image))
     object_set = cellprofiler_core.object.ObjectSet()
     measurements = cellprofiler_core.measurement.Measurements()
     pipeline = cellprofiler_core.pipeline.Pipeline()
@@ -340,7 +351,7 @@ def test_test_two_objects():
     )
     assert len(object_set.object_names) == 1
     assert "my_object" in object_set.object_names
-    objects = object_set.get_objects("my_object")
+    object_set.get_objects("my_object")
     assert "Image" in measurements.get_object_names()
     assert "my_object" in measurements.get_object_names()
     assert "Threshold_FinalThreshold_my_object" in measurements.get_feature_names(
@@ -391,9 +402,7 @@ def test_test_threshold_range():
     image = cellprofiler_core.image.Image(img)
     image_set_list = cellprofiler_core.image.ImageSetList()
     image_set = image_set_list.get_image_set(0)
-    image_set.add_provider(
-        VanillaImage("my_image", image)
-    )
+    image_set.add_provider(VanillaImage("my_image", image))
     object_set = cellprofiler_core.object.ObjectSet()
     measurements = cellprofiler_core.measurement.Measurements()
     pipeline = cellprofiler_core.pipeline.Pipeline()
@@ -404,7 +413,7 @@ def test_test_threshold_range():
     )
     assert len(object_set.object_names) == 1
     assert "my_object" in object_set.object_names
-    objects = object_set.get_objects("my_object")
+    object_set.get_objects("my_object")
     assert "Image" in measurements.get_object_names()
     assert "my_object" in measurements.get_object_names()
     assert "Threshold_FinalThreshold_my_object" in measurements.get_feature_names(
@@ -455,9 +464,7 @@ def test_fill_holes():
     image = cellprofiler_core.image.Image(img)
     image_set_list = cellprofiler_core.image.ImageSetList()
     image_set = image_set_list.get_image_set(0)
-    image_set.add_provider(
-        VanillaImage("my_image", image)
-    )
+    image_set.add_provider(VanillaImage("my_image", image))
     object_set = cellprofiler_core.object.ObjectSet()
     measurements = cellprofiler_core.measurement.Measurements()
     pipeline = cellprofiler_core.pipeline.Pipeline()
@@ -491,9 +498,7 @@ def test_dont_fill_holes():
     image = cellprofiler_core.image.Image(img)
     image_set_list = cellprofiler_core.image.ImageSetList()
     image_set = image_set_list.get_image_set(0)
-    image_set.add_provider(
-        VanillaImage("my_image", image)
-    )
+    image_set.add_provider(VanillaImage("my_image", image))
     object_set = cellprofiler_core.object.ObjectSet()
     measurements = cellprofiler_core.measurement.Measurements()
     pipeline = cellprofiler_core.pipeline.Pipeline()
@@ -528,9 +533,7 @@ def test_01_fill_holes_within_holes():
     image = cellprofiler_core.image.Image(img)
     image_set_list = cellprofiler_core.image.ImageSetList()
     image_set = image_set_list.get_image_set(0)
-    image_set.add_provider(
-        VanillaImage("my_image", image)
-    )
+    image_set.add_provider(VanillaImage("my_image", image))
     object_set = cellprofiler_core.object.ObjectSet()
     measurements = cellprofiler_core.measurement.Measurements()
     pipeline = cellprofiler_core.pipeline.Pipeline()
@@ -593,9 +596,7 @@ def test_test_watershed_shape_shape():
     image = cellprofiler_core.image.Image(img)
     image_set_list = cellprofiler_core.image.ImageSetList()
     image_set = image_set_list.get_image_set(0)
-    image_set.add_provider(
-        VanillaImage("my_image", image)
-    )
+    image_set.add_provider(VanillaImage("my_image", image))
     object_set = cellprofiler_core.object.ObjectSet()
     measurements = cellprofiler_core.measurement.Measurements()
     pipeline = cellprofiler_core.pipeline.Pipeline()
@@ -656,9 +657,7 @@ def test_test_watershed_shape_intensity():
     image = cellprofiler_core.image.Image(img)
     image_set_list = cellprofiler_core.image.ImageSetList()
     image_set = image_set_list.get_image_set(0)
-    image_set.add_provider(
-        VanillaImage("my_image", image)
-    )
+    image_set.add_provider(VanillaImage("my_image", image))
     object_set = cellprofiler_core.object.ObjectSet()
     measurements = cellprofiler_core.measurement.Measurements()
     pipeline = cellprofiler_core.pipeline.Pipeline()
@@ -723,9 +722,7 @@ def test_test_watershed_intensity_distance_single():
     image = cellprofiler_core.image.Image(img)
     image_set_list = cellprofiler_core.image.ImageSetList()
     image_set = image_set_list.get_image_set(0)
-    image_set.add_provider(
-        VanillaImage("my_image", image)
-    )
+    image_set.add_provider(VanillaImage("my_image", image))
     object_set = cellprofiler_core.object.ObjectSet()
     measurements = cellprofiler_core.measurement.Measurements()
     pipeline = cellprofiler_core.pipeline.Pipeline()
@@ -788,9 +785,7 @@ def test_test_watershed_intensity_distance_triple():
     image = cellprofiler_core.image.Image(img)
     image_set_list = cellprofiler_core.image.ImageSetList()
     image_set = image_set_list.get_image_set(0)
-    image_set.add_provider(
-        VanillaImage("my_image", image)
-    )
+    image_set.add_provider(VanillaImage("my_image", image))
     object_set = cellprofiler_core.object.ObjectSet()
     measurements = cellprofiler_core.measurement.Measurements()
     pipeline = cellprofiler_core.pipeline.Pipeline()
@@ -853,9 +848,7 @@ def test_test_watershed_intensity_distance_filter():
     image = cellprofiler_core.image.Image(img)
     image_set_list = cellprofiler_core.image.ImageSetList()
     image_set = image_set_list.get_image_set(0)
-    image_set.add_provider(
-        VanillaImage("my_image", image)
-    )
+    image_set.add_provider(VanillaImage("my_image", image))
     object_set = cellprofiler_core.object.ObjectSet()
     measurements = cellprofiler_core.measurement.Measurements()
     pipeline = cellprofiler_core.pipeline.Pipeline()
@@ -921,9 +914,7 @@ def test_test_watershed_intensity_distance_double():
     image = cellprofiler_core.image.Image(img)
     image_set_list = cellprofiler_core.image.ImageSetList()
     image_set = image_set_list.get_image_set(0)
-    image_set.add_provider(
-        VanillaImage("my_image", image)
-    )
+    image_set.add_provider(VanillaImage("my_image", image))
     object_set = cellprofiler_core.object.ObjectSet()
     measurements = cellprofiler_core.measurement.Measurements()
     pipeline = cellprofiler_core.pipeline.Pipeline()
@@ -987,9 +978,7 @@ def test_propagate():
     image = cellprofiler_core.image.Image(img)
     image_set_list = cellprofiler_core.image.ImageSetList()
     image_set = image_set_list.get_image_set(0)
-    image_set.add_provider(
-        VanillaImage("my_image", image)
-    )
+    image_set.add_provider(VanillaImage("my_image", image))
     object_set = cellprofiler_core.object.ObjectSet()
     measurements = cellprofiler_core.measurement.Measurements()
     pipeline = cellprofiler_core.pipeline.Pipeline()
@@ -1007,7 +996,9 @@ def test_propagate():
 
 def test_fly():
     """Run identify on the fly image"""
-    file = tests.frontend.modules.get_test_resources_directory("identifyprimaryobjects/fly.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "identifyprimaryobjects/fly.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -1040,14 +1031,14 @@ def test_fly():
         #
         x.size_range.min = min_size
         for unclump_method in (
-                UnclumpMethod.INTENSITY.value,
-                UnclumpMethod.SHAPE.value,
+            UnclumpMethod.INTENSITY.value,
+            UnclumpMethod.SHAPE.value,
         ):
             x.unclump_method.value = unclump_method
             for watershed_method in (
-                    WatershedMethod.INTENSITY.value,
-                    WatershedMethod.SHAPE.value,
-                    WatershedMethod.PROPAGATE.value,
+                WatershedMethod.INTENSITY.value,
+                WatershedMethod.SHAPE.value,
+                WatershedMethod.PROPAGATE.value,
             ):
                 x.watershed_method.value = watershed_method
                 image_set_list = cellprofiler_core.image.ImageSetList()
@@ -1098,12 +1089,8 @@ def test_maxima_suppression_zero():
         x.maxima_suppression_size.value = distance
         x.automatic_suppression.value = False
         x.threshold.manual_threshold.value = 0.05
-        x.unclump_method.value = (
-            UnclumpMethod.INTENSITY.value
-        )
-        x.watershed_method.value = (
-            WatershedMethod.INTENSITY.value
-        )
+        x.unclump_method.value = UnclumpMethod.INTENSITY.value
+        x.watershed_method.value = WatershedMethod.INTENSITY.value
         x.threshold.threshold_scope.value = cellprofiler.modules.threshold.TS_GLOBAL
         x.threshold.global_operation.value = cellprofiler.modules.threshold.TM_MANUAL
         x.threshold.threshold_smoothing_scale.value = 0
@@ -1127,7 +1114,9 @@ def test_maxima_suppression_zero():
 def test_load_v10():
     # Sorry about this overly-long pipeline, it seemed like we need to
     # revisit many of the choices.
-    file = tests.frontend.modules.get_test_resources_directory("identifyprimaryobjects/v10.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "identifyprimaryobjects/v10.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -1148,29 +1137,17 @@ def test_load_v10():
     assert module.size_range.max == 45
     assert module.exclude_size
     assert module.exclude_border_objects
-    assert (
-            module.unclump_method
-            == UnclumpMethod.INTENSITY.value
-    )
-    assert (
-            module.watershed_method
-            == WatershedMethod.INTENSITY.value
-    )
+    assert module.unclump_method == UnclumpMethod.INTENSITY.value
+    assert module.watershed_method == WatershedMethod.INTENSITY.value
     assert module.automatic_smoothing
     assert module.smoothing_filter_size == 11
     assert module.automatic_suppression
     assert module.maxima_suppression_size == 9
     assert module.low_res_maxima
-    assert (
-            module.fill_holes == FillHolesMethod.THRESHOLDING.value
-    )
+    assert module.fill_holes == FillHolesMethod.THRESHOLDING.value
     assert module.limit_choice == LimitObjects.NONE.value
     assert module.maximum_object_count == 499
-    #
-    assert (
-            module.threshold.threshold_scope
-            == TS_ADAPTIVE
-    )
+    assert module.threshold.threshold_scope == TS_ADAPTIVE
     assert module.threshold.local_operation.value == centriole.threshold.TM_OTSU
     assert module.threshold.threshold_smoothing_scale == 1.3488
     assert round(abs(module.threshold.threshold_correction_factor.value - 0.80), 7) == 0
@@ -1178,14 +1155,8 @@ def test_load_v10():
     assert round(abs(module.threshold.threshold_range.max - 0.90), 7) == 0
     assert round(abs(module.threshold.manual_threshold.value - 0.03), 7) == 0
     assert module.threshold.thresholding_measurement == "Metadata_Threshold"
-    assert (
-            module.threshold.two_class_otsu
-            == O_TWO_CLASS
-    )
-    assert (
-            module.threshold.assign_middle_to_foreground
-            == O_FOREGROUND
-    )
+    assert module.threshold.two_class_otsu == O_TWO_CLASS
+    assert module.threshold.assign_middle_to_foreground == O_FOREGROUND
     assert module.threshold.adaptive_window_size == 12
     #
     # Test alternate settings using subsequent instances of IDPrimary
@@ -1196,34 +1167,19 @@ def test_load_v10():
     )
     assert not module.exclude_size
     assert not module.exclude_border_objects
-    assert (
-            module.unclump_method
-            == UnclumpMethod.INTENSITY.value
-    )
-    assert (
-            module.watershed_method == WatershedMethod.NONE.value
-    )
+    assert module.unclump_method == UnclumpMethod.INTENSITY.value
+    assert module.watershed_method == WatershedMethod.NONE.value
     assert not module.automatic_smoothing
     assert not module.automatic_suppression
     assert not module.low_res_maxima
     assert module.fill_holes == FillHolesMethod.NEVER.value
+    assert module.limit_choice == LimitObjects.ERASE.value
+    assert module.threshold.threshold_scope == TS_GLOBAL
     assert (
-            module.limit_choice == LimitObjects.ERASE.value
+        module.threshold.global_operation.value == cellprofiler.modules.threshold.TM_LI
     )
-    assert (
-            module.threshold.threshold_scope == TS_GLOBAL
-    )
-    assert (
-            module.threshold.global_operation.value == cellprofiler.modules.threshold.TM_LI
-    )
-    assert (
-            module.threshold.two_class_otsu
-            == O_THREE_CLASS
-    )
-    assert (
-            module.threshold.assign_middle_to_foreground
-            == O_BACKGROUND
-    )
+    assert module.threshold.two_class_otsu == O_THREE_CLASS
+    assert module.threshold.assign_middle_to_foreground == O_BACKGROUND
     assert module.use_advanced.value
 
     module = pipeline.modules()[6]
@@ -1231,10 +1187,7 @@ def test_load_v10():
         module, cellprofiler.modules.identifyprimaryobjects.IdentifyPrimaryObjects
     )
     assert module.unclump_method == UnclumpMethod.NONE.value
-    assert (
-            module.watershed_method
-            == WatershedMethod.PROPAGATE.value
-    )
+    assert module.watershed_method == WatershedMethod.PROPAGATE.value
     assert module.limit_choice == "None"
     assert module.threshold.global_operation.value == "None"
     assert module.threshold.threshold_smoothing_scale == 0
@@ -1245,24 +1198,16 @@ def test_load_v10():
         module, cellprofiler.modules.identifyprimaryobjects.IdentifyPrimaryObjects
     )
     assert module.unclump_method == UnclumpMethod.SHAPE.value
+    assert module.watershed_method == WatershedMethod.SHAPE.value
+    assert module.threshold.threshold_scope == TS_GLOBAL
     assert (
-            module.watershed_method == WatershedMethod.SHAPE.value
-    )
-    assert (
-            module.threshold.threshold_scope == TS_GLOBAL
-    )
-    assert (
-            module.threshold.global_operation.value
-            == cellprofiler.modules.threshold.TM_ROBUST_BACKGROUND
+        module.threshold.global_operation.value
+        == cellprofiler.modules.threshold.TM_ROBUST_BACKGROUND
     )
     assert module.threshold.lower_outlier_fraction.value == 0.02
     assert module.threshold.upper_outlier_fraction.value == 0.02
-    assert (
-            module.threshold.averaging_method.value == RB_MODE
-    )
-    assert (
-            module.threshold.variance_method.value == RB_SD
-    )
+    assert module.threshold.averaging_method.value == RB_MODE
+    assert module.threshold.variance_method.value == RB_SD
     assert module.threshold.number_of_deviations.value == 0
     assert module.threshold.threshold_correction_factor.value == 1.6
     assert module.use_advanced.value
@@ -1273,8 +1218,8 @@ def test_load_v10():
     )
     assert module.threshold.threshold_scope == cellprofiler.modules.threshold.TS_GLOBAL
     assert (
-            module.threshold.global_operation.value
-            == cellprofiler.modules.threshold.TM_MANUAL
+        module.threshold.global_operation.value
+        == cellprofiler.modules.threshold.TM_MANUAL
     )
     assert module.use_advanced.value
 
@@ -1284,8 +1229,8 @@ def test_load_v10():
     )
     assert module.threshold.threshold_scope == cellprofiler.modules.threshold.TS_GLOBAL
     assert (
-            module.threshold.global_operation.value
-            == cellprofiler.modules.threshold.TM_MEASUREMENT
+        module.threshold.global_operation.value
+        == cellprofiler.modules.threshold.TM_MEASUREMENT
     )
     assert module.use_advanced.value
 
@@ -1295,14 +1240,12 @@ def test_load_v10():
     )
     assert module.threshold.threshold_scope == "None"
     assert (
-            module.threshold.global_operation.value
-            == cellprofiler.modules.threshold.TM_ROBUST_BACKGROUND
+        module.threshold.global_operation.value
+        == cellprofiler.modules.threshold.TM_ROBUST_BACKGROUND
     )
     assert module.threshold.lower_outlier_fraction == 0.05
     assert module.threshold.upper_outlier_fraction == 0.05
-    assert (
-            module.threshold.averaging_method == RB_MEAN
-    )
+    assert module.threshold.averaging_method == RB_MEAN
     assert module.threshold.variance_method == RB_SD
     assert module.threshold.number_of_deviations == 2
     assert module.use_advanced.value
@@ -1326,17 +1269,17 @@ def test_01_load_new_robust_background():
     pipeline.add_listener(callback)
     pipeline.load(io.StringIO(data))
     for module, averaging_method, variance_method in zip(
-            pipeline.modules(),
-            (
-                    RB_MEAN,
-                    RB_MEDIAN,
-                    RB_MODE,
-            ),
-            (
-                    RB_SD,
-                    RB_MAD,
-                    RB_MAD,
-            ),
+        pipeline.modules(),
+        (
+            RB_MEAN,
+            RB_MEDIAN,
+            RB_MODE,
+        ),
+        (
+            RB_SD,
+            RB_MAD,
+            RB_MAD,
+        ),
     ):
         assert isinstance(
             module, cellprofiler.modules.identifyprimaryobjects.IdentifyPrimaryObjects
@@ -1367,9 +1310,7 @@ def test_discard_large():
     image = cellprofiler_core.image.Image(img)
     image_set_list = cellprofiler_core.image.ImageSetList()
     image_set = image_set_list.get_image_set(0)
-    image_set.add_provider(
-        VanillaImage("my_image", image)
-    )
+    image_set.add_provider(VanillaImage("my_image", image))
     object_set = cellprofiler_core.object.ObjectSet()
     measurements = cellprofiler_core.measurement.Measurements()
     pipeline = cellprofiler_core.pipeline.Pipeline()
@@ -1381,18 +1322,18 @@ def test_discard_large():
     objects = object_set.get_objects("my_object")
     assert objects.segmented[25, 25] == 1, "The small object was not there"
     assert objects.segmented[100, 100] == 0, "The large object was not filtered out"
-    assert (
-            objects.small_removed_segmented[25, 25] > 0
-    ), "The small object was not in the small_removed label set"
-    assert (
-            objects.small_removed_segmented[100, 100] > 0
-    ), "The large object was not in the small-removed label set"
-    assert objects.unedited_segmented[
-        25, 25
-    ], "The small object was not in the unedited set"
-    assert objects.unedited_segmented[
-        100, 100
-    ], "The large object was not in the unedited set"
+    assert objects.small_removed_segmented[25, 25] > 0, (
+        "The small object was not in the small_removed label set"
+    )
+    assert objects.small_removed_segmented[100, 100] > 0, (
+        "The large object was not in the small-removed label set"
+    )
+    assert objects.unedited_segmented[25, 25], (
+        "The small object was not in the unedited set"
+    )
+    assert objects.unedited_segmented[100, 100], (
+        "The large object was not in the unedited set"
+    )
     location_center_x = measurements.get_current_measurement(
         "my_object", "Location_Center_X"
     )
@@ -1418,9 +1359,7 @@ def test_keep_large():
     image = cellprofiler_core.image.Image(img)
     image_set_list = cellprofiler_core.image.ImageSetList()
     image_set = image_set_list.get_image_set(0)
-    image_set.add_provider(
-        VanillaImage("my_image", image)
-    )
+    image_set.add_provider(VanillaImage("my_image", image))
     object_set = cellprofiler_core.object.ObjectSet()
     measurements = cellprofiler_core.measurement.Measurements()
     pipeline = cellprofiler_core.pipeline.Pipeline()
@@ -1432,12 +1371,12 @@ def test_keep_large():
     objects = object_set.get_objects("my_object")
     assert objects.segmented[25, 25], "The small object was not there"
     assert objects.segmented[100, 100], "The large object was filtered out"
-    assert objects.unedited_segmented[
-        25, 25
-    ], "The small object was not in the unedited set"
-    assert objects.unedited_segmented[
-        100, 100
-    ], "The large object was not in the unedited set"
+    assert objects.unedited_segmented[25, 25], (
+        "The small object was not in the unedited set"
+    )
+    assert objects.unedited_segmented[100, 100], (
+        "The large object was not in the unedited set"
+    )
     location_center_x = measurements.get_current_measurement(
         "my_object", "Location_Center_X"
     )
@@ -1463,9 +1402,7 @@ def test_discard_small():
     image = cellprofiler_core.image.Image(img)
     image_set_list = cellprofiler_core.image.ImageSetList()
     image_set = image_set_list.get_image_set(0)
-    image_set.add_provider(
-        VanillaImage("my_image", image)
-    )
+    image_set.add_provider(VanillaImage("my_image", image))
     object_set = cellprofiler_core.object.ObjectSet()
     measurements = cellprofiler_core.measurement.Measurements()
     pipeline = cellprofiler_core.pipeline.Pipeline()
@@ -1477,18 +1414,18 @@ def test_discard_small():
     objects = object_set.get_objects("my_object")
     assert objects.segmented[25, 25] == 0, "The small object was not filtered out"
     assert objects.segmented[100, 100] == 1, "The large object was not present"
-    assert (
-            objects.small_removed_segmented[25, 25] == 0
-    ), "The small object was in the small_removed label set"
-    assert (
-            objects.small_removed_segmented[100, 100] > 0
-    ), "The large object was not in the small-removed label set"
-    assert objects.unedited_segmented[
-        25, 25
-    ], "The small object was not in the unedited set"
-    assert objects.unedited_segmented[
-        100, 100
-    ], "The large object was not in the unedited set"
+    assert objects.small_removed_segmented[25, 25] == 0, (
+        "The small object was in the small_removed label set"
+    )
+    assert objects.small_removed_segmented[100, 100] > 0, (
+        "The large object was not in the small-removed label set"
+    )
+    assert objects.unedited_segmented[25, 25], (
+        "The small object was not in the unedited set"
+    )
+    assert objects.unedited_segmented[100, 100], (
+        "The large object was not in the unedited set"
+    )
     location_center_x = measurements.get_current_measurement(
         "my_object", "Location_Center_X"
     )
@@ -1516,9 +1453,7 @@ def test_regression_diagonal():
     image = cellprofiler_core.image.Image(img)
     image_set_list = cellprofiler_core.image.ImageSetList()
     image_set = image_set_list.get_image_set(0)
-    image_set.add_provider(
-        VanillaImage("my_image", image)
-    )
+    image_set.add_provider(VanillaImage("my_image", image))
     object_set = cellprofiler_core.object.ObjectSet()
     measurements = cellprofiler_core.measurement.Measurements()
     pipeline = cellprofiler_core.pipeline.Pipeline()
@@ -1551,9 +1486,7 @@ def test_regression_adaptive_mask():
     image = cellprofiler_core.image.Image(img, mask)
     image_set_list = cellprofiler_core.image.ImageSetList()
     image_set = image_set_list.get_image_set(0)
-    image_set.add_provider(
-        VanillaImage("my_image", image)
-    )
+    image_set.add_provider(VanillaImage("my_image", image))
     object_set = cellprofiler_core.object.ObjectSet()
     measurements = cellprofiler_core.measurement.Measurements()
     pipeline = cellprofiler_core.pipeline.Pipeline()
@@ -1631,12 +1564,12 @@ def test_get_measurement_columns():
     assert len(columns) == len(expected_columns)
     for column in columns:
         assert any(
-            all([colval == exval for colval, exval in zip(column, expected)])
+            all(colval == exval for colval, exval in zip(column, expected))
             for expected in expected_columns
         )
 
 
-def test_regression_holes():
+def test_regression_holes_nested_objects():
     """Regression test - fill holes caused by filtered object
 
     This was created as a regression test for the bug, IMG-191, but
@@ -1648,31 +1581,31 @@ def test_regression_holes():
     # You should get two objects, one within the other.
     #
     pixels = (
-            numpy.array(
-                [
-                    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-                    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-                    [0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0],
-                    [0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0],
-                    [0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0],
-                    [0, 0, 2, 1, 1, 1, 1, 1, 1, 2, 0, 0],
-                    [0, 0, 2, 1, 2, 2, 2, 2, 1, 2, 0, 0],
-                    [0, 0, 2, 1, 2, 9, 2, 2, 1, 2, 0, 0],
-                    [0, 0, 2, 1, 2, 2, 2, 2, 1, 2, 0, 0],
-                    [0, 0, 2, 1, 1, 1, 1, 1, 1, 2, 0, 0],
-                    [0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0],
-                    [0, 0, 2, 2, 1, 2, 2, 2, 2, 2, 0, 0],
-                    [0, 0, 2, 2, 1, 2, 2, 2, 2, 2, 0, 0],
-                    [0, 0, 2, 2, 1, 2, 2, 2, 2, 2, 0, 0],
-                    [0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0],
-                    [0, 0, 2, 2, 2, 2, 2, 2, 9, 9, 0, 0],
-                    [0, 0, 2, 2, 2, 2, 2, 2, 9, 9, 0, 0],
-                    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-                    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-                ],
-                float,
-            )
-            / 10.0
+        numpy.array(
+            [
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0],
+                [0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0],
+                [0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0],
+                [0, 0, 2, 1, 1, 1, 1, 1, 1, 2, 0, 0],
+                [0, 0, 2, 1, 2, 2, 2, 2, 1, 2, 0, 0],
+                [0, 0, 2, 1, 2, 9, 2, 2, 1, 2, 0, 0],
+                [0, 0, 2, 1, 2, 2, 2, 2, 1, 2, 0, 0],
+                [0, 0, 2, 1, 1, 1, 1, 1, 1, 2, 0, 0],
+                [0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0],
+                [0, 0, 2, 2, 1, 2, 2, 2, 2, 2, 0, 0],
+                [0, 0, 2, 2, 1, 2, 2, 2, 2, 2, 0, 0],
+                [0, 0, 2, 2, 1, 2, 2, 2, 2, 2, 0, 0],
+                [0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0],
+                [0, 0, 2, 2, 2, 2, 2, 2, 9, 9, 0, 0],
+                [0, 0, 2, 2, 2, 2, 2, 2, 9, 9, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            ],
+            float,
+        )
+        / 10.0
     )
     expected = numpy.array(
         [
@@ -1734,7 +1667,6 @@ def test_regression_holes():
     x.threshold.threshold_smoothing_scale.value = 0
     x.threshold.manual_threshold.value = 0.05
     x.threshold.threshold_correction_factor.value = 1
-    measurements = workspace.measurements
     x.run(workspace)
     my_objects = workspace.object_set.get_objects(OBJECTS_NAME)
     assert my_objects.segmented[3, 3] != 0
@@ -2011,9 +1943,7 @@ def test_threshold_smoothing_automatic():
     module.watershed_method.value = WatershedMethod.NONE.value
     # MCT on this image is zero, so set the threshold at .225
     # with the threshold minimum (manual = no smoothing)
-    module.threshold.threshold_scope.value = (
-        TS_GLOBAL
-    )
+    module.threshold.threshold_scope.value = TS_GLOBAL
     module.threshold.global_operation.value = cellprofiler.modules.threshold.TM_LI
     module.threshold.threshold_range.min = 0.225
     module.run(workspace)
@@ -2052,9 +1982,7 @@ def test_threshold_smoothing_manual():
     module.exclude_size.value = False
     module.unclump_method.value = UnclumpMethod.NONE.value
     module.watershed_method.value = WatershedMethod.NONE.value
-    module.threshold.threshold_scope.value = (
-        TS_GLOBAL
-    )
+    module.threshold.threshold_scope.value = TS_GLOBAL
     module.threshold.global_operation.value = cellprofiler.modules.threshold.TM_LI
     module.threshold.threshold_range.min = 0.125
     module.threshold.threshold_smoothing_scale.value = 3
@@ -2087,8 +2015,8 @@ def test_threshold_no_smoothing():
         ]
     )
     for tm in (
-            TS_MANUAL,
-            TS_MEASUREMENT,
+        TS_MANUAL,
+        TS_MEASUREMENT,
     ):
         workspace, module = make_workspace(image)
         assert isinstance(
@@ -2096,21 +2024,15 @@ def test_threshold_no_smoothing():
         )
         module.use_advanced.value = True
         module.exclude_size.value = False
-        module.unclump_method.value = (
-            UnclumpMethod.NONE.value
-        )
-        module.watershed_method.value = (
-            WatershedMethod.NONE.value
-        )
+        module.unclump_method.value = UnclumpMethod.NONE.value
+        module.watershed_method.value = WatershedMethod.NONE.value
         module.threshold.threshold_scope.value = (
             cellprofiler.modules.threshold.TS_GLOBAL
         )
         module.threshold.global_operation.value = tm
         module.threshold.manual_threshold.value = 0.125
         module.threshold.thresholding_measurement.value = MEASUREMENT_NAME
-        workspace.measurements[
-            "Image", MEASUREMENT_NAME
-        ] = 0.125
+        workspace.measurements["Image", MEASUREMENT_NAME] = 0.125
         module.threshold.threshold_smoothing_scale.value = 0
         module.run(workspace)
         labels = workspace.object_set.get_objects(OBJECTS_NAME).segmented
@@ -2144,7 +2066,9 @@ def fly_image():
     from cellprofiler_core.reader import get_image_reader
     from cellprofiler_core.utilities.pathname import pathname2url
 
-    path = os.path.join(os.path.dirname(tests.frontend.__file__), "resources/01_POS002_D.TIF")
+    path = os.path.join(
+        os.path.dirname(tests.frontend.__file__), "resources/01_POS002_D.TIF"
+    )
     rdr = get_image_reader(ImageFile(pathname2url(path)))
     try:
         return rdr.read()
@@ -2153,7 +2077,7 @@ def fly_image():
 
 
 def draw_circle(img, center, radius, value):
-    x, y = numpy.mgrid[0: img.shape[0], 0: img.shape[1]]
+    x, y = numpy.mgrid[0 : img.shape[0], 0 : img.shape[1]]
     distance = numpy.sqrt(
         (x - center[0]) * (x - center[0]) + (y - center[1]) * (y - center[1])
     )
@@ -2225,3 +2149,9 @@ def test_020_all_zero():
         numpy.zeros((4, 2)), numpy.ones((4, 2), bool), numpy.ones((4, 2), bool)
     )
     assert round(abs(output - 0), 7) == 0
+
+
+@pytest.mark.parametrize("method", list(UnclumpMethod), ids=lambda m: m.name)
+def test_unclump_method_doc_names_each_method(method):
+    module = cellprofiler.modules.identifyprimaryobjects.IdentifyPrimaryObjects()
+    assert f"*{method.value}:*" in module.unclump_method.doc

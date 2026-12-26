@@ -49,21 +49,17 @@ import logging
 
 import centriole.cpmorphology
 import numpy
-from cellprofiler_core.constants.measurement import COLTYPE_FLOAT
-from cellprofiler_core.constants.measurement import COLTYPE_INTEGER
-from cellprofiler_core.constants.measurement import IMAGE
+from cellprofiler_core.constants.measurement import (
+    COLTYPE_FLOAT,
+    COLTYPE_INTEGER,
+    IMAGE,
+)
 from cellprofiler_core.image import Image
 from cellprofiler_core.module import Module
-from cellprofiler_core.setting import Binary
-from cellprofiler_core.setting import Coordinates
-from cellprofiler_core.setting import ValidationError
+from cellprofiler_core.setting import Binary, Coordinates, ValidationError
 from cellprofiler_core.setting.choice import Choice
-from cellprofiler_core.setting.subscriber import ImageSubscriber
-from cellprofiler_core.setting.subscriber import LabelSubscriber
-from cellprofiler_core.setting.text import GridName
-from cellprofiler_core.setting.text import ImageName
-from cellprofiler_core.setting.text import Integer
-
+from cellprofiler_core.setting.subscriber import ImageSubscriber, LabelSubscriber
+from cellprofiler_core.setting.text import GridName, ImageName, Integer
 from cellprofiler_core.utilities.grid import Grid
 
 LOGGER = logging.getLogger(__name__)
@@ -371,8 +367,7 @@ and 1, respectively.
 Select "*Yes*" to retain an image of the grid for use later in the
 pipeline. This module can create an annotated image of the grid that can
 be saved using the **SaveImages** module.
-"""
-            % globals(),
+""",
         )
 
         self.display_image_name = ImageSubscriber(
@@ -450,8 +445,7 @@ first image.
         ]
 
     def visible_settings(self):
-        """The settings that are visible in the UI
-        """
+        """The settings that are visible in the UI"""
         result = [
             self.grid_image,
             self.grid_rows,
@@ -545,13 +539,14 @@ first image.
         )
 
         if self.wants_image:
-            import matplotlib.transforms
-            import matplotlib.figure
             import matplotlib.backends.backend_agg
+            import matplotlib.figure
+            import matplotlib.transforms
+
             from cellprofiler.gui.tools import figure_to_image
 
             figure = matplotlib.figure.Figure()
-            canvas = matplotlib.backends.backend_agg.FigureCanvasAgg(figure)
+            matplotlib.backends.backend_agg.FigureCanvasAgg(figure)
             ax = figure.add_subplot(1, 1, 1)
             self.display_grid(
                 background_image, gridding, workspace.measurements.image_set_number, ax
@@ -879,7 +874,7 @@ first image.
                     image_shape,
                 )
             except Exception as e:
-                LOGGER.error(e, exc_info=True)
+                LOGGER.exception(e)  # noqa: TRY401
                 status_bar.SetStatusText(str(e))
                 return False
             return True
@@ -1020,9 +1015,13 @@ first image.
         #
         gridding.spot_table = numpy.arange(gridding.rows * gridding.columns) + 1
         if self.ordering == NUM_BY_COLUMNS:
-            gridding.spot_table = gridding.spot_table.reshape(gridding.rows, gridding.columns)
+            gridding.spot_table = gridding.spot_table.reshape(
+                gridding.rows, gridding.columns
+            )
         else:
-            gridding.spot_table = gridding.spot_table.reshape(gridding.columns, gridding.rows)
+            gridding.spot_table = gridding.spot_table.reshape(
+                gridding.columns, gridding.rows
+            )
             gridding.spot_table = numpy.transpose(gridding.spot_table)
         if self.origin in (NUM_BOTTOM_LEFT, NUM_BOTTOM_RIGHT):
             # Flip top and bottom
@@ -1118,7 +1117,7 @@ first image.
                     verticalalignment="center",
                     size="smaller",
                     color="black",
-                    bbox=dict(facecolor="white", alpha=0.5, edgecolor="black"),
+                    bbox={"facecolor": "white", "alpha": 0.5, "edgecolor": "black"},
                 )
                 axes.add_artist(text)
         axes.axis("image")

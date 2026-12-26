@@ -1,5 +1,4 @@
 import numpy as np
-
 from cellprofiler_library.functions.measurement import measure_image_intensities
 
 

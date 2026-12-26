@@ -48,7 +48,7 @@ Measurements made by this module
 
    Thirteen measurements are then calculated for the image by performing
    mathematical operations on the co-occurrence matrix (the formulas can
-   be found `here`_):
+   be found `here <http://murphylab.web.cmu.edu/publications/boland/boland_node26.html>`__):
 
    -  *AngularSecondMoment:* Measure of image homogeneity. A higher
       value of this feature indicates that the intensity varies less in
@@ -138,27 +138,27 @@ References
    Image Classification” *IEEE Transaction on Systems Man, Cybernetics*,
    SMC-3(6):610-621. `(link) <https://doi.org/10.1109/TSMC.1973.4309314>`__
 
-.. _here: http://murphylab.web.cmu.edu/publications/boland/boland_node26.html
 .. _GeoGebra: https://www.geogebra.org/ 
 .. |MT_image0| image:: {MEASURE_TEXTURE_3D_INFO}
 .. |MT_image1| image:: {MEASURE_TEXTURE_3D_INFO2}
 """.format(
-    **{
-        "MEASURE_TEXTURE_3D_INFO": cellprofiler.gui.help.content.image_resource(
-            "Measure_texture_3D_correspondences_1.png"
-        ),
-        "MEASURE_TEXTURE_3D_INFO2": cellprofiler.gui.help.content.image_resource(
-            "Measure_texture_3D_correspondences_2.png"
-        )
-    }
+    MEASURE_TEXTURE_3D_INFO=cellprofiler.gui.help.content.image_resource(
+        "Measure_texture_3D_correspondences_1.png"
+    ),
+    MEASURE_TEXTURE_3D_INFO2=cellprofiler.gui.help.content.image_resource(
+        "Measure_texture_3D_correspondences_2.png"
+    ),
 )
+
+import functools
+import operator
 
 import numpy
 from cellprofiler_core.constants.measurement import COLTYPE_FLOAT
 from cellprofiler_core.module import Module
 from cellprofiler_core.setting import (
-    HiddenCount,
     Divider,
+    HiddenCount,
     SettingsGroup,
     ValidationError,
 )
@@ -170,8 +170,17 @@ from cellprofiler_core.setting.subscriber import (
 )
 from cellprofiler_core.setting.text import Integer
 from cellprofiler_core.utilities.core.object import size_similarly
-from cellprofiler_library.opts.measuretexture import MeasurementTarget, TEXTURE, F_HARALICK
-from cellprofiler_library.modules._measuretexture import MeasureTextureStatistics, measure_image_texture, measure_object_texture
+from cellprofiler_library.modules._measuretexture import (
+    MeasureTextureStatistics,
+    measure_image_texture,
+    measure_object_texture,
+)
+from cellprofiler_library.opts.measuretexture import (
+    F_HARALICK,
+    TEXTURE,
+    MeasurementTarget,
+)
+
 
 class MeasureTexture(Module):
     module_name = "MeasureTexture"
@@ -245,20 +254,22 @@ class MeasureTexture(Module):
 
         self.images_or_objects = Choice(
             "Measure whole images or objects?",
-            [MeasurementTarget.IMAGES.value, MeasurementTarget.OBJECTS.value, MeasurementTarget.BOTH.value],
+            [
+                MeasurementTarget.IMAGES.value,
+                MeasurementTarget.OBJECTS.value,
+                MeasurementTarget.BOTH.value,
+            ],
             value=MeasurementTarget.BOTH.value,
-            doc="""\
+            doc=f"""\
 This setting determines whether the module computes image-wide
 measurements, per-object measurements or both.
 
--  *{IO_IMAGES}:* Select if you only want to measure the texture
+-  *{MeasurementTarget.IMAGES.value}:* Select if you only want to measure the texture
    across entire images.
--  *{IO_OBJECTS}:* Select if you want to measure the texture
+-  *{MeasurementTarget.OBJECTS.value}:* Select if you want to measure the texture
    on a per-object basis only.
--  *{IO_BOTH}:* Select to make both image and object measurements.
-""".format(
-                **{"IO_IMAGES": MeasurementTarget.IMAGES.value, "IO_OBJECTS": MeasurementTarget.OBJECTS.value, "IO_BOTH": MeasurementTarget.BOTH.value}
-            ),
+-  *{MeasurementTarget.BOTH.value}:* Select to make both image and object measurements.
+""",
         )
 
     def settings(self):
@@ -271,7 +282,7 @@ measurements, per-object measurements or both.
         ]
 
         for group in self.scale_groups:
-            settings += [getattr(group, "scale")]
+            settings += [group.scale]
 
         return settings
 
@@ -306,10 +317,16 @@ measurements, per-object measurements or both.
         return visible_settings
 
     def wants_image_measurements(self):
-        return self.images_or_objects in (MeasurementTarget.IMAGES.value, MeasurementTarget.BOTH.value)
+        return self.images_or_objects in (
+            MeasurementTarget.IMAGES.value,
+            MeasurementTarget.BOTH.value,
+        )
 
     def wants_object_measurements(self):
-        return self.images_or_objects in (MeasurementTarget.OBJECTS.value, MeasurementTarget.BOTH.value)
+        return self.images_or_objects in (
+            MeasurementTarget.OBJECTS.value,
+            MeasurementTarget.BOTH.value,
+        )
 
     def add_scale(self, removable=True):
         """
@@ -377,7 +394,7 @@ measured and will result in a undefined value in the output file.
         for group in self.scale_groups:
             if group.scale.value in scales:
                 raise ValidationError(
-                    "{} has already been selected".format(group.scale.value),
+                    f"{group.scale.value} has already been selected",
                     group.scale,
                 )
 
@@ -416,7 +433,7 @@ measured and will result in a undefined value in the output file.
     ):
         def format_measurement(scale_group):
             return [
-                "{:d}_{:02d}_{:d}".format(scale_group.scale.value, angle,self.gray_levels.value)
+                f"{scale_group.scale.value:d}_{angle:02d}_{self.gray_levels.value:d}"
                 for angle in range(13 if pipeline.volumetric() else 4)
             ]
 
@@ -428,7 +445,8 @@ measured and will result in a undefined value in the output file.
             )
             > 0
         ):
-            return sum(
+            return functools.reduce(
+                operator.iadd,
                 [format_measurement(scale_group) for scale_group in self.scale_groups],
                 [],
             )
@@ -447,14 +465,7 @@ measured and will result in a undefined value in the output file.
                             columns += [
                                 (
                                     "Image",
-                                    "{}_{}_{}_{:d}_{:02d}_{:d}".format(
-                                        TEXTURE,
-                                        feature,
-                                        image_name,
-                                        scale_group.scale.value,
-                                        angle,
-                                        self.gray_levels.value,
-                                    ),
+                                    f"{TEXTURE}_{feature}_{image_name}_{scale_group.scale.value:d}_{angle:02d}_{self.gray_levels.value:d}",
                                     COLTYPE_FLOAT,
                                 )
                             ]
@@ -468,14 +479,7 @@ measured and will result in a undefined value in the output file.
                                 columns += [
                                     (
                                         object_name,
-                                        "{}_{}_{}_{:d}_{:02d}_{:d}".format(
-                                            TEXTURE,
-                                            feature,
-                                            image_name,
-                                            scale_group.scale.value,
-                                            angle,
-                                            self.gray_levels.value,
-                                        ),
+                                        f"{TEXTURE}_{feature}_{image_name}_{scale_group.scale.value:d}_{angle:02d}_{self.gray_levels.value:d}",
                                         COLTYPE_FLOAT,
                                     )
                                 ]
@@ -498,7 +502,9 @@ measured and will result in a undefined value in the output file.
                 scale = scale_group.scale.value
 
                 if self.wants_image_measurements():
-                    statistics += self.run_image(image_name, scale, workspace, self.show_window)
+                    statistics += self.run_image(
+                        image_name, scale, workspace, self.show_window
+                    )
 
                 if self.wants_object_measurements():
                     for object_name in self.objects_list.value:
@@ -523,7 +529,9 @@ measured and will result in a undefined value in the output file.
             title=helptext,
         )
 
-    def run_one(self, image_name, object_name, scale, workspace, calculate_statistics=False) -> MeasureTextureStatistics:
+    def run_one(
+        self, image_name, object_name, scale, workspace, calculate_statistics=False
+    ) -> MeasureTextureStatistics:
         image = workspace.image_set.get_image(image_name, must_be_grayscale=True)
 
         objects = workspace.get_objects(object_name)
@@ -548,16 +556,16 @@ measured and will result in a undefined value in the output file.
                     mask = m1
 
         res = measure_object_texture(
-            object_name, 
+            object_name,
             labels,
-            image_name, 
+            image_name,
             pixel_data,
             mask if image.has_mask else None,
             int(self.gray_levels.value),
             objects.indices,
-            scale, 
+            scale,
             objects.volumetric,
-            return_visualization_data=calculate_statistics
+            return_visualization_data=calculate_statistics,
         )
 
         if calculate_statistics:
@@ -566,17 +574,16 @@ measured and will result in a undefined value in the output file.
         else:
             lib_measurements = res
             lib_stats: MeasureTextureStatistics = []
-        
+
         # Unpack measurements
         for feature_name, value in lib_measurements.image.items():
             workspace.measurements.add_image_measurement(feature_name, value)
-            
+
         for obj, features in lib_measurements.objects.items():
             for feature_name, val in features.items():
                 workspace.measurements.add_measurement(obj, feature_name, val)
-        
+
         return lib_stats
-    
 
     def run_image(self, image_name, scale, workspace, calculate_statistics=False):
         image = workspace.image_set.get_image(image_name, must_be_grayscale=True)
@@ -589,7 +596,7 @@ measured and will result in a undefined value in the output file.
             gray_levels,
             scale,
             image_name,
-            return_visualization_data=calculate_statistics
+            return_visualization_data=calculate_statistics,
         )
 
         if calculate_statistics:
@@ -598,11 +605,11 @@ measured and will result in a undefined value in the output file.
         else:
             lib_measurements = res
             lib_stats: MeasureTextureStatistics = []
-        
+
         # Unpack measurements
         for feature_name, value in lib_measurements.image.items():
             workspace.measurements.add_image_measurement(feature_name, value)
-            
+
         return lib_stats
 
     def upgrade_settings(self, setting_values, variable_revision_number, module_name):
@@ -671,10 +678,8 @@ measured and will result in a undefined value in the output file.
             objects_set = set(setting_values[div_img:div_obj])
             scales_list = setting_values[div_obj:-1]
 
-            if "None" in images_set:
-                images_set.remove("None")
-            if "None" in objects_set:
-                objects_set.remove("None")
+            images_set.discard("None")
+            objects_set.discard("None")
             images_string = ", ".join(map(str, images_set))
             objects_string = ", ".join(map(str, objects_set))
 

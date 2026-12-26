@@ -1,38 +1,45 @@
 import atexit
-import logging
-import os
-import re
-import shutil
-import sys
-import tempfile
-import urllib.request
-from urllib.parse import parse_qs, unquote, urlparse
-from urllib.request import urlopen
-import boto3
-import numpy
-import importlib.resources
-import scipy.io
-
 
 # TODO: python update - this is needed for python < 3.10 only,
 #   remove when ugprading (and also "importlib_metadata" dependency from pyproject.toml, and core/readers/gcs_reader.py)
 # google tries to access importlib.metadata.packages_distributions which doesn't exist
 # and pinning it isn't a good idea for security reasons, so force the use of a backport instead
 import importlib.metadata
+import importlib.resources
+import logging
+import os
+import re
+import shutil
+import tempfile
+import urllib.request
+from pathlib import Path
+from urllib.parse import parse_qs, quote, unquote, urlparse
+from urllib.request import urlopen
+
+import boto3
+import numpy
+import scipy.io
+
 if not hasattr(importlib.metadata, "packages_distributions"):
     from importlib_metadata import packages_distributions
+
     importlib.metadata.packages_distributions = packages_distributions
 import warnings
+
 # this is likewise only needed to prevent warnings for eol python versions
 # when using google packages
-warnings.simplefilter(action='ignore', category=FutureWarning)
+warnings.simplefilter(action="ignore", category=FutureWarning)
 
+from google.auth.exceptions import DefaultCredentialsError
 from google.cloud import storage
 from google.cloud.exceptions import NotFound
-from google.auth.exceptions import DefaultCredentialsError
 
-from ..constants.image import (ALL_IMAGE_EXTENSIONS, FILE_SCHEME,
-                               PASSTHROUGH_SCHEMES, SUPPORTED_MOVIE_EXTENSIONS)
+from ..constants.image import (
+    ALL_IMAGE_EXTENSIONS,
+    FILE_SCHEME,
+    PASSTHROUGH_SCHEMES,
+    SUPPORTED_MOVIE_EXTENSIONS,
+)
 from ..constants.measurement import FTR_WELL
 from .measurement import is_well_column_token, is_well_row_token
 
@@ -43,7 +50,9 @@ This temporary directory will store cached files downloaded from the web.
 It'll automatically delete on exit, and we create it early here so that it's
 one of the last objects to get deleted - any opened files must close first.
 """
-CP_TEMP_DIR = tempfile.TemporaryDirectory(prefix='cellprofiler_',)
+CP_TEMP_DIR = tempfile.TemporaryDirectory(
+    prefix="cellprofiler_",
+)
 atexit.register(CP_TEMP_DIR.cleanup)
 
 
@@ -153,7 +162,7 @@ def loadmat(path):
 def load_data_file(pathname_or_url, load_fn):
     ext = os.path.splitext(pathname_or_url)[-1].lower()
 
-    if any([pathname_or_url.startswith(scheme) for scheme in PASSTHROUGH_SCHEMES]):
+    if any(pathname_or_url.startswith(scheme) for scheme in PASSTHROUGH_SCHEMES):
         url = generate_presigned_url(pathname_or_url)
 
         try:
@@ -227,32 +236,20 @@ def make_dictionary_key(key):
 
 
 def image_resource(filename):
+    if os.environ.get("CELLPROFILER_BUILDING_DOCS") == "1":
+        return f"/images/{quote(filename)}"
     try:
-        if os.path.join("cellprofiler", "docs", "frontend") in os.path.abspath(os.curdir).lower():
-            # We're probably trying to buld the manual
-            thepath = os.path.relpath(
-                os.path.abspath(
+        return (
+            Path(
+                os.fspath(
                     importlib.resources.files("cellprofiler").joinpath(
-                        "..", "images", filename
+                        "data", "images", filename
                     )
-                ),
-                os.path.abspath(os.curdir),
+                )
             )
-        else:
-            if hasattr(sys, "frozen"):
-                # Use relative paths if we're frozen.
-                thepath = os.path.relpath(
-                    importlib.resources.files("cellprofiler").joinpath(
-                        "data", "images", filename
-                    )
-                )
-            else:
-                thepath = os.path.abspath(
-                    importlib.resources.files("cellprofiler").joinpath(
-                        "data", "images", filename
-                    )
-                )
-        return thepath.replace("\\", "/")
+            .resolve()
+            .as_uri()
+        )
     except ModuleNotFoundError:
         # CellProfiler is not installed so the assets are missing.
         # In theory an icon should never be called without the GUI anyway
@@ -301,6 +298,7 @@ def url_to_modpath(url):
         path = new_path
     return parts
 
+
 def _handle_gcs_url(netloc, ext, urlpath):
     try:
         # Create client to access Google Cloud Storage.
@@ -308,14 +306,18 @@ def _handle_gcs_url(netloc, ext, urlpath):
         # Get bucket from bucket name parsed from URL.
         bucket = client.get_bucket(netloc)
         # Create a blob object from the given filepath.
-        urlpath = urlpath[1:] if urlpath.startswith("/") else urlpath
+        urlpath = urlpath.removeprefix("/")
         blob = bucket.blob(urlpath)
         # Provision a temporary file to which to download the blob.
-        dest_file = tempfile.NamedTemporaryFile(suffix=ext, delete=False, dir=CP_TEMP_DIR.name)
+        dest_file = tempfile.NamedTemporaryFile(
+            suffix=ext, delete=False, dir=CP_TEMP_DIR.name
+        )
         blob.download_to_filename(dest_file.name)
         return dest_file.name
     except DefaultCredentialsError as e:
-        LOGGER.error(f"Unable to download Google Cloud Storage image to temp file: {e.args[0]}")
+        LOGGER.error(
+            f"Unable to download Google Cloud Storage image to temp file: {e.args[0]}"
+        )
         return None
     except NotFound as e:
         # 404 error
@@ -328,33 +330,37 @@ def _handle_gcs_url(netloc, ext, urlpath):
             dest_file.close()
         return None
 
+
 def download_to_temp_file(url):
-    global CP_TEMP_DIR
     parsed = urlparse(url)
     scheme = parsed.scheme
     netloc = parsed.netloc
     path = parsed.path
     queries = parse_qs(parsed.query)
-    if 'name' in queries:
-        path = queries['name'][0]
+    if "name" in queries:
+        path = queries["name"][0]
     ext = os.path.splitext(path)[-1]
 
     # Handle Google Cloud Storage URLs.
-    if scheme == 'gs':
+    if scheme == "gs":
         return _handle_gcs_url(netloc, ext, path)
     else:
         # Handle Amazon Web Services URLs.
-        if scheme == 's3':
-            client = boto3.client('s3')
-            bucket_name, key = re.compile('s3://([\\w\\d\\-\\.]+)/(.*)').search(url).groups()
+        if scheme == "s3":
+            client = boto3.client("s3")
+            bucket_name, key = (
+                re.compile("s3://([\\w\\d\\-\\.]+)/(.*)").search(url).groups()
+            )
             # Get pre-signed URL.
             url = client.generate_presigned_url(
-                'get_object',
-                Params={'Bucket': bucket_name, 'Key': key.replace("+", " ")}
+                "get_object",
+                Params={"Bucket": bucket_name, "Key": key.replace("+", " ")},
             )
         # Download object from URL.
         src = urlopen(url)
-        dest_file = tempfile.NamedTemporaryFile(suffix=ext, delete=False, dir=CP_TEMP_DIR.name)
+        dest_file = tempfile.NamedTemporaryFile(
+            suffix=ext, delete=False, dir=CP_TEMP_DIR.name
+        )
         try:
             shutil.copyfileobj(src, dest_file)
         except Exception as e:
@@ -363,4 +369,3 @@ def download_to_temp_file(url):
         finally:
             dest_file.close()
         return dest_file.name
-

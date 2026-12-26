@@ -1,13 +1,11 @@
-"""test_rules - test the CPA rules parser
-"""
+"""test_rules - test the CPA rules parser"""
 
 import unittest
 from io import StringIO
 
+import cellprofiler_core.measurement
 import numpy as np
 import pytest
-
-import cellprofiler_core.measurement
 from cellprofiler.utilities.rules import Rule, Rules, scores_from_measurements
 
 OBJECT_NAME = "MyObject"
@@ -60,10 +58,18 @@ IF (Nuclei_Intensity_LowerQuartileIntensity_CorrDend > 0.075424000000000005, [0.
         rules = Rules()
         rules.rules += [
             Rule(
-                OBJECT_NAME, M_FEATURES[0], ">", 0, np.array([[1.0, -1.0], [-1.0, 1.0]]), False, 1
+                OBJECT_NAME,
+                M_FEATURES[0],
+                ">",
+                0,
+                np.array([[1.0, -1.0], [-1.0, 1.0]]),
+                False,
+                1,
             )
         ]
-        assert m is not None, "measurements must be provided if measurement_value_list is None"
+        assert m is not None, (
+            "measurements must be provided if measurement_value_list is None"
+        )
         score = scores_from_measurements(m, rules)
         self.assertEqual(score.shape[0], 0)
         self.assertEqual(score.shape[1], 2)
@@ -74,10 +80,18 @@ IF (Nuclei_Intensity_LowerQuartileIntensity_CorrDend > 0.075424000000000005, [0.
         rules = Rules()
         rules.rules += [
             Rule(
-                OBJECT_NAME, M_FEATURES[0], ">", 0, np.array([[1.0, -0.5], [-2.0, 0.6]]), False, 1
+                OBJECT_NAME,
+                M_FEATURES[0],
+                ">",
+                0,
+                np.array([[1.0, -0.5], [-2.0, 0.6]]),
+                False,
+                1,
             )
         ]
-        assert m is not None, "measurements must be provided if measurement_value_list is None"
+        assert m is not None, (
+            "measurements must be provided if measurement_value_list is None"
+        )
         score = scores_from_measurements(m, rules)
         self.assertEqual(score.shape[0], 1)
         self.assertEqual(score.shape[1], 2)
@@ -95,11 +109,13 @@ IF (Nuclei_Intensity_LowerQuartileIntensity_CorrDend > 0.075424000000000005, [0.
                 ">",
                 2.0,
                 np.array([[1.0, -0.5], [-2.0, 0.6]]),
-                False, 
-                1
+                False,
+                1,
             )
         ]
-        assert m is not None, "measurements must be provided if measurement_value_list is None"
+        assert m is not None, (
+            "measurements must be provided if measurement_value_list is None"
+        )
         score = scores_from_measurements(m, rules)
         self.assertEqual(score.shape[0], 1)
         self.assertEqual(score.shape[1], 2)
@@ -116,12 +132,14 @@ IF (Nuclei_Intensity_LowerQuartileIntensity_CorrDend > 0.075424000000000005, [0.
                 M_FEATURES[0],
                 ">",
                 2.0,
-                np.array([[1.0, -0.5], [-2.0, 0.6]]), 
-                False, 
-                1
+                np.array([[1.0, -0.5], [-2.0, 0.6]]),
+                False,
+                1,
             )
         ]
-        assert m is not None, "measurements must be provided if measurement_value_list is None"
+        assert m is not None, (
+            "measurements must be provided if measurement_value_list is None"
+        )
         score = scores_from_measurements(m, rules)
         self.assertEqual(score.shape[0], 1)
         self.assertEqual(score.shape[1], 2)
@@ -134,10 +152,18 @@ IF (Nuclei_Intensity_LowerQuartileIntensity_CorrDend > 0.075424000000000005, [0.
         rules = Rules()
         rules.rules += [
             Rule(
-                OBJECT_NAME, MISSPELLED_FEATURE, ">", 0, np.array([[1.0, -0.5], [-2.0, 0.6]]), True, 0.7
+                OBJECT_NAME,
+                MISSPELLED_FEATURE,
+                ">",
+                0,
+                np.array([[1.0, -0.5], [-2.0, 0.6]]),
+                True,
+                0.7,
             )
         ]
-        assert m is not None, "measurements must be provided if measurement_value_list is None"
+        assert m is not None, (
+            "measurements must be provided if measurement_value_list is None"
+        )
         score = scores_from_measurements(m, rules)
         self.assertEqual(score.shape[0], 1)
         self.assertEqual(score.shape[1], 2)
@@ -146,11 +172,19 @@ IF (Nuclei_Intensity_LowerQuartileIntensity_CorrDend > 0.075424000000000005, [0.
         rules = Rules()
         rules.rules += [
             Rule(
-                OBJECT_NAME, MISSPELLED_FEATURE, ">", 0, np.array([[1.0, -0.5], [-2.0, 0.6]]), False, 1
+                OBJECT_NAME,
+                MISSPELLED_FEATURE,
+                ">",
+                0,
+                np.array([[1.0, -0.5], [-2.0, 0.6]]),
+                False,
+                1,
             )
         ]
         with pytest.raises(AssertionError):
-            assert m is not None, "measurements must be provided if measurement_value_list is None"
+            assert m is not None, (
+                "measurements must be provided if measurement_value_list is None"
+            )
             score = scores_from_measurements(m, rules)
 
     def test_03_01_score_two_rules(self):
@@ -160,13 +194,27 @@ IF (Nuclei_Intensity_LowerQuartileIntensity_CorrDend > 0.075424000000000005, [0.
         rules = Rules()
         rules.rules += [
             Rule(
-                OBJECT_NAME, M_FEATURES[0], ">", 0, np.array([[1.0, -0.5], [-2.0, 0.6]]), False, 1
+                OBJECT_NAME,
+                M_FEATURES[0],
+                ">",
+                0,
+                np.array([[1.0, -0.5], [-2.0, 0.6]]),
+                False,
+                1,
             ),
             Rule(
-                OBJECT_NAME, M_FEATURES[1], ">", 0, np.array([[1.5, -0.7], [-2.3, 0.9]]), False, 1
+                OBJECT_NAME,
+                M_FEATURES[1],
+                ">",
+                0,
+                np.array([[1.5, -0.7], [-2.3, 0.9]]),
+                False,
+                1,
             ),
         ]
-        assert m is not None, "measurements must be provided if measurement_value_list is None"
+        assert m is not None, (
+            "measurements must be provided if measurement_value_list is None"
+        )
         score = scores_from_measurements(m, rules)
         self.assertEqual(score.shape[0], 1)
         self.assertEqual(score.shape[1], 2)
@@ -183,12 +231,14 @@ IF (Nuclei_Intensity_LowerQuartileIntensity_CorrDend > 0.075424000000000005, [0.
                 M_FEATURES[0],
                 "<",
                 2.0,
-                np.array([[1.0, -0.5], [-2.0, 0.6]]), 
-                False, 
-                1
+                np.array([[1.0, -0.5], [-2.0, 0.6]]),
+                False,
+                1,
             )
         ]
-        assert m is not None, "measurements must be provided if measurement_value_list is None"
+        assert m is not None, (
+            "measurements must be provided if measurement_value_list is None"
+        )
         score = scores_from_measurements(m, rules)
         self.assertEqual(score.shape[0], 2)
         self.assertEqual(score.shape[1], 2)

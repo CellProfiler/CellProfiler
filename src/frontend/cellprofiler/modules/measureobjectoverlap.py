@@ -62,15 +62,21 @@ from cellprofiler_core.setting import Binary
 from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.subscriber import LabelSubscriber
 from cellprofiler_core.setting.text import Integer
-
 from cellprofiler_library.modules._measureobjectoverlap import measure_object_overlap
-from cellprofiler_library.opts.measureobjectoverlap import Feature, ALL_FEATURES, C_IMAGE_OVERLAP, DecimationMethod
+from cellprofiler_library.opts.measureobjectoverlap import (
+    ALL_FEATURES,
+    C_IMAGE_OVERLAP,
+    DecimationMethod,
+    Feature,
+)
+
 from cellprofiler.modules import _help
 
 O_OBJ = "Segmented objects"
 
 L_LOAD = "Loaded from a previous run"
 L_CP = "From this CP pipeline"
+
 
 class MeasureObjectOverlap(Module):
     category = "Measurement"
@@ -129,32 +135,26 @@ objects using the point selection method (see below).""",
         self.decimation_method = Choice(
             "Point selection method",
             choices=[DecimationMethod.KMEANS, DecimationMethod.SKELETON],
-            doc="""\
+            doc=f"""\
 *(Used only when computing the earth mover’s distance)*
 
 The point selection setting determines how the representative points
 are chosen.
 
--  *{DM_KMEANS}:* Select to pick representative points using a K-Means
+-  *{DecimationMethod.KMEANS.value}:* Select to pick representative points using a K-Means
    clustering technique. The foregrounds of both objects are combined and
    representatives are picked that minimize the distance to the nearest
    representative. The same representatives are then used for the test
    and reference objects.
--  *{DM_SKEL}:* Select to skeletonize the object and pick points
+-  *{DecimationMethod.SKELETON.value}:* Select to skeletonize the object and pick points
    equidistant along the skeleton.
 
-|image0|  *{DM_KMEANS}* is a choice that’s generally applicable to all
-images. *{DM_SKEL}* is best suited to long, skinny objects such as
+|image0|  *{DecimationMethod.KMEANS.value}* is a choice that’s generally applicable to all
+images. *{DecimationMethod.SKELETON.value}* is best suited to long, skinny objects such as
 worms or neurites.
 
-.. |image0| image:: {PROTIP_RECOMMEND_ICON}
-""".format(
-                **{
-                    "DM_KMEANS": DecimationMethod.KMEANS.value,
-                    "DM_SKEL": DecimationMethod.SKELETON.value,
-                    "PROTIP_RECOMMEND_ICON": _help.PROTIP_RECOMMEND_ICON,
-                }
-            ),
+.. |image0| image:: {_help.PROTIP_RECOMMEND_ICON}
+""",
         )
 
         self.max_distance = Integer(
@@ -216,8 +216,6 @@ the two objects. Set this setting to “No” to assess no penalty.""",
             ]
 
         return visible_settings
-    
-    
 
     def run(self, workspace):
         object_name_GT = self.object_name_GT.value
@@ -241,15 +239,15 @@ the two objects. Set this setting to “No” to assess no penalty.""",
             max_distance=self.max_distance.value,
             max_points=self.max_points.value,
             penalize_missing=self.penalize_missing.value,
-            return_visualization_data=self.show_window
+            return_visualization_data=self.show_window,
         )
-        
+
         # Unpack result based on whether visualization data was requested
         if self.show_window:
             lib_measurements, lib_display = result
         else:
             lib_measurements = result
-        
+
         m = workspace.measurements
         for feature_name, value in lib_measurements.image.items():
             m.add_image_measurement(feature_name, value)
@@ -339,6 +337,10 @@ the two objects. Set this setting to “No” to assess no penalty.""",
 
     def get_measurement_columns(self, pipeline):
         return [
-            ("Image", self.measurement_name(feature), COLTYPE_FLOAT,)
+            (
+                "Image",
+                self.measurement_name(feature),
+                COLTYPE_FLOAT,
+            )
             for feature in self.all_features()
         ]

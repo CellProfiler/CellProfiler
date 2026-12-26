@@ -1,6 +1,4 @@
-# coding=utf-8
-"""artist.py - Specialized matplotlib artists for CellProfiler
-"""
+"""artist.py - Specialized matplotlib artists for CellProfiler"""
 
 import centriole.cpmorphology
 import centriole.outline
@@ -36,7 +34,11 @@ INTERPOLATION_NEAREST = "nearest"
 INTERPOLATION_BILINEAR = "bilinear"
 INTERPOLATION_BICUBIC = "bicubic"
 # Map MPL interpolation modes to skimage order values
-INTERPOLATION_MAP = {INTERPOLATION_NEAREST: 0, INTERPOLATION_BILINEAR: 1, INTERPOLATION_BICUBIC: 3}
+INTERPOLATION_MAP = {
+    INTERPOLATION_NEAREST: 0,
+    INTERPOLATION_BILINEAR: 1,
+    INTERPOLATION_BICUBIC: 3,
+}
 
 MODE_OUTLINES = "outlines"
 MODE_LINES = "lines"
@@ -44,9 +46,8 @@ MODE_OVERLAY = "overlay"
 MODE_INVERTED = "inverted"
 
 
-class ColorMixin(object):
-    """A mixin for burying the color, colormap and alpha in hidden attributes
-    """
+class ColorMixin:
+    """A mixin for burying the color, colormap and alpha in hidden attributes"""
 
     def __init__(self):
         self._alpha = 1
@@ -71,7 +72,6 @@ class ColorMixin(object):
     @staticmethod
     def _on_alpha_changed():
         """Called when the alpha value is modified, default = do nothing"""
-        pass
 
     def _get_color(self):
         """Get the color - default is the matplotlib foreground color"""
@@ -101,7 +101,6 @@ class ColorMixin(object):
 
     def _on_color_changed(self):
         """Called when the color changed, default = do nothing"""
-        pass
 
     def _get_colormap(self):
         """Override to get the colormap"""
@@ -124,7 +123,6 @@ class ColorMixin(object):
 
     def _on_colormap_changed(self):
         """Called when the colormap changed, default = do nothing"""
-        pass
 
     @property
     def using_alpha(self):
@@ -158,17 +156,17 @@ class ColorMixin(object):
 class ImageData(ColorMixin):
     """The data and metadata needed to display an image
 
-             name - the name of the channel
-             pixel_data - a 2D or 2D * n-channel array of values
-             mode - MODE_GRAYSCALE
-             color - if present, render this image using values between 0,0,0
-                     and this color. Default is white
-             colormap - if present, use this color map for scaling
-             alpha - when compositing an image on top of another, use this
-                     alpha value times the color.
-             normalization - one of the NORMALIZE_ constants
-             vmin - the floor of the image range in raw mode - default is 0
-             vmax - the ceiling of the image range in raw mode - default is 1
+    name - the name of the channel
+    pixel_data - a 2D or 2D * n-channel array of values
+    mode - MODE_GRAYSCALE
+    color - if present, render this image using values between 0,0,0
+            and this color. Default is white
+    colormap - if present, use this color map for scaling
+    alpha - when compositing an image on top of another, use this
+            alpha value times the color.
+    normalization - one of the NORMALIZE_ constants
+    vmin - the floor of the image range in raw mode - default is 0
+    vmax - the ceiling of the image range in raw mode - default is 1
     """
 
     def __init__(
@@ -183,7 +181,7 @@ class ImageData(ColorMixin):
         vmin=0,
         vmax=1,
     ):
-        super(ImageData, self).__init__()
+        super().__init__()
         self.name = name
         self.pixel_data = pixel_data
         self.__mode = mode
@@ -229,7 +227,7 @@ class OutlinesMixin(ColorMixin):
     """
 
     def __init__(self, outline_color, line_width):
-        super(OutlinesMixin, self).__init__()
+        super().__init__()
         self._flush_outlines()
         self.color = outline_color
         self._line_width = line_width
@@ -307,7 +305,7 @@ class ObjectsData(OutlinesMixin):
         mode=None,
         scramble=True,
     ):
-        super(ObjectsData, self).__init__(outline_color, line_width)
+        super().__init__(outline_color, line_width)
         self.name = name
         self.__labels = labels
         self.colormap = colormap
@@ -333,7 +331,7 @@ class ObjectsData(OutlinesMixin):
     labels = property(get_labels, set_labels)
 
     def _on_colormap_changed(self):
-        super(ObjectsData, self)._on_colormap_changed()
+        super()._on_colormap_changed()
         self.__overlay = None
 
     def _using_color(self):
@@ -344,8 +342,7 @@ class ObjectsData(OutlinesMixin):
 
     @property
     def overlay(self):
-        """Return a color image of the segmentation as an overlay
-        """
+        """Return a color image of the segmentation as an overlay"""
         if self.__overlay is not None:
             return self.__overlay
         sm = matplotlib.cm.ScalarMappable(cmap=self.colormap)
@@ -399,7 +396,7 @@ class MaskData(OutlinesMixin):
     """
 
     def __init__(self, name, mask, mode=None, color=None, line_width=None, alpha=None):
-        super(MaskData, self).__init__(color, line_width)
+        super().__init__(color, line_width)
         self.name = name
         self.mask = mask
         self.mode = mode
@@ -461,7 +458,7 @@ class CPImageArtist(matplotlib.artist.Artist):
 
     def __init__(self, images=None, objects=None, masks=None, interpolation=None):
         """Initialize the artist with the images and objects"""
-        super(CPImageArtist, self).__init__()
+        super().__init__()
         self.__images = images or []
         self.__objects = objects or []
         self.__masks = masks or []
@@ -516,24 +513,21 @@ class CPImageArtist(matplotlib.artist.Artist):
         for data in self.__images:
             if data.name == name:
                 return self.remove(data)
-        else:
-            raise ValueError("Could not find image named %s" % name)
+        raise ValueError("Could not find image named %s" % name)
 
     def remove_objects_by_name(self, name):
         """Remove objects via their name given to it in its data"""
         for data in self.__objects:
             if data.name == name:
                 return self.remove(data)
-        else:
-            raise ValueError("Could not find objects named %s" % name)
+        raise ValueError("Could not find objects named %s" % name)
 
     def remove_mask_by_name(self, name):
         """Remove a mask via the name given to it in its data"""
         for data in self.__masks:
             if data.name == name:
                 return self.remove(data)
-        else:
-            raise ValueError("Could not find mask named %s" % name)
+        raise ValueError("Could not find mask named %s" % name)
 
     def get_border_count(self):
         """# of pixels needed for interpolation"""
@@ -547,9 +541,10 @@ class CPImageArtist(matplotlib.artist.Artist):
     @property
     def mp_interpolation(self):
         """Matplotlib-based interpolation constant"""
-        if self.interpolation == INTERPOLATION_BICUBIC:
-            return "bilinear"
-        elif self.interpolation == INTERPOLATION_BILINEAR:
+        if (
+            self.interpolation == INTERPOLATION_BICUBIC
+            or self.interpolation == INTERPOLATION_BILINEAR
+        ):
             return "bilinear"
         return "nearest"
 
@@ -581,16 +576,13 @@ class CPImageArtist(matplotlib.artist.Artist):
                 continue
             for i in range(2):
                 shape[i] = max(shape[i], image.pixel_data.shape[i])
-        if any([x == 0 for x in shape]):
+        if any(x == 0 for x in shape):
             return
-        border = self.get_border_count()
-
         vl = self.axes.viewLim
         view_xmin = int(max(0, min(vl.x0, vl.x1) - self.filterrad))
         view_ymin = int(max(0, min(vl.y0, vl.y1) - self.filterrad))
         view_xmax = int(min(shape[1], max(vl.x0, vl.x1) + self.filterrad))
         view_ymax = int(min(shape[0], max(vl.y0, vl.y1) + self.filterrad))
-        flip_ud = vl.y0 > vl.y1
         flip_lr = vl.x0 > vl.x1
         if shape[1] <= view_xmin or shape[1] <= -view_xmin or view_xmax <= 0:
             return
@@ -738,15 +730,12 @@ class CPImageArtist(matplotlib.artist.Artist):
         # im = matplotlib.image.fromarray(target[:, :, :3], 0)
         # im.is_grayscale = False
         # im.set_interpolation(self.mp_interpolation)
-        fc = matplotlib.rcParams["axes.facecolor"]
-        bg = matplotlib.colors.colorConverter.to_rgba(fc, 0)
         # im.set_bg(*bg)
 
         # image input dimensions
         # im.reset_matrix()
 
         # the viewport translation in the X direction
-        tx = view_xmin - min(vl.x0, vl.x1) - 0.5
 
         #
         # the viewport translation in the Y direction
@@ -789,7 +778,9 @@ class CPImageArtist(matplotlib.artist.Artist):
             target, out_range=numpy.uint8
         )
 
-        image = skimage.transform.rescale(image, (sx, sy, 1), order=INTERPOLATION_MAP[self.mp_interpolation])
+        image = skimage.transform.rescale(
+            image, (sx, sy, 1), order=INTERPOLATION_MAP[self.mp_interpolation]
+        )
 
         image = skimage.img_as_ubyte(image)
 
@@ -974,8 +965,8 @@ class CPImageArtist(matplotlib.artist.Artist):
             window.Bind(
                 wx.EVT_UPDATE_UI,
                 (
-                    lambda event, data=data, target=target: self.__on_update_normalization(
-                        event, data, target
+                    lambda event, data=data, target=target: (
+                        self.__on_update_normalization(event, data, target)
                     )
                 ),
                 id=my_id,
@@ -1187,7 +1178,6 @@ class CPImageArtist(matplotlib.artist.Artist):
 
         assert isinstance(data, ColorMixin)
         color_data = wx.ColourData()
-        orig_color = data.color
         r, g, b = [int(x * 255) for x in data.color]
         color_data.SetColour(wx.Colour(r, g, b))
         window = self.__get_window_from_event(event)

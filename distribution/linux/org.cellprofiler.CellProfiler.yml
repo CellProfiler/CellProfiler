@@ -67,15 +67,20 @@ modules:
         path: environment.sh
         dest: .
 finish-args:
-  - --socket=wayland
+  # No --socket=wayland: GTK3's Wayland drag-and-drop segfaults when files are
+  # dropped on the Images tab (CellProfiler#5232). Unfixed as of GTK 3.24.52,
+  # and GTK3 upstream is security-fix-only. Withholding the wayland socket makes
+  # fallback-x11 take effect, and XWayland's drag-and-drop is unaffected.
   - --socket=fallback-x11
   - --device=dri
   - --share=ipc
   - --share=network
   # only allow access to host's XDG_DOCUMENTS_DIR or $HOME/documents
   - --filesystem=xdg-documents:rw
-  # persist flatpak's ~/.jgo in host's ~/.var/app/org.cellprofiler.CellProfiler/.jgo across runs
+  # persist flatpak's ~/.jgo and ~/.m2 in host's ~/.var/app/org.cellprofiler.CellProfiler/ across runs
+  # jgo envs in ~/.jgo may link to maven artifacts in ~/.m2
   - --persist=.jgo
+  - --persist=.m2
   - --unset-env=GTK_MODULES
   # find pixi provided libs, like libjpeg.so.8
   - --env=LD_LIBRARY_PATH=/app/lib:/app/env/lib

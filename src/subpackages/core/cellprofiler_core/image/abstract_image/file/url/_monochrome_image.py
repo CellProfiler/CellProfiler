@@ -18,7 +18,7 @@ class MonochromeImage(URLImage):
         volume=False,
         spacing=None,
         z=None,
-        t=None
+        t=None,
     ):
         URLImage.__init__(
             self,
@@ -32,7 +32,7 @@ class MonochromeImage(URLImage):
             volume=volume,
             spacing=spacing,
             z=z,
-            t=t
+            t=t,
         )
 
     def provide_image(self, image_set):

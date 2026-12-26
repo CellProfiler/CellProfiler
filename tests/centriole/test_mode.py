@@ -1,10 +1,10 @@
-from __future__ import absolute_import
 import logging
 
 logger = logging.getLogger(__name__)
+import unittest
+
 import numpy as np
 from centriole.mode import mode
-import unittest
 
 
 class TestMode(unittest.TestCase):
@@ -25,8 +25,8 @@ class TestMode(unittest.TestCase):
     def test_02_01_timeit(self):
         try:
             import timeit
-            from scipy.stats import mode as scipy_mode
-        except:
+
+        except Exception:
             pass
         else:
             setup = (

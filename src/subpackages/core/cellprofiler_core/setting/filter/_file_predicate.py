@@ -1,11 +1,14 @@
 import cellprofiler_core.setting
+
 from ._does_not_predicate import DoesNotPredicate
 from ._does_predicate import DoesPredicate
-from ._filter import CONTAINS_PREDICATE
-from ._filter import CONTAINS_REGEXP_PREDICATE
-from ._filter import ENDSWITH_PREDICATE
-from ._filter import EQ_PREDICATE
-from ._filter import STARTS_WITH_PREDICATE
+from ._filter import (
+    CONTAINS_PREDICATE,
+    CONTAINS_REGEXP_PREDICATE,
+    ENDSWITH_PREDICATE,
+    EQ_PREDICATE,
+    STARTS_WITH_PREDICATE,
+)
 from ._filter_predicate import FilterPredicate
 
 
@@ -45,7 +48,7 @@ class FilePredicate(FilterPredicate):
         modpath into a file path and applies it to the rest of
         the args
         """
-        (node_type, modpath, module) = node_type__modpath__module
+        (node_type, modpath, _module) = node_type__modpath__module
         if node_type == cellprofiler_core.setting.FileCollectionDisplay.NODE_DIRECTORY:
             return None
         elif isinstance(modpath[-1], tuple) and len(modpath[-1]) == 3:

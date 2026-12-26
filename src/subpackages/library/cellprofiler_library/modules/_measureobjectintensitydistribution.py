@@ -1,4 +1,4 @@
-from typing import Annotated, Any, Dict, List, Optional, Tuple, Union
+from typing import Annotated, Any
 
 import numpy
 import scipy.ndimage
@@ -10,19 +10,27 @@ from cellprofiler_library.functions.measurement import (
     compute_per_bin_distributions,
     compute_radial_cv_for_bin,
     compute_radial_indexes,
-    prepare_object_zernike_polynomials, # passthrough import
+    prepare_object_zernike_polynomials,  # noqa: F401
 )
 from cellprofiler_library.measurements.measurement_model import LibraryMeasurements
 from cellprofiler_library.opts.measureobjectintensitydistribution import (
     C_RADIAL_DISTRIBUTION,
-    CenterChoice,
-    Feature,
+    F_ALL,
     FF_GENERIC,
     FF_OVERFLOW,
-    F_ALL,
+    CenterChoice,
+    Feature,
     TemplateMeasurementFormat,
 )
-from cellprofiler_library.types import Image2DBinaryMask, Image2DGrayscale, ObjectSegmentation, ObjectIndices, ObjectLabelMask, ObjectSegmentationIJV, ObjectLabel
+from cellprofiler_library.types import (
+    Image2DBinaryMask,
+    Image2DGrayscale,
+    ObjectIndices,
+    ObjectLabel,
+    ObjectLabelMask,
+    ObjectSegmentation,
+    ObjectSegmentationIJV,
+)
 
 
 def get_zernike_magnitude_name(image_name: str, n: int, m: int):
@@ -36,6 +44,7 @@ def get_zernike_magnitude_name(image_name: str, n: int, m: int):
         )
     )
 
+
 def get_zernike_phase_name(image_name: str, n: int, m: int):
     return "_".join(
         (
@@ -46,6 +55,7 @@ def get_zernike_phase_name(image_name: str, n: int, m: int):
             str(m),
         )
     )
+
 
 def record_bin_measurements(
     image_name: str,
@@ -59,7 +69,7 @@ def record_bin_measurements(
     i_center: NDArray[numpy.float64],
     j_center: NDArray[numpy.float64],
     good_mask: ObjectLabelMask,
-    heatmaps: List[TemplateMeasurementFormat],
+    heatmaps: list[TemplateMeasurementFormat],
 ):
     (
         bin_indexes,
@@ -74,16 +84,21 @@ def record_bin_measurements(
     radial_index = compute_radial_indexes(labels, i_center, j_center, good_mask)
 
     statistics: MeasureObjectIntensityDistributionStatistics = []
-    measurement_pairs: List[Tuple[str, NDArray[numpy.float64]]] = []
-    heatmap_arrays: Dict[TemplateMeasurementFormat, NDArray[numpy.float64]] = {
-        template: numpy.zeros(labels.shape)
-        for template in heatmaps
+    measurement_pairs: list[tuple[str, NDArray[numpy.float64]]] = []
+    heatmap_arrays: dict[TemplateMeasurementFormat, NDArray[numpy.float64]] = {
+        template: numpy.zeros(labels.shape) for template in heatmaps
     }
 
     for nbin in range(bin_count + (0 if wants_scaled else 1)):
         # per-object radial CV across 8 wedges for this bin.
         bin_mask, bin_labels, radial_cv, empty_object_mask = compute_radial_cv_for_bin(
-            nbin, labels, pixel_data, good_mask, bin_indexes, radial_index, nobjects,
+            nbin,
+            labels,
+            pixel_data,
+            good_mask,
+            bin_indexes,
+            radial_index,
+            nobjects,
         )
 
         # Feature/measurement consolidation: name each per-bin feature, append
@@ -217,7 +232,7 @@ def calculate_zernikes_for_image(
     return lib_measurements
 
 
-CenterDistanceCache = Tuple[
+CenterDistanceCache = tuple[
     # normalized_distance
     NDArray[numpy.float64],
     # i_center
@@ -228,8 +243,8 @@ CenterDistanceCache = Tuple[
     NDArray[numpy.bool_],
 ]
 
-StatsRow = Tuple[str, str, str, str, Any, Any, Any]
-MeasureObjectIntensityDistributionStatistics = List[StatsRow]
+StatsRow = tuple[str, str, str, str, Any, Any, Any]
+MeasureObjectIntensityDistributionStatistics = list[StatsRow]
 
 
 class MeasureObjectIntensityDistributionDisplayData(BaseModel):
@@ -241,23 +256,21 @@ class MeasureObjectIntensityDistributionDisplayData(BaseModel):
     ``heatmap_feature_templates``.
     """
 
-    model_config = ConfigDict(
-        arbitrary_types_allowed=True, populate_by_name=True
-    )
+    model_config = ConfigDict(arbitrary_types_allowed=True, populate_by_name=True)
 
     statistics: MeasureObjectIntensityDistributionStatistics
-    heatmap_arrays: Dict[TemplateMeasurementFormat, NDArray[numpy.float64]]
+    heatmap_arrays: dict[TemplateMeasurementFormat, NDArray[numpy.float64]]
 
 
 @validate_call(config=ConfigDict(arbitrary_types_allowed=True))
 def measureobjectintensitydistribution(
     pixel_data: Annotated[
         Image2DGrayscale,
-        Field(description="Pixel array for the image, cropped to the object label matrix."),
+        Field(
+            description="Pixel array for the image, cropped to the object label matrix."
+        ),
     ],
-    image_name: Annotated[
-        str, Field(description="Name of the image being measured.")
-    ],
+    image_name: Annotated[str, Field(description="Name of the image being measured.")],
     object_labels: Annotated[
         ObjectSegmentation,
         Field(
@@ -273,11 +286,11 @@ def measureobjectintensitydistribution(
     ],
     center_choice: Annotated[
         CenterChoice,
-        Field(description="How to choose object centers: SELF, CENTERS_OF_OTHER, or EDGES_OF_OTHER."),
+        Field(
+            description="How to choose object centers: SELF, CENTERS_OF_OTHER, or EDGES_OF_OTHER."
+        ),
     ],
-    bin_count: Annotated[
-        int, Field(description="Number of radial bins.", ge=1)
-    ],
+    bin_count: Annotated[int, Field(description="Number of radial bins.", ge=1)],
     wants_scaled: Annotated[
         bool,
         Field(
@@ -292,19 +305,19 @@ def measureobjectintensitydistribution(
         ),
     ],
     center_object_labels: Annotated[
-        Optional[ObjectSegmentation],
+        ObjectSegmentation | None,
         Field(
             description="2D label matrix of centering objects (for CENTERS_OF_OTHER / EDGES_OF_OTHER). None when using SELF."
         ),
     ] = None,
     heatmap_feature_templates: Annotated[
-        Optional[List[TemplateMeasurementFormat]],
+        list[TemplateMeasurementFormat] | None,
         Field(
             description="List of TemplateMeasurementFormat values (e.g. RD_FRAC_AT_D) for which to populate heatmap arrays."
         ),
     ] = None,
     cached_center_distances: Annotated[
-        Optional[CenterDistanceCache],
+        CenterDistanceCache | None,
         Field(
             description="Pre-computed (normalized_distance, i_center, j_center, good_mask) tuple to skip distance recomputation across repeated calls for the same object set."
         ),
@@ -315,14 +328,14 @@ def measureobjectintensitydistribution(
             description="If True, also return a MeasureObjectIntensityDistributionDisplayData with the statistics table and heatmap arrays."
         ),
     ] = False,
-) -> Union[
-    Tuple[LibraryMeasurements, Optional[CenterDistanceCache]],
-    Tuple[
+) -> (
+    tuple[LibraryMeasurements, CenterDistanceCache | None]
+    | tuple[
         LibraryMeasurements,
         MeasureObjectIntensityDistributionDisplayData,
-        Optional[CenterDistanceCache],
-    ],
-]:
+        CenterDistanceCache | None,
+    ]
+):
     """Compute the radial intensity distribution for one (image, object, bin_count) triple.
 
     Returns:
@@ -345,7 +358,7 @@ def measureobjectintensitydistribution(
     if nobjects == 0:
         stats_row = (image_name, object_name, "no objects", "-", "-", "-", "-")
 
-        measurement_pairs: List[Tuple[str, NDArray[numpy.float64]]] = []
+        measurement_pairs: list[tuple[str, NDArray[numpy.float64]]] = []
         for bin_index in range(1, bin_count + 1):
             for feature in F_ALL:
                 feature_name = (feature + FF_GENERIC) % (

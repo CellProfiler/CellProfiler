@@ -4,6 +4,7 @@ import time
 
 import wx
 from cellprofiler_core.setting import ValidationError
+
 import cellprofiler.gui.constants.module_view as mv_constants
 from cellprofiler.gui.module_view._validation_request_controller import (
     ValidationRequestController,
@@ -205,7 +206,7 @@ def validate_module(pipeline, module_num, callback):
             instance.get_setting().key()
         )
     except Exception as e:
-        LOGGER.error("Error in validation thread", e)
+        LOGGER.error("Error in validation thread: %s", e)
     wx.CallAfter(callback, setting_idx, message, level)
 
 
@@ -221,27 +222,27 @@ def validation_queue_handler():
             start = time.perf_counter()
             try:
                 validate_module(
-                    request.pipeline, request.module_num, request.callback,
+                    request.pipeline,
+                    request.module_num,
+                    request.callback,
                 )
-            except:
+            except BaseException:
                 pass
             # Make sure this thread utilizes less than 1/2 of GIL clock
             wait_for = max(0.25, time.perf_counter() - start)
             time.sleep(wait_for)
-    except:
+    except BaseException:
         LOGGER.warning("Error in validation thread.", exc_info=True)
     LOGGER.info("Exiting the pipeline validation thread")
 
 
 def request_module_validation(validation_request):
-    """Request that a module be validated
-
-    """
+    """Request that a module be validated"""
     if mv_constants.pipeline_queue_thread is None:
         mv_constants.pipeline_queue_thread = threading.Thread(
             target=validation_queue_handler,
             name="Pipeline validation thread",
-            daemon=True
+            daemon=True,
         )
         mv_constants.pipeline_queue_thread.start()
     mv_constants.validation_queue.put(validation_request)

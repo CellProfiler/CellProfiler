@@ -1,7 +1,4 @@
-# coding=utf-8
-"""errordialog - dialog box for reporting error.
-"""
-
+"""errordialog - dialog box for reporting error."""
 
 import functools
 import io
@@ -16,8 +13,11 @@ import urllib.request
 from urllib.error import HTTPError, URLError
 from urllib.request import urlopen
 
-from cellprofiler import __version__ as cellprofiler_version
 from cellprofiler_core.preferences import get_headless
+
+from cellprofiler import __version__ as cellprofiler_version
+
+LOGGER = logging.getLogger(__name__)
 
 ED_STOP = "Stop"
 ED_CONTINUE = "Continue"
@@ -61,12 +61,11 @@ def display_error_dialog(*args, **kwargs):
     except Exception:
         # raising exceptions in our exception handler is bad.
         try:
-            logging.root.error("Exception in display_error_dialog()!", exc_info=True)
+            LOGGER.exception("Exception in display_error_dialog()!")
         except Exception:
             sys.stderr.write(
                 "Exception logging exception in display_error_dialog().  Everything probably broken.\n"
             )
-            pass
     finally:
         __inside_display_error_dialog = False
 
@@ -129,13 +128,13 @@ def _display_error_dialog(
 
     if (filename, line_number) in previously_seen_error_locations:
         if from_subprocess:
-            logging.root.error(
+            LOGGER.error(
                 "Previously displayed remote exception:\n%s\n%s",
                 exc_name,
                 traceback_text,
             )
         else:
-            logging.root.error(
+            LOGGER.error(
                 "Previously displayed uncaught exception:",
                 exc_info=(type(exc), exc, tb),
             )
@@ -149,9 +148,7 @@ def _display_error_dialog(
     if continue_only:
         qc_msg = "Encountered error while processing."
     else:
-        qc_msg = (
-            "Encountered error while processing. " "Do you want to stop processing?"
-        )
+        qc_msg = "Encountered error while processing. Do you want to stop processing?"
     question_control = wx.StaticText(dialog, -1, qc_msg)
     question_control.Font = wx.Font(
         int(dialog.GetFont().GetPointSize() * 5 / 4),
@@ -223,13 +220,12 @@ def _display_error_dialog(
             aux_button_box.Add(pdb_button, 0, wx.EXPAND | wx.BOTTOM, 5)
 
             def handle_pdb(event):
-                import pdb
+                import pdb  # noqa: T100
 
                 pdb.post_mortem(tb)
                 # This level of interest seems to indicate the user might
                 # want to debug this error if it occurs again.
-                if (filename, line_number) in previously_seen_error_locations:
-                    previously_seen_error_locations.remove((filename, line_number))
+                previously_seen_error_locations.discard((filename, line_number))
 
         else:
             pdb_button = wx.Button(dialog, -1, "Debug remotely...")
@@ -242,8 +238,7 @@ def _display_error_dialog(
                     pdb_button.Enable(False)
                 # This level of interest seems to indicate the user might
                 # want to debug this error if it occurs again.
-                if (filename, line_number) in previously_seen_error_locations:
-                    previously_seen_error_locations.remove((filename, line_number))
+                previously_seen_error_locations.discard((filename, line_number))
 
         dialog.Bind(wx.EVT_BUTTON, handle_pdb, pdb_button)
     dont_show_exception_checkbox = wx.CheckBox(
@@ -336,7 +331,7 @@ def on_report(event, dialog, traceback_text, pipeline):
         fd.seek(0)
         pipeline_text = fd.read()
         params["pipeline"] = pipeline_text
-    except:
+    except Exception:
         pass
     headers = {"Accept": "text/plain"}
     data = urllib.parse.urlencode(params)
@@ -345,7 +340,7 @@ def on_report(event, dialog, traceback_text, pipeline):
 
     try:
         conn = urlopen(req)
-        response = conn.read()
+        conn.read()
         wx.MessageBox(
             "Report successfully sent to CellProfiler.org. Thank you.", parent=dialog
         )

@@ -3,10 +3,10 @@ Create an RGB image with color-coded labels overlaid on a grayscale image.
 """
 
 from cellprofiler_core.module import ImageProcessing
+from cellprofiler_core.preferences import get_default_colormap
 from cellprofiler_core.setting.subscriber import LabelSubscriber
 from cellprofiler_core.setting.text import Float
 from cellprofiler_library.modules import overlayobjects
-from cellprofiler_core.preferences import get_default_colormap
 
 
 class OverlayObjects(ImageProcessing):
@@ -15,7 +15,7 @@ class OverlayObjects(ImageProcessing):
     variable_revision_number = 1
 
     def create_settings(self):
-        super(OverlayObjects, self).create_settings()
+        super().create_settings()
 
         self.x_name.text = "Input"
 
@@ -42,14 +42,14 @@ class OverlayObjects(ImageProcessing):
         )
 
     def settings(self):
-        settings = super(OverlayObjects, self).settings()
+        settings = super().settings()
 
         settings += [self.objects, self.opacity]
 
         return settings
 
     def visible_settings(self):
-        visible_settings = super(OverlayObjects, self).visible_settings()
+        visible_settings = super().visible_settings()
 
         visible_settings += [self.objects, self.opacity]
 
@@ -60,12 +60,12 @@ class OverlayObjects(ImageProcessing):
             pixel_data,
             workspace.object_set.get_objects(objects_name).segmented,
             opacity,
-            colormap=get_default_colormap()
+            colormap=get_default_colormap(),
         )
 
-        super(OverlayObjects, self).run(workspace)
+        super().run(workspace)
 
     def display(self, workspace, figure, cmap=None):
         if cmap is None:
             cmap = ["gray", None]
-        super(OverlayObjects, self).display(workspace, figure, cmap=["gray", None])
+        super().display(workspace, figure, cmap=["gray", None])

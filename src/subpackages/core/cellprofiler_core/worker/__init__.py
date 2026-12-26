@@ -18,23 +18,23 @@ the analysis worker runs three threads:
                    stops the main thread's run loop.
 """
 
+import importlib.resources
 import logging
 import os
 import sys
-import psutil
 
-import importlib.resources
+import psutil
 
 from cellprofiler_core.constants.worker import (
     DEADMAN_START_ADDR,
     DEADMAN_START_MSG,
+    NOTIFY_ADDR,
     NOTIFY_STOP,
-    all_measurements, NOTIFY_ADDR,
+    all_measurements,
 )
 from cellprofiler_core.preferences import set_always_continue, set_conserve_memory
-from cellprofiler_core.worker._worker import Worker
 from cellprofiler_core.utilities.logging import set_log_level
-
+from cellprofiler_core.worker._worker import Worker
 
 LOGGER = logging.getLogger(__name__)
 
@@ -49,12 +49,13 @@ work_server_address = None
 
 def aw_parse_args():
     """Parse the application arguments into setup parameters"""
+    import argparse
+
     from cellprofiler_core.preferences import (
-        set_headless,
         set_awt_headless,
+        set_headless,
         set_plugin_directory,
     )
-    import argparse
 
     global analysis_id
     global work_server_address
@@ -96,6 +97,13 @@ def aw_parse_args():
         ),
     )
     parser.add_argument(
+        "--log-third-party",
+        dest="log_third_party",
+        default=False,
+        action="store_true",
+        help="Also log messages from third-party libraries at the --log-level verbosity",
+    )
+    parser.add_argument(
         "--plugins-directory",
         dest="plugins_directory",
         help="Folder containing the CellProfiler plugin modules needed by client pipelines",
@@ -127,12 +135,12 @@ def aw_parse_args():
         "--always-continue",
         dest="always_continue",
         help="Don't stop the analysis when an image set raises an error",
-        default=None
+        default=None,
     )
 
     args = parser.parse_args()
-    
-    set_log_level(args.log_level, subprocess=True)
+
+    set_log_level(args.log_level, subprocess=True, third_party=args.log_third_party)
 
     set_awt_headless(True)
     set_headless()
@@ -141,8 +149,7 @@ def aw_parse_args():
     # woker needs to do PipelinePreferences req then set_preferences_from_dict,
     # which it does later in worker.do_job
 
-    if not args.work_server_address and args.work_server_address and \
-            args.analysis_id:
+    if not args.work_server_address and args.work_server_address and args.analysis_id:
         parser.print_help()
         sys.exit(1)
     analysis_id = args.analysis_id
@@ -172,7 +179,7 @@ if __name__ == "__main__":
     #
     try:
         maxfd = os.sysconf("SC_OPEN_MAX")
-    except:
+    except Exception:
         maxfd = 256
 
     proc = psutil.Process()
@@ -206,14 +213,14 @@ if __name__ == "__main__":
 
     aw_parse_args()
 
-import time
 import threading
-import zmq
+import time
 
 #
 # CellProfiler expects NaN as a result during calculation
 #
 import numpy as np
+import zmq
 
 np.seterr(all="ignore")
 
@@ -230,14 +237,17 @@ def main():
     if sys.platform == "darwin":
         import os.path
 
-        icon_path = str(importlib.resources.files("cellprofiler").joinpath(
-            "data", "icons", "CellProfiler.png"
-        ))
+        icon_path = str(
+            importlib.resources.files("cellprofiler").joinpath(
+                "data", "icons", "CellProfiler.png"
+            )
+        )
         os.environ["APP_NAME_%d" % os.getpid()] = "CellProfilerWorker"
         os.environ["APP_ICON_%d" % os.getpid()] = icon_path
 
     # Start the JVM
-    from cellprofiler_core.utilities.java import start_java, stop_java
+    from cellprofiler_core.utilities.java import stop_java
+
     with zmq.Context() as the_zmq_context:
         the_zmq_context.setsockopt(zmq.LINGER, 0)
         deadman_start_socket = the_zmq_context.socket(zmq.PAIR)
@@ -246,9 +256,12 @@ def main():
         # Start the deadman switch thread.
         monitor_thread = threading.Thread(
             target=monitor_keepalive,
-            args=(the_zmq_context, notify_address, ),
+            args=(
+                the_zmq_context,
+                notify_address,
+            ),
             name="heartbeat_monitor thread",
-            daemon=True
+            daemon=True,
         )
         monitor_thread.start()
 
@@ -257,7 +270,9 @@ def main():
 
         from cellprofiler.knime_bridge import KnimeBridgeServer
 
-        with Worker(the_zmq_context, analysis_id, work_server_address, notify_address) as worker:
+        with Worker(
+            the_zmq_context, analysis_id, work_server_address, notify_address
+        ) as worker:
             worker_thread = threading.Thread(
                 target=worker.run,
                 name="WorkerThread",
@@ -275,7 +290,7 @@ def main():
         #
         try:
             stop_java()
-        except:
+        except BaseException:
             LOGGER.warning("Failed to stop the JVM", exc_info=True)
 
 
@@ -309,8 +324,9 @@ def monitor_keepalive(context, keepalive_address):
         event = keepalive_socket.poll(5000)
         if not event:
             missed += 1
-            LOGGER.warning(f"Worker failed to receive communication for"
-                            f" {5 * missed} seconds")
+            LOGGER.warning(
+                f"Worker failed to receive communication for {5 * missed} seconds"
+            )
         else:
             missed = 0
             msg = keepalive_socket.recv()
@@ -321,8 +337,10 @@ def monitor_keepalive(context, keepalive_address):
     keepalive_socket.close()
     if missed >= 3:
         # Parent is dead, hard kill
-        LOGGER.critical("Worker stopped receiving communication from "
-                         "CellProfiler, shutting down now")
+        LOGGER.critical(
+            "Worker stopped receiving communication from "
+            "CellProfiler, shutting down now"
+        )
     else:
         # Stop signal captured, give some time to shut down gracefully.
         time.sleep(10)
@@ -332,7 +350,7 @@ def monitor_keepalive(context, keepalive_address):
     for m in all_measurements:
         try:
             m.close()
-        except:
+        except BaseException:
             pass
     LOGGER.error("Worker failed to stop gracefully, forcing exit now")
     os._exit(0)

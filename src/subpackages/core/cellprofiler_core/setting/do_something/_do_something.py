@@ -2,13 +2,12 @@ from .._setting import Setting
 
 
 class DoSomething(Setting):
-    """Do something in response to a button press
-    """
+    """Do something in response to a button press"""
 
     save_to_pipeline = False
 
     def __init__(self, text, label, callback, *args, **kwargs):
-        super(DoSomething, self).__init__(text, "n/a", **kwargs)
+        super().__init__(text, "n/a", **kwargs)
         self.__label = label
         self.__callback = callback
         self.__args = args

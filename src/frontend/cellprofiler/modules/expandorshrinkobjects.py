@@ -1,19 +1,18 @@
 from cellprofiler_core.module import Module
-from cellprofiler_core.setting import Binary
+from cellprofiler_core.setting import Binary, Measurement
 from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.subscriber import LabelSubscriber
-from cellprofiler_core.setting.text import LabelName, Integer
-from cellprofiler_core.setting import Measurement
+from cellprofiler_core.setting.text import Integer, LabelName
 from cellprofiler_core.utilities.core.module.identify import (
-    add_object_location_measurements,
     add_object_count_measurements,
+    add_object_location_measurements,
     get_object_measurement_columns,
 )
-
 from cellprofiler_library.modules import expand_or_shrink_objects
+
 from cellprofiler.modules import _help
 
-__doc__ = """\
+__doc__ = f"""\
 ExpandOrShrinkObjects
 =====================
 
@@ -33,7 +32,7 @@ than in this module. There are also several related modules in the
 *Advanced* category (e.g., **Dilation**, **Erosion**,
 **MorphologicalSkeleton**).
 
-{HELP_ON_SAVING_OBJECTS}
+{_help.HELP_ON_SAVING_OBJECTS}
 
 |
 
@@ -54,15 +53,10 @@ Measurements made by this module
 
 -  *Location\\_X, Location\\_Y:* Pixel (*X,Y*) coordinates of the center
    of mass of the expanded/shrunken objects.
-""".format(
-    **{"HELP_ON_SAVING_OBJECTS": _help.HELP_ON_SAVING_OBJECTS}
-)
-
-import centriole.cpmorphology
-import numpy
-import scipy.ndimage
+"""
 
 import cellprofiler_core.object
+import numpy
 
 O_SHRINK_INF = "Shrink objects to a point"
 O_EXPAND_INF = "Expand objects until touching"
@@ -75,18 +69,19 @@ O_SKELETONIZE = "Skeletonize each object"
 O_SPUR = "Remove spurs"
 
 library_mapping = {
-    O_SHRINK_INF:'shrink_to_point',
-    O_EXPAND_INF:'expand_infinite',
-    O_DIVIDE:'add_dividing_lines',
-    O_SHRINK:'shrink_defined_pixels',
-    O_SHRINK_BY_MEASUREMENT:'shrink_defined_pixels',
-    O_EXPAND:'expand_defined_pixels',
-    O_EXPAND_BY_MEASUREMENT:'expand_defined_pixels',
-    O_SKELETONIZE:'skeletonize',
-    O_SPUR:'despur',    
+    O_SHRINK_INF: "shrink_to_point",
+    O_EXPAND_INF: "expand_infinite",
+    O_DIVIDE: "add_dividing_lines",
+    O_SHRINK: "shrink_defined_pixels",
+    O_SHRINK_BY_MEASUREMENT: "shrink_defined_pixels",
+    O_EXPAND: "expand_defined_pixels",
+    O_EXPAND_BY_MEASUREMENT: "expand_defined_pixels",
+    O_SKELETONIZE: "skeletonize",
+    O_SPUR: "despur",
 }
 
 O_ALL = list(library_mapping.keys())
+
 
 class ExpandOrShrinkObjects(Module):
     module_name = "ExpandOrShrinkObjects"
@@ -109,7 +104,7 @@ class ExpandOrShrinkObjects(Module):
         self.operation = Choice(
             "Select the operation",
             O_ALL,
-            doc="""\
+            doc=f"""\
 Choose the operation that you want to perform:
 
 -  *{O_SHRINK_INF}:* Remove all pixels but one from filled objects.
@@ -146,32 +141,18 @@ Choose the operation that you want to perform:
    image. The algorithm reduces spur size by the number of pixels
    indicated in the setting *Number of pixels by which to expand or
    shrink*.
-""".format(
-                **{
-                    "O_DIVIDE": O_DIVIDE,
-                    "O_EXPAND": O_EXPAND,
-                    "O_EXPAND_BY_MEASUREMENT": O_EXPAND_BY_MEASUREMENT,
-                    "O_EXPAND_INF": O_EXPAND_INF,
-                    "O_SHRINK": O_SHRINK,
-                    "O_SHRINK_BY_MEASUREMENT": O_SHRINK_BY_MEASUREMENT,
-                    "O_SHRINK_INF": O_SHRINK_INF,
-                    "O_SKELETONIZE": O_SKELETONIZE,
-                    "O_SPUR": O_SPUR,
-                }
-            ),
+""",
         )
 
         self.iterations = Integer(
             "Number of pixels by which to expand or shrink",
             1,
             minval=1,
-            doc="""\
+            doc=f"""\
 *(Used only if "{O_SHRINK}", "{O_EXPAND}", or "{O_SPUR}" is selected)*
 
 Specify the number of pixels to add or remove from object borders.
-""".format(
-                **{"O_EXPAND": O_EXPAND, "O_SHRINK": O_SHRINK, "O_SPUR": O_SPUR}
-            ),
+""",
         )
 
         self.wants_fill_holes = Binary(
@@ -188,20 +169,15 @@ algorithm preserves each object’s Euler number, which means that it will
 erode an object with a hole to a ring in order to keep the hole. An
 object with two holes will be shrunk to two rings connected by a line in
 order to keep from breaking up the object or breaking the hole.
-""".format(
-                **{"NO": "No", "YES": "Yes"}
-            ),
+""".format(NO="No", YES="Yes"),
         )
         self.exp_shr_measurement = Measurement(
             "Expand or shrink measurement",
             lambda: "Image",
-            doc="""\
+            doc=f"""\
 *(Used only if “{O_SHRINK_BY_MEASUREMENT}” or "{O_EXPAND_BY_MEASUREMENT}" is selected)*
 Select the measurement value to use as the divisor for the final image.
-""".format(
-                **{"O_SHRINK_BY_MEASUREMENT": O_SHRINK_BY_MEASUREMENT, 
-                "O_EXPAND_BY_MEASUREMENT": O_EXPAND_BY_MEASUREMENT}
-            ),
+""",
         )
 
     def settings(self):
@@ -244,7 +220,9 @@ Select the measurement value to use as the divisor for the final image.
             O_DIVIDE,
             O_EXPAND_BY_MEASUREMENT,
         ):
-            shrunk_objects = self.do_labels(input_objects.small_removed_segmented, workspace)
+            shrunk_objects = self.do_labels(
+                input_objects.small_removed_segmented, workspace
+            )
             output_objects.small_removed_segmented = numpy.where(
                 input_objects.segmented > 0, output_objects.segmented, shrunk_objects
             )
@@ -288,7 +266,11 @@ Select the measurement value to use as the divisor for the final image.
         cmap = figure.return_cmap(numpy.max(input_objects_segmented))
 
         figure.subplot_imshow_labels(
-            0, 0, input_objects_segmented, self.object_name.value, colormap=cmap,
+            0,
+            0,
+            input_objects_segmented,
+            self.object_name.value,
+            colormap=cmap,
         )
 
         figure.subplot_imshow_labels(
@@ -302,15 +284,21 @@ Select the measurement value to use as the divisor for the final image.
 
     def do_labels(self, labels, workspace):
         """Run whatever transformation on the given labels matrix"""
-        if self.operation.value not in library_mapping.keys():
-            raise NotImplementedError("Unsupported operation: %s" % self.operation.value)
-        if self.operation.value in [O_EXPAND_BY_MEASUREMENT,O_SHRINK_BY_MEASUREMENT]:
+        if self.operation.value not in library_mapping:
+            raise NotImplementedError(
+                "Unsupported operation: %s" % self.operation.value
+            )
+        if self.operation.value in [O_EXPAND_BY_MEASUREMENT, O_SHRINK_BY_MEASUREMENT]:
             m = workspace.measurements
             iterations = m.get_current_image_measurement(self.exp_shr_measurement.value)
         else:
             iterations = self.iterations.value
-        return expand_or_shrink_objects(library_mapping[self.operation.value],labels,iterations=iterations,fill=self.wants_fill_holes.value)
-            
+        return expand_or_shrink_objects(
+            library_mapping[self.operation.value],
+            labels,
+            iterations=iterations,
+            fill=self.wants_fill_holes.value,
+        )
 
     def upgrade_settings(self, setting_values, variable_revision_number, module_name):
         if variable_revision_number == 1:
@@ -345,9 +333,8 @@ Select the measurement value to use as the divisor for the final image.
         """
         result = []
 
-        if object_name == "Image":
-            if category == "Count":
-                result += [self.output_object_name.value]
+        if object_name == "Image" and category == "Count":
+            result += [self.output_object_name.value]
         if object_name == self.output_object_name:
             if category == "Location":
                 result += ["Center_X", "Center_Y"]

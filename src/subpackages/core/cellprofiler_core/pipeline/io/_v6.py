@@ -1,14 +1,16 @@
 import json
 import logging
+
 from packaging.version import Version
 
 from cellprofiler_core import __version__ as core_version
 from cellprofiler_core.constants.pipeline import (
-    IMAGE_PLANE_DESCRIPTOR_VERSION,
     H_PLANE_COUNT,
+    IMAGE_PLANE_DESCRIPTOR_VERSION,
 )
 
 LOGGER = logging.getLogger(__name__)
+
 
 def dump(pipeline, fp, save_image_plane_details):
     """Serializes pipeline into JSON"""
@@ -23,7 +25,7 @@ def dump(pipeline, fp, save_image_plane_details):
 
     if len(pipeline.file_list) == 0:
         save_image_plane_details = False
-        
+
     sem_ver = Version(core_version)
 
     content = {
@@ -55,10 +57,12 @@ def load(pipeline, fd):
     pipeline_dict = json.load(fd)
     sem_ver = Version(core_version)
     cp_version = int(f"{sem_ver.major}{sem_ver.minor}{sem_ver.micro}")
-    if cp_version != pipeline_dict['date_revision']:
-        LOGGER.warning(f"Pipeline file is from a different version of CellProfiler. "
-                        f"Current:v{cp_version} File:v{pipeline_dict['date_revision']}."
-                        f" Will attempt to upgrade settings.")
+    if cp_version != pipeline_dict["date_revision"]:
+        LOGGER.warning(
+            f"Pipeline file is from a different version of CellProfiler. "
+            f"Current:v{cp_version} File:v{pipeline_dict['date_revision']}."
+            f" Will attempt to upgrade settings."
+        )
     pipeline_modules = pipeline.modules(False)
     pipeline_modules.clear()
     for module in pipeline_dict["modules"]:

@@ -1,4 +1,4 @@
-from ._crop_image_subscriber import CropImageSubscriber
-from ._file_image_subscriber import FileImageSubscriber
-from ._image_subscriber import ImageSubscriber
-from ._outline_image_subscriber import OutlineImageSubscriber
+from ._crop_image_subscriber import CropImageSubscriber as CropImageSubscriber
+from ._file_image_subscriber import FileImageSubscriber as FileImageSubscriber
+from ._image_subscriber import ImageSubscriber as ImageSubscriber
+from ._outline_image_subscriber import OutlineImageSubscriber as OutlineImageSubscriber

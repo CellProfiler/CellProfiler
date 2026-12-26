@@ -2,9 +2,7 @@ from ._setting import Setting
 
 
 class HTMLText(Setting):
-    """The HTMLText setting displays a HTML control with content
-
-    """
+    """The HTMLText setting displays a HTML control with content"""
 
     def __init__(self, text, content="", size=None, **kwargs):
         """Initialize with the html content

@@ -1,7 +1,4 @@
-# coding=utf-8
-"""PipelineController.py - controls (modifies) a pipeline
-"""
-
+"""PipelineController.py - controls (modifies) a pipeline"""
 
 import csv
 import datetime
@@ -9,68 +6,67 @@ import gc
 import hashlib
 import io
 import logging
+import operator
 import os
 import random
 import re
 import string
 import sys
 import threading
+from functools import cmp_to_key, reduce
+from queue import Empty, PriorityQueue, Queue
+from urllib.parse import urlparse
+from urllib.request import url2pathname, urlretrieve
+
 import h5py
 import numpy
-
-from functools import reduce, cmp_to_key
-from queue import PriorityQueue, Queue, Empty
-from urllib.request import urlretrieve, url2pathname
-from urllib.parse import urlparse
-
 import wx
 import wx.lib.buttons
 import wx.lib.mixins.listctrl
-
 from cellprofiler_core.analysis import DEBUG
 from cellprofiler_core.analysis._analysis import Analysis
 from cellprofiler_core.analysis._runner import Runner
 from cellprofiler_core.analysis.event import (
     Finished,
-    Resumed,
     Paused,
-    Started,
     Progress,
+    Resumed,
+    Started,
 )
 from cellprofiler_core.analysis.reply import (
+    Ack,
     DebugCancel,
     ExceptionPleaseDebug,
-    OmeroLogin,
     Interaction,
-    Ack,
+    OmeroLogin,
     ServerExited,
 )
 from cellprofiler_core.analysis.request import (
-    Display,
-    DisplayPostRun,
-    DisplayPostGroup,
     DebugComplete,
     DebugWaiting,
+    Display,
+    DisplayPostGroup,
+    DisplayPostRun,
     ExceptionReport,
+    Interaction as InteractionRequest,
+    OmeroLogin as OmeroLoginRequest,
 )
-from cellprofiler_core.analysis.request import Interaction as InteractionRequest
-from cellprofiler_core.analysis.request import OmeroLogin as OmeroLoginRequest
 from cellprofiler_core.constants.measurement import (
-    EXPERIMENT,
-    IMAGE,
-    C_URL,
+    C_FILE_NAME,
+    C_FRAME,
     C_METADATA,
     C_PATH_NAME,
-    C_FRAME,
-    C_FILE_NAME,
+    C_URL,
+    EXPERIMENT,
     GROUP_INDEX,
     GROUP_NUMBER,
+    IMAGE,
 )
 from cellprofiler_core.constants.pipeline import (
-    M_USER_PIPELINE,
-    M_PIPELINE,
     DIRECTION_DOWN,
     DIRECTION_UP,
+    M_PIPELINE,
+    M_USER_PIPELINE,
 )
 from cellprofiler_core.constants.reader import ALL_READERS, ZARR_FILETYPE
 from cellprofiler_core.constants.workspace import DISPOSITION_SKIP
@@ -79,66 +75,65 @@ from cellprofiler_core.measurement import Measurements
 from cellprofiler_core.module import Module
 from cellprofiler_core.object import ObjectSet
 from cellprofiler_core.pipeline import (
-    PipelineLoadCancelledException,
-    PostRunException,
-    PrepareRunException,
-    URLsAdded,
-    URLsCleared,
-    URLsRemoved,
+    ImageFile,
+    Listener,
     LoadException,
     ModuleAdded,
     ModuleMoved,
     ModuleRemoved,
     PipelineCleared,
+    PipelineLoadCancelledException,
     PipelineLoaded,
-    RunException,
-    Listener,
+    PostRunException,
     PrepareRunError,
-    ImageFile,
+    PrepareRunException,
+    RunException,
+    URLsAdded,
+    URLsCleared,
+    URLsRemoved,
 )
-from cellprofiler_core.pipeline.io._v6 import load
 from cellprofiler_core.preferences import (
-    RECENT_FILE_COUNT,
-    add_image_directory_listener,
-    get_image_set_file,
-    clear_image_set_file,
-    get_background_color,
-    get_current_workspace_path,
-    EXT_PROJECT_CHOICES,
-    set_workspace_file,
-    set_current_workspace_path,
-    add_progress_callback,
-    remove_progress_callback,
-    EXT_PROJECT,
-    get_save_pipeline_with_project,
-    SPP_PIPELINE_ONLY,
-    SPP_PIPELINE_AND_FILE_LIST,
     EXT_PIPELINE,
     EXT_PIPELINE_CHOICES,
-    cancel_progress,
-    add_output_directory_listener,
-    get_show_exiting_test_mode_dlg,
+    EXT_PROJECT,
+    EXT_PROJECT_CHOICES,
+    RECENT_FILE_COUNT,
     SPP_FILE_LIST_ONLY,
-    get_recent_files,
+    SPP_PIPELINE_AND_FILE_LIST,
+    SPP_PIPELINE_ONLY,
     WORKSPACE_FILE,
-    set_show_exiting_test_mode_dlg,
-    get_default_output_directory,
-    set_choose_image_set_frame_size,
+    add_image_directory_listener,
+    add_output_directory_listener,
+    add_progress_callback,
+    cancel_progress,
+    clear_image_set_file,
+    get_background_color,
     get_choose_image_set_frame_size,
-    get_show_analysis_complete_dlg,
-    get_wants_pony,
-    set_show_analysis_complete_dlg,
-    set_default_output_directory,
-    get_max_workers,
-    set_default_image_directory,
-    get_telemetry,
     get_conserve_memory,
+    get_current_workspace_path,
+    get_default_output_directory,
+    get_image_set_file,
+    get_max_workers,
+    get_recent_files,
+    get_save_pipeline_with_project,
+    get_show_analysis_complete_dlg,
+    get_show_exiting_test_mode_dlg,
+    get_telemetry,
+    get_wants_pony,
+    remove_progress_callback,
+    set_choose_image_set_frame_size,
+    set_current_workspace_path,
+    set_default_image_directory,
+    set_default_output_directory,
+    set_show_analysis_complete_dlg,
+    set_show_exiting_test_mode_dlg,
+    set_workspace_file,
 )
 from cellprofiler_core.setting import ValidationError
 from cellprofiler_core.utilities.core.modules import (
-    instantiate_module,
     get_module_class,
     get_module_names,
+    instantiate_module,
 )
 from cellprofiler_core.utilities.legacy import cmp
 from cellprofiler_core.utilities.pathname import pathname2url
@@ -152,7 +147,6 @@ import cellprofiler.gui.dialog
 import cellprofiler.gui.help
 import cellprofiler.gui.help.content
 import cellprofiler.gui.html.utils
-from cellprofiler.gui.htmldialog import HTMLDialog
 import cellprofiler.gui.module_view._setting_edited_event
 import cellprofiler.gui.moduleview
 import cellprofiler.gui.omerologin
@@ -161,8 +155,9 @@ import cellprofiler.gui.pathlist
 import cellprofiler.gui.pipeline
 import cellprofiler.gui.workspace_view
 import cellprofiler.icons
+from cellprofiler.gui.htmldialog import HTMLDialog
 from cellprofiler.gui.pipelinelistview import EVT_PLV_VALID_STEP_COLUMN_CLICKED
-from cellprofiler import __version__ as cellprofiler_version
+
 from .workspace_view import WorkspaceView
 
 LOGGER = logging.getLogger(__name__)
@@ -187,9 +182,7 @@ def make_accessible_proxy(button, handler):
     if wx.Platform != "__WXMAC__":
         return None
 
-    proxy = wx.Button(
-        button.GetParent(), label=button.GetLabel(), style=wx.BORDER_NONE
-    )
+    proxy = wx.Button(button.GetParent(), label=button.GetLabel(), style=wx.BORDER_NONE)
     proxy.Bind(wx.EVT_BUTTON, handler)
     proxy.Lower()
     # Keep it out of Tab order: it's a real second control layered behind the
@@ -224,10 +217,8 @@ def make_accessible_proxy(button, handler):
     return proxy
 
 
-class PipelineController(object):
-    """Controls the pipeline through the UI
-
-    """
+class PipelineController:
+    """Controls the pipeline through the UI"""
 
     def __init__(self, workspace, frame):
         self.__workspace = workspace
@@ -524,10 +515,11 @@ class PipelineController(object):
         )
 
         frame.Bind(
-            EVT_PLV_VALID_STEP_COLUMN_CLICKED, self.on_step_from_specific_module,
+            EVT_PLV_VALID_STEP_COLUMN_CLICKED,
+            self.on_step_from_specific_module,
         )
 
-        #TODO: disabled until CellProfiler/CellProfiler#4684 is resolved
+        # TODO: disabled until CellProfiler/CellProfiler#4684 is resolved
         # from cellprofiler_core.bioformats.formatreader import set_omero_login_hook
         # set_omero_login_hook(self.omero_login)
 
@@ -553,9 +545,7 @@ class PipelineController(object):
             self.__pipeline.read_file_list(file_list)
 
     def attach_to_pipeline_list_view(self, pipeline_list_view):
-        """Glom onto events from the list box with all of the module names in it
-
-        """
+        """Glom onto events from the list box with all of the module names in it"""
         self.__pipeline_list_view = pipeline_list_view
 
     def attach_to_path_list_ctrl(
@@ -613,9 +603,7 @@ class PipelineController(object):
             self.__path_list_is_filtered = use_filter
 
     def attach_to_module_view(self, module_view):
-        """Listen for setting changes from the module view
-
-        """
+        """Listen for setting changes from the module view"""
         self.__module_view = module_view
         module_view.add_listener(self.__on_module_view_event)
 
@@ -719,7 +707,7 @@ class PipelineController(object):
         In addition, the PipelineController gets to add whatever buttons it wants to the
         panel.
         """
-        bkgnd_color = get_background_color()
+        get_background_color()
         assert isinstance(panel, wx.Window)
         self.__test_controls_panel = panel
         #
@@ -889,17 +877,16 @@ class PipelineController(object):
 
     def __on_revert_workspace(self, event):
         path = get_current_workspace_path()
-        if path is not None:
-            if (
-                wx.MessageBox(
-                    "Do you really want to revert all unsaved changes?",
-                    "Revert to saved file",
-                    wx.YES_NO | wx.ICON_QUESTION,
-                    self.__frame,
-                )
-                == wx.YES
-            ):
-                self.do_open_workspace(path)
+        if path is not None and (
+            wx.MessageBox(
+                "Do you really want to revert all unsaved changes?",
+                "Revert to saved file",
+                wx.YES_NO | wx.ICON_QUESTION,
+                self.__frame,
+            )
+            == wx.YES
+        ):
+            self.do_open_workspace(path)
 
     def do_open_workspace_dlg(self):
         """Display the open workspace dialog, returning the chosen file
@@ -989,10 +976,10 @@ class PipelineController(object):
 
                 def progress_callback(operation_id, progress, message):
                     if progress not in (1, None):
-                        proceed, skip = dlg.Pulse(message)
+                        proceed, _skip = dlg.Pulse(message)
                         if not proceed:
                             wx.MessageBox("You cancelled opening this project.")
-                            raise Exception("You cancelled opening this project.")
+                            raise RuntimeError("You cancelled opening this project.")
                         msg_len = dlg.GetTextExtent(message)[0]
                         if msg_len > dlg.longest_msg_len:
                             dlg.longest_msg_len = msg_len
@@ -1126,7 +1113,10 @@ class PipelineController(object):
             default_path, default_filename = os.path.split(default_filename)
             default_filename = os.path.splitext(default_filename)[0] + "." + EXT_PROJECT
 
-        wildcard = "CellProfiler project (*.%s)|*.%s" % (EXT_PROJECT, EXT_PROJECT,)
+        wildcard = "CellProfiler project (*.%s)|*.%s" % (
+            EXT_PROJECT,
+            EXT_PROJECT,
+        )
         with wx.FileDialog(
             self.__frame,
             "Save project file as",
@@ -1136,7 +1126,7 @@ class PipelineController(object):
             if default_path is not None:
                 dlg.Path = os.path.join(default_path, default_filename)
             if dlg.ShowModal() == wx.ID_OK:
-                pathname, filename = os.path.split(dlg.Path)
+                _pathname, filename = os.path.split(dlg.Path)
                 fullname = dlg.Path
                 dot_cpproj_ext = "." + EXT_PROJECT
                 if sys.platform == "darwin" and not filename.endswith(dot_cpproj_ext):
@@ -1163,10 +1153,16 @@ class PipelineController(object):
         self.__dirty_workspace = False
         self.set_title()
         others = get_save_pipeline_with_project()
-        if others in (SPP_PIPELINE_ONLY, SPP_PIPELINE_AND_FILE_LIST,):
+        if others in (
+            SPP_PIPELINE_ONLY,
+            SPP_PIPELINE_AND_FILE_LIST,
+        ):
             pipeline_path = os.path.splitext(filename)[0] + "." + EXT_PIPELINE
             self.__pipeline.save(pipeline_path, save_image_plane_details=False)
-        if others in (SPP_FILE_LIST_ONLY, SPP_PIPELINE_AND_FILE_LIST,):
+        if others in (
+            SPP_FILE_LIST_ONLY,
+            SPP_PIPELINE_AND_FILE_LIST,
+        ):
             filelist_path = os.path.splitext(filename)[0] + ".txt"
             self.do_export_text_file_list(filelist_path)
 
@@ -1198,7 +1194,7 @@ class PipelineController(object):
             import cellprofiler.misc
 
             url = cellprofiler.misc.generate_presigned_url(dlg.GetValue())
-            filename, headers = urlretrieve(url)
+            filename, _headers = urlretrieve(url)
             try:
                 self.do_load_pipeline(filename)
             finally:
@@ -1206,9 +1202,7 @@ class PipelineController(object):
         dlg.Destroy()
 
     def __on_import_file_list(self, event):
-        wildcard = (
-            "CSV file (*.csv)|*.csv|" "Text file (*.txt)|*.txt|" "All files (*.*)|*.*"
-        )
+        wildcard = "CSV file (*.csv)|*.csv|Text file (*.txt)|*.txt|All files (*.*)|*.*"
         with wx.FileDialog(self.__frame, "Import file list", wildcard=wildcard) as dlg:
             assert isinstance(dlg, wx.FileDialog)
             if dlg.ShowModal() == wx.ID_OK:
@@ -1229,7 +1223,7 @@ class PipelineController(object):
         """
         with open(path, mode="r") as fd:
             rdr = csv.reader(fd)
-            pathnames = sum(rdr, [])
+            pathnames = reduce(operator.iadd, rdr, [])
             self.__pipeline.add_pathnames_to_file_list(pathnames)
 
     def do_import_text_file_list(self, path):
@@ -1314,8 +1308,14 @@ class PipelineController(object):
         """
         assert h5py.is_hdf5(pathname)
         m = Measurements(filename=pathname, mode="r")
-        has_user_pipeline = m.has_feature(EXPERIMENT, M_USER_PIPELINE,)
-        has_pipeline = m.has_feature(EXPERIMENT, M_PIPELINE,)
+        has_user_pipeline = m.has_feature(
+            EXPERIMENT,
+            M_USER_PIPELINE,
+        )
+        has_pipeline = m.has_feature(
+            EXPERIMENT,
+            M_PIPELINE,
+        )
         if has_user_pipeline:
             if has_pipeline:
                 with wx.Dialog(self.__frame, title="Choose pipeline to open") as dlg:
@@ -1358,7 +1358,6 @@ class PipelineController(object):
         else:
             ftr = M_PIPELINE
         pipeline_text = m.get_experiment_measurement(ftr)
-        pipeline_text = pipeline_text
         self.__pipeline.load(io.StringIO(pipeline_text))
         return True
 
@@ -1413,7 +1412,9 @@ class PipelineController(object):
                 pathname = dlg.GetPath()
                 if not sys.platform.startswith("win"):
                     dot_ext_pipeline = "." + EXT_PIPELINE
-                    if not file_name.endswith(dot_ext_pipeline) and not file_name.endswith(".json"):
+                    if not file_name.endswith(
+                        dot_ext_pipeline
+                    ) and not file_name.endswith(".json"):
                         # on platforms other than Windows, add the default suffix, unless user specified json export
                         pathname += dot_ext_pipeline
                 self.__pipeline.save(
@@ -1540,7 +1541,7 @@ class PipelineController(object):
             if default_path is not None:
                 dlg.Directory = default_path
             if dlg.ShowModal() == wx.ID_OK:
-                with open(dlg.Path, "w", encoding='utf-8') as fd:
+                with open(dlg.Path, "w", encoding="utf-8") as fd:
                     self.__workspace.pipeline.save_pipeline_citations(fd)
 
     def __on_plateviewer(self, event):
@@ -1549,7 +1550,7 @@ class PipelineController(object):
         data = pv.PlateData()
         try:
             self.__workspace.refresh_image_set()
-        except Exception as instance:
+        except Exception:
             extended_message = "Failed to make image sets"
 
             error = cellprofiler.gui.dialog.Error("Error", extended_message)
@@ -1610,7 +1611,7 @@ class PipelineController(object):
 
         caption - caption on frame bar
         """
-        message += "\n\nPress " "Help" " for the plate viewer manual page."
+        message += "\n\nPress Help for the plate viewer manual page."
         with wx.Dialog(self.__frame, title=caption) as dlg:
             assert isinstance(dlg, wx.Dialog)
             dlg.SetSizer(wx.BoxSizer(wx.VERTICAL))
@@ -1808,10 +1809,13 @@ class PipelineController(object):
                     # The informative error is in args[1] for MySQL
                     #
                     error_msg = event.error.args[1]
-            except:
+            except Exception:
                 pass
             if error_msg is None:
-                if isinstance(event.error, EnvironmentError) and event.error.strerror is not None:
+                if (
+                    isinstance(event.error, EnvironmentError)
+                    and event.error.strerror is not None
+                ):
                     error_msg = event.error.strerror
                 else:
                     error_msg = str(event.error)
@@ -1820,19 +1824,15 @@ class PipelineController(object):
                     "Encountered unrecoverable error in %s during startup:\n%s"
                     % (event.module.module_name, error_msg)
                 )
-                continue_only = True
             elif isinstance(event, PostRunException):
                 message = (
                     "Encountered uncrecoverable error in %s during post-processing:\n%s"
                     % (event.module.module_name, error_msg)
                 )
-                continue_only = True
             else:
                 message = (
-                    "Error while processing %s:\n"
-                    "%s\n\nDo you want to stop processing?"
+                    "Error while processing %s:\n%s\n\nDo you want to stop processing?"
                 ) % (event.module.module_name, error_msg)
-                continue_only = False
 
             error = cellprofiler.gui.dialog.Error("Error", message)
 
@@ -1919,7 +1919,11 @@ class PipelineController(object):
         urls = event.urls
         self.__workspace.file_list.add_files_to_filelist(urls)
         urlset = set(urls)
-        file_objects = [image_file for image_file in self.__pipeline.file_list if image_file.url in urlset]
+        file_objects = [
+            image_file
+            for image_file in self.__pipeline.file_list
+            if image_file.url in urlset
+        ]
         self.__path_list_ctrl.add_files(file_objects)
         self.__pipeline_list_view.notify_has_file_list(
             len(self.__pipeline.file_list) > 0
@@ -1946,7 +1950,9 @@ class PipelineController(object):
         self.exit_test_mode()
 
     def on_update_pathlist(self, event=None):
-        enabled_urls = set([f.url for f in self.__pipeline.get_filtered_file_list(self.__workspace)])
+        enabled_urls = {
+            f.url for f in self.__pipeline.get_filtered_file_list(self.__workspace)
+        }
         disabled_urls = set(self.__path_list_ctrl.get_paths())
         disabled_urls.difference_update(enabled_urls)
         self.__path_list_ctrl.enable_paths(enabled_urls, True)
@@ -1989,9 +1995,11 @@ class PipelineController(object):
         elif event.GetId() == cellprofiler.gui.cpframe.ID_EDIT_REMOVE_FROM_FILE_LIST:
             if not self.__path_list_ctrl.has_selections():
                 event.Enable(False)
-        elif event.GetId() == cellprofiler.gui.cpframe.ID_EDIT_SHOW_FILE_LIST_IMAGE:
-            if not self.__path_list_ctrl.has_focus_item():
-                event.Enable(False)
+        elif (
+            event.GetId() == cellprofiler.gui.cpframe.ID_EDIT_SHOW_FILE_LIST_IMAGE
+            and not self.__path_list_ctrl.has_focus_item()
+        ):
+            event.Enable(False)
 
     def on_pathlist_browse_folder(self, event, default_dir=wx.EmptyString):
         """Handle request for browsing for pathlist folder"""
@@ -2135,8 +2143,9 @@ class PipelineController(object):
 
     def on_pathlist_show(self, event=None):
         """Show the focused item's image"""
-        from .utilities.figure import show_image
         from cellprofiler_core.utilities.pathname import url2pathname
+
+        from .utilities.figure import show_image
 
         paths = self.__path_list_ctrl.get_paths(
             self.__path_list_ctrl.FLAG_FOCUS_ITEM_ONLY
@@ -2173,7 +2182,10 @@ class PipelineController(object):
             return
         series = self.__path_list_ctrl.get_selected_series()
         show_image(
-            path, self.__frame, dimensions=3 if self.__pipeline.volumetric() else 2, series=series
+            path,
+            self.__frame,
+            dimensions=3 if self.__pipeline.volumetric() else 2,
+            series=series,
         )
 
     def on_pathlist_file_delete(self, paths):
@@ -2204,7 +2216,7 @@ class PipelineController(object):
                 if not os.path.isfile(path):
                     to_remove.append(url)
                 if idx % 100 == 0:
-                    keep_going, skip = dlg.Update(idx, refresh_msg(idx))
+                    keep_going, _skip = dlg.Update(idx, refresh_msg(idx))
                     if not keep_going:
                         return
             if len(to_remove) > 0:
@@ -2253,9 +2265,11 @@ class PipelineController(object):
             interrupt = [False]
             message = ["Initializing"]
 
-            def fn(
-                filenames=filenames, interrupt=[True], message=["Default"], queue=queue
-            ):
+            def fn(filenames=filenames, interrupt=None, message=None, queue=queue):
+                if interrupt is None:
+                    interrupt = [True]
+                if message is None:
+                    message = ["Default"]
                 urls = []
                 if len(filenames) > 100 and os.path.exists(filenames[0]):
                     # If we have many files to process, it's faster to just scan the whole parent folder.
@@ -2276,8 +2290,10 @@ class PipelineController(object):
                                     queue.put(urls)
                                     urls = []
                             elif path.is_dir():
-                                for dirpath, dirnames, filenames in os.walk(path.path):
-                                    for filename in filenames:
+                                for dirpath, dirnames, walk_filenames in os.walk(
+                                    path.path
+                                ):
+                                    for filename in walk_filenames:
                                         if not interrupt or interrupt[0]:
                                             break
                                         path = os.path.join(dirpath, filename)
@@ -2334,7 +2350,7 @@ class PipelineController(object):
                     else:
                         # Allow URL objects through without change
                         parsed = urlparse(pathname)
-                        if parsed.scheme and parsed.scheme != 'file':
+                        if parsed.scheme and parsed.scheme != "file":
                             urls.append(pathname)
                             if len(urls) > 100:
                                 queue.put(urls)
@@ -2342,7 +2358,10 @@ class PipelineController(object):
                 queue.put(urls)
 
             thread = threading.Thread(
-                target=fn, name="File Processing thread", daemon=True, args=(filenames, interrupt, message, queue)
+                target=fn,
+                name="File Processing thread",
+                daemon=True,
+                args=(filenames, interrupt, message, queue),
             )
             thread.start()
 
@@ -2351,9 +2370,12 @@ class PipelineController(object):
                 if waiting_for > 60:
                     minutes = int(waiting_for) / 60
                     seconds = waiting_for % 60
-                    msg += "\n\nElapsed time: %d minutes, %d seconds" % (minutes, seconds)
+                    msg += "\n\nElapsed time: %d minutes, %d seconds" % (
+                        minutes,
+                        seconds,
+                    )
                     msg += "\nConsider using the LoadData module for loading large numbers of images."
-                keep_going, skip = dlg.Pulse(msg)
+                keep_going, _skip = dlg.Pulse(msg)
                 dlg.Fit()
                 return keep_going
 
@@ -2368,11 +2390,11 @@ class PipelineController(object):
                             "\nAdding %d files to file list" % len(urls)
                         )
                         self.add_urls(urls)
-                except Empty as err:
+                except Empty:
                     if not thread.is_alive():
                         try:
                             self.add_urls(queue.get(block=False))
-                        except:
+                        except Exception:
                             pass
                         break
                     keep_going = update_pulse(message[0])
@@ -2411,21 +2433,27 @@ class PipelineController(object):
                 sizer.Add(wx.StaticText(dlg, label=instructions), 0, wx.EXPAND)
                 sizer.AddSpacer(2)
             planes = self.__pipeline.get_image_plane_list(self.__workspace)
-            treectrl = wx.TreeCtrl(dlg, style=wx.TR_HIDE_ROOT | wx.TR_HAS_BUTTONS |
-                                              wx.TR_FULL_ROW_HIGHLIGHT | wx.TR_LINES_AT_ROOT)
+            treectrl = wx.TreeCtrl(
+                dlg,
+                style=wx.TR_HIDE_ROOT
+                | wx.TR_HAS_BUTTONS
+                | wx.TR_FULL_ROW_HIGHLIGHT
+                | wx.TR_LINES_AT_ROOT,
+            )
             root_id = treectrl.AddRoot("File List")
             folder_id_map = {}
             FOLDER_COLOR = wx.SystemSettings.GetColour(wx.SYS_COLOUR_MENUHILIGHT)
             for i, plane_object in enumerate(planes):
                 folder = plane_object.file.dirname
-                filename = plane_object.file.filename
                 if folder in folder_id_map:
                     folder_id = folder_id_map[folder]
                 else:
                     folder_id = treectrl.AppendItem(root_id, folder)
                     treectrl.SetItemTextColour(folder_id, FOLDER_COLOR)
                     folder_id_map[folder] = folder_id
-                plane_id = treectrl.AppendItem(folder_id, str(plane_object), data=plane_object)
+                plane_id = treectrl.AppendItem(
+                    folder_id, str(plane_object), data=plane_object
+                )
                 treectrl.Expand(folder_id)
                 if plane_object == selected_plane:
                     LOGGER.info("Selected plane found")
@@ -2447,9 +2475,7 @@ class PipelineController(object):
                 else:
                     ok_button.Enable(False)
 
-            treectrl.Bind(
-                wx.EVT_TREE_SEL_CHANGED, on_selection_change
-            )
+            treectrl.Bind(wx.EVT_TREE_SEL_CHANGED, on_selection_change)
             result = dlg.ShowModal()
             if result == wx.ID_OK:
                 plane_id = treectrl.GetSelection()
@@ -2567,10 +2593,8 @@ class PipelineController(object):
                     if category not in d:
                         d[category] = []
                     d[category].append(module_name)
-            except:
-                LOGGER.error(
-                    "Unable to instantiate module %s.\n\n" % module_name, exc_info=True
-                )
+            except Exception:
+                LOGGER.exception("Unable to instantiate module %s.\n\n" % module_name)
 
         for category in sorted(d.keys()):
             sub_menu = wx.Menu()
@@ -2673,10 +2697,10 @@ class PipelineController(object):
                         )
                 self.__pipeline.remove_module(module.module_num)
             has_input_modules = any(
-                [m.is_input_module() for m in self.__pipeline.modules()]
+                m.is_input_module() for m in self.__pipeline.modules()
             )
             has_legacy_modules = any(
-                [m.is_load_module() for m in self.__pipeline.modules()]
+                m.is_load_module() for m in self.__pipeline.modules()
             )
             if (not has_input_modules) and (not has_legacy_modules):
                 #
@@ -2756,19 +2780,15 @@ class PipelineController(object):
         active_module = self.__pipeline_list_view.get_active_module()
         if num_modules > 1:
             event.SetText(
-                "Disable selected modules ({})".format(num_modules)
+                f"Disable selected modules ({num_modules})"
                 if self.__pipeline_list_view.get_selected_modules()[0].enabled
-                else "Enable selected modules ({})".format(num_modules)
+                else f"Enable selected modules ({num_modules})"
             )
         elif active_module is not None:
             event.SetText(
-                "Disable {} (#{})".format(
-                    active_module.module_name, active_module.module_num
-                )
+                f"Disable {active_module.module_name} (#{active_module.module_num})"
                 if active_module.enabled
-                else "Enable {} (#{})".format(
-                    active_module.module_name, active_module.module_num
-                )
+                else f"Enable {active_module.module_name} (#{active_module.module_num})"
             )
         if active_module is None or active_module.is_input_module():
             event.Enable(False)
@@ -2812,19 +2832,15 @@ class PipelineController(object):
         active_module = self.__pipeline_list_view.get_active_module()
         if num_modules > 1:
             event.SetText(
-                "Disable Display of selected modules ({})".format(num_modules)
+                f"Disable Display of selected modules ({num_modules})"
                 if self.__pipeline_list_view.get_selected_modules()[0].show_window
-                else "Enable Display of selected modules ({})".format(num_modules)
+                else f"Enable Display of selected modules ({num_modules})"
             )
         elif active_module is not None:
             event.SetText(
-                "Disable Display of {} (#{})".format(
-                    active_module.module_name, active_module.module_num
-                )
+                f"Disable Display of {active_module.module_name} (#{active_module.module_num})"
                 if active_module.show_window
-                else "Enable Display of {} (#{})".format(
-                    active_module.module_name, active_module.module_num
-                )
+                else f"Enable Display of {active_module.module_name} (#{active_module.module_num})"
             )
         if active_module is None or active_module.is_input_module():
             event.Enable(False)
@@ -2850,7 +2866,9 @@ class PipelineController(object):
                 "User managed to fire the enable/disable module event when an input module was active"
             )
             return
-        self.__pipeline.show_module_window(active_module, state=not active_module.show_window)
+        self.__pipeline.show_module_window(
+            active_module, state=not active_module.show_window
+        )
 
     def on_undo(self, event):
         wx.BeginBusyCursor()
@@ -2888,7 +2906,7 @@ class PipelineController(object):
         module.show_window = True  # default to show in GUI
         remove_input_modules = False
         if module.is_load_module() and any(
-            [m.is_input_module() for m in self.__pipeline.modules()]
+            m.is_input_module() for m in self.__pipeline.modules()
         ):
             #
             # A legacy load module, ask user if they want to convert to a
@@ -2913,9 +2931,7 @@ class PipelineController(object):
             remove_input_modules = True
 
         if self.__pipeline.volumetric() and not module.volumetric():
-            message = "{} does not support processing 3D data and will not be added to the pipeline.".format(
-                module.module_name
-            )
+            message = f"{module.module_name} does not support processing 3D data and will not be added to the pipeline."
 
             wx.MessageBox(message, caption="Warning", style=wx.OK)
 
@@ -3004,17 +3020,16 @@ class PipelineController(object):
             except ValidationError as v:
                 ok = False
                 reason = v
-        if not ok:
-            if (
-                wx.MessageBox(
-                    "%s\nAre you sure you want to continue?" % reason,
-                    "Problems with pipeline",
-                    wx.YES_NO,
-                )
-                != wx.YES
-            ):
-                self.pipeline_list = []
-                return
+        if not ok and (
+            wx.MessageBox(
+                "%s\nAre you sure you want to continue?" % reason,
+                "Problems with pipeline",
+                wx.YES_NO,
+            )
+            != wx.YES
+        ):
+            self.pipeline_list = []
+            return
         ##################################
         #
         # Start the pipeline
@@ -3039,7 +3054,8 @@ class PipelineController(object):
             )
 
             self.__analysis = Analysis(
-                self.__pipeline, initial_measurements=self.__workspace.measurements,
+                self.__pipeline,
+                initial_measurements=self.__workspace.measurements,
             )
 
             self.__analysis.start(self.analysis_event_handler, num_workers)
@@ -3092,17 +3108,18 @@ class PipelineController(object):
             )
 
     def analysis_event_handler(self, evt):
-        PRI_EXCEPTION, PRI_INTERACTION, PRI_DISPLAY = list(range(3))
+        PRI_EXCEPTION, PRI_INTERACTION, _PRI_DISPLAY = list(range(3))
 
         if isinstance(evt, Started):
             wx.CallAfter(self.show_analysis_controls)
         elif isinstance(evt, Progress):
-            LOGGER.info("Progress", evt.counts)
+            LOGGER.info("Progress %s", evt.counts)
             total_jobs = sum(evt.counts.values())
             completed = sum(
-                map(
-                    (lambda status: evt.counts.get(status, 0)),
-                    (Runner.STATUS_DONE, Runner.STATUS_FINISHED_WAITING,),
+                evt.counts.get(status, 0)
+                for status in (
+                    Runner.STATUS_DONE,
+                    Runner.STATUS_FINISHED_WAITING,
                 )
             )
             wx.CallAfter(
@@ -3111,7 +3128,7 @@ class PipelineController(object):
                 completed,
             )
         elif isinstance(evt, Finished):
-            LOGGER.info(("Cancelled!" if evt.cancelled else "Finished!"))
+            LOGGER.info("Cancelled!" if evt.cancelled else "Finished!")
             # drop any interaction/display requests or exceptions
             while True:
                 try:
@@ -3142,7 +3159,13 @@ class PipelineController(object):
                 (PRI_EXCEPTION, self.analysis_exception, evt)
             )
             wx.CallAfter(self.handle_analysis_feedback)
-        elif isinstance(evt, (DebugWaiting, DebugComplete,),):
+        elif isinstance(
+            evt,
+            (
+                DebugWaiting,
+                DebugComplete,
+            ),
+        ):
             # These are handled by the dialog reading the debug
             # request queue
             if self.debug_request_queue is None:
@@ -3160,7 +3183,7 @@ class PipelineController(object):
             # exception in (prepare/post)_(run/group)
             wx.CallAfter(self.__on_pipeline_event, self.__pipeline, evt)
         else:
-            raise ValueError("Unknown event type %s %s" % (type(evt), evt))
+            raise TypeError("Unknown event type %s %s" % (type(evt), evt))
 
     def handle_analysis_feedback(self):
         """Process any pending exception or interaction requests from the
@@ -3168,9 +3191,9 @@ class PipelineController(object):
         opened, which can overwhelm the user and cause UI hangs.
         """
         # just in case.
-        assert (
-            wx.IsMainThread()
-        ), "PipelineController.handle_analysis_feedback() must be called from main thread!"
+        assert wx.IsMainThread(), (
+            "PipelineController.handle_analysis_feedback() must be called from main thread!"
+        )
 
         # only one window at a time
         if self.interaction_pending:
@@ -3192,11 +3215,9 @@ class PipelineController(object):
             self.interaction_pending = False
 
     def module_display_request(self, evt):
-        """
-        """
-        assert (
-            wx.IsMainThread()
-        ), "PipelineController.module_display_request() must be called from main thread!"
+        assert wx.IsMainThread(), (
+            "PipelineController.module_display_request() must be called from main thread!"
+        )
 
         module_num = evt.module_num
         if module_num <= 0 or module_num > len(
@@ -3232,9 +3253,9 @@ class PipelineController(object):
             evt.reply(Ack())
 
     def module_display_post_run_request(self, evt):
-        assert (
-            wx.IsMainThread()
-        ), "PipelineController.module_post_run_display_request() must be called from main thread!"
+        assert wx.IsMainThread(), (
+            "PipelineController.module_post_run_display_request() must be called from main thread!"
+        )
         module_num = evt.module_num
         # use our shared workspace
         self.__workspace.display_data.__dict__.update(evt.display_data.__dict__)
@@ -3254,9 +3275,9 @@ class PipelineController(object):
                 cancel_progress()
 
     def module_display_post_group_request(self, evt):
-        assert (
-            wx.IsMainThread()
-        ), "PipelineController.module_post_group_display_request() must be called from main thread!"
+        assert wx.IsMainThread(), (
+            "PipelineController.module_post_group_display_request() must be called from main thread!"
+        )
         module_num = evt.module_num
         # use our shared workspace
         self.__workspace.display_data.__dict__.update(evt.display_data)
@@ -3285,9 +3306,7 @@ class PipelineController(object):
         # extract args and kwargs from the request.
         # see main().interaction_handler() in worker.py
         args = [evt.__dict__["arg_%d" % idx] for idx in range(evt.num_args)]
-        kwargs = dict(
-            (name, evt.__dict__["kwarg_%s" % name]) for name in evt.kwargs_names
-        )
+        kwargs = {name: evt.__dict__["kwarg_%s" % name] for name in evt.kwargs_names}
         result = ""
         try:
             module = self.__pipeline.modules(exclude_disabled=False)[module_num - 1]
@@ -3313,9 +3332,9 @@ class PipelineController(object):
         """Report an error in analysis to the user, giving options for
         skipping, aborting, and debugging."""
 
-        assert (
-            wx.IsMainThread()
-        ), "PipelineController.analysis_exception() must be called from main thread!"
+        assert wx.IsMainThread(), (
+            "PipelineController.analysis_exception() must be called from main thread!"
+        )
 
         self.debug_request_queue = Queue()
 
@@ -3323,15 +3342,16 @@ class PipelineController(object):
 
         def remote_debug(evtlist=None):
             # choose a random string for verification
-            if evtlist is None:
-                evtlist = evtlist
             verification = "".join(
                 random.choice(string.ascii_letters) for x in range(5)
             )
             evt = evtlist[0]
             # Request debugging.  We get back a port.
             evt.reply(
-                ExceptionPleaseDebug(DEBUG, hashlib.sha1(verification).hexdigest(),)
+                ExceptionPleaseDebug(
+                    DEBUG,
+                    hashlib.sha1(verification).hexdigest(),
+                )
             )
             evt = self.debug_request_queue.get()
             port = evt.port
@@ -3357,7 +3377,7 @@ class PipelineController(object):
                         evtlist[0] = self.debug_request_queue.get(timeout=0.25)
                         return True
                     except Empty:
-                        keep_going, skip = dlg.UpdatePulse(
+                        keep_going, _skip = dlg.UpdatePulse(
                             "Debugging remotely, Cancel to abandon"
                         )
                         if not keep_going:
@@ -3366,7 +3386,7 @@ class PipelineController(object):
 
         if evt.module_name is not None:
             message = (
-                "Error while processing %s:\n" "%s\n\nDo you want to stop processing?"
+                "Error while processing %s:\n%s\n\nDo you want to stop processing?"
             ) % (evt.module_name, evt)
         else:
             message = (
@@ -3390,7 +3410,8 @@ class PipelineController(object):
         wx.Yield()  # This allows cancel events to remove other exceptions from the queue.
 
     def sentry_pack_pipeline(self, err_module_name="", err_module_num=0):
-        from sentry_sdk import utils, serializer, isolation_scope
+        from sentry_sdk import isolation_scope, serializer, utils
+
         utils.MAX_STRING_LENGTH = 15000
         serializer.MAX_DATABAG_BREADTH = 25
         with isolation_scope() as scope:
@@ -3400,7 +3421,10 @@ class PipelineController(object):
                 pipeline_info = {
                     "error_module": f"{err_module_num:02d}_{err_module_name}",
                     "header": pipeline_parts.pop(0),
-                    "modules": [module.module_name for module in self.__pipeline.modules(exclude_disabled=False)]
+                    "modules": [
+                        module.module_name
+                        for module in self.__pipeline.modules(exclude_disabled=False)
+                    ],
                 }
                 scope.set_context("Pipeline_Info", pipeline_info)
                 index = 1
@@ -3420,7 +3444,7 @@ class PipelineController(object):
                         buffer_dict = {}
                         index += 1
             # Log step needs to be here since this triggers sentry
-            LOGGER.error("Failed to run module %s", err_module_name, exc_info=True)
+            LOGGER.error("Failed to run module %s", err_module_name, exc_info=True)  # noqa: LOG014
 
     def on_pause(self, event):
         self.__frame.preferences_view.pause(True)
@@ -3463,7 +3487,9 @@ class PipelineController(object):
         """
         m = event.measurements
         status = m[
-            IMAGE, Runner.STATUS, m.get_image_numbers(),
+            IMAGE,
+            Runner.STATUS,
+            m.get_image_numbers(),
         ]
         n_image_sets = sum([x == Runner.STATUS_DONE for x in status])
         self.stop_running()
@@ -3579,8 +3605,7 @@ class PipelineController(object):
             gc.collect()
 
     def do_step(self, module, select_next_module=False):
-        """Do a debugging step by running a module
-        """
+        """Do a debugging step by running a module"""
         failure = 1
         old_cursor = self.__frame.GetCursor()
         self.__frame.SetCursor(wx.Cursor(wx.CURSOR_WAIT))
@@ -3638,7 +3663,7 @@ class PipelineController(object):
             if get_telemetry():
                 self.sentry_pack_pipeline(module.module_name, module.module_num)
             else:
-                LOGGER.error("Failed to run module %s", module.module_name, exc_info=True)
+                LOGGER.exception("Failed to run module %s", module.module_name)
             event = RunException(instance, module)
             self.__pipeline.notify_listeners(event)
             self.__pipeline_list_view.select_one_module(module.module_num)
@@ -3715,7 +3740,7 @@ class PipelineController(object):
                     width, height = dlg.GetSize()
                     width += diff
                     dlg.SetSize(wx.Size(width, height))
-                wants_continue, wants_skip = dlg.Update(index, message)
+                wants_continue, _wants_skip = dlg.Update(index, message)
                 if not wants_continue:
                     return
                 index += 1
@@ -3732,7 +3757,7 @@ class PipelineController(object):
         # We have two indices, one into the groups and one into
         # the image indexes within the groups
         #
-        keys, image_numbers = self.__groupings[self.__grouping_index]
+        _keys, image_numbers = self.__groupings[self.__grouping_index]
         if len(image_numbers) == 0:
             return
         self.__within_group_index = (self.__within_group_index + 1) % len(image_numbers)
@@ -3742,7 +3767,7 @@ class PipelineController(object):
         self.__debug_outlines = {}
 
     def on_debug_prev_image_set(self, event):
-        keys, image_numbers = self.__groupings[self.__grouping_index]
+        _keys, image_numbers = self.__groupings[self.__grouping_index]
         self.__within_group_index = (
             self.__within_group_index + len(image_numbers) - 1
         ) % len(image_numbers)
@@ -3753,21 +3778,17 @@ class PipelineController(object):
 
     def on_debug_next_group(self, event):
         if self.__grouping_index is not None:
-            self.debug_choose_group(
-                ((self.__grouping_index + 1) % len(self.__groupings))
-            )
+            self.debug_choose_group((self.__grouping_index + 1) % len(self.__groupings))
 
     def on_debug_prev_group(self, event):
         if self.__grouping_index is not None:
             self.debug_choose_group(
-                (
-                    (self.__grouping_index + len(self.__groupings) - 1)
-                    % len(self.__groupings)
-                )
+                (self.__grouping_index + len(self.__groupings) - 1)
+                % len(self.__groupings)
             )
 
     def on_debug_random_image_set(self, event):
-        keys, image_numbers = self.__groupings[self.__grouping_index]
+        _keys, image_numbers = self.__groupings[self.__grouping_index]
         numpy.random.seed()
         if len(image_numbers) == 0:
             return
@@ -3810,7 +3831,7 @@ class PipelineController(object):
             self.__groupings[self.__grouping_index][0],
             self.__groupings[self.__grouping_index][1],
         )
-        key, image_numbers = self.__groupings[self.__grouping_index]
+        _key, image_numbers = self.__groupings[self.__grouping_index]
         image_number = image_numbers[self.__within_group_index]
         self.__debug_measurements.next_image_set(image_number)
         self.debug_init_imageset()
@@ -3866,9 +3887,7 @@ class PipelineController(object):
             dialog.Destroy()
 
     def on_debug_choose_image_set(self, event):
-        """Choose one of the current image sets
-
-        """
+        """Choose one of the current image sets"""
 
         def feature_cmp(x, y):
             if "_" not in x or "_" not in y:
@@ -3905,12 +3924,18 @@ class PipelineController(object):
             [
                 f
                 for f in m.get_feature_names(IMAGE)
-                if f.split("_")[0] in (C_METADATA, C_FILE_NAME, C_PATH_NAME, C_FRAME,)
+                if f.split("_")[0]
+                in (
+                    C_METADATA,
+                    C_FILE_NAME,
+                    C_PATH_NAME,
+                    C_FRAME,
+                )
             ],
             key=cmp_to_key(feature_cmp),
         )
         image_numbers = numpy.array(self.__groupings[self.__grouping_index][1], int)
-        columns = dict([(f, m[IMAGE, f, image_numbers]) for f in features])
+        columns = {f: m[IMAGE, f, image_numbers] for f in features}
         choices = {}
         for i, image_number in enumerate(image_numbers):
             choices[image_number] = [columns[f][i] for f in features]
@@ -3926,7 +3951,7 @@ class PipelineController(object):
             useless_columns = []
             cvalues = list(choices.values())
             for i, f in enumerate(features):
-                if all([cv[i] == cvalues[0][i] for cv in cvalues[1:]]):
+                if all(cv[i] == cvalues[0][i] for cv in cvalues[1:]):
                     useless_columns.insert(0, i)
             for i in useless_columns:
                 for cv in cvalues:
@@ -3973,31 +3998,25 @@ class PipelineController(object):
                     self.list_ctrl.InsertColumn(i + 1, name)
                     width = 0
                     for row in list(choices.values()):
-                        w, h, _, _ = self.list_ctrl.GetFullTextExtent(str(row[i]))
-                        if w > width:
-                            width = w
+                        w, _h, _, _ = self.list_ctrl.GetFullTextExtent(str(row[i]))
+                        width = max(width, w)
                     self.list_ctrl.SetColumnWidth(i + 1, width + 15)
                     total_width += width + 25
                 total_width += 30
                 self.list_ctrl.SetMinSize(
                     wx.Size(min(total_width, 640), self.list_ctrl.GetMinHeight())
                 )
-                self.itemDataMap = dict(
-                    [
-                        (
-                            k,
-                            [
-                                "%06d" % v
-                                if isinstance(v, int)
-                                else "%020.10f" % v
-                                if isinstance(v, float)
-                                else str(v)
-                                for v in [k] + choices[k]
-                            ],
-                        )
-                        for k in choices
+                self.itemDataMap = {
+                    k: [
+                        "%06d" % v
+                        if isinstance(v, int)
+                        else "%020.10f" % v
+                        if isinstance(v, float)
+                        else str(v)
+                        for v in [k] + choices[k]
                     ]
-                )
+                    for k in choices
+                }
 
                 for image_number in sorted(choices.keys()):
                     row = [str(image_number)] + [str(x) for x in choices[image_number]]
@@ -4056,9 +4075,8 @@ class PipelineController(object):
     def debug_init_imageset(self):
         """Initialize the current image set by running the input modules"""
         for module in self.__pipeline.modules():
-            if module.is_input_module():
-                if not self.do_step(module, False):
-                    return False
+            if module.is_input_module() and not self.do_step(module, False):
+                return False
         modules = list(
             filter((lambda m: not m.is_input_module()), self.__pipeline.modules())
         )
@@ -4151,8 +4169,10 @@ class PipelineController(object):
             selected_module.test_valid(self.__pipeline)
 
             top_level_frame = self.__frame
-            self.parameter_sample_frame = cellprofiler.gui.parametersampleframe.ParameterSampleFrame(
-                top_level_frame, selected_module, self.__pipeline, -1
+            self.parameter_sample_frame = (
+                cellprofiler.gui.parametersampleframe.ParameterSampleFrame(
+                    top_level_frame, selected_module, self.__pipeline, -1
+                )
             )
             self.parameter_sample_frame.Bind(
                 wx.EVT_CLOSE, self.on_parameter_sample_frame_close
@@ -4182,7 +4202,10 @@ class PipelineController(object):
             "processing cores." % n_image_sets,
         )
         sub_sizer.Add(
-            text_ctrl, 1, wx.EXPAND | wx.ALL, 10,
+            text_ctrl,
+            1,
+            wx.EXPAND | wx.ALL,
+            10,
         )
         bitmap = wx.ArtProvider.GetBitmap(
             wx.ART_INFORMATION, wx.ART_CMN_DIALOG, size=(32, 32)
@@ -4206,7 +4229,10 @@ class PipelineController(object):
 
                 if sys.platform == "darwin":
                     subprocess.call(
-                        ["open", get_default_output_directory(),]
+                        [
+                            "open",
+                            get_default_output_directory(),
+                        ]
                     )
                 elif sys.platform == "win32":
                     subprocess.call(
@@ -4249,12 +4275,13 @@ class PipelineController(object):
         sizer.Add(sub_sizer, 1, wx.EXPAND)
         text_ctrl = wx.StaticText(
             dlg,
-            label=(
-                "You have changed the pipeline so\n" "that test mode will now exit.\n"
-            ),
+            label=("You have changed the pipeline so\nthat test mode will now exit.\n"),
         )
         sub_sizer.Add(
-            text_ctrl, 1, wx.EXPAND | wx.ALL, 10,
+            text_ctrl,
+            1,
+            wx.EXPAND | wx.ALL,
+            10,
         )
         bitmap = wx.ArtProvider.GetBitmap(
             wx.ART_INFORMATION, wx.ART_CMN_DIALOG, size=(32, 32)
@@ -4289,8 +4316,7 @@ class PipelineController(object):
                 self.__pipeline.show_module_window(module, False)
 
     def run_pipeline(self):
-        """Run the current pipeline, returning the measurements
-        """
+        """Run the current pipeline, returning the measurements"""
         return self.__pipeline.Run(self.__frame)
 
 

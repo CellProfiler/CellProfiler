@@ -1,10 +1,10 @@
-# coding: utf-8
-
+import base64
+import importlib.resources
 import os
 import os.path
 import re
-import base64
-import importlib.resources
+from pathlib import Path
+from urllib.parse import quote
 
 from packaging.version import Version
 
@@ -21,29 +21,26 @@ def read_content(filename):
 
     return re.sub(
         r"image:: (.*\.png)",
-        lambda md: "image:: {}".format(image_resource(os.path.basename(md.group(0)))),
+        lambda md: f"image:: {image_resource(os.path.basename(md.group(0)))}",
         content,
     )
 
 
+def image_resource_path(filename):
+    return Path(
+        os.fspath(
+            importlib.resources.files("cellprofiler").joinpath(
+                "data", "images", filename
+            )
+        )
+    ).resolve()
+
+
 def image_resource(filename):
-    resource_filename = importlib.resources.files("cellprofiler").joinpath(
-        "data", "images", filename
-    )
-    try:
-        relpath = os.path.relpath(resource_filename)
-    except ValueError:
-        return os.fspath(resource_filename).replace("\\", "/")
+    if os.environ.get("CELLPROFILER_BUILDING_DOCS") == "1":
+        return f"/images/{quote(filename)}"
+    return image_resource_path(filename).as_uri()
 
-    # With this specific relative path we are probably building the documentation
-    # in sphinx The path separator used by sphinx is "/" on all platforms.
-    if relpath == os.path.join("..", "cellprofiler", "data", "images", filename):
-        return "../images/{}".format(filename)
-
-    # Otherwise, if you're rendering in the GUI, relative paths are fine
-    # Note: the HTML renderer requires to paths to use '/' so we replace
-    # the windows default '\\' here
-    return relpath.replace("\\", "/")
 
 # returns a base64 encoded dataURL of the image pointed to by filename
 # https://developer.mozilla.org/en-US/docs/Web/HTTP/Basics_of_HTTP/Data_URLs
@@ -59,7 +56,7 @@ def image_resource_dataUrl(filename):
 
     media_type = f"image/{ext}"
 
-    with open(image_resource(filename), "rb") as img:
+    with open(image_resource_path(filename), "rb") as img:
         b64_string = base64.b64encode(img.read())
 
     data_url = f"data:{media_type};base64,{b64_string.decode('utf-8')}"
@@ -67,9 +64,7 @@ def image_resource_dataUrl(filename):
     return data_url
 
 
-MANUAL_URL = "http://cellprofiler-manual.s3.amazonaws.com/CellProfiler-{}/index.html".format(
-    Version(cellprofiler_version).base_version
-)
+MANUAL_URL = f"http://cellprofiler-manual.s3.amazonaws.com/CellProfiler-{Version(cellprofiler_version).base_version}/index.html"
 
 
 ####################

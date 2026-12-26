@@ -1,6 +1,5 @@
 import numpy
 import pytest
-
 from cellprofiler_library.functions.image_processing import (
     get_adaptive_threshold,
     get_global_threshold,
@@ -50,7 +49,10 @@ def test_missing_filter_inputs_message(mode, message):
         (Operator.STDEV, "Unimplemented operation: Standard Deviation"),
         (Operator.INVERT, "Unimplemented operation: Invert"),
         (Operator.COMPLEMENT, "Unimplemented operation: Complement"),
-        (Operator.LOG_TRANSFORM_LEGACY, "Unimplemented operation: Log transform (legacy)"),
+        (
+            Operator.LOG_TRANSFORM_LEGACY,
+            "Unimplemented operation: Log transform (legacy)",
+        ),
         (Operator.LOG_TRANSFORM, "Unimplemented operation: Log transform (base 2)"),
         (Operator.NOT, "Unimplemented operation: Not"),
         ("Unknown", "Unimplemented operation: Unknown"),

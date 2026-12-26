@@ -1,11 +1,9 @@
-# coding=utf-8
 """ParameterSampleFrame.py - a window for specifying sampling options.
 
 Author: AJ Pretorius
         University of Leeds
         a.j.pretorius@leeds.ac.uk
 """
-
 
 import os
 import traceback
@@ -29,11 +27,11 @@ from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.do_something import DoSomething, RemoveSettingButton
 from cellprofiler_core.setting.range import (
     FloatRange,
-    IntegerRange,
     IntegerOrUnboundedRange,
+    IntegerRange,
 )
 from cellprofiler_core.setting.subscriber import ImageSubscriber
-from cellprofiler_core.setting.text import Float, Integer, Name, Text, ImageName
+from cellprofiler_core.setting.text import Float, ImageName, Integer, Name, Text
 
 import cellprofiler.gui._workspace_model
 
@@ -272,7 +270,7 @@ class ParameterSampleFrame(wx.Frame):
                         self.__settings_scrolled_window, wx.ID_ANY, size=wx.DefaultSize
                     )  # NB: if not set, spin buttons are hidden
                     lower_spin_ctrl.SetDigits(FLOAT_DIGITS_TO_ROUND_TO)
-                    lower_spin_ctrl.SetIncrement(10 ** -FLOAT_DIGITS_TO_ROUND_TO)
+                    lower_spin_ctrl.SetIncrement(10**-FLOAT_DIGITS_TO_ROUND_TO)
                     lower_spin_ctrl.SetRange(FLOAT_LOWER_BOUND, FLOAT_UPPER_BOUND)
                     lower_spin_ctrl.Bind(
                         wx.lib.agw.floatspin.EVT_FLOATSPIN, self.on_lower_float_spin
@@ -282,7 +280,7 @@ class ParameterSampleFrame(wx.Frame):
                         self.__settings_scrolled_window, wx.ID_ANY, size=wx.DefaultSize
                     )  # NB: if not set, spin buttons are hidden
                     upper_spin_ctrl.SetDigits(FLOAT_DIGITS_TO_ROUND_TO)
-                    upper_spin_ctrl.SetIncrement(10 ** -FLOAT_DIGITS_TO_ROUND_TO)
+                    upper_spin_ctrl.SetIncrement(10**-FLOAT_DIGITS_TO_ROUND_TO)
                     upper_spin_ctrl.SetRange(FLOAT_LOWER_BOUND, FLOAT_UPPER_BOUND)
                     upper_spin_ctrl.Bind(
                         wx.lib.agw.floatspin.EVT_FLOATSPIN, self.on_upper_float_spin
@@ -385,25 +383,15 @@ class ParameterSampleFrame(wx.Frame):
     @staticmethod
     def get_parameter_type(setting):
         """Get parameter type of 'setting' by considering its class."""
-        if isinstance(setting, Binary):
+        if isinstance(setting, (Binary, Choice)):
             return PARAM_CLASS_BOUNDED_DISCRETE
-        elif isinstance(setting, Choice):
-            return PARAM_CLASS_BOUNDED_DISCRETE
-        elif isinstance(setting, Divider):
-            return PARAM_CLASS_DECORATION
-        elif isinstance(setting, DoSomething):
+        elif isinstance(setting, (Divider, DoSomething)):
             return PARAM_CLASS_DECORATION
         elif isinstance(setting, FigureSubscriber):
             return PARAM_CLASS_BOUNDED_DISCRETE
-        elif isinstance(setting, Float):
-            return PARAM_CLASS_UNBOUNDED
-        elif isinstance(setting, FloatRange):
-            return PARAM_CLASS_UNBOUNDED
-        elif isinstance(setting, Integer):
-            return PARAM_CLASS_UNBOUNDED
-        elif isinstance(setting, IntegerRange):
-            return PARAM_CLASS_UNBOUNDED
-        elif isinstance(setting, IntegerOrUnboundedRange):
+        elif isinstance(
+            setting, (Float, FloatRange, Integer, IntegerRange, IntegerOrUnboundedRange)
+        ):
             return PARAM_CLASS_UNBOUNDED
         elif isinstance(setting, Measurement):
             # NB: Not sure what to do with 'Measurement' yet
@@ -425,29 +413,19 @@ class ParameterSampleFrame(wx.Frame):
         size = 1
         try:
             size = len(setting.get_value())
-        except:
+        except Exception:
             pass
         return size
 
     @staticmethod
     def is_parameter_float(setting):
-        if isinstance(setting, Float):
-            return True
-        elif isinstance(setting, FloatRange):
-            return True
-        else:
-            return False
+        return bool(isinstance(setting, (Float, FloatRange)))
 
     @staticmethod
     def is_parameter_int(setting):
-        if isinstance(setting, Integer):
-            return True
-        elif isinstance(setting, IntegerRange):
-            return True
-        elif isinstance(setting, IntegerOrUnboundedRange):
-            return True
-        else:
-            return False
+        return bool(
+            isinstance(setting, (Integer, IntegerRange, IntegerOrUnboundedRange))
+        )
 
     def validate_input_ranges(self):
         """Validates input ranges specified by the input widgets.
@@ -519,7 +497,7 @@ class ParameterSampleFrame(wx.Frame):
                 style=wx.ICON_ERROR | wx.OK,
             )
             dialog.ShowModal()
-            raise Exception(message)
+            raise ValueError(message)
 
     def generate_parameter_samples(self):
         """Compute samples values for the selected parameters.
@@ -823,7 +801,7 @@ class ParameterSampleFrame(wx.Frame):
 
         pixels = (pixels * 255).astype(numpy.uint8)
 
-        pathname = "{}.jpg".format(path)
+        pathname = f"{path}.jpg"
 
         skimage.io.imsave(pathname, pixels)
 
@@ -928,7 +906,6 @@ class ParameterSampleFrame(wx.Frame):
                 style=wx.ICON_QUESTION | wx.OK | wx.CANCEL,
             )
             if sample_dialog.ShowModal() == wx.ID_OK:
-
                 save_dialog = wx.FileDialog(
                     event.GetEventObject(),
                     message="Save sampled output",

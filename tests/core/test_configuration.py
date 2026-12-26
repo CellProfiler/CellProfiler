@@ -1,8 +1,8 @@
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -42,7 +42,8 @@ raise SystemExit(pytest.main([sys.argv[1], '-q', '--confcutdir=tests']))
 
 
 @pytest.mark.parametrize(
-    "subpackage,package", [("library", "cellprofiler_library"), ("centriole", "centriole")]
+    "subpackage,package",
+    [("library", "cellprofiler_library"), ("centriole", "centriole")],
 )
 def test_test_startup_without_core(tmp_path, subpackage, package):
     tests = tmp_path / "tests"
@@ -83,5 +84,6 @@ def run_pytest(tmp_path, test_path, script):
         capture_output=True,
         text=True,
         timeout=60,
+        check=False,
     )
     assert result.returncode == 0, result.stdout + result.stderr

@@ -2,9 +2,7 @@ from ._change_setting_event import ChangeSettingEvent
 
 
 class BeforeChangeSettingEvent(ChangeSettingEvent):
-    """Indicates that a setting is about to change, allows a listener to cancel the change
-
-    """
+    """Indicates that a setting is about to change, allows a listener to cancel the change"""
 
     def __init__(self, old_value, new_value):
         ChangeSettingEvent.__init__(self, old_value, new_value)

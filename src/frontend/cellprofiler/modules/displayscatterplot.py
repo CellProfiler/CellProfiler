@@ -37,7 +37,6 @@ See also **DisplayDensityPlot**, **DisplayHistogram**.
 
 import numpy
 from cellprofiler_core.constants.measurement import IMAGE
-
 from cellprofiler_core.module import Module
 from cellprofiler_core.setting import Measurement
 from cellprofiler_core.setting.choice import Choice
@@ -206,8 +205,12 @@ executed.
         m = workspace.get_measurements()
         if self.x_source.value == self.y_source.value:
             if self.x_source.value == IMAGE:
-                xvals = m.get_measurement(IMAGE, self.x_axis.value, m.get_image_numbers())
-                yvals = m.get_measurement(IMAGE, self.y_axis.value, m.get_image_numbers())
+                xvals = m.get_measurement(
+                    IMAGE, self.x_axis.value, m.get_image_numbers()
+                )
+                yvals = m.get_measurement(
+                    IMAGE, self.y_axis.value, m.get_image_numbers()
+                )
                 xvals, yvals = numpy.array(
                     [
                         (
@@ -218,7 +221,6 @@ executed.
                         if (x is not None) and (y is not None)
                     ]
                 ).transpose()
-                title = "%s" % self.title.value
             else:
                 xvals = m.get_current_measurement(
                     self.get_x_object(), self.x_axis.value
@@ -226,13 +228,11 @@ executed.
                 yvals = m.get_current_measurement(
                     self.get_y_object(), self.y_axis.value
                 )
-                title = "%s (cycle %d)" % (
-                    self.title.value,
-                    workspace.measurements.image_set_number,
-                )
         else:
             if self.x_source.value == IMAGE:
-                xvals = m.get_measurement(IMAGE, self.x_axis.value, m.get_image_numbers())
+                xvals = m.get_measurement(
+                    IMAGE, self.x_axis.value, m.get_image_numbers()
+                )
                 yvals = m.get_current_measurement(
                     self.get_y_object(), self.y_axis.value
                 )
@@ -241,7 +241,9 @@ executed.
                 xvals = m.get_current_measurement(
                     self.get_x_object(), self.x_axis.value
                 )
-                yvals = m.get_measurement(IMAGE, self.y_axis.value, m.get_image_numbers())
+                yvals = m.get_measurement(
+                    IMAGE, self.y_axis.value, m.get_image_numbers()
+                )
                 yvals = numpy.array([yvals[0]] * len(xvals))
             xvals, yvals = numpy.array(
                 [

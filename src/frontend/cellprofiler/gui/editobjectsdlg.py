@@ -1,7 +1,4 @@
-# coding=utf-8
-"""editobjectsdlg.py - a dialog box that lets the user edit objects
-
-"""
+"""editobjectsdlg.py - a dialog box that lets the user edit objects"""
 
 import logging
 import sys
@@ -9,13 +6,13 @@ import sys
 import centriole.cpmorphology
 import centriole.index
 import matplotlib
-import matplotlib.pyplot
 import matplotlib.backend_bases
 import matplotlib.backends.backend_wxagg
 import matplotlib.cm
 import matplotlib.figure
 import matplotlib.lines
 import matplotlib.path
+import matplotlib.pyplot
 import numpy
 import scipy.ndimage
 import scipy.sparse
@@ -24,19 +21,19 @@ import wx.adv
 import wx.html
 from cellprofiler_core.object import Objects
 from cellprofiler_core.preferences import (
+    IM_BICUBIC,
+    IM_BILINEAR,
+    IM_NEAREST,
+    get_default_colormap,
     get_interpolation_mode,
     get_title_font_name,
-    get_default_colormap,
-    IM_NEAREST,
-    IM_BILINEAR,
-    IM_BICUBIC,
     get_title_font_size,
 )
 from cellprofiler_core.utilities.core.object import size_similarly
 
 import cellprofiler.gui.figure
-from cellprofiler.gui.figure import NavigationToolbar
 import cellprofiler.gui.tools
+from cellprofiler.gui.figure import NavigationToolbar
 
 LOGGER = logging.getLogger(__name__)
 
@@ -315,7 +312,9 @@ class EditObjectsDialog(wx.Dialog):
         self.orig_axes.set_zorder(1)  # preferentially select on click.
         self.orig_axes._adjustable = "box"
         self.orig_axes.set_title(
-            self.title, fontname=get_title_font_name(), fontsize=get_title_font_size(),
+            self.title,
+            fontname=get_title_font_name(),
+            fontsize=get_title_font_size(),
         )
 
         ########################################
@@ -596,7 +595,7 @@ class EditObjectsDialog(wx.Dialog):
                 l, ct = scipy.ndimage.label(
                     label != 0, structure=numpy.ones((3, 3), bool)
                 )
-                coords, offsets, counts = centriole.cpmorphology.get_outline_pts(
+                coords, _offsets, _counts = centriole.cpmorphology.get_outline_pts(
                     l, numpy.arange(1, ct + 1)
                 )
                 oi, oj = coords.transpose()
@@ -615,7 +614,7 @@ class EditObjectsDialog(wx.Dialog):
                 if len(ledge) > 0:
                     l[l == ledge[0]] = 0
 
-                coords, offsets, counts = centriole.cpmorphology.get_outline_pts(
+                coords, _offsets, _counts = centriole.cpmorphology.get_outline_pts(
                     l, numpy.arange(1, ct + 1)
                 )
                 if coords.shape[0] > 0:
@@ -649,7 +648,7 @@ class EditObjectsDialog(wx.Dialog):
         """Fix up the labels as we close"""
         if return_code == wx.OK:
             self.EndModal(return_code)
-            open_labels = set([d[self.K_LABEL] for d in list(self.artists.values())])
+            open_labels = {d[self.K_LABEL] for d in list(self.artists.values())}
             for l in open_labels:
                 self.close_label(l, False)
             for idx in numpy.argwhere(~self.to_keep).flatten():
@@ -748,7 +747,6 @@ class EditObjectsDialog(wx.Dialog):
     # The following is a function that we can call to refresh
     # the figure's appearance based on the mask and the original labels
     def display(self):
-        orig_objects_name = self.title
         if len(self.orig_axes.images) > 0:
             # Save zoom and scale if coming through here a second time
             x0, x1 = self.orig_axes.get_xlim()
@@ -813,7 +811,7 @@ class EditObjectsDialog(wx.Dialog):
                         counts = numpy.bincount(lmap[self.ol[mask]])
                         indexer = centriole.index.Indexes((counts,))
                         e = 1 + 3 * (counts[indexer.rev_idx] >= 16)
-                        dash_mask = (indexer.idx[0] & (2 ** e - 1)) >= 2 ** (e - 1)
+                        dash_mask = (indexer.idx[0] & (2**e - 1)) >= 2 ** (e - 1)
                         color[self.oi[mask], self.oj[mask]] = (
                             self.oc[mask] * dash_mask[:, numpy.newaxis]
                         )
@@ -1032,10 +1030,12 @@ class EditObjectsDialog(wx.Dialog):
             location_event = matplotlib.backend_bases.LocationEvent(
                 "ContextMenu", self.panel, x, y, event
             )
-            if location_event.inaxes == self.orig_axes:
-                if self.get_mouse_event_object_number(location_event) is not None:
-                    event.Skip(False)
-                    return
+            if (
+                location_event.inaxes == self.orig_axes
+                and self.get_mouse_event_object_number(location_event) is not None
+            ):
+                event.Skip(False)
+                return
             if self.mode == self.FREEHAND_DRAW_MODE:
                 self.exit_freehand_draw_mode(event)
             elif self.mode in (self.SPLIT_PICK_FIRST_MODE, self.SPLIT_PICK_SECOND_MODE):
@@ -1447,14 +1447,14 @@ class EditObjectsDialog(wx.Dialog):
         artist.remove()
         del self.artists[artist]
         if not any(
-            [d[self.K_LABEL] == object_number for d in list(self.artists.values())]
+            d[self.K_LABEL] == object_number for d in list(self.artists.values())
         ):
             self.remove_label(object_number)
             self.init_labels()
             self.display()
         else:
             # Mark some other artist as edited.
-            for artist, d in list(self.artists.items()):
+            for other_artist, d in list(self.artists.items()):
                 if d[self.K_LABEL] == object_number:
                     d[self.K_EDITED] = True
 
@@ -1524,7 +1524,9 @@ class EditObjectsDialog(wx.Dialog):
             title = self.title
 
         self.orig_axes.set_title(
-            title, fontname=get_title_font_name(), fontsize=get_title_font_size(),
+            title,
+            fontname=get_title_font_name(),
+            fontsize=get_title_font_size(),
         )
 
     def enter_split_mode(self, event):
@@ -2041,7 +2043,7 @@ class EditObjectsDialog(wx.Dialog):
 
     def on_help_sash_drag(self, event):
         height = event.GetDragRect().height
-        w, h = self.GetClientSize()
+        w, _h = self.GetClientSize()
         self.help_sash.SetDefaultSize((w, height))
         self.layout_sash()
 
@@ -2099,7 +2101,6 @@ class EditObjectsDialog(wx.Dialog):
                 # chain and keep adding points until the maximum
                 # error caused by leaving a point out is 4
                 #
-                minarea = 10
                 if len(chain) > 10:
                     accepted = numpy.zeros(len(chain), bool)
                     accepted[0] = True
@@ -2149,7 +2150,7 @@ class EditObjectsDialog(wx.Dialog):
             for artist, data in list(self.artists.items())
             if data[self.K_LABEL] == label
         ]
-        if any([self.artists[artist][self.K_EDITED] for artist in my_artists]):
+        if any(self.artists[artist][self.K_EDITED] for artist in my_artists):
             #
             # Convert polygons to labels. The assumption is that
             # a polygon within a polygon is a hole.

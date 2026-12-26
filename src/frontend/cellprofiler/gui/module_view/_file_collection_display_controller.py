@@ -7,9 +7,9 @@ import wx
 from cellprofiler_core.preferences import report_progress
 from cellprofiler_core.setting import FileCollectionDisplay
 
+from ...icons import get_builtin_image
 from ..pipeline import Pipeline
 from ..utilities.module_view import edit_control_name
-from ...icons import get_builtin_image
 
 LOGGER = logging.getLogger(__name__)
 
@@ -59,7 +59,9 @@ class FileCollectionDisplayController:
         COLOR_IMAGE_INDEX = IMAGE_LIST.Add(
             get_builtin_image("microscope-color_16").ConvertToBitmap()
         )
-        MOVIE_IMAGE_INDEX = IMAGE_LIST.Add(get_builtin_image("movie_16").ConvertToBitmap())
+        MOVIE_IMAGE_INDEX = IMAGE_LIST.Add(
+            get_builtin_image("movie_16").ConvertToBitmap()
+        )
 
         ACTIVE_COLOR = wx.SystemSettings.GetColour(wx.SYS_COLOUR_WINDOWTEXT)
         FILTERED_COLOR = wx.SystemSettings.GetColour(wx.SYS_COLOUR_GRAYTEXT)
@@ -203,7 +205,9 @@ class FileCollectionDisplayController:
             dc.SetTextForeground(wx.SystemSettings.GetColour(wx.SYS_COLOUR_GRAYTEXT))
             dc.SetFont(font)
             text_width, text_height = dc.GetTextExtent(text)
-            dc.DrawText(text, int((width - text_width) / 2), int((height - text_height) / 2))
+            dc.DrawText(
+                text, int((width - text_width) / 2), int((height - text_height) / 2)
+            )
 
     def on_browse(self, event):
         LOGGER.debug("Browsing for file collection directory")
@@ -275,7 +279,7 @@ class FileCollectionDisplayController:
         if n_children == 0 or not sort:
             item = self.tree_ctrl.AppendItem(parent_item, text)
         else:
-            child, cookie = self.tree_ctrl.GetFirstChild(parent_item)
+            child, _cookie = self.tree_ctrl.GetFirstChild(parent_item)
             for i in range(n_children):
                 ctext = self.tree_ctrl.GetItemText(child)
                 if ctext > text:
@@ -297,7 +301,7 @@ class FileCollectionDisplayController:
             item = self.modpath_to_item[modpath]
             n_children = self.tree_ctrl.GetChildrenCount(item, False)
             if n_children > 0:
-                child, cookie = self.tree_ctrl.GetFirstChild(item)
+                child, _cookie = self.tree_ctrl.GetFirstChild(item)
                 child_tokens = []
                 for i in range(n_children):
                     child_tokens.append(self.tree_ctrl.GetItemPyData(child))
@@ -357,7 +361,10 @@ class FileCollectionDisplayController:
             try:
                 delete_menu_items = []
                 for context_item in context_menu:
-                    if isinstance(context_item, FileCollectionDisplay.DeleteMenuItem,):
+                    if isinstance(
+                        context_item,
+                        FileCollectionDisplay.DeleteMenuItem,
+                    ):
                         delete_menu_items.append(menu.Append(-1, context_item.text).Id)
                     else:
                         menu.Append(-1, context_item)
@@ -470,14 +477,14 @@ class FileCollectionDisplayController:
                         return
                     item_id = self.get_item_from_modpath(path)
                     if item_id is not None:
-                        text, node_type, tooltip = self.v.get_node_info(path)
+                        text, node_type, _tooltip = self.v.get_node_info(path)
                         image_id = self.get_image_id_from_nodetype(node_type)
                         self.tree_ctrl.SetItemText(item_id, text)
                         self.tree_ctrl.SetItemImage(item_id, image_id)
                         return
                 elif hint == FileCollectionDisplay.ADD:
                     if self.get_item_from_modpath(path) is None:
-                        text, node_type, tooltip = self.v.get_node_info(path)
+                        text, node_type, _tooltip = self.v.get_node_info(path)
                         item_id = self.add_item(path, text)
                         image_id = self.get_image_id_from_nodetype(node_type)
                         self.tree_ctrl.SetItemImage(item_id, image_id)
@@ -525,7 +532,7 @@ class FileCollectionDisplayController:
                 # Can't expand the invisible root for Mac
                 if sys.platform != "darwin" or item != self.root_item:
                     self.tree_ctrl.Expand(item)
-                item, cookie = self.tree_ctrl.GetFirstChild(item)
+                item, _cookie = self.tree_ctrl.GetFirstChild(item)
             if self.tree_ctrl.GetChildrenCount(item, False) > 0:
                 self.tree_ctrl.Expand(item)
         #
@@ -550,7 +557,7 @@ class FileCollectionDisplayController:
         needs_sort = False
         child_count = self.tree_ctrl.GetChildrenCount(parent_item, False)
         if child_count > 0:
-            child_item_id, cookie = self.tree_ctrl.GetFirstChild(parent_item)
+            child_item_id, _cookie = self.tree_ctrl.GetFirstChild(parent_item)
             for i in range(child_count):
                 existing_items[self.tree_ctrl.GetItemPyData(child_item_id)] = [
                     child_item_id,
@@ -563,7 +570,7 @@ class FileCollectionDisplayController:
             sub_modpath = modpath + [x]
             if x is None:
                 continue
-            text, node_type, tooltip = self.v.get_node_info(sub_modpath)
+            text, node_type, _tooltip = self.v.get_node_info(sub_modpath)
             report_progress(
                 operation_id, float(count) / float(total), "Processing %s" % text
             )
@@ -695,7 +702,7 @@ class FileCollectionDisplayController:
                     unfiltered_subfolders += 1
                 else:
                     filtered_subfolders += 1
-                ufolders, ffolders, ufiles, ffiles = cls.get_file_and_folder_counts(
+                _ufolders, _ffolders, ufiles, ffiles = cls.get_file_and_folder_counts(
                     tree[key]
                 )
                 filtered_files += ffiles

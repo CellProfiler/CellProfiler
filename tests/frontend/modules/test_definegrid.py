@@ -1,14 +1,12 @@
-import numpy as np
-import pytest
-
-
-import cellprofiler_core.utilities.grid
+import cellprofiler.modules.definegrid
 import cellprofiler_core.image
 import cellprofiler_core.measurement
-import cellprofiler.modules.definegrid
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
+import cellprofiler_core.utilities.grid
 import cellprofiler_core.workspace
+import numpy as np
+import pytest
 
 GRID_NAME = "grid"
 INPUT_IMAGE_NAME = "inputimage"
@@ -54,7 +52,7 @@ def test_grid_automatic():
     # Make two circles at 10,11 and 40, 92
     #
     first_x, first_y = (11, 10)
-    second_x, second_y = (92, 40)
+    _second_x, _second_y = (92, 40)
     rows = 4
     columns = 10
     spacing_y = 10
@@ -90,7 +88,7 @@ def test_grid_automatic():
     assert np.all(gridding.spot_table == spot_table)
 
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     for feature, value in (
         (cellprofiler.modules.definegrid.F_COLUMNS, columns),
         (cellprofiler.modules.definegrid.F_ROWS, rows),
@@ -165,7 +163,7 @@ def test_coordinates_plus_savedimagesize():
     assert np.all(gridding.spot_table == spot_table)
 
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     for feature, value in (
         (cellprofiler.modules.definegrid.F_COLUMNS, columns),
         (cellprofiler.modules.definegrid.F_ROWS, rows),

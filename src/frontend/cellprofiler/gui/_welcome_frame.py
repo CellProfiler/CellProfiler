@@ -1,10 +1,9 @@
 import glob
-import sys
+import importlib.resources
 import os.path
+import sys
 
 import jinja2
-import importlib.resources
-
 import wx
 import wx.html2
 from cellprofiler_core.preferences import set_startup_blurb
@@ -13,12 +12,13 @@ import cellprofiler.gui.help.content
 import cellprofiler.gui.html
 import cellprofiler.gui.html.utils
 import cellprofiler.gui.utilities.icon
-from cellprofiler.gui.help.content import image_resource_dataUrl
 from cellprofiler.gui._wx_compat import create_webview
+from cellprofiler.gui.help.content import image_resource_dataUrl
+
 
 class WelcomeFrame(wx.Frame):
     def __init__(self, parent):
-        super(WelcomeFrame, self).__init__(
+        super().__init__(
             parent,
             name="WelcomeScreenFrame",
             size=(640, 480),
@@ -137,23 +137,20 @@ class WelcomeFrame(wx.Frame):
                     STOP_BUTTON=image_resource_dataUrl(
                         cellprofiler.gui.help.content.STOP_ANALYSIS_BUTTON
                     ),
-                    IMAGE_OBJECT_DATAFLOW=image_resource_dataUrl("image_to_object_dataflow.png"),
+                    IMAGE_OBJECT_DATAFLOW=image_resource_dataUrl(
+                        "image_to_object_dataflow.png"
+                    ),
                 ),
                 baseUrl=html_path,
             )
 
     @staticmethod
     def __load_example_pipeline(example_name):
-        example_dir =  os.path.join(
-            importlib.resources.files("cellprofiler"),
-            "data",
-            "examples",
-            example_name
+        example_dir = os.path.join(
+            importlib.resources.files("cellprofiler"), "data", "examples", example_name
         )
 
-        pipeline_pathname = os.path.join(
-            example_dir, "{:s}.cppipe".format(example_name)
-        )
+        pipeline_pathname = os.path.join(example_dir, f"{example_name:s}.cppipe")
 
         images_dir = os.path.join(example_dir, "images")
 
@@ -174,9 +171,9 @@ class WelcomeFrame(wx.Frame):
                 )
 
             wx.CallAfter(load)
-        except:
+        except Exception:
             wx.MessageBox(
-                "CellProfiler was unable to load {}".format(pipeline_pathname),
+                f"CellProfiler was unable to load {pipeline_pathname}",
                 "Error loading pipeline",
                 style=wx.OK | wx.ICON_ERROR,
             )

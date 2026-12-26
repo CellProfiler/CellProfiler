@@ -3,19 +3,24 @@ import logging
 import numpy
 from cellprofiler_core.constants.measurement import COLTYPE_FLOAT, COLTYPE_INTEGER
 from cellprofiler_core.module import Module
-from cellprofiler_core.setting import Binary, ValidationError, Divider
-from cellprofiler_core.setting.text import Text
+from cellprofiler_core.setting import Binary, Divider, ValidationError
 from cellprofiler_core.setting.subscriber import (
-    LabelListSubscriber,
     ImageListSubscriber,
+    LabelListSubscriber,
+)
+from cellprofiler_core.setting.text import Text
+from cellprofiler_library.modules._measureimageintensity import measure_image_intensity
+from cellprofiler_library.opts.measureimageintensity import (
+    ALL_MEASUREMENTS,
+    TemplateFeature,
+    TemplateMeasurementFormat,
 )
 
 from cellprofiler.modules import _help
-from cellprofiler_library.opts.measureimageintensity import TemplateMeasurementFormat, TemplateFeature, ALL_MEASUREMENTS
-from cellprofiler_library.modules._measureimageintensity import measure_image_intensity
+
 LOGGER = logging.getLogger(__name__)
 
-__doc__ = """
+__doc__ = f"""
 MeasureImageIntensity
 =====================
 
@@ -27,7 +32,7 @@ intensity. You can choose to measure all pixels in the image or restrict
 the measurement to pixels within objects that were identified in a prior
 module. If the image has a mask, only unmasked pixels will be measured.
 
-{HELP_ON_MEASURING_INTENSITIES}
+{_help.HELP_ON_MEASURING_INTENSITIES}
 
 As of **CellProfiler 4.0** the settings for this module have been changed to simplify
 configuration. All selected images and objects are now analysed together rather
@@ -69,9 +74,8 @@ Measurements made by this module
 -  *Percentile_N:* The intensity value of the pixel for which
    N% of the pixels in the object have lower values.
 
-""".format(
-    **{"HELP_ON_MEASURING_INTENSITIES": _help.HELP_ON_MEASURING_INTENSITIES}
-)
+"""
+
 
 class MeasureImageIntensity(Module):
     module_name = "MeasureImageIntensity"
@@ -165,7 +169,13 @@ class MeasureImageIntensity(Module):
                     )
 
     def settings(self):
-        result = [self.images_list, self.wants_objects, self.objects_list, self.wants_percentiles, self.percentiles]
+        result = [
+            self.images_list,
+            self.wants_objects,
+            self.objects_list,
+            self.wants_percentiles,
+            self.percentiles,
+        ]
         return result
 
     def visible_settings(self):
@@ -182,13 +192,13 @@ class MeasureImageIntensity(Module):
         percentiles_to_measure = self.percentiles.value
         wants_object = self.wants_objects.value
         objects_list = self.objects_list.value
-            
+
         statistics = []
         if self.wants_percentiles:
             percentiles = self.get_percentiles(percentiles_to_measure, stop=True)
         else:
             percentiles = None
-        
+
         for im in self.images_list.value:
             image = workspace.image_set.get_image(im, must_be_grayscale=True)
             input_pixels = image.pixel_data
@@ -202,7 +212,12 @@ class MeasureImageIntensity(Module):
                             "The %s image and %s objects do not (%s vs %s).\n"
                             "If they are paired correctly you may want to use the Resize, ResizeObjects or "
                             "Crop module(s) to make them the same size."
-                            % (im, object_set, input_pixels.shape, objects.shape,)
+                            % (
+                                im,
+                                object_set,
+                                input_pixels.shape,
+                                objects.shape,
+                            )
                         )
                     if image.has_mask:
                         pixels = input_pixels[
@@ -210,7 +225,7 @@ class MeasureImageIntensity(Module):
                         ]
                     else:
                         pixels = input_pixels[objects.segmented != 0]
-                    
+
                     lib_measurements, lib_display = measure_image_intensity(
                         pixels=pixels,
                         image_name=im,
@@ -218,7 +233,7 @@ class MeasureImageIntensity(Module):
                         percentiles=percentiles,
                         return_visualization_data=True,
                     )
-                    
+
                     self._add_library_measurements_to_core(lib_measurements, workspace)
                     statistics += lib_display.statistics
             else:
@@ -226,7 +241,7 @@ class MeasureImageIntensity(Module):
                     pixels = input_pixels[image.mask]
                 else:
                     pixels = input_pixels
-                
+
                 lib_measurements, lib_display = measure_image_intensity(
                     pixels=pixels,
                     image_name=im,
@@ -234,7 +249,7 @@ class MeasureImageIntensity(Module):
                     percentiles=percentiles,
                     return_visualization_data=True,
                 )
-                
+
                 self._add_library_measurements_to_core(lib_measurements, workspace)
                 statistics += lib_display.statistics
 
@@ -255,7 +270,7 @@ class MeasureImageIntensity(Module):
     def _add_library_measurements_to_core(self, lib_measurements, workspace):
         for feature_name, value in lib_measurements.image.items():
             workspace.measurements.add_image_measurement(feature_name, value)
-            
+
     def get_measurement_columns(self, pipeline):
         """Return column definitions for measurements made by this module"""
         columns = []
@@ -276,17 +291,34 @@ class MeasureImageIntensity(Module):
             percentiles = self.get_percentiles(self.percentiles.value, stop=False)
             for percentile in percentiles:
                 # partial application of template
-                col_defs.append((TemplateMeasurementFormat.PERCENTILE % (percentile, '%s'), COLTYPE_FLOAT))
+                col_defs.append(
+                    (
+                        TemplateMeasurementFormat.PERCENTILE % (percentile, "%s"),
+                        COLTYPE_FLOAT,
+                    )
+                )
 
         for im in self.images_list.value:
             for feature, coltype in col_defs:
                 if self.wants_objects:
                     for object_set in self.objects_list.value:
                         measurement_name = im + "_" + object_set
-                        columns.append(("Image", feature % measurement_name, coltype,))
+                        columns.append(
+                            (
+                                "Image",
+                                feature % measurement_name,
+                                coltype,
+                            )
+                        )
                 else:
                     measurement_name = im
-                    columns.append(("Image", feature % measurement_name, coltype,))
+                    columns.append(
+                        (
+                            "Image",
+                            feature % measurement_name,
+                            coltype,
+                        )
+                    )
         return columns
 
     def get_categories(self, pipeline, object_name):
@@ -320,8 +352,8 @@ class MeasureImageIntensity(Module):
             for im in self.images_list.value:
                 image_name = im
                 if self.wants_objects:
-                    for object_name in self.objects_list.value:
-                        image_name += "_" + object_name
+                    for obj_name in self.objects_list.value:
+                        image_name += "_" + obj_name
                         result += [image_name]
                 else:
                     result += [image_name]
@@ -373,5 +405,7 @@ class MeasureImageIntensity(Module):
             elif percentile.isdigit() and 0 <= int(percentile) <= 100:
                 percentiles.append(int(percentile))
             elif stop:
-                raise ValueError(f"Percentile '{percentile}' is not a valid integer between 0 and 100")
+                raise ValueError(
+                    f"Percentile '{percentile}' is not a valid integer between 0 and 100"
+                )
         return sorted(set(percentiles))

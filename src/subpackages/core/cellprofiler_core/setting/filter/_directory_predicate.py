@@ -1,15 +1,17 @@
 import os
 
+from .._file_collection_display import FileCollectionDisplay
 from ._does_not_predicate import DoesNotPredicate
 from ._does_predicate import DoesPredicate
 from ._file_predicate import FilePredicate
-from ._filter import CONTAINS_PREDICATE
-from ._filter import CONTAINS_REGEXP_PREDICATE
-from ._filter import ENDSWITH_PREDICATE
-from ._filter import EQ_PREDICATE
-from ._filter import STARTS_WITH_PREDICATE
+from ._filter import (
+    CONTAINS_PREDICATE,
+    CONTAINS_REGEXP_PREDICATE,
+    ENDSWITH_PREDICATE,
+    EQ_PREDICATE,
+    STARTS_WITH_PREDICATE,
+)
 from ._filter_predicate import FilterPredicate
-from .._file_collection_display import FileCollectionDisplay
 
 
 class DirectoryPredicate(FilePredicate):
@@ -46,7 +48,7 @@ class DirectoryPredicate(FilePredicate):
         modpath into a file path and applies it to the rest of
         the args.
         """
-        (node_type, modpath, module) = node_type__modpath__module
+        (_node_type, modpath, _module) = node_type__modpath__module
         if isinstance(modpath[-1], tuple) and len(modpath[-1]) == 3:
             path = os.path.join(*modpath[:-2])
         else:
@@ -55,5 +57,10 @@ class DirectoryPredicate(FilePredicate):
 
     def test_valid(self, pipeline, *args):
         self(
-            (FileCollectionDisplay.NODE_FILE, ["/imaging", "image.tif"], None,), *args,
+            (
+                FileCollectionDisplay.NODE_FILE,
+                ["/imaging", "image.tif"],
+                None,
+            ),
+            *args,
         )

@@ -13,107 +13,123 @@ import wx.html
 import wx.lib.colourselect
 import wx.lib.resizewidget
 import wx.lib.scrolledpanel
-from cellprofiler.gui._wx_compat import GridWithLabelRenderersMixin
-from cellprofiler_core.pipeline import ModuleEdited
-from cellprofiler_core.pipeline import ModuleRemoved
-from cellprofiler_core.pipeline import PipelineCleared
-from cellprofiler_core.pipeline import PipelineLoaded
-from cellprofiler_core.preferences import DEFAULT_INPUT_FOLDER_NAME, URL_FOLDER_NAME
-from cellprofiler_core.preferences import DEFAULT_INPUT_SUBFOLDER_NAME
-from cellprofiler_core.preferences import DEFAULT_OUTPUT_FOLDER_NAME
-from cellprofiler_core.preferences import DEFAULT_OUTPUT_SUBFOLDER_NAME
-from cellprofiler_core.preferences import get_background_color
-from cellprofiler_core.preferences import get_default_colormap
-from cellprofiler_core.preferences import get_default_image_directory
-from cellprofiler_core.preferences import get_default_output_directory
-from cellprofiler_core.preferences import get_error_color
-from cellprofiler_core.utilities.core.plugins import get_plugin_warning_text
-from cellprofiler_core.utilities.core.plugins import OFFICIAL_PLUGINS_URL
-from cellprofiler_core.setting import Binary, PathListDisplay, Setting
-from cellprofiler_core.setting import BinaryMatrix
-from cellprofiler_core.setting import Color
-from cellprofiler_core.setting import Coordinates
-from cellprofiler_core.setting import DataTypes
-from cellprofiler_core.setting import Divider
-from cellprofiler_core.setting import DoThings
-from cellprofiler_core.setting import FigureSubscriber
-from cellprofiler_core.setting import FileCollectionDisplay
-from cellprofiler_core.setting import HTMLText
-from cellprofiler_core.setting import ImagePlane
-from cellprofiler_core.setting import Joiner
-from cellprofiler_core.setting import Measurement
-from cellprofiler_core.setting import RegexpText
-from cellprofiler_core.setting import StructuringElement
-from cellprofiler_core.setting import Table
-from cellprofiler_core.setting import TreeChoice
-from cellprofiler_core.setting import ValidationError
-from cellprofiler_core.setting.choice import Choice
-from cellprofiler_core.setting.choice import Colormap
-from cellprofiler_core.setting.choice import CustomChoice
-from cellprofiler_core.setting.do_something import DoSomething, ImageSetDisplay
-from cellprofiler_core.setting.do_something import PathListExtractButton
-from cellprofiler_core.setting.do_something import PathListRefreshButton
-from cellprofiler_core.setting.filter import Filter
-from cellprofiler_core.setting.multichoice import MeasurementMultiChoice
-from cellprofiler_core.setting.multichoice import MultiChoice
-from cellprofiler_core.setting.multichoice import SubdirectoryFilter
-from cellprofiler_core.setting.multichoice import SubscriberMultiChoice
-from cellprofiler_core.setting.range import FloatRange
-from cellprofiler_core.setting.range import IntegerOrUnboundedRange
-from cellprofiler_core.setting.range import IntegerRange
-from cellprofiler_core.setting.subscriber import (
-    ImageListSubscriber,
-    LabelSubscriber,
-    GridSubscriber,
+from cellprofiler_core.pipeline import (
+    ModuleEdited,
+    ModuleRemoved,
+    PipelineCleared,
+    PipelineLoaded,
 )
-from cellprofiler_core.setting.subscriber import ImageSubscriber
-from cellprofiler_core.setting.subscriber import LabelListSubscriber
-from cellprofiler_core.setting.text import Directory
-from cellprofiler_core.setting.text import Filename
-from cellprofiler_core.setting.text import Pathname
+from cellprofiler_core.preferences import (
+    DEFAULT_INPUT_FOLDER_NAME,
+    DEFAULT_INPUT_SUBFOLDER_NAME,
+    DEFAULT_OUTPUT_FOLDER_NAME,
+    DEFAULT_OUTPUT_SUBFOLDER_NAME,
+    URL_FOLDER_NAME,
+    get_background_color,
+    get_default_colormap,
+    get_default_image_directory,
+    get_default_output_directory,
+    get_error_color,
+)
+from cellprofiler_core.setting import (
+    Binary,
+    BinaryMatrix,
+    Color,
+    Coordinates,
+    DataTypes,
+    Divider,
+    DoThings,
+    FigureSubscriber,
+    FileCollectionDisplay,
+    HTMLText,
+    ImagePlane,
+    Joiner,
+    Measurement,
+    PathListDisplay,
+    RegexpText,
+    Setting,
+    StructuringElement,
+    Table,
+    TreeChoice,
+    ValidationError,
+)
+from cellprofiler_core.setting.choice import Choice, Colormap, CustomChoice
+from cellprofiler_core.setting.do_something import (
+    DoSomething,
+    ImageSetDisplay,
+    PathListExtractButton,
+    PathListRefreshButton,
+)
+from cellprofiler_core.setting.filter import Filter
+from cellprofiler_core.setting.multichoice import (
+    MeasurementMultiChoice,
+    MultiChoice,
+    SubdirectoryFilter,
+    SubscriberMultiChoice,
+)
+from cellprofiler_core.setting.range import (
+    FloatRange,
+    IntegerOrUnboundedRange,
+    IntegerRange,
+)
+from cellprofiler_core.setting.subscriber import (
+    GridSubscriber,
+    ImageListSubscriber,
+    ImageSubscriber,
+    LabelListSubscriber,
+    LabelSubscriber,
+)
+from cellprofiler_core.setting.text import Directory, Filename, Pathname
+from cellprofiler_core.utilities.core.plugins import (
+    OFFICIAL_PLUGINS_URL,
+    get_plugin_warning_text,
+)
 
+from cellprofiler.gui._wx_compat import GridWithLabelRenderersMixin
+
+from .. import _tree_checkbox_dialog, metadatactrl, namesubscriber, regexp_editor
+from ..constants.module_view import (
+    ABSOLUTE,
+    CHECK_TIMEOUT_SEC,
+    EDIT_TIMEOUT_SEC,
+    FROM_EDGE,
+    WARNING_COLOR,
+)
+from ..gridrenderers import ColLabelRenderer, CornerLabelRenderer, RowLabelRenderer
+from ..html.utils import rst_to_html_fragment
+from ..htmldialog import HTMLDialog
+from ..utilities.module_view import (
+    absrel_control_name,
+    button_control_name,
+    category_control_name,
+    category_text_control_name,
+    colorbar_ctrl_name,
+    combobox_ctrl_name,
+    custom_label_name,
+    edit_control_name,
+    encode_label,
+    feature_control_name,
+    feature_text_control_name,
+    folder_label_name,
+    grid_control_name,
+    help_ctrl_name,
+    max_control_name,
+    min_control_name,
+    object_control_name,
+    object_text_control_name,
+    request_module_validation,
+    scale_control_name,
+    scale_text_ctrl_name,
+    subedit_control_name,
+    text_control_name,
+    x_control_name,
+    y_control_name,
+)
 from ._file_collection_display_controller import FileCollectionDisplayController
 from ._module_sizer import ModuleSizer
 from ._setting_edited_event import SettingEditedEvent
 from ._table_controller import TableController
 from ._validation_request_controller import ValidationRequestController
-from .. import _tree_checkbox_dialog
-from ..gridrenderers import RowLabelRenderer, ColLabelRenderer, CornerLabelRenderer
-from .. import metadatactrl
-from .. import namesubscriber
-from .. import regexp_editor
-from ..constants.module_view import ABSOLUTE
-from ..constants.module_view import CHECK_TIMEOUT_SEC
-from ..constants.module_view import EDIT_TIMEOUT_SEC
-from ..constants.module_view import FROM_EDGE
-from ..constants.module_view import WARNING_COLOR
-from ..html.utils import rst_to_html_fragment
-from ..htmldialog import HTMLDialog
-from ..utilities.module_view import absrel_control_name
-from ..utilities.module_view import button_control_name
-from ..utilities.module_view import category_control_name
-from ..utilities.module_view import category_text_control_name
-from ..utilities.module_view import colorbar_ctrl_name
-from ..utilities.module_view import combobox_ctrl_name
-from ..utilities.module_view import custom_label_name
-from ..utilities.module_view import edit_control_name
-from ..utilities.module_view import encode_label
-from ..utilities.module_view import feature_control_name
-from ..utilities.module_view import feature_text_control_name
-from ..utilities.module_view import folder_label_name
-from ..utilities.module_view import grid_control_name
-from ..utilities.module_view import help_ctrl_name
-from ..utilities.module_view import max_control_name
-from ..utilities.module_view import min_control_name
-from ..utilities.module_view import object_control_name
-from ..utilities.module_view import object_text_control_name
-from ..utilities.module_view import request_module_validation
-from ..utilities.module_view import scale_control_name
-from ..utilities.module_view import scale_text_ctrl_name
-from ..utilities.module_view import subedit_control_name
-from ..utilities.module_view import text_control_name
-from ..utilities.module_view import x_control_name
-from ..utilities.module_view import y_control_name
 
 LOGGER = logging.getLogger(__name__)
 
@@ -189,7 +205,7 @@ class ModuleView:
         self.plugin_warning_panel = plugin_warning_panel
         self.__frame = frame
         self.top_panel = top_panel
-        background_color = get_background_color()
+        get_background_color()
         #############################################
         #
         # Build the top-level GUI windows
@@ -285,7 +301,7 @@ class ModuleView:
     def check_settings(self, module_name, settings):
         try:
             assert len(settings) > 0
-        except:
+        except Exception:
             wx.MessageBox(
                 "Module %s.visible_settings() did not return a list!\n  value: %s"
                 % (module_name, settings),
@@ -295,8 +311,8 @@ class ModuleView:
             )
             settings = []
         try:
-            assert all([isinstance(s, Setting) for s in settings])
-        except:
+            assert all(isinstance(s, Setting) for s in settings)
+        except Exception:
             wx.MessageBox(
                 "Module %s.visible_settings() returned something other than a list of Settings!\n  value: %s"
                 % (module_name, settings),
@@ -333,7 +349,6 @@ class ModuleView:
             self.__module = new_module
             self.__controls = []
             self.__static_texts = []
-            data = []
             if reselecting:
                 self.hide_settings()
             else:
@@ -427,7 +442,13 @@ class ModuleView:
                         v, v.get_choices(), control_name, wx.CB_READONLY, control
                     )
                     flag = wx.ALIGN_LEFT
-                elif isinstance(v, (ImageListSubscriber, LabelListSubscriber,),):
+                elif isinstance(
+                    v,
+                    (
+                        ImageListSubscriber,
+                        LabelListSubscriber,
+                    ),
+                ):
                     choices = v.get_choices(self.__pipeline)
                     control = self.make_list_name_subscriber_control(
                         v, choices, control_name, control
@@ -449,14 +470,16 @@ class ModuleView:
                     if isinstance(v, PathListRefreshButton) and v.callback is None:
                         v.callback = self.__frame.pipeline_controller.on_update_pathlist
                     if isinstance(v, PathListExtractButton) and v.callback is None:
-                        v.callback = self.__frame.pipeline_controller.on_extract_metadata
+                        v.callback = (
+                            self.__frame.pipeline_controller.on_extract_metadata
+                        )
                     control = self.make_callback_control(v, control_name, control)
                     flag = wx.ALIGN_LEFT
                 elif isinstance(v, DoThings):
                     control = self.make_callback_controls(v, control_name, control)
                 elif isinstance(v, IntegerOrUnboundedRange):
                     control = self.make_unbounded_range_control(v, control)
-                elif isinstance(v, IntegerRange) or isinstance(v, FloatRange):
+                elif isinstance(v, (IntegerRange, FloatRange)):
                     control = self.make_range_control(v, control)
                 elif isinstance(v, Coordinates):
                     control = self.make_coordinates_control(v, control)
@@ -722,7 +745,9 @@ class ModuleView:
             self.plugin_warning_panel, -1, style=wx.html.HW_SCROLLBAR_NEVER
         )
         margin = self.__PLUGIN_WARNING_BORDER_WIDTH + 5
-        plugin_warning_sizer.Add(self.__plugin_warning_html, 0, wx.EXPAND | wx.ALL, margin)
+        plugin_warning_sizer.Add(
+            self.__plugin_warning_html, 0, wx.EXPAND | wx.ALL, margin
+        )
         self.plugin_warning_panel.Hide()
         self.plugin_warning_panel.Bind(wx.EVT_PAINT, self.__on_plugin_warning_paint)
         self.plugin_warning_panel.Bind(wx.EVT_SIZE, self.__on_plugin_warning_panel_size)
@@ -796,9 +821,7 @@ class ModuleView:
             # since the content's height changes with width.
             self.plugin_warning_panel.GetParent().Layout()
             margin = self.__PLUGIN_WARNING_BORDER_WIDTH + 5
-            width = max(
-                self.plugin_warning_panel.GetClientSize()[0] - 2 * margin, 20
-            )
+            width = max(self.plugin_warning_panel.GetClientSize()[0] - 2 * margin, 20)
             control = self.__plugin_warning_html
             control.SetSize((width, 1))
             background_colour = self.plugin_warning_panel.GetBackgroundColour()
@@ -823,7 +846,9 @@ class ModuleView:
         """Make a checkbox control for a Binary setting"""
         if not control:
             control = wx.RadioBox(
-                self.__module_panel, choices=["Yes", "No"], name=control_name,
+                self.__module_panel,
+                choices=["Yes", "No"],
+                name=control_name,
             )
 
             def callback(event, setting=v, control=control):
@@ -901,10 +926,16 @@ class ModuleView:
         control_name - assign this name to the control
         style        - one of the CB_ styles
         """
-        assert isinstance(v, (Choice, FigureSubscriber,),)
+        assert isinstance(
+            v,
+            (
+                Choice,
+                FigureSubscriber,
+            ),
+        )
         try:
             v.test_valid(self.__pipeline)
-        except:
+        except Exception:
             pass
         # test_valid for Choice calls its `self.__choice_fn` which may set `v.choices` to a new value
         # since `self.__choice` is being run for the first time since `Choice` instantiation
@@ -939,7 +970,7 @@ class ModuleView:
         else:
             old_choices = control.Items
             if len(choices) != len(old_choices) or not all(
-                [x == y for x, y in zip(choices, old_choices)]
+                x == y for x, y in zip(choices, old_choices)
             ):
                 if v.value in old_choices:
                     # For Mac, if you change the choices and the current
@@ -952,7 +983,7 @@ class ModuleView:
             try:
                 # more desperate MAC cruft
                 i_am_different = control.Value != v.value
-            except:
+            except Exception:
                 i_am_different = True
             if len(choices) > 0 and i_am_different:
                 control.Value = v.value
@@ -1084,7 +1115,7 @@ class ModuleView:
                                 d[dirname] = lambda dirpath=dirpath: fn_populate(
                                     dirpath
                                 )
-                        except:
+                        except Exception:
                             print("Warning: failed to list directory %s" % root)
                         return d
 
@@ -1095,7 +1126,7 @@ class ModuleView:
                         s0 = selection[0]
                         if s0 not in d:
                             d[s0] = fn_populate(os.path.join(root, s0))
-                        elif hasattr(d[s0], "__call__"):
+                        elif callable(d[s0]):
                             d[s0] = d[s0]()
                         if len(selection) == 1:
                             d[s0][None] = False
@@ -1131,7 +1162,7 @@ class ModuleView:
                     def collect_state(prefix, d):
                         if d is None:
                             return []
-                        if hasattr(d, "__call__") or d[None]:
+                        if callable(d) or d[None]:
                             return []
                         elif d[None] is False:
                             return [prefix]
@@ -1187,7 +1218,7 @@ class ModuleView:
         else:
             old_choices = control.Items
             if len(choices) != len(old_choices) or not all(
-                [x == y for x, y in zip(choices, old_choices)]
+                x == y for x, y in zip(choices, old_choices)
             ):
                 control.Items = choices
             for i in range(len(choices)):
@@ -1214,12 +1245,12 @@ class ModuleView:
                 cmap_name = v.value
             cm = matplotlib.pyplot.get_cmap(cmap_name)
             sm = matplotlib.cm.ScalarMappable(cmap=cm)
-            i, j = numpy.mgrid[0:12, 0:128]
+            _i, j = numpy.mgrid[0:12, 0:128]
             if cm.N < 128:
                 j *= int((cm.N + 128) / 128)
             image = (sm.to_rgba(j) * 255).astype(numpy.uint8)
             bitmap = wx.Bitmap.FromBufferRGBA(128, 12, image.tobytes())
-        except:
+        except Exception:
             LOGGER.warning("Failed to create the %s colorbar" % cmap_name)
             bitmap = None
         if not control:
@@ -1254,7 +1285,7 @@ class ModuleView:
             colorbar = control.FindWindowByName(colorbar_ctrl_name(v))
             old_choices = combo.Items
             if len(v.choices) != len(old_choices) or not all(
-                [x == y for x, y in zip(v.choices, old_choices)]
+                x == y for x, y in zip(v.choices, old_choices)
             ):
                 combo.Items = v.choices
             if combo.Value != v.value:
@@ -1267,7 +1298,7 @@ class ModuleView:
         try:
             color = wx.Colour()
             color.Set(v.value)
-        except:
+        except Exception:
             color = wx.BLACK
             if (
                 not hasattr(control, "bad_color_name")
@@ -1334,15 +1365,11 @@ class ModuleView:
             def on_press(event, v=v, control=control):
                 id_dict = {}
 
-                def on_event(event, v=v, control=control, id_dict=None):
-                    if id_dict is None:
-                        id_dict = id_dict
+                def on_event(event, v=v, control=control):
                     new_path = v.encode_path_parts(id_dict[event.GetId()])
                     self.on_value_change(v, control, new_path, event)
 
-                def make_menu(tree, id_dict=None, path=None):
-                    if id_dict is None:
-                        id_dict = id_dict
+                def make_menu(tree, path=None):
                     if path is None:
                         path = []
                     menu = wx.Menu()
@@ -1469,7 +1496,7 @@ class ModuleView:
                             filename = filenames[0]
                     else:
                         filename = setting.get_example_fn()
-                except:
+                except Exception:
                     pass
 
                 if v.guess == RegexpText.GUESS_FOLDER:
@@ -1685,7 +1712,10 @@ class ModuleView:
             custom_label.Hide()
             custom_ctrl.Hide()
             browse_ctrl.Hide()
-        if v.dir_choice in (DEFAULT_INPUT_FOLDER_NAME, DEFAULT_INPUT_SUBFOLDER_NAME,):
+        if v.dir_choice in (
+            DEFAULT_INPUT_FOLDER_NAME,
+            DEFAULT_INPUT_SUBFOLDER_NAME,
+        ):
             folder_label.Label = "( %s )" % get_default_image_directory()
         elif v.dir_choice in (
             DEFAULT_OUTPUT_FOLDER_NAME,
@@ -1752,7 +1782,8 @@ class ModuleView:
 
             def on_button(event):
                 selected_plane = self.__frame.pipeline_controller.pick_from_pathlist(
-                    v.get_plane(), instructions="Select an image plane from the list below"
+                    v.get_plane(),
+                    instructions="Select an image plane from the list below",
                 )
                 if selected_plane is not None:
                     value = v.build(selected_plane)
@@ -1799,7 +1830,7 @@ class ModuleView:
                 self.__on_cell_change(event, setting, control)
 
             self.__module_panel.Bind(wx.EVT_TEXT, on_cell_change, control)
-        elif not (v.get_value_text() == control.Value):
+        elif v.get_value_text() != control.Value:
             text = v.get_value_text()
             if not isinstance(text, str):
                 text = str(text)
@@ -1810,10 +1841,8 @@ class ModuleView:
                 width = max([control.GetTextExtent(line)[0] for line in lines])
                 height = sum([control.GetTextExtent(line)[1] for line in lines])
                 min_width, min_height = control.GetTextExtent("M")
-                if width < min_width:
-                    width = min_width
-                if height < min_height:
-                    height = min_height
+                width = max(width, min_width)
+                height = max(height, min_height)
                 bw, bh = control.GetWindowBorderSize()
                 control.SetMinSize((bw * 2 + width, bh * 2 + height))
         return control
@@ -1964,7 +1993,7 @@ class ModuleView:
             def on_x_change(event, setting=v, control=x_ctrl):
                 if not self.__handle_change:
                     return
-                old_value = str(setting)
+                str(setting)
                 proposed_value = "%s,%s" % (str(control.GetValue()), str(setting.y))
                 setting_edited_event = SettingEditedEvent(
                     setting, self.__module, proposed_value, event
@@ -1976,7 +2005,7 @@ class ModuleView:
             def on_y_change(event, setting=v, control=y_ctrl):
                 if not self.__handle_change:
                     return
-                old_value = str(setting)
+                str(setting)
                 proposed_value = "%s,%s" % (str(setting.x), str(control.GetValue()))
                 setting_edited_event = SettingEditedEvent(
                     setting, self.__module, proposed_value, event
@@ -2035,7 +2064,10 @@ class ModuleView:
             )
             sub_sizer.Add(category_text_ctrl, 0, wx.EXPAND | wx.ALL, 2)
             category_ctrl = wx.ComboBox(
-                panel, style=wx.CB_READONLY, name=category_control_name(v), choices=categories
+                panel,
+                style=wx.CB_READONLY,
+                name=category_control_name(v),
+                choices=categories,
             )
             sub_sizer.Add(category_ctrl, 0, wx.EXPAND | wx.ALL, 2)
             #
@@ -2048,7 +2080,10 @@ class ModuleView:
             )
             sub_sizer.Add(feature_text_ctrl, 0, wx.EXPAND | wx.ALL, 2)
             feature_ctrl = wx.ComboBox(
-                panel, style=wx.CB_READONLY, name=feature_control_name(v), choices=feature_names
+                panel,
+                style=wx.CB_READONLY,
+                name=feature_control_name(v),
+                choices=feature_names,
             )
             sub_sizer.Add(feature_ctrl, 0, wx.EXPAND | wx.ALL, 2)
             #
@@ -2061,7 +2096,10 @@ class ModuleView:
             )
             sub_sizer.Add(object_text_ctrl, 0, wx.EXPAND | wx.ALL, 2)
             object_ctrl = wx.ComboBox(
-                panel, style=wx.CB_READONLY, name=object_control_name(v), choices=image_names+object_names
+                panel,
+                style=wx.CB_READONLY,
+                name=object_control_name(v),
+                choices=image_names + object_names,
             )
             sub_sizer.Add(object_ctrl, 0, wx.EXPAND | wx.ALL, 2)
             #
@@ -2141,7 +2179,7 @@ class ModuleView:
                     choices = ["[None]"] + choices
                 if not (
                     len(ctrl.Strings) == len(choices)
-                    and all([x == y for x, y in zip(ctrl.Strings, choices)])
+                    and all(x == y for x, y in zip(ctrl.Strings, choices))
                 ):
                     ctrl.Clear()
                     ctrl.AppendItems(choices)
@@ -2150,7 +2188,7 @@ class ModuleView:
                     try:
                         if ctrl.Value != value:
                             ctrl.Value = value
-                    except:
+                    except Exception:
                         # Crashes on the Mac sometimes
                         ctrl.Value = value
                 else:
@@ -2202,17 +2240,28 @@ class ModuleView:
         return control
 
     def make_help_control(self, content, title="Help", name=wx.ButtonNameStr):
-        control = wx.Button(self.__module_panel, -1, "?", (0, 0), (30, -1), style=wx.BU_EXACTFIT, name=name)
+        control = wx.Button(
+            self.__module_panel,
+            -1,
+            "?",
+            (0, 0),
+            (30, -1),
+            style=wx.BU_EXACTFIT,
+            name=name,
+        )
 
         def callback(event):
             dialog = HTMLDialog(
-                self.__module_panel, title, rst_to_html_fragment(content),
+                self.__module_panel,
+                title,
+                rst_to_html_fragment(content),
             )
             dialog.CentreOnParent()
             dialog.Show()
 
         control.Bind(wx.EVT_BUTTON, callback, control)
         return control
+
     class CornerButtonGrid(wx.grid.Grid, GridWithLabelRenderersMixin):
         def __init__(self, *args, **kwargs):
             kwargs = kwargs.copy()
@@ -2224,7 +2273,9 @@ class ModuleView:
             tooltip = kwargs.pop("tooltip", "Update this table")
             wx.grid.Grid.__init__(self, *args, **kwargs)
             GridWithLabelRenderersMixin.__init__(self)
-            self._corner_label_renderer = CornerLabelRenderer(self, fn_clicked, tooltip=tooltip, label=label)
+            self._corner_label_renderer = CornerLabelRenderer(
+                self, fn_clicked, tooltip=tooltip, label=label
+            )
             self.SetCornerLabelRenderer(self._corner_label_renderer)
             self.SetDefaultRowLabelRenderer(RowLabelRenderer())
             self.SetDefaultColLabelRenderer(ColLabelRenderer())
@@ -2265,8 +2316,10 @@ class ModuleView:
                 self.sort_reverse = not self.sort_reverse
             tab = self.GetTable()
             tab.v.data.sort(
-                key=lambda thedata: thedata[tgtcolumn] if thedata[tgtcolumn] is not None else "",
-                reverse=self.sort_reverse
+                key=lambda thedata: (
+                    thedata[tgtcolumn] if thedata[tgtcolumn] is not None else ""
+                ),
+                reverse=self.sort_reverse,
             )
             self.SetSortingColumn(tgtcolumn)
             self.ClearSelection()
@@ -2383,14 +2436,14 @@ class ModuleView:
     @staticmethod
     def fit_ctrl(ctrl):
         """Fit the control to its text size"""
-        width, height = ctrl.GetTextExtent(ctrl.Value + "MM")
+        width, _height = ctrl.GetTextExtent(ctrl.Value + "MM")
         ctrl.SetSizeHints(wx.Size(width, -1))
         ctrl.Parent.Fit()
 
     def __on_min_change(self, event, setting, control):
         if not self.__handle_change:
             return
-        old_value = str(setting)
+        str(setting)
         proposed_value = setting.compose_min_text(control.Value)
         setting_edited_event = SettingEditedEvent(
             setting, self.__module, proposed_value, event
@@ -2401,7 +2454,7 @@ class ModuleView:
     def __on_max_change(self, event, setting, control):
         if not self.__handle_change:
             return
-        old_value = str(setting)
+        str(setting)
         proposed_value = setting.compose_max_text(control.Value)
         setting_edited_event = SettingEditedEvent(
             setting, self.__module, proposed_value, event
@@ -2421,7 +2474,7 @@ class ModuleView:
         request_module_validation(self.__validation_request)
 
     def __on_pipeline_event(self, pipeline, event):
-        if isinstance(event, PipelineCleared) or isinstance(event, PipelineLoaded):
+        if isinstance(event, (PipelineCleared, PipelineLoaded)):
             if self.__module not in self.__pipeline.modules(False):
                 self.clear_selection()
         elif isinstance(event, ModuleEdited):
@@ -2436,26 +2489,29 @@ class ModuleView:
                 and self.__module.module_num == event.module_num
             ):
                 self.request_validation()
-        elif isinstance(event, ModuleRemoved):
-            if (
-                self.__module is not None
-                and event.module_num == self.__module.module_num
-            ):
-                self.clear_selection()
+        elif isinstance(event, ModuleRemoved) and (
+            self.__module is not None and event.module_num == self.__module.module_num
+        ):
+            self.clear_selection()
 
     def __on_workspace_event(self, event):
         import cellprofiler.gui._workspace_model as cpw
 
-        if isinstance(
-            event,
-            (cpw.Workspace.WorkspaceLoadedEvent, cpw.Workspace.WorkspaceCreatedEvent,),
+        # Detach and reattach the current module to get it reacclimated
+        # to the current workspace and reselect
+        if (
+            isinstance(
+                event,
+                (
+                    cpw.Workspace.WorkspaceLoadedEvent,
+                    cpw.Workspace.WorkspaceCreatedEvent,
+                ),
+            )
+            and self.__module is not None
         ):
-            # Detach and reattach the current module to get it reacclimated
-            # to the current workspace and reselect
-            if self.__module is not None:
-                self.__module.on_deactivated()
-                self.__module.on_activated(self.__workspace)
-                self.do_reset()
+            self.__module.on_deactivated()
+            self.__module.on_activated(self.__workspace)
+            self.do_reset()
 
     def __on_do_something(self, event, setting):
         setting.on_event_fired()
@@ -2488,7 +2544,9 @@ class ModuleView:
             except ValidationError as instance:
                 message = instance.message
                 bad_setting = instance.get_setting()
-                LOGGER.debug(f'Bad setting in Module "{self.__module.module_name}", setting "{bad_setting.text}": {message}')
+                LOGGER.debug(
+                    f'Bad setting in Module "{self.__module.module_name}", setting "{bad_setting.text}": {message}'
+                )
         # update settings' foreground/background
         try:
             for setting in visible_settings:
@@ -2498,17 +2556,16 @@ class ModuleView:
                 static_text_name = text_control_name(setting)
                 static_text = self.__module_panel.FindWindowByName(static_text_name)
                 if static_text is not None:
-                    desired_fg, desired_bg = default_fg_color, default_bg_color
+                    _desired_fg, _desired_bg = default_fg_color, default_bg_color
                     if setting is bad_setting:
                         if level == logging.ERROR:
-                            desired_fg = get_error_color()
+                            get_error_color()
                         elif level == logging.WARNING:
-                            desired_bg = WARNING_COLOR
+                            pass
         except Exception:
             LOGGER.debug(
                 "Caught bare exception in ModuleView.on_validate()", exc_info=True
             )
-            pass
 
     def set_tool_tip(self, setting, message):
         """Set the tool tip for a setting to display a message

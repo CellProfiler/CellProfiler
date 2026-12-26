@@ -1,19 +1,27 @@
-import numpy
-import six.moves
-
+import cellprofiler.modules.identifytertiaryobjects
 import cellprofiler_core.image
 import cellprofiler_core.measurement
-import cellprofiler_core.measurement
 import cellprofiler_core.modules
-from cellprofiler_core.constants.measurement import FF_COUNT, COLTYPE_INTEGER, M_LOCATION_CENTER_X, COLTYPE_FLOAT, \
-    M_LOCATION_CENTER_Y, M_NUMBER_OBJECT_NUMBER, FF_CHILDREN_COUNT, FF_PARENT, R_FIRST_IMAGE_NUMBER, \
-    R_SECOND_IMAGE_NUMBER, R_FIRST_OBJECT_NUMBER, R_SECOND_OBJECT_NUMBER
-
-
-import cellprofiler.modules.identifytertiaryobjects
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
+import numpy
+import six.moves
+from cellprofiler_core.constants.measurement import (
+    COLTYPE_FLOAT,
+    COLTYPE_INTEGER,
+    FF_CHILDREN_COUNT,
+    FF_COUNT,
+    FF_PARENT,
+    M_LOCATION_CENTER_X,
+    M_LOCATION_CENTER_Y,
+    M_NUMBER_OBJECT_NUMBER,
+    R_FIRST_IMAGE_NUMBER,
+    R_FIRST_OBJECT_NUMBER,
+    R_SECOND_IMAGE_NUMBER,
+    R_SECOND_OBJECT_NUMBER,
+)
+
 import tests.frontend.modules
 
 PRIMARY = "primary"
@@ -85,7 +93,7 @@ def test_zeros():
         ocolumns = [x for x in columns if x[0] == object_name]
         features = measurements.get_feature_names(object_name)
         assert len(ocolumns) == len(features)
-        assert all([column[1] in features for column in ocolumns])
+        assert all(column[1] in features for column in ocolumns)
 
 
 def test_one_object():
@@ -114,18 +122,18 @@ def test_one_object():
         parents_of_feature = "Parent_%s" % parent_name
         assert parents_of_feature in measurements.get_feature_names(TERTIARY)
         value = measurements.get_current_measurement(TERTIARY, parents_of_feature)
-        assert numpy.prod(value.shape), 1
-        assert value[0], 1
+        assert numpy.prod(value.shape) == 1
+        assert value[0] == 1
         assert child_count_feature in measurements.get_feature_names(parent_name)
         value = measurements.get_current_measurement(parent_name, child_count_feature)
-        assert numpy.prod(value.shape), 1
-        assert value[0], 1
+        assert numpy.prod(value.shape) == 1
+        assert value[0] == 1
 
     for axis, expected in (("X", 5), ("Y", 4)):
         feature = "Location_Center_%s" % axis
         assert feature in measurements.get_feature_names(TERTIARY)
         value = measurements.get_current_measurement(TERTIARY, feature)
-        assert numpy.prod(value.shape), 1
+        assert numpy.prod(value.shape) == 1
         assert value[0] == expected
 
     assert TERTIARY in workspace.object_set.get_object_names()
@@ -167,7 +175,7 @@ def test_two_objects():
         assert numpy.all(cvalue == 1)
         pvalue = measurements.get_current_measurement(TERTIARY, parents_of_feature)
         for value in (pvalue, cvalue):
-            assert numpy.prod(value.shape), 2
+            assert numpy.prod(value.shape) == 2
         #
         # Make an array that maps the parent label index to the
         # corresponding child label index
@@ -217,8 +225,6 @@ def test_objects_with_same_area_no_shrink():
         label_map[1:] = pvalue.flatten()
         mapped_labels = label_map[output_labels]
         assert numpy.all(parent_labels == mapped_labels)
-
-
 
 
 def test_overlapping_secondary():
@@ -332,7 +338,7 @@ def test_get_measurement_columns():
     )
     assert len(columns) == len(expected)
     for column in columns:
-        assert any([all([cv == ev for cv, ev in zip(column, ec)]) for ec in expected])
+        assert any(all(cv == ev for cv, ev in zip(column, ec)) for ec in expected)
 
 
 def test_do_not_shrink():
@@ -349,7 +355,6 @@ def test_do_not_shrink():
     module = workspace.module
     module.shrink_primary.value = False
     module.run(workspace)
-    measurements = workspace.measurements
 
     output_objects = workspace.object_set.get_objects(TERTIARY)
     assert numpy.all(output_objects.segmented == expected_labels)
@@ -455,7 +460,7 @@ def test_do_not_shrink_missing():
             pparents = m[child_name, ftr]
             assert len(pparents) == (3 if missing_primary else 2)
             if not missing_primary:
-                assert all([x in pparents for x in range(1, 3)])
+                assert all(x in pparents for x in range(1, 3))
 
             ftr = FF_CHILDREN_COUNT % child_name
             children = m[primary_name, ftr]
@@ -506,16 +511,14 @@ def test_relationships():
         for i in range(3):
             assert result[R_FIRST_IMAGE_NUMBER][i] == 1
             assert result[R_SECOND_IMAGE_NUMBER][i] == 1
-            assert (
-                result[R_FIRST_OBJECT_NUMBER][i] == i + 1
-            )
-            assert (
-                result[R_SECOND_OBJECT_NUMBER][i] == i + 1
-            )
+            assert result[R_FIRST_OBJECT_NUMBER][i] == i + 1
+            assert result[R_SECOND_OBJECT_NUMBER][i] == i + 1
 
 
 def test_load_v3():
-    file = tests.frontend.modules.get_test_resources_directory("identifytertiaryobjects/v3.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "identifytertiaryobjects/v3.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -546,11 +549,10 @@ def test_no_secondary_objects():
     module = workspace.module
     module.shrink_primary.value = False
     module.run(workspace)
-    measurements = workspace.measurements
 
     output_objects = workspace.object_set.get_objects(TERTIARY)
     assert numpy.all(output_objects.segmented == expected_labels)
-    
+
 
 def test_first_primary_object_has_no_secondary():
     """Test the case where the first primary object has no secondary objects"""
@@ -567,10 +569,10 @@ def test_first_primary_object_has_no_secondary():
     module = workspace.module
     module.shrink_primary.value = False
     module.run(workspace)
-    measurements = workspace.measurements
 
     output_objects = workspace.object_set.get_objects(TERTIARY)
     assert numpy.all(output_objects.segmented == expected_labels)
+
 
 def test_no_primary_objects():
     """Test the case where there are no primary objects"""
@@ -585,7 +587,6 @@ def test_no_primary_objects():
     module = workspace.module
     module.shrink_primary.value = False
     module.run(workspace)
-    measurements = workspace.measurements
 
     output_objects = workspace.object_set.get_objects(TERTIARY)
     assert numpy.all(output_objects.segmented == expected_labels)

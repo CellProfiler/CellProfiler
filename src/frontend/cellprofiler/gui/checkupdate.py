@@ -1,11 +1,15 @@
 import datetime
-import requests
-import wx
 import re
 
-from packaging.version import Version, VERSION_PATTERN
+import requests
+import wx
+from cellprofiler_core.preferences import (
+    get_check_update,
+    get_check_update_bool,
+    set_check_update,
+)
+from packaging.version import VERSION_PATTERN, Version
 
-from cellprofiler_core.preferences import get_check_update, set_check_update, get_check_update_bool
 from cellprofiler import __version__ as current_version
 
 
@@ -13,19 +17,26 @@ def check_update(parent, force=False):
     if not force and not check_date():
         return
     try:
-        response = requests.get("https://api.github.com/repos/cellprofiler/cellprofiler/releases/latest", timeout=0.25)
-    except:
+        response = requests.get(
+            "https://api.github.com/repos/cellprofiler/cellprofiler/releases/latest",
+            timeout=0.25,
+        )
+    except Exception:
         response = False
         message = "CellProfiler was unable to connect to GitHub to check for updates"
     if response:
         status = response.status_code
         response = response.json()
-        if status == 200 and 'name' in response:
-            latest_version = response['name'][1:]
-            if not re.match(VERSION_PATTERN, latest_version, re.IGNORECASE | re.VERBOSE):
-                message = f"Unable to parse version number from GitHub: {latest_version}"
+        if status == 200 and "name" in response:
+            latest_version = response["name"][1:]
+            if not re.match(
+                VERSION_PATTERN, latest_version, re.IGNORECASE | re.VERBOSE
+            ):
+                message = (
+                    f"Unable to parse version number from GitHub: {latest_version}"
+                )
             elif Version(current_version) < Version(latest_version):
-                body_text = response['body']
+                body_text = response["body"]
                 if len(body_text) > 1000:
                     body_text = body_text[:1000] + "..."
                 elif len(body_text) == 0:
@@ -83,7 +94,4 @@ def check_date():
         return True
     today = datetime.date.today()
     last_checked = datetime.datetime.strptime(last_checked, "%Y%m%d").date()
-    if (last_checked - today).days >= 7:
-        return True
-    else:
-        return False
+    return (last_checked - today).days >= 7

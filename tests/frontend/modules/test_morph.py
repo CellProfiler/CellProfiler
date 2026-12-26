@@ -1,21 +1,22 @@
 import io
 
+import cellprofiler.modules.morph
+import cellprofiler_core.image
+import cellprofiler_core.measurement
+import cellprofiler_core.object
+import cellprofiler_core.pipeline
+import cellprofiler_core.setting
+import cellprofiler_core.workspace
 import centriole.cpmorphology
 import centriole.filter
 import numpy
 import pytest
 import scipy.ndimage
-
-import cellprofiler_core.image
-import cellprofiler_core.measurement
-import cellprofiler.modules.morph
-import cellprofiler_core.object
-import cellprofiler_core.pipeline
-import cellprofiler_core.setting
-import cellprofiler_core.workspace
-import tests.frontend.modules
-from cellprofiler_library.opts.morph import MorphFunction
 from cellprofiler.modules.morph import RepeatMethod
+from cellprofiler_library.opts.morph import MorphFunction
+
+import tests.frontend.modules
+
 
 def test_load_v2():
     file = tests.frontend.modules.get_test_resources_directory("morph/v2.pipeline")
@@ -58,7 +59,9 @@ def test_load_v2():
 
 # https://github.com/CellProfiler/CellProfiler/issues/3349
 def test_load_with_extracted_operations():
-    file = tests.frontend.modules.get_test_resources_directory("morph/extracted_operations.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "morph/extracted_operations.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -129,7 +132,9 @@ def binary_tteesstt(
 
 
 def test_binary_branchpoints():
-    binary_tteesstt(MorphFunction.BRANCHPOINTS.value, centriole.cpmorphology.branchpoints)
+    binary_tteesstt(
+        MorphFunction.BRANCHPOINTS.value, centriole.cpmorphology.branchpoints
+    )
 
 
 def test_binary_bridge():
@@ -165,7 +170,9 @@ def test_binary_remove():
 
 
 def test_binary_shrink():
-    binary_tteesstt(MorphFunction.SHRINK.value, lambda x: centriole.cpmorphology.binary_shrink(x, 1))
+    binary_tteesstt(
+        MorphFunction.SHRINK.value, lambda x: centriole.cpmorphology.binary_shrink(x, 1)
+    )
 
 
 def test_binary_spur():

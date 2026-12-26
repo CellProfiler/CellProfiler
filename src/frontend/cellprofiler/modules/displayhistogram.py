@@ -37,13 +37,11 @@ See also **DisplayDensityPlot**, **DisplayScatterPlot**.
 import textwrap
 
 from cellprofiler_core.module import Module
-from cellprofiler_core.setting import Binary
-from cellprofiler_core.setting import Measurement
+from cellprofiler_core.setting import Binary, Measurement
 from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.range import FloatRange
 from cellprofiler_core.setting.subscriber import LabelSubscriber
-from cellprofiler_core.setting.text import Integer
-from cellprofiler_core.setting.text import Text
+from cellprofiler_core.setting.text import Integer, Text
 
 
 class DisplayHistogram(Module):
@@ -100,7 +98,8 @@ class DisplayHistogram(Module):
                 measurements that would not easily be seen if the measurement is plotted
                 linearly.
                 """.format(
-                    LINEAR="linear", LOG_NATURAL="log",
+                    LINEAR="linear",
+                    LOG_NATURAL="log",
                 )
             ),
         )
@@ -119,7 +118,8 @@ class DisplayHistogram(Module):
                 measurements that would not easily be seen if the measurement is plotted
                 linearly.
                 """.format(
-                    LINEAR="linear", LOG_NATURAL="log",
+                    LINEAR="linear",
+                    LOG_NATURAL="log",
                 )
             ),
         )
@@ -144,9 +144,7 @@ class DisplayHistogram(Module):
                 Select "**{YES}**" to specify minimum and maximum values for the plot on
                 the X-axis. This is helpful if an outlier bin skews the plot such that
                 the bins of interest are no longer visible.
-                """.format(
-                    YES="Yes"
-                )
+                """.format(YES="Yes")
             ),
         )
 
@@ -198,8 +196,8 @@ class DisplayHistogram(Module):
                 x = x[x > self.xbounds.min]
                 x = x[x < self.xbounds.max]
             workspace.display_data.x = x
-            workspace.display_data.title = "{} (cycle {})".format(
-                self.title.value, workspace.measurements.image_set_number
+            workspace.display_data.title = (
+                f"{self.title.value} (cycle {workspace.measurements.image_set_number})"
             )
 
     def run_as_data_tool(self, workspace):

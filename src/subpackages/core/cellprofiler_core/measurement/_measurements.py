@@ -3,70 +3,102 @@ import logging
 import os
 import re
 import sys
+import urllib.parse
 import urllib.request
-from urllib.request import url2pathname as os_url2pathname
 import warnings
 
 import h5py
 import numpy
+from cellprofiler_library.measurements.measurement_model import (
+    LibraryMeasurements,
+    Relationship,
+)
 
+from ..constants.image import CT_OBJECTS
+from ..constants.measurement import (
+    AGG_MEAN,
+    AGG_MEDIAN,
+    AGG_NAMES,
+    AGG_STD_DEV,
+    C_C,
+    C_CHANNEL_TYPE,
+    C_FILE_NAME,
+    C_FRAME,
+    C_METADATA,
+    C_OBJECTS_CHANNEL,
+    C_OBJECTS_FILE_NAME,
+    C_OBJECTS_FRAME,
+    C_OBJECTS_PATH_NAME,
+    C_OBJECTS_SERIES,
+    C_OBJECTS_T,
+    C_OBJECTS_URL,
+    C_OBJECTS_Z,
+    C_PATH_NAME,
+    C_SERIES,
+    C_T,
+    C_URL,
+    C_Z,
+    COLTYPE_FLOAT,
+    COLTYPE_INTEGER,
+    COLTYPE_VARCHAR,
+    DB_TEMP,
+    EXPERIMENT,
+    GROUP_INDEX,
+    GROUP_LENGTH,
+    GROUP_NUMBER,
+    IMAGE,
+    IMAGE_NUMBER,
+    K_CASE_SENSITIVE,
+    K_LOCAL_SEPARATOR,
+    K_PATH_MAPPINGS,
+    K_URL2PATHNAME_PACKAGE_NAME,
+    M_GROUPING_TAGS,
+    M_METADATA_TAGS,
+    M_PATH_MAPPINGS,
+    MEASUREMENTS_GROUP_NAME,
+    NEIGHBORS,
+    OBJECT_NUMBER,
+    R_FIRST_IMAGE_NUMBER,
+    R_FIRST_OBJECT_NUMBER,
+    R_SECOND_IMAGE_NUMBER,
+    R_SECOND_OBJECT_NUMBER,
+    RELATIONSHIP,
+)
+from ..utilities.hdf5_dict import HDF5Dict, NullLock
+from ..utilities.measurement import (
+    agg_ignore_feature,
+    get_agg_measurement_name,
+    make_temporary_file,
+)
 from ._metadata_group import MetadataGroup
 from ._relationship_key import RelationshipKey
-from ..constants.image import CT_OBJECTS
-from ..constants.measurement import AGG_MEAN, C_Z, C_T, C_OBJECTS_Z, C_OBJECTS_T
-from ..constants.measurement import AGG_MEDIAN
-from ..constants.measurement import AGG_NAMES
-from ..constants.measurement import AGG_STD_DEV
-from ..constants.measurement import COLTYPE_FLOAT
-from ..constants.measurement import COLTYPE_INTEGER
-from ..constants.measurement import COLTYPE_VARCHAR
-from ..constants.measurement import C_C
-from ..constants.measurement import C_CHANNEL_TYPE
-from ..constants.measurement import C_FILE_NAME
-from ..constants.measurement import C_FRAME
-from ..constants.measurement import C_METADATA
-from ..constants.measurement import C_OBJECTS_CHANNEL
-from ..constants.measurement import C_OBJECTS_FILE_NAME
-from ..constants.measurement import C_OBJECTS_FRAME
-from ..constants.measurement import C_OBJECTS_PATH_NAME
-from ..constants.measurement import C_OBJECTS_SERIES
-from ..constants.measurement import C_OBJECTS_URL
-from ..constants.measurement import C_PATH_NAME
-from ..constants.measurement import C_SERIES
-from ..constants.measurement import C_URL
-from ..constants.measurement import DB_TEMP
-from ..constants.measurement import EXPERIMENT
-from ..constants.measurement import GROUP_INDEX
-from ..constants.measurement import GROUP_NUMBER
-from ..constants.measurement import GROUP_LENGTH
-from ..constants.measurement import IMAGE
-from ..constants.measurement import IMAGE_NUMBER
-from ..constants.measurement import K_CASE_SENSITIVE
-from ..constants.measurement import K_LOCAL_SEPARATOR
-from ..constants.measurement import K_PATH_MAPPINGS
-from ..constants.measurement import K_URL2PATHNAME_PACKAGE_NAME
-from ..constants.measurement import MEASUREMENTS_GROUP_NAME
-from ..constants.measurement import M_GROUPING_TAGS
-from ..constants.measurement import M_METADATA_TAGS
-from ..constants.measurement import M_PATH_MAPPINGS
-from ..constants.measurement import NEIGHBORS
-from ..constants.measurement import OBJECT_NUMBER
-from ..constants.measurement import RELATIONSHIP
-from ..constants.measurement import R_FIRST_IMAGE_NUMBER
-from ..constants.measurement import R_FIRST_OBJECT_NUMBER
-from ..constants.measurement import R_SECOND_IMAGE_NUMBER
-from ..constants.measurement import R_SECOND_OBJECT_NUMBER
-from ..utilities.hdf5_dict import HDF5Dict, NullLock
-from ..utilities.measurement import agg_ignore_feature
-from ..utilities.measurement import get_agg_measurement_name
-from ..utilities.measurement import make_temporary_file
-from cellprofiler_library.measurements.measurement_model import LibraryMeasurements, Relationship
 
 LOGGER = logging.getLogger(__name__)
 
+
+def _source_url2pathname(url_path, windows_source):
+    if url_path.startswith("///"):
+        url_path = url_path[2:]
+    elif url_path.startswith("//localhost/"):
+        url_path = url_path[11:]
+    if windows_source:
+        if url_path.startswith("///"):
+            url_path = url_path[1:]
+        else:
+            if url_path[:1] == "/" and url_path[2:3] in (":", "|"):
+                url_path = url_path[1:]
+            if url_path[1:2] == "|":
+                url_path = url_path[:1] + ":" + url_path[2:]
+        url_path = url_path.replace("/", "\\")
+    return urllib.parse.unquote(
+        url_path,
+        encoding=sys.getfilesystemencoding(),
+        errors=sys.getfilesystemencodeerrors(),
+    )
+
+
 class Measurements:
-    """Represents measurements made on images and objects
-    """
+    """Represents measurements made on images and objects"""
 
     def __init__(
         self,
@@ -154,7 +186,7 @@ class Measurements:
             for module_number in rgroup:
                 try:
                     mnum = int(module_number)
-                except:
+                except Exception:
                     continue
                 mrgroup = rgroup[module_number]
                 if not isinstance(mrgroup, h5py.Group):
@@ -188,7 +220,9 @@ class Measurements:
             and isinstance(key[2], slice)
             and key[2] == slice(None, None, None)
         ):
-            return self.get_measurement(*key[:2], image_set_number=self.get_image_numbers())
+            return self.get_measurement(
+                *key[:2], image_set_number=self.get_image_numbers()
+            )
         return self.get_measurement(*key)
 
     def __setitem__(self, key, value):
@@ -231,12 +265,10 @@ class Measurements:
 
         for object_name, feature, coltype in measurement_columns:
             coltype = fix_type(coltype)
-            if object_name == EXPERIMENT:
-                dims = 0
-            elif object_name == IMAGE:
-                dims = 1
+            if object_name == EXPERIMENT or object_name == IMAGE:
+                pass
             else:
-                dims = 2
+                pass
             self.hdf5_dict.add_object(object_name)
             self.hdf5_dict.add_feature(object_name, feature)
         self.__initialized_explicitly = True
@@ -318,9 +350,10 @@ class Measurements:
                         numpy.array([len(x) for x in values]),
                     )
                 self.add_all_measurements(object_name, feature_name, values)
-            if object_name not in (EXPERIMENT, IMAGE,) and not self.has_feature(
-                object_name, OBJECT_NUMBER
-            ):
+            if object_name not in (
+                EXPERIMENT,
+                IMAGE,
+            ) and not self.has_feature(object_name, OBJECT_NUMBER):
                 self.add_all_measurements(
                     object_name,
                     OBJECT_NUMBER,
@@ -332,9 +365,7 @@ class Measurements:
         self.image_set_number = self.image_set_count + 1
 
     def add_image_measurement(self, feature_name, data):
-        """Add a measurement to the "Image" category
-
-        """
+        """Add a measurement to the "Image" category"""
         self.add_measurement(IMAGE, feature_name, data)
 
     def add_experiment_measurement(self, feature_name, data):
@@ -485,9 +516,9 @@ class Measurements:
             key = (module_number, relationship, object_name1, object_name2)
             self.__relationships.add(key)
             if key not in self.__image_number_relationships:
-                self.__image_number_relationships[
-                    key
-                ] = self.init_image_number_relationships(rgroup)
+                self.__image_number_relationships[key] = (
+                    self.init_image_number_relationships(rgroup)
+                )
             else:
                 d = self.__image_number_relationships[key]
                 for image_numbers in (image_numbers1, image_numbers2):
@@ -532,7 +563,7 @@ class Measurements:
                         second objects in these image numbers.
 
         returns a recarray with the following fields:
-        R_FIRST_IMAGE_NUMBER, R_FIRST_OBJECT_NUMBER, R_SECOND_IMAGE_NUMBER, 
+        R_FIRST_IMAGE_NUMBER, R_FIRST_OBJECT_NUMBER, R_SECOND_IMAGE_NUMBER,
         R_SECOND_OBJECT_NUMBER
         """
         features = (
@@ -563,9 +594,9 @@ class Measurements:
                 k = (module_number, relationship, object_name1, object_name2)
                 d = self.__image_number_relationships.get(k, None)
                 if d is None:
-                    d = self.__image_number_relationships[
-                        k
-                    ] = self.init_image_number_relationships(grp)
+                    d = self.__image_number_relationships[k] = (
+                        self.init_image_number_relationships(grp)
+                    )
                 #
                 # Find the slice of the hdf5 array that contains all records
                 # for the desired image numbers
@@ -682,7 +713,10 @@ class Measurements:
             image_set_number = self.image_set_number
 
         # some code adds ImageNumber and ObjectNumber measurements explicitly
-        if feature_name in (IMAGE_NUMBER, OBJECT_NUMBER,):
+        if feature_name in (
+            IMAGE_NUMBER,
+            OBJECT_NUMBER,
+        ):
             return
 
         if object_name == EXPERIMENT:
@@ -690,16 +724,16 @@ class Measurements:
                 data = data[0]
             if data is None:
                 data = []
-            self.hdf5_dict[
-                EXPERIMENT, feature_name, 0, data_type
-            ] = Measurements.wrap_string(data)
+            self.hdf5_dict[EXPERIMENT, feature_name, 0, data_type] = (
+                Measurements.wrap_string(data)
+            )
         elif object_name == IMAGE:
             if numpy.isscalar(image_set_number):
                 image_set_number = [image_set_number]
                 data = [data]
             data = [
                 d
-                if d is None or d is numpy.nan
+                if d is None
                 else Measurements.wrap_string(d)
                 if numpy.isscalar(d)
                 else Measurements.wrap_string(d[0])
@@ -707,25 +741,46 @@ class Measurements:
                 else d
                 for d in data
             ]
-            self.hdf5_dict[IMAGE, feature_name, image_set_number, data_type,] = data
+            self.hdf5_dict[
+                IMAGE,
+                feature_name,
+                image_set_number,
+                data_type,
+            ] = data
             for n in image_set_number:
                 if not self.hdf5_dict.has_data(object_name, IMAGE_NUMBER, n):
-                    self.hdf5_dict[IMAGE, IMAGE_NUMBER, n,] = n
+                    self.hdf5_dict[
+                        IMAGE,
+                        IMAGE_NUMBER,
+                        n,
+                    ] = n
         else:
-            self.hdf5_dict[
-                object_name, feature_name, image_set_number, data_type
-            ] = data
+            self.hdf5_dict[object_name, feature_name, image_set_number, data_type] = (
+                data
+            )
             for n, d in (
                 ((image_set_number, data),)
                 if numpy.isscalar(image_set_number)
                 else list(zip(image_set_number, data))
             ):
-                if not self.hdf5_dict.has_data(IMAGE, IMAGE_NUMBER, n,):
-                    self.hdf5_dict[IMAGE, IMAGE_NUMBER, n,] = n
+                if not self.hdf5_dict.has_data(
+                    IMAGE,
+                    IMAGE_NUMBER,
+                    n,
+                ):
+                    self.hdf5_dict[
+                        IMAGE,
+                        IMAGE_NUMBER,
+                        n,
+                    ] = n
                 if (not self.hdf5_dict.has_data(object_name, OBJECT_NUMBER, n)) and (
                     d is not None
                 ):
-                    self.hdf5_dict[object_name, IMAGE_NUMBER, n,] = [n] * len(d)
+                    self.hdf5_dict[
+                        object_name,
+                        IMAGE_NUMBER,
+                        n,
+                    ] = [n] * len(d)
                 self.hdf5_dict[object_name, OBJECT_NUMBER, n] = numpy.arange(
                     1, len(d) + 1
                 )
@@ -748,15 +803,17 @@ class Measurements:
         self.hdf5_dict.clear()
 
     def get_object_names(self):
-        """The list of object names (including Image) that have measurements
-        """
-        return [x for x in self.hdf5_dict.top_level_names() if x not in (DB_TEMP, RELATIONSHIP)]
+        """The list of object names (including Image) that have measurements"""
+        return [
+            x
+            for x in self.hdf5_dict.top_level_names()
+            if x not in (DB_TEMP, RELATIONSHIP)
+        ]
 
     object_names = property(get_object_names)
 
     def get_feature_names(self, object_name):
-        """The list of feature names (measurements) for an object
-        """
+        """The list of feature names (measurements) for an object"""
         return [
             name
             for name in self.hdf5_dict.second_level_names(object_name)
@@ -766,7 +823,13 @@ class Measurements:
     def get_image_numbers(self):
         """Return the image numbers from the Image table"""
         image_numbers = numpy.array(
-            list(self.hdf5_dict.get_indices(IMAGE, IMAGE_NUMBER,).keys()), int,
+            list(
+                self.hdf5_dict.get_indices(
+                    IMAGE,
+                    IMAGE_NUMBER,
+                ).keys()
+            ),
+            int,
         )
         image_numbers.sort()
         return image_numbers
@@ -808,8 +871,6 @@ class Measurements:
     @staticmethod
     def wrap_string(v):
         if isinstance(v, str):
-            if getattr(v, "__class__") == str:
-                v = v
             return v
         return v
 
@@ -822,10 +883,10 @@ class Measurements:
         # referenced with the dot syntax.
         # More Info: http://docs.h5py.org/en/stable/strings.html#how-to-store-text-strings
         #
-        if getattr(v, "__class__") == str:
+        if v.__class__ == str:
             return v
-        elif getattr(v, "__class__") == bytes:
-                return v.decode()
+        elif v.__class__ == bytes:
+            return v.decode()
         return v
 
     def get_measurement(self, object_name, feature_name, image_set_number=None):
@@ -914,11 +975,29 @@ class Measurements:
             for feature_name in self.get_feature_names(object_name):
                 dtype = self.hdf5_dict.get_feature_dtype(object_name, feature_name)
                 if dtype.kind in ["O", "S", "U"]:
-                    result.append((object_name, feature_name, COLTYPE_VARCHAR,))
+                    result.append(
+                        (
+                            object_name,
+                            feature_name,
+                            COLTYPE_VARCHAR,
+                        )
+                    )
                 elif numpy.issubdtype(dtype, float):
-                    result.append((object_name, feature_name, COLTYPE_FLOAT,))
+                    result.append(
+                        (
+                            object_name,
+                            feature_name,
+                            COLTYPE_FLOAT,
+                        )
+                    )
                 else:
-                    result.append((object_name, feature_name, COLTYPE_INTEGER,))
+                    result.append(
+                        (
+                            object_name,
+                            feature_name,
+                            COLTYPE_INTEGER,
+                        )
+                    )
         return result
 
     def has_measurements(self, object_name, feature_name, image_set_number):
@@ -952,12 +1031,17 @@ class Measurements:
             else value
             for value in values
         ]
-        if (not self.hdf5_dict.has_feature(IMAGE, IMAGE_NUMBER,)) or (
-            numpy.max(self.get_image_numbers()) < len(values)
-        ):
+        if (
+            not self.hdf5_dict.has_feature(
+                IMAGE,
+                IMAGE_NUMBER,
+            )
+        ) or (numpy.max(self.get_image_numbers()) < len(values)):
             image_numbers = numpy.arange(1, len(values) + 1)
             self.hdf5_dict.add_all(
-                IMAGE, IMAGE_NUMBER, image_numbers,
+                IMAGE,
+                IMAGE_NUMBER,
+                image_numbers,
             )
         else:
             image_numbers = self.get_image_numbers()
@@ -966,8 +1050,7 @@ class Measurements:
         )
 
     def get_experiment_measurement(self, feature_name):
-        """Retrieve an experiment-wide measurement
-        """
+        """Retrieve an experiment-wide measurement"""
         result = self.get_measurement(EXPERIMENT, feature_name)
         return "N/A" if result is None else result
 
@@ -1009,18 +1092,26 @@ class Measurements:
                         break
                 result += piece[: m.start()]
                 feature = m.groups()[0]
-                if feature in (C_SERIES, C_FRAME,):
+                if feature in (
+                    C_SERIES,
+                    C_FRAME,
+                ):
                     max_value = 0
                     for mname in self.get_feature_names(IMAGE):
                         if mname.startswith(feature + "_"):
                             value = self[
-                                IMAGE, mname, image_set_number,
+                                IMAGE,
+                                mname,
+                                image_set_number,
                             ]
                             if value and value > max_value:
                                 max_value = value
                     result += str(max_value)
                 else:
-                    measurement = "%s_%s" % (C_METADATA, feature,)
+                    measurement = "%s_%s" % (
+                        C_METADATA,
+                        feature,
+                    )
                     result += str(
                         self.get_measurement("Image", measurement, image_set_number)
                     )
@@ -1037,11 +1128,16 @@ class Measurements:
                be expensive. Alternatively, this could be an experiment
                measurement, populated after prepare_run.
         """
-        if self.has_feature(IMAGE, GROUP_NUMBER,):
+        if self.has_feature(
+            IMAGE,
+            GROUP_NUMBER,
+        ):
             image_numbers = self.get_image_numbers()
             if len(image_numbers) > 0:
                 group_numbers = self.get_measurement(
-                    IMAGE, GROUP_NUMBER, image_set_number=image_numbers,
+                    IMAGE,
+                    GROUP_NUMBER,
+                    image_set_number=image_numbers,
                 )
                 return len(numpy.unique(group_numbers)) > 1
         return False
@@ -1065,7 +1161,11 @@ class Measurements:
         flat_dictionary = {}
         image_numbers = self.get_image_numbers()
         values = [
-            self.get_measurement(IMAGE, "%s_%s" % (C_METADATA, tag), image_numbers,)
+            self.get_measurement(
+                IMAGE,
+                "%s_%s" % (C_METADATA, tag),
+                image_numbers,
+            )
             for tag in tags
         ]
         for i, image_number in enumerate(image_numbers):
@@ -1135,22 +1235,20 @@ class Measurements:
 
         common_tags = [f[(len(C_METADATA) + 1) :] for f in common_features]
         groupings = self.group_by_metadata(common_tags)
-        groupings = dict(
-            [
-                (tuple([cast(d[f]) for f in common_tags]), d.image_numbers)
-                for d in groupings
-            ]
-        )
-        if image_set_count == len(values[0]):
-            #
-            # Test whether the common features uniquely identify
-            # all image sets. If so, then we can match by metadata
-            # and that will be correct, even when the user wants to
-            # match by order (assuming the user really did match
-            # the metadata)
-            #
-            if any([len(v) != 1 for v in list(groupings.values())]):
-                return by_order
+        groupings = {
+            tuple([cast(d[f]) for f in common_tags]): d.image_numbers for d in groupings
+        }
+        #
+        # Test whether the common features uniquely identify
+        # all image sets. If so, then we can match by metadata
+        # and that will be correct, even when the user wants to
+        # match by order (assuming the user really did match
+        # the metadata)
+        #
+        if image_set_count == len(values[0]) and any(
+            len(v) != 1 for v in list(groupings.values())
+        ):
+            return by_order
         #
         # Create a list of values that matches the common_features
         #
@@ -1175,7 +1273,10 @@ class Measurements:
     @staticmethod
     def agg_ignore_object(object_name):
         """Ignore objects (other than 'Image') if this returns true"""
-        if object_name in (EXPERIMENT, NEIGHBORS,):
+        if object_name in (
+            EXPERIMENT,
+            NEIGHBORS,
+        ):
             return True
 
     def agg_ignore_feature(self, object_name, feature_name):
@@ -1204,7 +1305,6 @@ class Measurements:
             for feature in self.get_feature_names(object_name):
                 if self.agg_ignore_feature(object_name, feature):
                     continue
-                feature_name = "%s_%s" % (object_name, feature)
                 values = self.get_measurement(object_name, feature, image_set_number)
                 if not numpy.issubdtype(values.dtype, numpy.number):
                     # Can't generate aggregate values for non-numeric measurements
@@ -1270,14 +1370,17 @@ class Measurements:
                 column.append(field)
             last_image_number = image_number
         if last_image_number == 0:
-            LOGGER.warn("No image sets were loaded")
+            LOGGER.warning("No image sets were loaded")
             return
         if start is None:
             image_numbers = list(range(1, last_image_number + 1))
         else:
             image_numbers = list(range(start, last_image_number + 1))
         self.hdf5_dict.add_all(
-            IMAGE, IMAGE_NUMBER, image_numbers, image_numbers,
+            IMAGE,
+            IMAGE_NUMBER,
+            image_numbers,
+            image_numbers,
         )
         for feature, column, all_none in zip(header, columns, column_is_all_none):
             if not all_none:
@@ -1285,10 +1388,10 @@ class Measurements:
                 column = numpy.array(column, object)
                 try:
                     column = column.astype(int)
-                except:
+                except Exception:
                     try:
                         column = column.astype(float)
-                    except:
+                    except Exception:
                         column = numpy.array(
                             [Measurements.wrap_string(x) for x in column], object
                         )
@@ -1301,11 +1404,7 @@ class Measurements:
 
         fd = fd_or_file
 
-        to_save = [
-            GROUP_NUMBER,
-            GROUP_INDEX,
-            GROUP_LENGTH
-        ]
+        to_save = [GROUP_NUMBER, GROUP_INDEX, GROUP_LENGTH]
         to_save_prefixes = [
             C_URL,
             C_PATH_NAME,
@@ -1347,17 +1446,19 @@ class Measurements:
             return
 
         columns = [
-            self.get_measurement(IMAGE, feature_name, image_set_number=image_numbers,)
+            self.get_measurement(
+                IMAGE,
+                feature_name,
+                image_set_number=image_numbers,
+            )
             for feature_name in keys
         ]
         for i, image_number in enumerate(image_numbers):
             for j, column in enumerate(columns):
                 field = column[i]
-                if field is numpy.nan or field is None:
+                if field is None or (isinstance(field, float) and numpy.isnan(field)):
                     field = ""
                 if isinstance(field, str):
-                    if isinstance(field, str):
-                        field = field
                     field = '"' + field.replace('"', '""') + '"'
                 else:
                     field = str(field)
@@ -1374,8 +1475,7 @@ class Measurements:
         is_image - True to load as an image, False to load as objects
         fn_later_path - call this function to alter the path for batch processing
         """
-        from cellprofiler_core.utilities.pathname import url2pathname
-        from cellprofiler_core.utilities.pathname import pathname2url
+        from cellprofiler_core.utilities.pathname import pathname2url, url2pathname
 
         if is_image:
             path_feature = C_PATH_NAME
@@ -1391,7 +1491,9 @@ class Measurements:
 
         all_image_numbers = self.get_image_numbers()
         urls = self.get_measurement(
-            IMAGE, url_feature, image_set_number=all_image_numbers,
+            IMAGE,
+            url_feature,
+            image_set_number=all_image_numbers,
         )
 
         new_urls = []
@@ -1403,25 +1505,27 @@ class Measurements:
             else:
                 new_url = url
             new_urls.append(new_url)
-        if any([url != new_url for url, new_url in zip(urls, new_urls)]):
+        if any(url != new_url for url, new_url in zip(urls, new_urls)):
             self.add_all_measurements(IMAGE, url_feature, new_urls)
 
         paths = self.get_measurement(
-            IMAGE, path_feature, image_set_number=all_image_numbers,
+            IMAGE,
+            path_feature,
+            image_set_number=all_image_numbers,
         )
         new_paths = [fn_alter_path(path) for path in paths]
-        if any([path != new_path for path, new_path in zip(paths, new_paths)]):
+        if any(path != new_path for path, new_path in zip(paths, new_paths)):
             self.add_all_measurements(IMAGE, path_feature, new_paths)
 
         filenames = self.get_measurement(
-            IMAGE, file_feature, image_set_number=all_image_numbers,
+            IMAGE,
+            file_feature,
+            image_set_number=all_image_numbers,
         )
         new_filenames = [fn_alter_path(filename) for filename in filenames]
         if any(
-            [
-                filename != new_filename
-                for filename, new_filename in zip(filenames, new_filenames)
-            ]
+            filename != new_filename
+            for filename, new_filename in zip(filenames, new_filenames)
         ):
             self.add_all_measurements(IMAGE, file_feature, new_filenames)
 
@@ -1457,21 +1561,38 @@ class Measurements:
         """
         if not url.lower().startswith("file:"):
             return url
-        if not self.has_feature(EXPERIMENT, M_PATH_MAPPINGS,):
+        if not self.has_feature(
+            EXPERIMENT,
+            M_PATH_MAPPINGS,
+        ):
             return url
         d = json.loads(self.get_experiment_measurement(M_PATH_MAPPINGS))
-        full_name = os_url2pathname(url[5:])
-        full_name_c = full_name if d[K_CASE_SENSITIVE] else full_name.lower()
-        if d[K_LOCAL_SEPARATOR] != os.path.sep:
-            full_name = full_name.replace(d[K_LOCAL_SEPARATOR], os.path.sep)
+        source_separator = d[K_LOCAL_SEPARATOR]
+        try:
+            full_name = _source_url2pathname(url[5:], source_separator == "\\")
+        except ValueError:
+            return url
+
+        def normalize_separators(path):
+            if source_separator == "\\":
+                path = path.replace("/", "\\")
+            return path.replace(source_separator, os.path.sep)
+
+        full_name = normalize_separators(full_name)
+        mapped = False
         for local_directory, remote_directory in d[K_PATH_MAPPINGS]:
+            full_name_c = full_name if d[K_CASE_SENSITIVE] else full_name.lower()
+            local_directory = normalize_separators(local_directory)
             if d[K_CASE_SENSITIVE]:
                 if full_name_c.startswith(local_directory):
                     full_name = remote_directory + full_name[len(local_directory) :]
+                    mapped = True
             else:
                 if full_name_c.startswith(local_directory.lower()):
                     full_name = remote_directory + full_name[len(local_directory) :]
-        url = "file:" + urllib.request.pathname2url(full_name)
+                    mapped = True
+        if mapped:
+            return "file:" + urllib.request.pathname2url(full_name)
         return url
 
     ###########################################################
@@ -1532,8 +1653,8 @@ class Measurements:
         must_be_rgb - raise an exception if 2-d or if # channels not 3 or 4,
                       discard alpha channel.
         """
-        from cellprofiler_core.image.abstract_image.file.url._url_image import URLImage
         from cellprofiler_core.image import GrayscaleImage, RGBImage
+        from cellprofiler_core.image.abstract_image.file.url._url_image import URLImage
 
         name = str(name)
         if name in self.__images:
@@ -1570,7 +1691,9 @@ class Measurements:
                 #             and stored in the measurements.
                 #
                 metadata_rescale = True
-                provider = URLImage(name, url, series, index, metadata_rescale=metadata_rescale)
+                provider = URLImage(
+                    name, url, series, index, metadata_rescale=metadata_rescale
+                )
                 self.__image_providers.append(provider)
                 matching_providers.append(provider)
             image = matching_providers[0].provide_image(self)
@@ -1629,7 +1752,7 @@ class Measurements:
         return list(self.__image_providers)
 
     providers = property(get_providers)
-    
+
     def add_provider(self, provider):
         self.__image_providers.append(provider)
 
@@ -1663,8 +1786,7 @@ class Measurements:
         self.__images = {}
 
     def get_names(self):
-        """Get the image provider names
-        """
+        """Get the image provider names"""
         return [provider.name for provider in self.providers]
 
     names = property(get_names)
@@ -1701,7 +1823,7 @@ class Measurements:
         channel_descriptors = {}
         for feature_name in self.get_feature_names(EXPERIMENT):
             if feature_name.startswith(C_CHANNEL_TYPE):
-                channel_name = feature_name[(len(C_CHANNEL_TYPE) + 1):]
+                channel_name = feature_name[(len(C_CHANNEL_TYPE) + 1) :]
                 channel_type = self.get_experiment_measurement(feature_name)
                 if channel_type == CT_OBJECTS:
                     url_feature = "_".join([C_OBJECTS_URL, channel_name])
@@ -1748,10 +1870,11 @@ class Measurements:
         self.add_experiment_measurement(M_GROUPING_TAGS, data)
 
     def get_grouping_tags_or_metadata(self):
-        """Get the metadata tags that were used to group the image set
-
-        """
-        if not self.has_feature(EXPERIMENT, M_GROUPING_TAGS,):
+        """Get the metadata tags that were used to group the image set"""
+        if not self.has_feature(
+            EXPERIMENT,
+            M_GROUPING_TAGS,
+        ):
             return self.get_metadata_tags()
 
         return json.loads(self.get_experiment_measurement(M_GROUPING_TAGS))
@@ -1760,30 +1883,35 @@ class Measurements:
         """Get the metadata tags that were used to group the image set,
         and only those, not metadata instead
         """
-        if not self.has_feature(EXPERIMENT, M_GROUPING_TAGS,):
+        if not self.has_feature(
+            EXPERIMENT,
+            M_GROUPING_TAGS,
+        ):
             return []
 
         return json.loads(self.get_experiment_measurement(M_GROUPING_TAGS))
 
     def to_library_measurements(self, image_numbers=None):
         """Convert a Measurements instance to a LibraryMeasurements instance
-        
+
         Args:
             measurements: A Measurements instance
-            
+
         Returns:
             A LibraryMeasurements instance
-        """        
+        """
         image = {}
         objects = {}
         experiment = {}
         relationships = []
-        
+
         for object_name in self.get_object_names():
             objects[object_name] = {}
             for feature in self.get_feature_names(object_name):
-                objects[object_name][feature] = self.get_measurement(object_name, feature)
-        
+                objects[object_name][feature] = self.get_measurement(
+                    object_name, feature
+                )
+
         for feature in self.get_feature_names("Image"):
             image[feature] = self.get_measurement("Image", feature)
         try:
@@ -1791,29 +1919,29 @@ class Measurements:
                 experiment[feature] = self.get_measurement("Experiment", feature)
         except KeyError:
             pass
-        
+
         for relationship in self.get_relationship_groups():
             relationship_measurements = self.get_relationships(
                 relationship.module_number,
                 relationship.relationship,
                 relationship.object_name1,
                 relationship.object_name2,
-                image_numbers=image_numbers
+                image_numbers=image_numbers,
             )
-            
-            relationships.append(Relationship(
-                relationship.relationship,
-                relationship.object_name1,
-                relationship.object_name2,
-                relationship_measurements[R_FIRST_OBJECT_NUMBER],
-                relationship_measurements[R_SECOND_OBJECT_NUMBER],
-            ))
-        
+
+            relationships.append(
+                Relationship(
+                    relationship.relationship,
+                    relationship.object_name1,
+                    relationship.object_name2,
+                    relationship_measurements[R_FIRST_OBJECT_NUMBER],
+                    relationship_measurements[R_SECOND_OBJECT_NUMBER],
+                )
+            )
+
         return LibraryMeasurements(
             image=image,
             objects=objects,
             experiment=experiment,
-            relationships=relationships
+            relationships=relationships,
         )
-
-        

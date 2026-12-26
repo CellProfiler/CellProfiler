@@ -1,7 +1,6 @@
 import warnings
 
 import numpy as np
-
 from centriole.cpmorphology import lines_intersect, within_hull
 
 

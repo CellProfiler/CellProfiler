@@ -4,12 +4,12 @@ import tempfile
 
 import cellprofiler_core.constants.modules.images
 import cellprofiler_core.measurement
+import cellprofiler_core.modules.images
+import cellprofiler_core.modules.metadata
 import cellprofiler_core.pipeline
 import cellprofiler_core.pipeline.event._load_exception
 import cellprofiler_core.workspace
-import cellprofiler_core.modules.images
-import cellprofiler_core.modules.metadata
-from cellprofiler_core.utilities.pathname import url2pathname, pathname2url
+from cellprofiler_core.utilities.pathname import pathname2url
 
 import tests.core
 
@@ -102,7 +102,9 @@ class TestImages:
         Loaded pipelines from older versions should enable extraction if the method was removed
         from Metadata.
         """
-        pipeline_file = os.path.join(get_data_directory(), "modules/images/migration.pipeline")
+        pipeline_file = os.path.join(
+            get_data_directory(), "modules/images/migration.pipeline"
+        )
         with open(pipeline_file, "r") as fd:
             data = fd.read()
 
@@ -180,19 +182,23 @@ class TestImages:
             file_object = file_list[0]
             assert not file_object.extracted
             old_meta, series_names = hdf5_list.get_metadata(url)
-            assert all([x == -1 for x in old_meta])
+            assert all(x == -1 for x in old_meta)
             assert series_names == [""]
             module.prepare_run(workspace)
             assert file_object.extracted
             plane_meta = file_object.metadata
-            assert plane_meta['SizeS'] == 1
+            assert plane_meta["SizeS"] == 1
             expected_meta = [3, 1, 1, 21, 31]
-            plane_metadata = [plane_meta[k][0] for k in ('SizeC', 'SizeZ', 'SizeT', 'SizeY', 'SizeX')]
+            plane_metadata = [
+                plane_meta[k][0] for k in ("SizeC", "SizeZ", "SizeT", "SizeY", "SizeX")
+            ]
             stored_metadata, stored_names = hdf5_list.get_metadata(url)
             assert len(stored_metadata) == len(expected_meta)
             assert len(stored_names) == len(expected_meta) // 5
-            for expected, obj, hdf5 in zip(expected_meta, plane_metadata, stored_metadata):
-                assert expected == obj == hdf5
+            for expected_value, obj, hdf5 in zip(
+                expected_meta, plane_metadata, stored_metadata
+            ):
+                assert expected_value == obj == hdf5
 
     def test_filter_standard(self):
         module = cellprofiler_core.modules.images.Images()

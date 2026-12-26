@@ -2,8 +2,7 @@ from ._setting import Setting
 
 
 class BinaryMatrix(Setting):
-    """A setting that allows editing of a 2D matrix of binary values
-    """
+    """A setting that allows editing of a 2D matrix of binary values"""
 
     def __init__(
         self, text, default_value=True, default_width=5, default_height=5, **kwargs
@@ -42,5 +41,5 @@ class BinaryMatrix(Setting):
 
         returns a tuple of height, width
         """
-        hs, ws, datas = self.value_text.split(",")
+        hs, ws, _datas = self.value_text.split(",")
         return int(hs), int(ws)

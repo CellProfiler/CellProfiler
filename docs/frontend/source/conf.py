@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #
 # CellProfiler documentation build configuration file, created by
 # sphinx-quickstart on Fri Jul 14 15:40:03 2017.
@@ -19,7 +18,8 @@
 import os
 import sys
 
-import sphinx_rtd_theme
+os.environ["CELLPROFILER_BUILDING_DOCS"] = "1"
+
 
 sys.path.insert(0, os.path.abspath(os.path.join("..", "..")))
 sys.path.insert(0, os.path.abspath(os.path.join("..", "..", "..", "core")))

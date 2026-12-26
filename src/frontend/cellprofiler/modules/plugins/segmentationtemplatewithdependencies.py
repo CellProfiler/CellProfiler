@@ -4,34 +4,31 @@
 #
 #################################
 
-import numpy
-import os
-import skimage
-import subprocess
-import uuid
-import shutil
 import logging
+import os
+import shutil
+import subprocess
 import sys
+import uuid
 
-from your_dependency_with_a_long_and_improbable_name import somefunction
+import numpy
+import skimage
 
 #################################
 #
 # Imports from CellProfiler
 #
 ##################################
-
 from cellprofiler_core.module.image_segmentation import ImageSegmentation
 from cellprofiler_core.object import Objects
-from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.preferences import get_default_output_directory
-from cellprofiler_core.setting.text import (
-    Integer
-)
+from cellprofiler_core.setting.choice import Choice
+from cellprofiler_core.setting.text import Integer
+from your_dependency_with_a_long_and_improbable_name import somefunction
 
 LOGGER = logging.getLogger(__name__)
 
-__doc__ = f"""\
+__doc__ = """\
 SegmentationTemplateWithDependencies
 ====================================
 
@@ -81,7 +78,7 @@ class SegmentationTemplateWithDependencies(ImageSegmentation):
     }
 
     def create_settings(self):
-        super(SegmentationTemplateWithDependencies, self).create_settings()
+        super().create_settings()
 
         self.docker_or_python = Choice(
             text="Run this segmentation thing in docker or local python environment",
@@ -103,7 +100,7 @@ If Python is selected, the Python environment in which CellProfiler is installed
             value=DOCKER_NAME,
             doc="""\
 Select which Docker image to use for running your plugin.
-"""
+""",
         )
 
         self.some_numerical_parameter = Integer(
@@ -121,7 +118,6 @@ Select which Docker image to use for running your plugin.
             doc="""
 """,
         )
-
 
     def settings(self):
         return [
@@ -147,7 +143,6 @@ Select which Docker image to use for running your plugin.
 
         return vis_settings
 
-
     def run(self, workspace):
         x_name = self.x_name.value
         y_name = self.y_name.value
@@ -157,54 +152,77 @@ Select which Docker image to use for running your plugin.
         dimensions = x.dimensions
 
         if self.docker_or_python.value == "Python":
-
             try:
-                y_data = somefunction(x_data, self.some_numerical_parameter.value,self.some_listy_parameter.value)
-        
+                y_data = somefunction(
+                    x_data,
+                    self.some_numerical_parameter.value,
+                    self.some_listy_parameter.value,
+                )
+
             except Exception as a:
-                        print(f"Unable to create masks. Check your module settings. {a}")
+                print(f"Unable to create masks. Check your module settings. {a}")
         elif self.docker_or_python.value == "Docker":
             # Define how to call docker
-            docker_path = "docker" if sys.platform.lower().startswith("win") else "/usr/local/bin/docker"
+            docker_path = (
+                "docker"
+                if sys.platform.lower().startswith("win")
+                else "/usr/local/bin/docker"
+            )
             # Create a UUID for this run
             unique_name = str(uuid.uuid4())
             # Directory that will be used to pass images to the docker container
-            temp_dir = os.path.join(get_default_output_directory(), ".cellprofiler_temp", unique_name)
+            temp_dir = os.path.join(
+                get_default_output_directory(), ".cellprofiler_temp", unique_name
+            )
             temp_img_dir = os.path.join(temp_dir, "img")
-            
+
             os.makedirs(temp_dir, exist_ok=True)
             os.makedirs(temp_img_dir, exist_ok=True)
 
-            temp_img_path = os.path.join(temp_img_dir, unique_name+".tiff")
+            temp_img_path = os.path.join(temp_img_dir, unique_name + ".tiff")
 
             # Save the image to the Docker mounted directory
             skimage.io.imsave(temp_img_path, x_data)
 
             # You will need of course to figure out exactly the right command in your docker container
-            cmd = [docker_path,"run","--rm","-v",f"{temp_dir}:/data",self.docker_image.value,
-                   "--some-numerical-flag", self.some_numerical_parameter.value,
-                   "--some-other-flag", self.some_listy_parameter.value]
+            cmd = [
+                docker_path,
+                "run",
+                "--rm",
+                "-v",
+                f"{temp_dir}:/data",
+                self.docker_image.value,
+                "--some-numerical-flag",
+                self.some_numerical_parameter.value,
+                "--some-other-flag",
+                self.some_listy_parameter.value,
+            ]
 
             try:
-                subprocess.run(cmd, text=True)
-                #here the external library made a numpy array, you might use skimage.io.imread if it's a tiff file, etc
-                y_data = numpy.load(os.path.join(temp_img_dir, "some_segmentation_file_name"), allow_pickle=True).item()
+                subprocess.run(cmd, text=True, check=False)
+                # here the external library made a numpy array, you might use skimage.io.imread if it's a tiff file, etc
+                y_data = numpy.load(
+                    os.path.join(temp_img_dir, "some_segmentation_file_name"),
+                    allow_pickle=True,
+                ).item()
 
-            finally:      
+            finally:
                 # Delete the temporary files
                 try:
                     shutil.rmtree(temp_dir)
-                except:
-                    LOGGER.error("Unable to delete temporary directory, files may be in use by another program.")
-                    LOGGER.error(f"Temp folder is subfolder {temp_dir} in your Default Output Folder.\nYou may need to remove it manually.")
-
+                except Exception:
+                    LOGGER.error(
+                        "Unable to delete temporary directory, files may be in use by another program."
+                    )
+                    LOGGER.error(
+                        f"Temp folder is subfolder {temp_dir} in your Default Output Folder.\nYou may need to remove it manually."
+                    )
 
         y = Objects()
         y.segmented = y_data
         y.parent_image = x.parent_image
         objects = workspace.object_set
         objects.add_objects(y, y_name)
-
 
         self.add_measurements(workspace)
 
@@ -239,5 +257,3 @@ Select which Docker image to use for running your plugin.
             x=1,
             y=0,
         )
-
-

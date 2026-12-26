@@ -1,18 +1,17 @@
-# coding:utf-8
-
 import webbrowser
+
 import wx.adv
 
-from cellprofiler.gui.dialog import AboutDialogInfo
 import cellprofiler.gui.help.content
 import cellprofiler.gui.help.search
 import cellprofiler.gui.htmldialog
 import cellprofiler.gui.menu
+from cellprofiler.gui.dialog import AboutDialogInfo
 
 
 class Menu(cellprofiler.gui.menu.Menu):
     def __init__(self, frame):
-        super(Menu, self).__init__(frame)
+        super().__init__(frame)
 
         self.search_frame = cellprofiler.gui.help.search.Search(self.frame)
 
@@ -108,21 +107,30 @@ class Menu(cellprofiler.gui.menu.Menu):
         wx.adv.AboutBox(info)
         if wx.GetKeyState(wx.WXK_SHIFT):
             from wx.py.shell import ShellFrame
+
             cpapp = wx.GetApp()
             if cpapp:
                 cpapp = cpapp.frame
-                locs = {'app': cpapp, 'pipeline': cpapp.pipeline, 'workspace': cpapp.workspace}
+                locs = {
+                    "app": cpapp,
+                    "pipeline": cpapp.pipeline,
+                    "workspace": cpapp.workspace,
+                }
             else:
                 locs = None
-            s = ShellFrame(self.frame,
-                           title="CellProfiler Shell",
-                           locals=locs,
-                           )
-            s.SetStatusText("CellProfiler Debug Interpeter - Use 'app', 'pipeline' and 'workspace' to inspect objects")
+            s = ShellFrame(
+                self.frame,
+                title="CellProfiler Shell",
+                locals=locs,
+            )
+            s.SetStatusText(
+                "CellProfiler Debug Interpeter - Use 'app', 'pipeline' and 'workspace' to inspect objects"
+            )
             s.Show()
 
     def find_update(self, event):
         from cellprofiler.gui.checkupdate import check_update
+
         check_update(self.frame, force=True)
 
     def __figure_menu(self):
@@ -220,7 +228,7 @@ class Menu(cellprofiler.gui.menu.Menu):
             contents=cellprofiler.gui.help.content.read_content("other_logging.rst"),
         )
 
-        #TODO: disabled until CellProfiler/CellProfiler#4684 is resolved
+        # TODO: disabled until CellProfiler/CellProfiler#4684 is resolved
         # other_menu.append(
         #     "Accessing Images From OMERO",
         #     contents=cellprofiler.gui.help.content.read_content("other_omero.rst"),
@@ -238,7 +246,9 @@ class Menu(cellprofiler.gui.menu.Menu):
 
         other_menu.append(
             "Widget Inspector",
-            contents=cellprofiler.gui.help.content.read_content("other_widget_inspector.rst"),
+            contents=cellprofiler.gui.help.content.read_content(
+                "other_widget_inspector.rst"
+            ),
         )
 
         return other_menu

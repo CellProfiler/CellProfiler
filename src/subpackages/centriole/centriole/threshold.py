@@ -1,19 +1,19 @@
 # The help text for various thresholding options whose code resides here is in modules/identify.py
 
 
-from __future__ import absolute_import
-from __future__ import division
 import inspect
 import math
+
 import numpy as np
+import scipy.interpolate
 import scipy.ndimage
 import scipy.sparse
-import scipy.interpolate
 
-from .otsu import otsu, entropy, otsu3, entropy3
-from .smooth import smooth_with_noise
+from centriole._np_compat import np_Inf, np_product
+
 from .filter import stretch, unstretch
-from centriole._np_compat import np_product, np_Inf
+from .otsu import entropy, entropy3, otsu, otsu3
+from .smooth import smooth_with_noise
 
 TM_OTSU = "Otsu"
 TM_OTSU_GLOBAL = "Otsu Global"
@@ -78,10 +78,10 @@ def get_threshold(
     threshold_range_max=None,
     threshold_correction_factor=1.0,
     adaptive_window_size=10,
-    **kwargs
+    **kwargs,
 ):
     """Compute a threshold for an image
-    
+
     threshold_method - one of the TM_ methods above
     threshold_modifier - TM_GLOBAL to calculate one threshold over entire image
                          TM_ADAPTIVE to calculate a per-pixel threshold
@@ -96,13 +96,13 @@ def get_threshold(
     and per-object thresholding, local_threshold is a matrix of threshold
     values representing the threshold to be applied at each pixel of the
     image.
-    
+
     Different methods have optional and required parameters:
     Required:
     TM_PER_OBJECT:
     labels - a labels matrix that defines the extents of the individual objects
              to be thresholded separately.
-    
+
     Optional:
     All:
     mask - a mask of the significant pixels in the image
@@ -139,7 +139,7 @@ def get_threshold(
             global_threshold,
             mask,
             adaptive_window_size=adaptive_window_size,
-            **kwargs
+            **kwargs,
         )
         local_threshold = local_threshold * threshold_correction_factor
     elif threshold_modifier == TM_PER_OBJECT:
@@ -151,7 +151,7 @@ def get_threshold(
             labels,
             threshold_range_min,
             threshold_range_max,
-            **kwargs
+            **kwargs,
         )
         local_threshold = local_threshold * threshold_correction_factor
     else:
@@ -199,7 +199,7 @@ def get_global_threshold(threshold_method, image, mask=None, **kwargs):
         fn = get_maximum_correlation_threshold
     else:
         raise NotImplementedError("%s algorithm not implemented" % (threshold_method))
-    kwargs = dict([(k, v) for k, v in kwargs.items() if k in fn.args])
+    kwargs = {k: v for k, v in kwargs.items() if k in fn.args}
     return fn(image, mask, **kwargs)
 
 
@@ -207,10 +207,10 @@ def get_adaptive_threshold(
     threshold_method, image, threshold, mask=None, adaptive_window_size=10, **kwargs
 ):
     """Given a global threshold, compute a threshold per pixel
-    
+
     Break the image into blocks, computing the threshold per block.
     Afterwards, constrain the block threshold to .7 T < t < 1.5 T.
-    
+
     Block sizes must be at least 50x50. Images > 500 x 500 get 10x10
     blocks.
     """
@@ -220,11 +220,10 @@ def get_adaptive_threshold(
     nblocks = image_size // adaptive_window_size
     if any(n < 2 for n in nblocks):
         raise ValueError(
-                    "Adaptive window cannot exceed 50%% of an image dimension.\n"
-                    "Window of %dpx is too large for a %sx%s image" % (
-                    adaptive_window_size, image_size[1], image_size[0]
-                    )
-            )
+            "Adaptive window cannot exceed 50%% of an image dimension.\n"
+            "Window of %dpx is too large for a %sx%s image"
+            % (adaptive_window_size, image_size[1], image_size[0])
+        )
     #
     # Use a floating point block size to apportion the roundoff
     # roughly equally to each block
@@ -292,10 +291,10 @@ def get_per_object_threshold(
     labels=None,
     threshold_range_min=None,
     threshold_range_max=None,
-    **kwargs
+    **kwargs,
 ):
     """Return a matrix giving threshold per pixel calculated per-object
-    
+
     image - image to be thresholded
     mask  - mask out "don't care" pixels
     labels - a label mask indicating object boundaries
@@ -354,7 +353,7 @@ get_otsu_threshold.args = inspect.getfullargspec(get_otsu_threshold).args
 
 def get_mog_threshold(image, mask=None, object_fraction=0.2):
     """Compute a background using a mixture of gaussians
-    
+
     This function finds a suitable
     threshold for the input image Block. It assumes that the pixels in the
     image belong to either a background class or an object class. 'pObject'
@@ -370,11 +369,11 @@ def get_mog_threshold(image, mask=None, object_fraction=0.2):
     When the 3 Gaussian distributions have been fitted, it's decided
     whether the intermediate class models background pixels or object
     pixels based on the probability of an object pixel 'pObject' given by
-    the user.        
+    the user.
     """
     cropped_image = np.array(image.flat) if mask is None else image[mask]
     pixel_count = np_product(cropped_image.shape)
-    max_count = 512 ** 2  # maximum # of pixels analyzed
+    max_count = 512**2  # maximum # of pixels analyzed
     #
     # We need at least 3 pixels to keep from crashing because the highest
     # and lowest are chopped out below.
@@ -385,7 +384,6 @@ def get_mog_threshold(image, mask=None, object_fraction=0.2):
         return 1
     if np.max(cropped_image) == np.min(cropped_image):
         return cropped_image[0]
-    number_of_classes = 3
     if pixel_count > max_count:
         np.random.seed(0)
         pixel_indices = np.random.permutation(pixel_count)[:max_count]
@@ -405,8 +403,8 @@ def get_mog_threshold(image, mask=None, object_fraction=0.2):
     pixel_count = np_product(cropped_image.shape)
     # Guess at the class means for the 3 classes: background,
     # in-between and object
-    bg_pixel = cropped_image[int(round(pixel_count * background_fraction / 2.0))]
-    fg_pixel = cropped_image[int(round(pixel_count * (1 - object_fraction / 2)))]
+    bg_pixel = cropped_image[round(pixel_count * background_fraction / 2.0)]
+    fg_pixel = cropped_image[round(pixel_count * (1 - object_fraction / 2))]
     class_mean = np.array([bg_pixel, (bg_pixel + fg_pixel) / 2, fg_pixel])
     class_std = np.ones((3,)) * 0.15
     # Initialize prior probabilities of a pixel belonging to each class.
@@ -542,26 +540,26 @@ def get_robust_background_threshold(
     variance_fn=np.std,
 ):
     """Calculate threshold based on mean & standard deviation
-       The threshold is calculated by trimming the top and bottom 5% of
-       pixels off the image, then calculating the mean and standard deviation
-       of the remaining image. The threshold is then set at 2 (empirical
-       value) standard deviations above the mean.
+    The threshold is calculated by trimming the top and bottom 5% of
+    pixels off the image, then calculating the mean and standard deviation
+    of the remaining image. The threshold is then set at 2 (empirical
+    value) standard deviations above the mean.
 
-       image - the image to threshold
-       mask - mask of pixels to consider (default = all pixels)
-       lower_outlier_fraction - after ordering the pixels by intensity, remove
-           the pixels from 0 to len(image) * lower_outlier_fraction from
-           the threshold calculation (default = .05).
-        upper_outlier_fraction - remove the pixels from 
-           len(image) * (1 - upper_outlier_fraction) to len(image) from 
-           consideration (default = .05).
-        deviations_above_average - calculate the standard deviation or MAD and
-           multiply by this number and add to the average to get the final 
-           threshold (default = 2)
-        average_fn - function used to calculate the average intensity (e.g.
-           np.mean, np.median or some sort of mode function). Default = np.mean
-        variance_fn - function used to calculate the amount of variance.
-                      Default = np.sd
+    image - the image to threshold
+    mask - mask of pixels to consider (default = all pixels)
+    lower_outlier_fraction - after ordering the pixels by intensity, remove
+        the pixels from 0 to len(image) * lower_outlier_fraction from
+        the threshold calculation (default = .05).
+     upper_outlier_fraction - remove the pixels from
+        len(image) * (1 - upper_outlier_fraction) to len(image) from
+        consideration (default = .05).
+     deviations_above_average - calculate the standard deviation or MAD and
+        multiply by this number and add to the average to get the final
+        threshold (default = 2)
+     average_fn - function used to calculate the average intensity (e.g.
+        np.mean, np.median or some sort of mode function). Default = np.mean
+     variance_fn - function used to calculate the amount of variance.
+                   Default = np.sd
     """
 
     cropped_image = np.array(image.flat) if mask is None else image[mask]
@@ -572,8 +570,8 @@ def get_robust_background_threshold(
     cropped_image.sort()
     if cropped_image[0] == cropped_image[-1]:
         return cropped_image[0]
-    low_chop = int(round(n_pixels * lower_outlier_fraction))
-    hi_chop = n_pixels - int(round(n_pixels * upper_outlier_fraction))
+    low_chop = round(n_pixels * lower_outlier_fraction)
+    hi_chop = n_pixels - round(n_pixels * upper_outlier_fraction)
     im = cropped_image if low_chop == 0 else cropped_image[low_chop:hi_chop]
     mean = average_fn(im)
     sd = variance_fn(im)
@@ -587,9 +585,9 @@ get_robust_background_threshold.args = inspect.getfullargspec(
 
 def mad(a):
     """Calculate the median absolute deviation of a sample
-    
+
     a - a numpy array-like collection of values
-    
+
     returns the median of the deviation of a from its median.
     """
     a = np.asarray(a, dtype=float).flatten()
@@ -598,9 +596,9 @@ def mad(a):
 
 def binned_mode(a):
     """Calculate a binned mode of a sample
-    
+
     a - array of values
-    
+
     This routine bins the sample into np.sqrt(len(a)) bins. This is a
     number that is a compromise between fineness of measurement and
     the stochastic nature of counting which roughly scales as the
@@ -617,9 +615,9 @@ def binned_mode(a):
 
 def get_ridler_calvard_threshold(image, mask=None):
     """Find a threshold using the method of Ridler and Calvard
-    
+
     The reference for this method is:
-    "Picture Thresholding Using an Iterative Selection Method" 
+    "Picture Thresholding Using an Iterative Selection Method"
     by T. Ridler and S. Calvard, in IEEE Transactions on Systems, Man and
     Cybernetics, vol. 8, no. 8, August 1978.
     """
@@ -702,13 +700,13 @@ get_kapur_threshold.args = inspect.getfullargspec(get_kapur_threshold).args
 
 def get_maximum_correlation_threshold(image, mask=None, bins=256):
     """Return the maximum correlation threshold of the image
-    
+
     image - image to be thresholded
-    
+
     mask - mask of relevant pixels
-    
+
     bins - # of value bins to use
-    
+
     This is an implementation of the maximum correlation threshold as
     described in Padmanabhan, "A novel algorithm for optimal image thresholding
     of biological data", Journal of Neuroscience Methods 193 (2010) p 380-384
@@ -752,7 +750,6 @@ def get_maximum_correlation_threshold(image, mask=None, bins=256):
     #
     ni = nm - np.hstack([[0], np.cumsum(histogram[:-1])])  # number of pixels above i-1
     denominator = np.sqrt(sndiff2 * (nm - ni) * ni / nm)
-    #
     mct = numerator / denominator
     mct[denominator == 0] = 0
     my_bin = np.argmax(mct) - 1
@@ -766,11 +763,11 @@ get_maximum_correlation_threshold.args = inspect.getfullargspec(
 
 def weighted_variance(image, mask, binary_image):
     """Compute the log-transformed variance of foreground and background
-    
+
     image - intensity image used for thresholding
-    
+
     mask - mask of ignored pixels
-    
+
     binary_image - binary image marking foreground and background
     """
     if not np.any(mask):
@@ -795,7 +792,7 @@ def weighted_variance(image, mask, binary_image):
 
 
 def sum_of_entropies(image, mask, binary_image):
-    """Bin the foreground and background pixels and compute the entropy 
+    """Bin the foreground and background pixels and compute the entropy
     of the distribution of points among the bins
     """
     mask = mask.copy()
@@ -823,8 +820,7 @@ def sum_of_entropies(image, mask, binary_image):
     lower = np.log2(im_min)
     if upper == lower:
         # All values are the same, answer is log2 of # of pixels
-        return math.log(np.sum(mask), 2)
-        #
+        return math.log2(np.sum(mask))
     # Create log-transformed lists of points in the foreground and background
     #
     fg = image[binary_image & mask]
@@ -861,10 +857,10 @@ def sum_of_entropies(image, mask, binary_image):
 
 def log_transform(image):
     """Renormalize image intensities to log space
-    
+
     Returns a tuple of transformed image and a dictionary to be passed into
     inverse_log_transform. The minimum and maximum from the dictionary
-    can be applied to an image by the inverse_log_transform to 
+    can be applied to an image by the inverse_log_transform to
     convert it back to its former intensity values.
     """
     orig_min, orig_max = scipy.ndimage.extrema(image)[:2]
@@ -884,7 +880,7 @@ def log_transform(image):
 
 def inverse_log_transform(image, d):
     """Convert the values in image back to the scale prior to log_transform
-    
+
     image - an image or value or values similarly scaled to image
     d - object returned by log_transform
     """

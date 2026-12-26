@@ -1,79 +1,86 @@
 import csv
+import functools
 import logging
-import numbers
+import operator
 import os
 import re
 import string
 import time
 import urllib.request
 
-from ..constants.image import MD_SIZE_C, MD_SIZE_T, MD_SIZE_Z, MD_SIZE_X, MD_SIZE_Y
-from ..constants.measurement import COLTYPE_FLOAT, C_Z, C_T, C_C, FTR_WELL, ROW_KEYS, COL_KEYS
-from ..constants.measurement import COLTYPE_INTEGER
-from ..constants.measurement import COLTYPE_VARCHAR
-from ..constants.measurement import COLTYPE_VARCHAR_FILE_NAME
-from ..constants.measurement import C_FRAME
-from ..constants.measurement import C_METADATA
-from ..constants.measurement import C_SERIES
-from ..constants.measurement import RESERVED_METADATA_KEYS
-from ..constants.module import FILTER_RULES_BUTTONS_HELP
-from ..constants.module import PROTIP_RECOMMEND_ICON
-from ..constants.modules.metadata import COL_INDEX
-from ..constants.modules.metadata import DEFAULT_METADATA_TAGS
-from ..constants.modules.metadata import CSV_JOIN_NAME
-from ..constants.modules.metadata import IPD_JOIN_NAME
-from ..constants.modules.metadata import COL_PATH
-from ..constants.modules.metadata import COL_URL
-from ..constants.modules.metadata import COL_SERIES
-from ..constants.modules.metadata import DTC_ALL
-from ..constants.modules.metadata import DTC_CHOOSE
-from ..constants.modules.metadata import DTC_TEXT
-from ..constants.modules.metadata import F_ALL_IMAGES
-from ..constants.modules.metadata import F_FILTERED_IMAGES
-from ..constants.modules.metadata import IDX_EXTRACTION_METHOD_COUNT
-from ..constants.modules.metadata import IDX_EXTRACTION_METHOD_COUNT_V1
-from ..constants.modules.metadata import IDX_EXTRACTION_METHOD_COUNT_V2
-from ..constants.modules.metadata import IDX_EXTRACTION_METHOD_COUNT_V3
-from ..constants.modules.metadata import IDX_EXTRACTION_METHOD_V1
-from ..constants.modules.metadata import IDX_EXTRACTION_METHOD_V2
-from ..constants.modules.metadata import LEN_EXTRACTION_METHOD
-from ..constants.modules.metadata import LEN_EXTRACTION_METHOD_V1
-from ..constants.modules.metadata import XM_FILE_NAME
-from ..constants.modules.metadata import XM_FOLDER_NAME
-from ..constants.modules.metadata import X_ALL_EXTRACTION_METHODS
-from ..constants.modules.metadata import X_AUTOMATIC_EXTRACTION
-from ..constants.modules.metadata import X_IMPORTED_EXTRACTION
-from ..constants.modules.metadata import X_MANUAL_EXTRACTION
-from ..module import Module
-from ..pipeline import Pipeline
-from ..preferences import ABSOLUTE_FOLDER_NAME
-from ..preferences import URL_FOLDER_NAME
-from ..preferences import report_progress
-from ..setting import Binary
-from ..setting import DataTypes
-from ..setting import Divider
-from ..setting import FileCollectionDisplay
-from ..setting import HiddenCount
-from ..setting import Joiner
-from ..setting import RegexpText
-from ..setting import SettingsGroup
-from ..setting import Table
-from ..setting import ValidationError
-from ..setting.choice import Choice
-from ..setting.do_something import DoSomething
-from ..setting.do_something import RemoveSettingButton
-from ..setting.filter import (
-    Filter,
-    FilePredicate,
-    DirectoryPredicate,
-    ExtensionPredicate,
-)
-from cellprofiler_core.setting.text import Directory
-from cellprofiler_core.setting.text import Filename
-from cellprofiler_core.utilities.image import generate_presigned_url
-from cellprofiler_core.utilities.image import image_resource
+from cellprofiler_core.setting.text import Directory, Filename
+from cellprofiler_core.utilities.image import generate_presigned_url, image_resource
 from cellprofiler_core.utilities.measurement import find_metadata_tokens
 
+from ..constants.image import MD_SIZE_C, MD_SIZE_T, MD_SIZE_X, MD_SIZE_Y, MD_SIZE_Z
+from ..constants.measurement import (
+    C_C,
+    C_FRAME,
+    C_METADATA,
+    C_SERIES,
+    C_T,
+    C_Z,
+    COL_KEYS,
+    COLTYPE_FLOAT,
+    COLTYPE_INTEGER,
+    COLTYPE_VARCHAR,
+    COLTYPE_VARCHAR_FILE_NAME,
+    FTR_WELL,
+    RESERVED_METADATA_KEYS,
+    ROW_KEYS,
+)
+from ..constants.module import FILTER_RULES_BUTTONS_HELP, PROTIP_RECOMMEND_ICON
+from ..constants.modules.metadata import (
+    COL_INDEX,
+    COL_PATH,
+    COL_SERIES,
+    COL_URL,
+    CSV_JOIN_NAME,
+    DEFAULT_METADATA_TAGS,
+    DTC_ALL,
+    DTC_CHOOSE,
+    DTC_TEXT,
+    F_ALL_IMAGES,
+    F_FILTERED_IMAGES,
+    IDX_EXTRACTION_METHOD_COUNT,
+    IDX_EXTRACTION_METHOD_COUNT_V1,
+    IDX_EXTRACTION_METHOD_COUNT_V2,
+    IDX_EXTRACTION_METHOD_COUNT_V3,
+    IDX_EXTRACTION_METHOD_V1,
+    IDX_EXTRACTION_METHOD_V2,
+    IPD_JOIN_NAME,
+    LEN_EXTRACTION_METHOD,
+    LEN_EXTRACTION_METHOD_V1,
+    X_ALL_EXTRACTION_METHODS,
+    X_AUTOMATIC_EXTRACTION,
+    X_IMPORTED_EXTRACTION,
+    X_MANUAL_EXTRACTION,
+    XM_FILE_NAME,
+    XM_FOLDER_NAME,
+)
+from ..module import Module
+from ..pipeline import Pipeline
+from ..preferences import ABSOLUTE_FOLDER_NAME, URL_FOLDER_NAME, report_progress
+from ..setting import (
+    Binary,
+    DataTypes,
+    Divider,
+    FileCollectionDisplay,
+    HiddenCount,
+    Joiner,
+    RegexpText,
+    SettingsGroup,
+    Table,
+    ValidationError,
+)
+from ..setting.choice import Choice
+from ..setting.do_something import DoSomething, RemoveSettingButton
+from ..setting.filter import (
+    DirectoryPredicate,
+    ExtensionPredicate,
+    FilePredicate,
+    Filter,
+)
 
 LOGGER = logging.getLogger(__name__)
 
@@ -194,9 +201,7 @@ Measurements made by this module
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 -  *Metadata:* The prefix of each metadata tag in the per-image table.
-""".format(
-    **{"METADATA_DISPLAY_TABLE": image_resource("Metadata_ExampleDisplayTable.png")}
-)
+""".format(METADATA_DISPLAY_TABLE=image_resource("Metadata_ExampleDisplayTable.png"))
 
 
 class Metadata(Module):
@@ -229,9 +234,7 @@ class Metadata(Module):
 Select "*{YES}*" if your file or path names contain
 information (i.e., metadata) you would like to extract and store along
 with your measurements. See the main module help for more details.
-""".format(
-                **{"YES": "Yes"}
-            ),
+""".format(YES="Yes"),
         )
 
         self.extraction_methods = []
@@ -255,7 +258,7 @@ with your measurements. See the main module help for more details.
                 DTC_TEXT: "Save all metadata as text",
                 DTC_CHOOSE: "Choose the data type (text or numeric) for each metadata category",
             },
-            doc="""\
+            doc=f"""\
 Metadata can be stored as either a text or numeric value:
 
 -  *{DTC_TEXT}:* Save all metadata item as text.
@@ -269,15 +272,13 @@ Metadata can be stored as either a text or numeric value:
    zeroes be retained, setting it to an integer would remove them upon
    conversion to a number. In this case, storing the metadata values as
    “Text” would be more appropriate.
-""".format(
-                **{"DTC_CHOOSE": DTC_CHOOSE, "DTC_TEXT": DTC_TEXT}
-            ),
+""",
         )
 
         self.data_types = DataTypes(
             "Metadata types",
             name_fn=self.get_metadata_keys,
-            doc="""\
+            doc=f"""\
 *(Used only when “{DTC_CHOOSE}” is selected for the metadata data type)*
 
 This setting determines the data type of each metadata field when
@@ -291,19 +292,17 @@ stored as a measurement.
 If you are using the metadata to match images to create your image set,
 the choice of metadata type here will determine the order of matching.
 See **NamesAndTypes** for more details.
-""".format(
-                **{"DTC_CHOOSE": DTC_CHOOSE}
-            ),
+""",
         )
 
         self.table = Table(
             "",
             use_sash=True,
-            corner_button=dict(
-                fn_clicked=self.update_table,
-                label="Update",
-                tooltip="Update the metadata table",
-            ),
+            corner_button={
+                "fn_clicked": self.update_table,
+                "label": "Update",
+                "tooltip": "Update the metadata table",
+            },
         )
 
     def add_extraction_method(self, can_remove=True):
@@ -318,7 +317,7 @@ See **NamesAndTypes** for more details.
                 "Metadata extraction method",
                 X_ALL_EXTRACTION_METHODS,
                 X_MANUAL_EXTRACTION,
-                doc="""\
+                doc=f"""\
 Metadata can be stored in either or both of two ways:
 
 -  *Internally:* This method is often through the file naming, directory
@@ -366,13 +365,7 @@ extraction method” button to add more.
 
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
 .. |image1| image:: {PROTIP_RECOMMEND_ICON}
-""".format(
-                    **{
-                        "X_IMPORTED_EXTRACTION": X_IMPORTED_EXTRACTION,
-                        "X_MANUAL_EXTRACTION": X_MANUAL_EXTRACTION,
-                        "PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON,
-                    }
-                ),
+""",
             ),
         )
 
@@ -391,8 +384,7 @@ extraction method” button to add more.
                 "Regular expression to extract from file name",
                 "^(?P<Plate>.*)_(?P<Well>[A-P][0-9]{2})_s(?P<Site>[0-9])_w(?P<ChannelNumber>[0-9])",
                 get_example_fn=self.example_file_fn,
-                doc="""\
-*(Used only if you want to extract metadata from the file name)*
+                doc=r"""*(Used only if you want to extract metadata from the file name)*
 
 The regular expression to extract the metadata from the file name is
 entered here. Please see the general module help for more information on
@@ -408,32 +400,32 @@ For instance, a researcher uses plate names composed of a string of
 letters and numbers, followed by an underscore, then the well,
 followed by another underscore, followed by an “s” and a digit
 representing the site taken within the well (e.g.,
-*TE12345\\_A05\\_s1.tif*). The following regular expression will capture
+*TE12345\_A05\_s1.tif*). The following regular expression will capture
 the plate, well, and site in the fields “Plate”, “Well”, and “Site”:
 
-+-----------------------------------------------------------------+--------------------------------------------------------------------+
-| ^(?P<Plate>.\\*)\\_(?P<Well>[A-P][0-9]{1,2})\\_s(?P<Site>[0-9])                                                                      |
-+-----------------------------------------------------------------+--------------------------------------------------------------------+
-| ^                                                               | Start only at beginning of the file name                           |
-+-----------------------------------------------------------------+--------------------------------------------------------------------+
-| (?P<Plate>                                                      | Name the captured field *Plate*                                    |
-+-----------------------------------------------------------------+--------------------------------------------------------------------+
-| .\\*)                                                           | Capture as many characters as follow                               |
-+-----------------------------------------------------------------+--------------------------------------------------------------------+
-| \\_                                                             | Discard the underbar separating plate from well                    |
-+-----------------------------------------------------------------+--------------------------------------------------------------------+
-| (?P<Well>                                                       | Name the captured field *Well*                                     |
-+-----------------------------------------------------------------+--------------------------------------------------------------------+
-| [A-P]                                                           | Capture exactly one letter between A and P                         |
-+-----------------------------------------------------------------+--------------------------------------------------------------------+
-| [0-9]{1,2} )                                                    | Capture one or two digits that follow                              |
-+-----------------------------------------------------------------+--------------------------------------------------------------------+
-| \\_s                                                            | Discard the underbar followed by *s* separating well from site     |
-+-----------------------------------------------------------------+--------------------------------------------------------------------+
-| (?P<Site>                                                       | Name the captured field *Site*                                     |
-+-----------------------------------------------------------------+--------------------------------------------------------------------+
-| [0-9])                                                          | Capture one digit following                                        |
-+-----------------------------------------------------------------+--------------------------------------------------------------------+
++----------------------------------------------------------------+------------------------------------------------------------------+
+| ^(?P<Plate>.\*)\_(?P<Well>[A-P][0-9]{1,2})\_s(?P<Site>[0-9])                                                                      |
++----------------------------------------------------------------+------------------------------------------------------------------+
+| ^                                                              | Start only at beginning of the file name                         |
++----------------------------------------------------------------+------------------------------------------------------------------+
+| (?P<Plate>                                                     | Name the captured field *Plate*                                  |
++----------------------------------------------------------------+------------------------------------------------------------------+
+| .\*)                                                           | Capture as many characters as follow                             |
++----------------------------------------------------------------+------------------------------------------------------------------+
+| \_                                                             | Discard the underbar separating plate from well                  |
++----------------------------------------------------------------+------------------------------------------------------------------+
+| (?P<Well>                                                      | Name the captured field *Well*                                   |
++----------------------------------------------------------------+------------------------------------------------------------------+
+| [A-P]                                                          | Capture exactly one letter between A and P                       |
++----------------------------------------------------------------+------------------------------------------------------------------+
+| [0-9]{1,2} )                                                   | Capture one or two digits that follow                            |
++----------------------------------------------------------------+------------------------------------------------------------------+
+| \_s                                                            | Discard the underbar followed by *s* separating well from site   |
++----------------------------------------------------------------+------------------------------------------------------------------+
+| (?P<Site>                                                      | Name the captured field *Site*                                   |
++----------------------------------------------------------------+------------------------------------------------------------------+
+| [0-9])                                                         | Capture one digit following                                      |
++----------------------------------------------------------------+------------------------------------------------------------------+
 
 The regular expression can be typed in the upper text box, with a sample
 file name given in the lower text box. Provided the syntax is correct,
@@ -476,23 +468,23 @@ subfolders containing the images with the run ID (e.g.,
 *./2009\\_10\\_02/1234/*) The following regular expression will capture
 the plate, well, and site in the fields *Date* and *Run*:
 
-+----------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| .\\*[\\\\\\\\/](?P<Date>.\\*)[\\\\\\\\/](?P<Run>.\\*)$                                                                                                                                                                                    |
-+----------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| .\\*[\\\\\\\\/]                                          | Skip characters at the beginning of the pathname until either a slash (/) or backslash (\\\\) is encountered (depending on the operating system)                               |
-+----------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| (?P<Date>                                                | Name the captured field *Date*                                                                                                                                                 |
-+----------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| .\\*)                                                    | Capture as many characters that follow                                                                                                                                         |
-+----------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| [\\\\\\\\/]                                              | Discard the slash/backslash character                                                                                                                                          |
-+----------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| (?P<Run>                                                 | Name the captured field *Run*                                                                                                                                                  |
-+----------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| .\\* )                                                   | Capture as many characters as follow                                                                                                                                           |
-+----------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| $                                                        | The *Run* field must be at the end of the path string, i.e., the last folder on the path. This also means that the Date field contains the parent folder of the Date folder.   |
-+----------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
++-----------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| .\\*[\\\\\\\\/](?P<Date>.\\*)[\\\\\\\\/](?P<Run>.\\*)$                                                                                                                                                                                          |
++-----------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| .\\*[\\\\\\\\/]                                          | Skip characters at the beginning of the pathname until either a slash (/) or backslash (\\\\) is encountered (depending on the operating system)                                 |
++-----------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| (?P<Date>                                           | Name the captured field *Date*                                                                                                                                                 |
++-----------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| .\\*)                                                | Capture as many characters that follow                                                                                                                                         |
++-----------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| [\\\\\\\\/]                                             | Discard the slash/backslash character                                                                                                                                          |
++-----------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| (?P<Run>                                            | Name the captured field *Run*                                                                                                                                                  |
++-----------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| .\\* )                                               | Capture as many characters as follow                                                                                                                                           |
++-----------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| $                                                   | The *Run* field must be at the end of the path string, i.e., the last folder on the path. This also means that the Date field contains the parent folder of the Date folder.   |
++-----------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 """,
             ),
         )
@@ -502,7 +494,7 @@ the plate, well, and site in the fields *Date* and *Run*:
             Choice(
                 "Extract metadata from",
                 [F_ALL_IMAGES, F_FILTERED_IMAGES],
-                doc="""\
+                doc=f"""\
 Choose whether you want to extract metadata from all of the images
 chosen by the **Images** module or a subset of the images.
 
@@ -519,12 +511,7 @@ There are two choices:
    file attributes. This is the appropriate choice if more than one
    image was taken of each imaging site. You can specify distinctive
    criteria for each image subset with matching metadata.
-""".format(
-                    **{
-                        "F_ALL_IMAGES": F_ALL_IMAGES,
-                        "F_FILTERED_IMAGES": F_FILTERED_IMAGES,
-                    }
-                ),
+""",
             ),
         )
 
@@ -532,19 +519,18 @@ There are two choices:
             "filter",
             Filter(
                 "Select the filtering criteria",
-                [FilePredicate(), DirectoryPredicate(), ExtensionPredicate(), ],
+                [
+                    FilePredicate(),
+                    DirectoryPredicate(),
+                    ExtensionPredicate(),
+                ],
                 'and (file does contain "")',
                 doc="""\
 Select "*{YES}*" to display and use rules to select files for metadata
 extraction.
 
 {FILTER_RULES_BUTTONS_HELP}
-""".format(
-                    **{
-                        "FILTER_RULES_BUTTONS_HELP": FILTER_RULES_BUTTONS_HELP,
-                        "YES": "Yes",
-                    }
-                ),
+""".format(FILTER_RULES_BUTTONS_HELP=FILTER_RULES_BUTTONS_HELP, YES="Yes"),
             ),
         )
 
@@ -618,9 +604,7 @@ done for as many metadata correspondences as you may have for each
 source; press |image0| to add more rows.
 
 .. |image0| image:: {MODULE_ADD_BUTTON}
-""".format(
-                    **{"MODULE_ADD_BUTTON": image_resource("module_add.png")}
-                ),
+""".format(MODULE_ADD_BUTTON=image_resource("module_add.png")),
             ),
         )
 
@@ -643,13 +627,7 @@ account when matching.
 not being applied, your choice on this setting may be the culprit.
 
 .. |image0| image:: {PROTIP_RECOMMEND_ICON}
-""".format(
-                    **{
-                        "NO": "No",
-                        "YES": "Yes",
-                        "PROTIP_RECOMMEND_ICON": PROTIP_RECOMMEND_ICON,
-                    }
-                ),
+""".format(NO="No", YES="Yes", PROTIP_RECOMMEND_ICON=PROTIP_RECOMMEND_ICON),
             ),
         )
 
@@ -787,7 +765,7 @@ not being applied, your choice on this setting may be the culprit.
             result += [self.add_extraction_method_button]
             try:
                 has_keys = len(self.get_dt_metadata_keys()) > 0
-            except Exception as e:
+            except Exception:
                 has_keys = False
             if has_keys:
                 result += [self.dtc_divider, self.data_type_choice]
@@ -851,7 +829,13 @@ not being applied, your choice on this setting may be the culprit.
             for group in self.extraction_methods:
                 if group.filter_choice == F_FILTERED_IMAGES:
                     modpath = file_object.modpath
-                    if not group.filter.evaluate((FileCollectionDisplay.NODE_FILE, modpath, None,)):
+                    if not group.filter.evaluate(
+                        (
+                            FileCollectionDisplay.NODE_FILE,
+                            modpath,
+                            None,
+                        )
+                    ):
                         # Doesn't pass file filter for this extraction method
                         continue
                 if group.extraction_method == X_MANUAL_EXTRACTION:
@@ -881,7 +865,10 @@ not being applied, your choice on this setting may be the culprit.
                             csv_key = join_dict[CSV_JOIN_NAME]
                             image_key = join_dict[IPD_JOIN_NAME]
                             csv_val = candidate_dict[csv_key]
-                            image_val = self.apply_data_type(image_meta.get(image_key, ""), self.get_data_type(image_key))
+                            image_val = self.apply_data_type(
+                                image_meta.get(image_key, ""),
+                                self.get_data_type(image_key),
+                            )
                             if group.wants_case_insensitive:
                                 if isinstance(csv_val, str):
                                     csv_val = csv_val.lower()
@@ -894,24 +881,15 @@ not being applied, your choice on this setting may be the culprit.
                             file_object.add_metadata(candidate_dict)
                             break
                     if not valid:
-                        LOGGER.info(f"No matching metadata found for {file_object.filename}")
+                        LOGGER.info(
+                            f"No matching metadata found for {file_object.filename}"
+                        )
                         break
-                    pass
                 else:
-                    raise NotImplementedError(f"Invalid extraction method '{group.extraction_method}'")
-            if FTR_WELL not in file_object.metadata:
-                row_key = next((x for x in ROW_KEYS if x in file_object.metadata), None)
-                col_key = next((x for x in COL_KEYS if x in file_object.metadata), None)
-                if row_key is not None and col_key is not None:
-                    col = file_object.metadata[col_key]
-                    row = file_object.metadata[row_key]
-                    if row.isdigit():
-                        row = int(row)
-                    if isinstance(row, int):
-                        if 0 < row <= 24:
-                            row = string.ascii_uppercase[row - 1]
-                    well = row + col
-                    file_object.set_metadata(FTR_WELL, well)
+                    raise NotImplementedError(
+                        f"Invalid extraction method '{group.extraction_method}'"
+                    )
+                self.derive_well(file_object)
         for group in self.extraction_methods:
             if group.extraction_method == X_IMPORTED_EXTRACTION:
                 # Extraction is done, clear the dict list to save memory.
@@ -920,9 +898,42 @@ not being applied, your choice on this setting may be the culprit.
                 group.imported_metadata_dicts_timestamp = 0
                 group.imported_metadata_dicts_path = None
 
+    @staticmethod
+    def find_well_key(keys, candidates):
+        lowered = {key.lower(): key for key in keys if isinstance(key, str)}
+        return next((lowered[c] for c in candidates if c in lowered), None)
+
+    @classmethod
+    def derive_well(cls, file_object):
+        metadata = file_object.metadata
+        if FTR_WELL in metadata:
+            return
+        row_key = cls.find_well_key(metadata, ROW_KEYS)
+        col_key = cls.find_well_key(metadata, COL_KEYS)
+        if row_key is None or col_key is None:
+            return
+        row = metadata[row_key]
+        col = metadata[col_key]
+        if isinstance(row, str) and row.isdigit():
+            row = int(row)
+        if isinstance(row, int) and row > 0:
+            row = cls.row_number_to_letters(row)
+        file_object.set_metadata(FTR_WELL, f"{row}{col}")
+
+    @staticmethod
+    def row_number_to_letters(row):
+        letters = []
+        while row > 0:
+            row, remainder = divmod(row - 1, 26)
+            letters.append(string.ascii_uppercase[remainder])
+        return "".join(reversed(letters))
+
     def import_csv_dict(self, group):
         csv_path = self.csv_path(group)
-        if csv_path == group.imported_metadata_dicts_path and group.imported_metadata_dicts is not None:
+        if (
+            csv_path == group.imported_metadata_dicts_path
+            and group.imported_metadata_dicts is not None
+        ):
             if group.csv_location.is_url():
                 return group.imported_metadata_dicts
             if os.path.isfile(csv_path):
@@ -946,7 +957,7 @@ not being applied, your choice on this setting may be the culprit.
 
     def run(self, workspace):
         pass
-        
+
     def on_activated(self, workspace):
         self.workspace = workspace
         self.pipeline = workspace.pipeline
@@ -1002,7 +1013,7 @@ not being applied, your choice on this setting may be the culprit.
         columns = set(self.get_metadata_keys())
         columns.discard(COL_SERIES)
         columns.discard(COL_INDEX)
-        columns = [COL_PATH, COL_SERIES, COL_INDEX] + sorted(list(columns))
+        columns = [COL_PATH, COL_SERIES, COL_INDEX] + sorted(columns)
         self.table.clear_columns()
         self.table.clear_rows()
         data = []
@@ -1067,7 +1078,7 @@ not being applied, your choice on this setting may be the culprit.
 
     def get_metadata_keys(self):
         """Return a collection of metadata keys to be associated with files"""
-        keys = set([COL_URL])
+        keys = {COL_URL}
         if not self.wants_metadata:
             return keys
         keys = set(DEFAULT_METADATA_TAGS)
@@ -1076,18 +1087,21 @@ not being applied, your choice on this setting may be the culprit.
                 self.compile_regex(extract_group)
                 keys.update(extract_group.regex_pattern.groupindex.keys())
             elif extract_group.extraction_method == X_IMPORTED_EXTRACTION:
-                keys.update(self.get_csv_header(extract_group) or '')
-        if FTR_WELL not in keys and any(k in keys for k in ROW_KEYS) and any(k in keys for k in COL_KEYS):
+                keys.update(self.get_csv_header(extract_group) or "")
+        if (
+            FTR_WELL not in keys
+            and self.find_well_key(keys, ROW_KEYS) is not None
+            and self.find_well_key(keys, COL_KEYS) is not None
+        ):
             keys.add(FTR_WELL)
         return keys
 
     def get_dt_metadata_keys(self):
-        """Get the metadata keys which can have flexible datatyping
-
-        """
+        """Get the metadata keys which can have flexible datatyping"""
         return list(
             filter(
-                (lambda k: k not in self.NUMERIC_DATA_TYPES), self.get_metadata_keys() or []
+                (lambda k: k not in self.NUMERIC_DATA_TYPES),
+                self.get_metadata_keys() or [],
             )
         )
 
@@ -1128,7 +1142,10 @@ not being applied, your choice on this setting may be the culprit.
         return result
 
     def apply_data_types(self, input_dict):
-        return {k: self.apply_data_type(v, self.get_data_type(k)) for k, v, in input_dict.items()}
+        return {
+            k: self.apply_data_type(v, self.get_data_type(k))
+            for k, v in input_dict.items()
+        }
 
     @staticmethod
     def apply_data_type(value, data_type):
@@ -1138,13 +1155,17 @@ not being applied, your choice on this setting may be the culprit.
             try:
                 return int(value)
             except ValueError:
-                LOGGER.warning(f"Metadata value {value} cannot be interpreted as an integer number.")
+                LOGGER.warning(
+                    f"Metadata value {value} cannot be interpreted as an integer number."
+                )
                 return value
         elif data_type == DataTypes.DT_FLOAT:
             try:
                 return float(value)
             except ValueError:
-                LOGGER.warning(f"Metadata value {value} cannot be interpreted as a floating point number.")
+                LOGGER.warning(
+                    f"Metadata value {value} cannot be interpreted as a floating point number."
+                )
                 return value
 
         return value
@@ -1163,8 +1184,8 @@ not being applied, your choice on this setting may be the culprit.
             return False
         for group in self.extraction_methods:
             if (
-                    group.extraction_method == X_IMPORTED_EXTRACTION
-                    and group.wants_case_insensitive
+                group.extraction_method == X_IMPORTED_EXTRACTION
+                and group.wants_case_insensitive
             ):
                 joins = group.csv_joiner.parse()
                 for join in joins:
@@ -1189,7 +1210,13 @@ not being applied, your choice on this setting may be the culprit.
                     data_type = COLTYPE_VARCHAR_FILE_NAME
             else:
                 data_type = COLTYPE_VARCHAR_FILE_NAME
-            result.append(("Image", "_".join((C_METADATA, key)), data_type,))
+            result.append(
+                (
+                    "Image",
+                    "_".join((C_METADATA, key)),
+                    data_type,
+                )
+            )
         return result
 
     def get_categories(self, pipeline, object_name):
@@ -1210,10 +1237,10 @@ not being applied, your choice on this setting may be the culprit.
             new_setting_values = setting_values[:IDX_EXTRACTION_METHOD_V1]
             for i in range(n_groups):
                 new_setting_values += setting_values[
-                                      (IDX_EXTRACTION_METHOD_V1 + LEN_EXTRACTION_METHOD_V1 * i): (
-                                              IDX_EXTRACTION_METHOD_V1 + LEN_EXTRACTION_METHOD_V1 * (i + 1)
-                                      )
-                                      ]
+                    (IDX_EXTRACTION_METHOD_V1 + LEN_EXTRACTION_METHOD_V1 * i) : (
+                        IDX_EXTRACTION_METHOD_V1 + LEN_EXTRACTION_METHOD_V1 * (i + 1)
+                    )
+                ]
                 new_setting_values.append("No")
             setting_values = new_setting_values
             variable_revision_number = 2
@@ -1224,10 +1251,10 @@ not being applied, your choice on this setting may be the culprit.
             new_setting_values = setting_values[:IDX_EXTRACTION_METHOD_V2]
             for i in range(n_groups):
                 group = setting_values[
-                        (IDX_EXTRACTION_METHOD_V2 + LEN_EXTRACTION_METHOD * i): (
-                                IDX_EXTRACTION_METHOD_V2 + LEN_EXTRACTION_METHOD * (i + 1)
-                        )
-                        ]
+                    (IDX_EXTRACTION_METHOD_V2 + LEN_EXTRACTION_METHOD * i) : (
+                        IDX_EXTRACTION_METHOD_V2 + LEN_EXTRACTION_METHOD * (i + 1)
+                    )
+                ]
                 group[0] = (
                     X_AUTOMATIC_EXTRACTION
                     if group[0] == "Automatic"
@@ -1252,9 +1279,9 @@ not being applied, your choice on this setting may be the culprit.
         if variable_revision_number == 3:
             # Added data types
             setting_values = (
-                    setting_values[:IDX_EXTRACTION_METHOD_COUNT_V3]
-                    + [DTC_TEXT, "{}"]
-                    + setting_values[IDX_EXTRACTION_METHOD_COUNT_V3:]
+                setting_values[:IDX_EXTRACTION_METHOD_COUNT_V3]
+                + [DTC_TEXT, "{}"]
+                + setting_values[IDX_EXTRACTION_METHOD_COUNT_V3:]
             )
             variable_revision_number = 4
 
@@ -1265,25 +1292,23 @@ not being applied, your choice on this setting may be the culprit.
             for group_idx in range(n_groups):
                 # group offset: 4
                 # no. group settings: 9
-                group = setting_values[4 + (group_idx * 9): 4 + ((group_idx + 1) * 9)]
+                group = setting_values[4 + (group_idx * 9) : 4 + ((group_idx + 1) * 9)]
 
                 csv_location = group[6]
                 directory, filename = os.path.split(csv_location)
                 if any(
-                        [
-                            csv_location.lower().startswith(scheme)
-                            for scheme in ["http:", "https:", "ftp:"]
-                        ]
+                    csv_location.lower().startswith(scheme)
+                    for scheme in ["http:", "https:", "ftp:"]
                 ):
                     directory_choice = URL_FOLDER_NAME
                 else:
                     directory_choice = ABSOLUTE_FOLDER_NAME
 
-                group[6] = "{}|{}".format(directory_choice, directory)
+                group[6] = f"{directory_choice}|{directory}"
                 group += [filename]
                 groups += [group]
 
-            setting_values[4:] = sum(groups, [])
+            setting_values[4:] = functools.reduce(operator.iadd, groups, [])
             variable_revision_number = 5
         if variable_revision_number == 5:
             # Add record of group metadata storage.
@@ -1294,11 +1319,11 @@ not being applied, your choice on this setting may be the culprit.
                 # group offset: 4
                 # no. group settings: 10
                 group = setting_values[
-                        4 + (group_idx * 10): 4 + ((group_idx + 1) * 10)
-                        ]
+                    4 + (group_idx * 10) : 4 + ((group_idx + 1) * 10)
+                ]
                 group += ["No"]
                 groups += [group]
-            new_setting_values[4:] = sum(groups, [])
+            new_setting_values[4:] = functools.reduce(operator.iadd, groups, [])
             setting_values = new_setting_values
             variable_revision_number = 6
         if variable_revision_number == 6:
@@ -1310,8 +1335,8 @@ not being applied, your choice on this setting may be the culprit.
                 # group offset: 4
                 # no. group settings: 11
                 group = setting_values[
-                        4 + (group_idx * 11): 4 + ((group_idx + 1) * 11)
-                        ]
+                    4 + (group_idx * 11) : 4 + ((group_idx + 1) * 11)
+                ]
                 if group[0] == X_AUTOMATIC_EXTRACTION:
                     self.removed_automatic_extraction = True
                     continue

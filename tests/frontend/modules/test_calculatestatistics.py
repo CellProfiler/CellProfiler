@@ -1,19 +1,16 @@
 import os
 import tempfile
 
-import numpy
-import six.moves
-
+import cellprofiler.modules.calculatestatistics
 import cellprofiler_core.image
 import cellprofiler_core.measurement
-
-
-import cellprofiler.modules.calculatestatistics
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.preferences
 import cellprofiler_core.setting
 import cellprofiler_core.workspace
+import numpy
+import six.moves
 
 import tests.frontend.modules
 
@@ -23,7 +20,9 @@ FIGURE_NAME = "figname"
 
 
 def test_load_v2():
-    path = tests.frontend.modules.get_test_resources_directory("calculatestatistics/v2.pipeline")
+    path = tests.frontend.modules.get_test_resources_directory(
+        "calculatestatistics/v2.pipeline"
+    )
     with open(path, "r") as fd:
         data = fd.read()
 
@@ -384,7 +383,7 @@ def test_load_v2():
 #         os.rmdir(temp_dir)
 
 
-def make_workspace(mdict, controls_measurement, dose_measurements=[]):
+def make_workspace(mdict, controls_measurement, dose_measurements=None):
     """Make a workspace and module for running CalculateStatistics
 
     mdict - a two-level dictionary that mimics the measurements structure
@@ -393,6 +392,8 @@ def make_workspace(mdict, controls_measurement, dose_measurements=[]):
             for the measurement M1 with values for 3 image sets
     controls_measurement - the name of the controls measurement
     """
+    if dose_measurements is None:
+        dose_measurements = []
     module = cellprofiler.modules.calculatestatistics.CalculateStatistics()
     module.set_module_num(1)
     module.grouping_values.value = controls_measurement
@@ -410,10 +411,7 @@ def make_workspace(mdict, controls_measurement, dose_measurements=[]):
                 nimages = len(odict[feature])
             else:
                 assert nimages == len(odict[feature])
-            if (
-                object_name == "Image"
-                and feature in dose_measurements
-            ):
+            if object_name == "Image" and feature in dose_measurements:
                 if len(module.dose_values) > 1:
                     module.add_dose_value()
                 dv = module.dose_values[-1]
@@ -455,7 +453,7 @@ def test_NAN():
     workspace, module = make_workspace(mdict, "Metadata_Controls", ["Metadata_Doses"])
     module.post_run(workspace)
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     for category in ("Zfactor", "OneTailedZfactor", "Vfactor"):
         feature = "_".join((category, INPUT_OBJECTS, TEST_FTR))
         value = m.get_experiment_measurement(feature)

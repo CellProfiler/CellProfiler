@@ -3,15 +3,15 @@ import functools
 import numpy
 
 from cellprofiler_core.constants.measurement import (
-    C_PATH_NAME,
     C_FILE_NAME,
-    C_URL,
     C_OBJECTS_FILE_NAME,
     C_OBJECTS_PATH_NAME,
     C_OBJECTS_URL,
-    COLTYPE_VARCHAR,
+    C_PATH_NAME,
+    C_URL,
     COLTYPE_FLOAT,
     COLTYPE_INTEGER,
+    COLTYPE_VARCHAR,
 )
 
 
@@ -143,7 +143,9 @@ def best_cast(sequence, coltype=None):
         return COLTYPE_INTEGER
 
     ldtype = functools.reduce(
-        fn, [get_loaddata_type(x) for x in sequence], COLTYPE_INTEGER,
+        fn,
+        [get_loaddata_type(x) for x in sequence],
+        COLTYPE_INTEGER,
     )
     if ldtype == COLTYPE_VARCHAR:
         return numpy.array(sequence)
@@ -169,11 +171,11 @@ def get_loaddata_type(x):
         if iv < numpy.iinfo(numpy.int32).min:
             return COLTYPE_VARCHAR
         return COLTYPE_INTEGER
-    except:
+    except Exception:
         try:
-            fv = float(x)
+            float(x)
             return COLTYPE_FLOAT
-        except:
+        except Exception:
             return COLTYPE_VARCHAR
 
 

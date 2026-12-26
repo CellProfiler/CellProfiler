@@ -6,13 +6,14 @@ import zmq
 
 import cellprofiler_core.utilities.zmq
 from cellprofiler_core.utilities.zmq._analysis_context import AnalysisContext
+
+from ...constants.worker import NOTIFY_RUN, NOTIFY_STOP
 from .communicable import Communicable
 from .communicable.reply.upstream_exit import BoundaryExited
 from .communicable.request import AnalysisRequest, Request
-from ...constants.worker import NOTIFY_STOP, NOTIFY_RUN
-
 
 LOGGER = logging.getLogger(__name__)
+
 
 class Boundary:
     """This object serves as the interface between a ZMQ socket passing
@@ -39,6 +40,8 @@ class Boundary:
         # (not including AnalysisRequest)
         #
         self.request_dictionary = {}
+        self.stopped = False
+        self.stop_lock = threading.Lock()
         self.zmq_context = zmq.Context()
         # Set linger to 0 so that all sockets close without
         # waiting for transmission during shutdown.
@@ -108,8 +111,19 @@ class Boundary:
 
         req - original request
         rep - the reply to the request
+
+        Replies enqueued after the boundary has been stopped are dropped,
+        since no requester is waiting for them anymore.
         """
-        self.send_to_boundary_thread(self.NOTIFY_REPLY_READY, (req, rep))
+        if self.stopped:
+            LOGGER.debug(f"Dropping {type(rep).__name__} reply after boundary stopped")
+            return
+        try:
+            self.send_to_boundary_thread(self.NOTIFY_REPLY_READY, (req, rep))
+        except zmq.ZMQError:
+            if not self.stopped:
+                raise
+            LOGGER.debug(f"Dropping {type(rep).__name__} reply after boundary stopped")
 
     def cancel(self, analysis_id):
         """Cancel an analysis
@@ -122,9 +136,12 @@ class Boundary:
                 return
             self.analysis_context.cancel()
         response_queue = queue.Queue()
-        self.send_to_boundary_thread(
-            self.NOTIFY_CANCEL_ANALYSIS, (analysis_id, response_queue)
-        )
+        with self.stop_lock:
+            if self.stopped:
+                return
+            self.send_to_boundary_thread(
+                self.NOTIFY_CANCEL_ANALYSIS, (analysis_id, response_queue)
+            )
         response_queue.get()
 
     def handle_cancel(self, analysis_id, response_queue):
@@ -139,7 +156,9 @@ class Boundary:
         Note that this should only be done at a point where no worker truly
         expects a reply to its requests.
         """
-        self.send_to_boundary_thread(self.NOTIFY_STOP, None)
+        with self.stop_lock:
+            self.stopped = True
+            self.send_to_boundary_thread(self.NOTIFY_STOP, None)
         self.thread.join()
         self.close_thread_socket()
 
@@ -160,15 +179,15 @@ class Boundary:
             # socket for handling downward notifications
             selfnotify_socket = self.zmq_context.socket(zmq.SUB)
             selfnotify_socket.connect(
-                cellprofiler_core.utilities.zmq.NOTIFY_SOCKET_ADDR)
+                cellprofiler_core.utilities.zmq.NOTIFY_SOCKET_ADDR
+            )
             selfnotify_socket.setsockopt(zmq.SUBSCRIBE, b"")
 
             # socket where we receive Requests
             request_socket = self.zmq_context.socket(zmq.ROUTER)
             request_socket.setsockopt(zmq.LINGER, 0)
             request_socket.set_hwm(2000)
-            request_port = request_socket.bind_to_random_port(
-                self.zmq_address)
+            request_port = request_socket.bind_to_random_port(self.zmq_address)
             self.request_address = self.zmq_address + (":%d" % request_port)
 
             poller = zmq.Poller()
@@ -261,9 +280,7 @@ class Boundary:
                     # thread so there will be an orderly shutdown.
                     #
                     response_queue = queue.Queue()
-                    request_class_queue.put(
-                        [self, self.NOTIFY_STOP, response_queue]
-                    )
+                    request_class_queue.put([self, self.NOTIFY_STOP, response_queue])
                     thread = response_queue.get()
                     LOGGER.debug("joining on thread from response_queue")
                     if isinstance(thread, threading.Thread):
@@ -272,14 +289,14 @@ class Boundary:
             request_socket.close()
             selfnotify_socket.close()
             LOGGER.debug("Shutting down the boundary thread")
-        except:
+        except BaseException:
             #
             # Pretty bad - a logic error or something extremely unexpected
             #              We're close to hosed here, better die an ugly death.
             #
-            LOGGER.critical("Unhandled exception in boundary thread.",
-                             exc_info=True)
+            LOGGER.critical("Unhandled exception in boundary thread.", exc_info=True)
             import os
+
             os._exit(-1)
 
     def send_to_boundary_thread(self, msg, arg):

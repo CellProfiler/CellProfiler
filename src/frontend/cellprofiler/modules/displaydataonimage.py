@@ -22,28 +22,24 @@ YES          NO           YES
 
 import matplotlib.axes
 import matplotlib.cm
-import matplotlib.pyplot
 import matplotlib.figure
+import matplotlib.pyplot
 import matplotlib.text
 import numpy
-from cellprofiler_core.constants.measurement import C_FILE_NAME
-from cellprofiler_core.constants.measurement import C_PATH_NAME
-from cellprofiler_core.constants.measurement import M_LOCATION_CENTER_X
-from cellprofiler_core.constants.measurement import M_LOCATION_CENTER_Y
-from cellprofiler_core.image import FileImage
-from cellprofiler_core.image import Image
+from cellprofiler_core.constants.measurement import (
+    C_FILE_NAME,
+    C_PATH_NAME,
+    M_LOCATION_CENTER_X,
+    M_LOCATION_CENTER_Y,
+)
+from cellprofiler_core.image import FileImage, Image
 from cellprofiler_core.module import Module
 from cellprofiler_core.preferences import get_default_colormap
-from cellprofiler_core.setting import Binary
-from cellprofiler_core.setting import Color
-from cellprofiler_core.setting import Measurement
-from cellprofiler_core.setting.choice import Choice
-from cellprofiler_core.setting.choice import Colormap
+from cellprofiler_core.setting import Binary, Color, Measurement
+from cellprofiler_core.setting.choice import Choice, Colormap
 from cellprofiler_core.setting.range import FloatRange
-from cellprofiler_core.setting.subscriber import ImageSubscriber
-from cellprofiler_core.setting.subscriber import LabelSubscriber
-from cellprofiler_core.setting.text import ImageName
-from cellprofiler_core.setting.text import Integer
+from cellprofiler_core.setting.subscriber import ImageSubscriber, LabelSubscriber
+from cellprofiler_core.setting.text import ImageName, Integer
 
 OI_OBJECTS = "Object"
 OI_IMAGE = "Image"
@@ -62,7 +58,9 @@ CMS_USE_MEASUREMENT_RANGE = "Use this image's measurement range"
 CMS_MANUAL = "Manual"
 
 # Load fonts available to matplotlob in alphabetical order
-font_list = sorted(set([font.name for font in matplotlib.font_manager.fontManager.ttflist]))
+font_list = sorted({font.name for font in matplotlib.font_manager.fontManager.ttflist})
+
+
 class DisplayDataOnImage(Module):
     module_name = "DisplayDataOnImage"
     category = "Data Tools"
@@ -309,12 +307,11 @@ color map.
             self.color_map_scale,
             self.font_choice,
             self.sci_notation,
-            self.font_weight
+            self.font_weight,
         ]
 
     def visible_settings(self):
-        """The settings that are visible in the UI
-        """
+        """The settings that are visible in the UI"""
         result = [self.objects_or_image]
         if self.objects_or_image == OI_OBJECTS:
             result += [self.objects_name]
@@ -326,7 +323,15 @@ color map.
             if self.color_map_scale_choice == CMS_MANUAL:
                 result += [self.color_map_scale]
         else:
-            result += [self.font_choice, self.font_weight, self.sci_notation, self.text_color, self.font_size, self.decimals, self.offset]
+            result += [
+                self.font_choice,
+                self.font_weight,
+                self.sci_notation,
+                self.text_color,
+                self.font_size,
+                self.decimals,
+                self.offset,
+            ]
         result += [self.display_image, self.saved_image_contents]
         return result
 
@@ -336,9 +341,10 @@ color map.
 
     def run(self, workspace):
         import matplotlib
-        import matplotlib.cm
         import matplotlib.backends.backend_agg
+        import matplotlib.cm
         import matplotlib.transforms
+
         from cellprofiler.gui.tools import figure_to_image, only_display_image
 
         #
@@ -369,7 +375,7 @@ color map.
             x_offset = numpy.random.uniform(high=1.0, low=-1.0)
             x[0] += x_offset
             y = [pixel_data.shape[0] / 2]
-            y_offset = numpy.sqrt(1 - x_offset ** 2)
+            y_offset = numpy.sqrt(1 - x_offset**2)
             y[0] += y_offset
         else:
             values = measurements.get_current_measurement(
@@ -393,7 +399,7 @@ color map.
                 self.objects_name.value, M_LOCATION_CENTER_X
             )
             x_offset = numpy.random.uniform(high=1.0, low=-1.0, size=x.shape)
-            y_offset = numpy.sqrt(1 - x_offset ** 2)
+            y_offset = numpy.sqrt(1 - x_offset**2)
             x += self.offset.value * x_offset
             y = measurements.get_current_measurement(
                 self.objects_name.value, M_LOCATION_CENTER_Y
@@ -401,7 +407,9 @@ color map.
             y += self.offset.value * y_offset
             if numpy.issubdtype(values.dtype, str):
                 if self.use_color_map():
-                    raise NotImplementedError("Cannot interpret a text measurement for display with a color scale")
+                    raise NotImplementedError(
+                        "Cannot interpret a text measurement for display with a color scale"
+                    )
                 mask = ~(numpy.isnan(x) | numpy.isnan(y))
             else:
                 mask = ~(numpy.isnan(values) | numpy.isnan(x) | numpy.isnan(y))
@@ -426,7 +434,7 @@ color map.
 
         self.display_on_figure(workspace, axes, imshow_fn)
 
-        canvas = matplotlib.backends.backend_agg.FigureCanvasAgg(fig)
+        matplotlib.backends.backend_agg.FigureCanvasAgg(fig)
         if self.saved_image_contents == E_AXES:
             fig.set_frameon(False)
             if not self.use_color_map():
@@ -451,8 +459,9 @@ color map.
     def run_as_data_tool(self, workspace):
         # Note: workspace.measurements.image_set_number contains the image
         #    number that should be displayed.
-        import wx
         import os.path
+
+        import wx
 
         im_id = self.image_name.value
 
@@ -461,7 +470,7 @@ color map.
         pathname_feature = "_".join((C_PATH_NAME, image_name))
         filename_feature = "_".join((C_FILE_NAME, image_name))
         if not all(
-            [m.has_feature("Image", f) for f in (pathname_feature, filename_feature)]
+            m.has_feature("Image", f) for f in (pathname_feature, filename_feature)
         ):
             with wx.FileDialog(
                 None,
@@ -540,7 +549,7 @@ color map.
                 else:
                     try:
                         svalue = "%.*f" % (self.decimals.value, value)
-                    except:
+                    except Exception:
                         svalue = str(value)
                 text = matplotlib.text.Text(
                     x=x,
@@ -564,7 +573,7 @@ color map.
                 image_name,
                 text_color,
                 display_image,
-                dpi,
+                _dpi,
                 saved_image_contents,
             ) = setting_values
             setting_values = [

@@ -25,7 +25,7 @@ class InjectObjects(Module):
         small_removed_segmented - labels with small objects removed, default =
                                   same as segmented
         """
-        super(InjectObjects, self).__init__()
+        super().__init__()
         self.object_name = LabelName("text", object_name)
         self.__segmented = segmented
         self.__unedited_segmented = unedited_segmented

@@ -1,13 +1,12 @@
 import unittest
 
 import pytest
-
 from cellprofiler_core.setting import ValidationError
 from cellprofiler_core.setting.filter import Filter, FilterPredicate
 from cellprofiler_core.setting.filter._filter import LITERAL_PREDICATE, OR_PREDICATE
 from cellprofiler_core.setting.range import (
-    IntegerOrUnboundedRange,
     FloatRange,
+    IntegerOrUnboundedRange,
     IntegerRange,
 )
 from cellprofiler_core.setting.text import Float, Integer
@@ -33,7 +32,7 @@ class TestIntegerSetting(unittest.TestCase):
         s.value_text = "bad"
         assert s == 5
         with pytest.raises(ValidationError):
-            (lambda: s.test_valid(None))()
+            s.test_valid(None)
 
     def test_02_01_good_min(self):
         s = Integer("foo", value=5, minval=0)
@@ -46,7 +45,7 @@ class TestIntegerSetting(unittest.TestCase):
         s.value_text = "-1"
         assert s == 5
         with pytest.raises(ValidationError):
-            (lambda: s.test_valid(None))()
+            s.test_valid(None)
 
     def test_02_03_good_max(self):
         s = Integer("foo", value=5, maxval=10)
@@ -59,7 +58,7 @@ class TestIntegerSetting(unittest.TestCase):
         s.value_text = "11"
         assert s.value == 5
         with pytest.raises(ValidationError):
-            (lambda: s.test_valid(None))()
+            s.test_valid(None)
 
     def test_03_01_no_metadata(self):
         with self.assertRaises(ValueError):
@@ -87,7 +86,7 @@ class TestFloatSetting(unittest.TestCase):
         s.value_text = "bad"
         assert s == 5
         with pytest.raises(ValidationError):
-            (lambda: s.test_valid(None))()
+            s.test_valid(None)
 
     def test_01_04_set_text_value(self):
         s = Float("foo", value=5)
@@ -106,7 +105,7 @@ class TestFloatSetting(unittest.TestCase):
         s.value_text = "-1"
         assert s == 5
         with pytest.raises(ValidationError):
-            (lambda: s.test_valid(None))()
+            s.test_valid(None)
 
     def test_02_03_good_max(self):
         s = Float("foo", value=5, maxval=10)
@@ -119,7 +118,7 @@ class TestFloatSetting(unittest.TestCase):
         s.value_text = "11"
         assert s == 5
         with pytest.raises(ValidationError):
-            (lambda: s.test_valid(None))()
+            s.test_valid(None)
 
 
 class TestIntegerRange(unittest.TestCase):
@@ -148,7 +147,7 @@ class TestIntegerRange(unittest.TestCase):
         assert s.min_text == "a2"
         assert s.max_text == "15"
         with pytest.raises(ValidationError):
-            (lambda: s.test_valid(None))()
+            s.test_valid(None)
 
     def test_01_04_set_max(self):
         s = IntegerRange("foo", (1, 15))
@@ -167,7 +166,7 @@ class TestIntegerRange(unittest.TestCase):
         assert s.min_text == "1"
         assert s.max_text == "a2"
         with pytest.raises(ValidationError):
-            (lambda: s.test_valid(None))()
+            s.test_valid(None)
 
     def test_02_01_good_min(self):
         s = IntegerRange("foo", (1, 15), minval=0)
@@ -181,7 +180,7 @@ class TestIntegerRange(unittest.TestCase):
         assert s.min == 0
         assert s.min_text == "-1"
         with pytest.raises(ValidationError):
-            (lambda: s.test_valid(None))()
+            s.test_valid(None)
 
     def test_02_03_good_max(self):
         s = IntegerRange("foo", (1, 15), maxval=20)
@@ -195,7 +194,7 @@ class TestIntegerRange(unittest.TestCase):
         assert s.max == 20
         assert s.max_text == "21"
         with pytest.raises(ValidationError):
-            (lambda: s.test_valid(None))()
+            s.test_valid(None)
 
 
 class TestFloatRange(unittest.TestCase):
@@ -224,7 +223,7 @@ class TestFloatRange(unittest.TestCase):
         assert s.min_text == "a2"
         assert s.max_text == "15.0"
         with pytest.raises(ValidationError):
-            (lambda: s.test_valid(None))()
+            s.test_valid(None)
 
     def test_01_04_set_max(self):
         s = FloatRange("foo", (1, 15))
@@ -243,7 +242,7 @@ class TestFloatRange(unittest.TestCase):
         assert s.min_text == "1.0"
         assert s.max_text == "a2"
         with pytest.raises(ValidationError):
-            (lambda: s.test_valid(None))()
+            s.test_valid(None)
 
     def test_02_01_good_min(self):
         s = FloatRange("foo", (1, 15), minval=0)
@@ -257,7 +256,7 @@ class TestFloatRange(unittest.TestCase):
         assert s.min == 0
         assert s.min_text == "-1"
         with pytest.raises(ValidationError):
-            (lambda: s.test_valid(None))()
+            s.test_valid(None)
 
     def test_02_03_good_max(self):
         s = FloatRange("foo", (1, 15), maxval=20)
@@ -273,7 +272,7 @@ class TestFloatRange(unittest.TestCase):
         assert s.max == 20
         assert s.max_text == "21"
         with pytest.raises(ValidationError):
-            (lambda: s.test_valid(None))()
+            s.test_valid(None)
 
 
 class TestIntegerOrUnboundedRange(unittest.TestCase):
@@ -360,7 +359,12 @@ class TestFilterSetting(unittest.TestCase):
         assert f.evaluate("y")
 
     def test_01_03_literal(self):
-        f1 = FilterPredicate("foo", "Foo", lambda a, b: a == b, [LITERAL_PREDICATE],)
+        f1 = FilterPredicate(
+            "foo",
+            "Foo",
+            lambda a, b: a == b,
+            [LITERAL_PREDICATE],
+        )
         f = Filter("", [f1], 'foo "x"')
         assert f.evaluate("x")
         assert not f.evaluate("y")
@@ -369,27 +373,52 @@ class TestFilterSetting(unittest.TestCase):
         assert not f.evaluate("x")
 
     def test_01_04_escaped_literal(self):
-        f1 = FilterPredicate("foo", "Foo", lambda a, b: a == b, [LITERAL_PREDICATE],)
+        f1 = FilterPredicate(
+            "foo",
+            "Foo",
+            lambda a, b: a == b,
+            [LITERAL_PREDICATE],
+        )
         f = Filter("", [f1], 'foo "\\\\"')
         assert f.evaluate("\\")
         assert not f.evaluate("/")
 
     def test_01_05_literal_with_quote(self):
-        f1 = FilterPredicate("foo", "Foo", lambda a, b: a == b, [LITERAL_PREDICATE],)
+        f1 = FilterPredicate(
+            "foo",
+            "Foo",
+            lambda a, b: a == b,
+            [LITERAL_PREDICATE],
+        )
         f = Filter("", [f1], 'foo "\\""')
         assert f.evaluate('"')
         assert not f.evaluate("/")
 
     def test_01_06_parentheses(self):
-        f1 = FilterPredicate("eq", "Foo", lambda a, b: a == b, [LITERAL_PREDICATE],)
-        f2 = FilterPredicate("ne", "Bar", lambda a, b: a != b, [LITERAL_PREDICATE],)
+        f1 = FilterPredicate(
+            "eq",
+            "Foo",
+            lambda a, b: a == b,
+            [LITERAL_PREDICATE],
+        )
+        f2 = FilterPredicate(
+            "ne",
+            "Bar",
+            lambda a, b: a != b,
+            [LITERAL_PREDICATE],
+        )
         f = Filter("", [f1, f2], 'and (eq "x") (ne "y")')
         assert f.evaluate("x")
         assert not f.evaluate("y")
         assert not f.evaluate("z")
 
     def test_01_07_or(self):
-        f1 = FilterPredicate("eq", "Foo", lambda a, b: a == b, [LITERAL_PREDICATE],)
+        f1 = FilterPredicate(
+            "eq",
+            "Foo",
+            lambda a, b: a == b,
+            [LITERAL_PREDICATE],
+        )
 
         f = Filter("", [f1], 'or (eq "x") (eq "y")')
         assert f.evaluate("x")
@@ -403,19 +432,34 @@ class TestFilterSetting(unittest.TestCase):
         assert f.value == "foo"
 
     def test_02_02_build_literal(self):
-        f1 = FilterPredicate("foo", "Foo", lambda a, b: a == b, [LITERAL_PREDICATE],)
+        f1 = FilterPredicate(
+            "foo",
+            "Foo",
+            lambda a, b: a == b,
+            [LITERAL_PREDICATE],
+        )
         f = Filter("", [f1])
         f.build([f1, "bar"])
         assert f.value == 'foo "bar"'
 
     def test_02_03_build_nested(self):
-        f1 = FilterPredicate("foo", "Foo", lambda a, b: a == b, [LITERAL_PREDICATE],)
+        f1 = FilterPredicate(
+            "foo",
+            "Foo",
+            lambda a, b: a == b,
+            [LITERAL_PREDICATE],
+        )
         f = Filter("", [f1])
         f.build([OR_PREDICATE, [f1, "bar"], [f1, "baz"]])
         assert f.value == 'or (foo "bar") (foo "baz")'
 
     def test_02_04_build_escaped_literal(self):
-        f1 = FilterPredicate("foo", "Foo", lambda a, b: a == b, [LITERAL_PREDICATE],)
+        f1 = FilterPredicate(
+            "foo",
+            "Foo",
+            lambda a, b: a == b,
+            [LITERAL_PREDICATE],
+        )
         f = Filter("", [f1])
         f.build([f1, '"12\\'])
         assert f.value == 'foo "\\"12\\\\"'
@@ -424,7 +468,6 @@ class TestFilterSetting(unittest.TestCase):
 
     def test_02_05_build_escaped_symbol(self):
         ugly = '(\\")'
-        expected = '\\(\\\\\\"\\)'
         f1 = FilterPredicate(ugly, "Foo", lambda a, b: a == b, [])
         f = Filter("", [f1])
         f.build([f1])

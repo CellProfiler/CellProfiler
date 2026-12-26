@@ -4,24 +4,33 @@ import os
 import pickle
 import tempfile
 
-import numpy
-import pytest
-
+import cellprofiler.modules.filterobjects
 import cellprofiler_core.image
 import cellprofiler_core.measurement
 import cellprofiler_core.modules
-from cellprofiler_core.constants.measurement import FF_PARENT, FF_COUNT, FF_CHILDREN_COUNT, M_LOCATION_CENTER_X, \
-    M_LOCATION_CENTER_Y, M_LOCATION_CENTER_Z, M_NUMBER_OBJECT_NUMBER
-
-
-import cellprofiler.modules.filterobjects
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.preferences
 import cellprofiler_core.workspace
-import tests.frontend.modules
-from cellprofiler_library.opts.filterobjects import FilterMethod, FilterMode, OverlapAssignment
+import numpy
+import pytest
+from cellprofiler_core.constants.measurement import (
+    FF_CHILDREN_COUNT,
+    FF_COUNT,
+    FF_PARENT,
+    M_LOCATION_CENTER_X,
+    M_LOCATION_CENTER_Y,
+    M_LOCATION_CENTER_Z,
+    M_NUMBER_OBJECT_NUMBER,
+)
+from cellprofiler_library.opts.filterobjects import (
+    FilterMethod,
+    FilterMode,
+    OverlapAssignment,
+)
 from cellprofiler_library.opts.relateobjects import DistanceMethod
+
+import tests.frontend.modules
 
 INPUT_IMAGE = "input_image"
 INPUT_OBJECTS = "input_objects"
@@ -31,11 +40,15 @@ TEST_FTR = "my_measurement"
 MISSPELLED_FTR = "m_measurement"
 
 
-def make_workspace(object_dict={}, image_dict={}, custom_pipeline=None):
+def make_workspace(object_dict=None, image_dict=None, custom_pipeline=None):
     """Make a workspace for testing FilterByObjectMeasurement"""
+    if object_dict is None:
+        object_dict = {}
+    if image_dict is None:
+        image_dict = {}
     module = cellprofiler.modules.filterobjects.FilterByObjectMeasurement()
     if custom_pipeline:
-        pipeline = custom_pipeline 
+        pipeline = custom_pipeline
         module.set_module_num(2)
     else:
         pipeline = cellprofiler_core.pipeline.Pipeline()
@@ -72,9 +85,11 @@ def make_classifier(
     class_names=None,
     rules_class=None,
     name="Classifier",
-    feature_names=[f"{INPUT_OBJECTS}_{TEST_FTR}"],
+    feature_names=None,
 ):
     """Returns the filename of the classifier pickle"""
+    if feature_names is None:
+        feature_names = [f"{INPUT_OBJECTS}_{TEST_FTR}"]
     assert isinstance(module, cellprofiler.modules.filterobjects.FilterObjects)
     if classes is None:
         classes = numpy.arange(1, numpy.max(answers) + 1)
@@ -94,7 +109,7 @@ def make_classifier(
     yield
     try:
         os.remove(filename)
-    except:
+    except Exception:
         pass
 
 
@@ -124,9 +139,7 @@ def test_zeros_per_object():
     module.y_name.value = OUTPUT_OBJECTS
     module.enclosing_object_name.value = ENCLOSING_OBJECTS
     module.measurements[0].measurement.value = TEST_FTR
-    module.filter_choice.value = (
-        FilterMethod.MAXIMAL_PER_OBJECT.value
-    )
+    module.filter_choice.value = FilterMethod.MAXIMAL_PER_OBJECT.value
     m = workspace.measurements
     m.add_measurement(INPUT_OBJECTS, TEST_FTR, numpy.zeros((0,)))
     module.run(workspace)
@@ -168,17 +181,10 @@ def test_keep_single_min():
     module.run(workspace)
     labels = workspace.object_set.get_objects(OUTPUT_OBJECTS)
     assert numpy.all(labels.segmented == expected)
-    parents = m.get_current_measurement(
-        OUTPUT_OBJECTS, FF_PARENT % INPUT_OBJECTS
-    )
+    parents = m.get_current_measurement(OUTPUT_OBJECTS, FF_PARENT % INPUT_OBJECTS)
     assert len(parents) == 1
     assert parents[0] == 2
-    assert (
-        m.get_current_image_measurement(
-            FF_COUNT % OUTPUT_OBJECTS
-        )
-        == 1
-    )
+    assert m.get_current_image_measurement(FF_COUNT % OUTPUT_OBJECTS) == 1
     feature = FF_CHILDREN_COUNT % OUTPUT_OBJECTS
     child_count = m.get_current_measurement(INPUT_OBJECTS, feature)
     assert len(child_count) == 2
@@ -223,9 +229,7 @@ def test_keep_one_min():
     module.y_name.value = OUTPUT_OBJECTS
     module.enclosing_object_name.value = ENCLOSING_OBJECTS
     module.measurements[0].measurement.value = TEST_FTR
-    module.filter_choice.value = (
-        FilterMethod.MINIMAL_PER_OBJECT.value
-    )
+    module.filter_choice.value = FilterMethod.MINIMAL_PER_OBJECT.value
     m = workspace.measurements
     m.add_measurement(INPUT_OBJECTS, TEST_FTR, numpy.array([2, 1, 3, 4]))
     module.run(workspace)
@@ -250,9 +254,7 @@ def test_keep_one_max():
     module.y_name.value = OUTPUT_OBJECTS
     module.enclosing_object_name.value = ENCLOSING_OBJECTS
     module.measurements[0].measurement.value = TEST_FTR
-    module.filter_choice.value = (
-        FilterMethod.MAXIMAL_PER_OBJECT.value
-    )
+    module.filter_choice.value = FilterMethod.MAXIMAL_PER_OBJECT.value
     m = workspace.measurements
     m.add_measurement(INPUT_OBJECTS, TEST_FTR, numpy.array([1, 2, 4, 3]))
     module.run(workspace)
@@ -276,9 +278,7 @@ def test_keep_maximal_most_overlap():
     module.y_name.value = OUTPUT_OBJECTS
     module.enclosing_object_name.value = ENCLOSING_OBJECTS
     module.measurements[0].measurement.value = TEST_FTR
-    module.filter_choice.value = (
-        FilterMethod.MAXIMAL_PER_OBJECT.value
-    )
+    module.filter_choice.value = FilterMethod.MAXIMAL_PER_OBJECT.value
     module.per_object_assignment.value = (
         OverlapAssignment.PARENT_WITH_MOST_OVERLAP.value
     )
@@ -305,9 +305,7 @@ def test_keep_minimal_most_overlap():
     module.y_name.value = OUTPUT_OBJECTS
     module.enclosing_object_name.value = ENCLOSING_OBJECTS
     module.measurements[0].measurement.value = TEST_FTR
-    module.filter_choice.value = (
-        FilterMethod.MINIMAL_PER_OBJECT.value
-    )
+    module.filter_choice.value = FilterMethod.MINIMAL_PER_OBJECT.value
     module.per_object_assignment.value = (
         OverlapAssignment.PARENT_WITH_MOST_OVERLAP.value
     )
@@ -492,7 +490,7 @@ def test_renumber_other_object_numbers_reversed_does_not_relate():
     alternates = numpy.zeros((10, n * 10), int)
     for i in range(40):
         labels[2:5, i * 10 + 3 : i * 10 + 7] = i + 1
-        alternates[3:7, i * 10 + 2 : i * 10 + 5] = 40-i
+        alternates[3:7, i * 10 + 2 : i * 10 + 5] = 40 - i
     numpy.random.seed(0)
     values = numpy.random.uniform(size=n)
     idx = 1
@@ -524,6 +522,7 @@ def test_renumber_other_object_numbers_reversed_does_not_relate():
     alternates = workspace.object_set.get_objects("my_additional_result")
     assert numpy.all(labels.segmented == expected)
     assert numpy.any(alternates.segmented != expected_alternates)
+
 
 @pytest.fixture(scope="function")
 def get_images_for_issue_4509():
@@ -598,8 +597,9 @@ def get_images_for_issue_4509():
     def str_to_image(inp_str):
         inp_str = inp_str.replace(" ", "")
         inp_str_rows = inp_str.split("\n")
-        inp_str_rows = [i for i in inp_str_rows if i] # remove empty lines
+        inp_str_rows = [i for i in inp_str_rows if i]  # remove empty lines
         return numpy.array([list(i) for i in inp_str_rows], int)
+
     parent = str_to_image(parent_str)
     child = str_to_image(child_str)
     expected = str_to_image(expected_str)
@@ -610,7 +610,7 @@ def get_images_for_issue_4509():
 def test_additional_objects_filter_correctly(get_images_for_issue_4509):
     # ref: issues/4509
     parent, child, expected, expected_alternates = get_images_for_issue_4509
-    parent = parent.copy() # needed to avoid mutating the fixture
+    parent = parent.copy()  # needed to avoid mutating the fixture
     child = child.copy()
     expected = expected.copy()
     expected_alternates = expected_alternates.copy()
@@ -619,15 +619,12 @@ def test_additional_objects_filter_correctly(get_images_for_issue_4509):
     relate_objects_module = cellprofiler.modules.relateobjects.Relate()
     relate_objects_module.x_name.value = INPUT_OBJECTS
     relate_objects_module.y_name.value = "my_alternates"
-    relate_objects_module.find_parent_child_distances.value = (
-        DistanceMethod.NONE
-    )
+    relate_objects_module.find_parent_child_distances.value = DistanceMethod.NONE
     relate_objects_module.wants_per_parent_means.value = False
     relate_objects_module.set_module_num(1)
     custom_pipeline.add_module(relate_objects_module)
     workspace, module = make_workspace(
-        {INPUT_OBJECTS: parent, "my_alternates": child},
-        custom_pipeline=custom_pipeline
+        {INPUT_OBJECTS: parent, "my_alternates": child}, custom_pipeline=custom_pipeline
     )
     module.x_name.value = INPUT_OBJECTS
     module.y_name.value = OUTPUT_OBJECTS
@@ -649,11 +646,10 @@ def test_additional_objects_filter_correctly(get_images_for_issue_4509):
     assert numpy.all(alternates.segmented == expected_alternates)
 
 
-
 def test_additional_objects_filter_correctly_2(get_images_for_issue_4509):
     # ref: issues/4509
     _parent, _child, _expected, _expected_alternates = get_images_for_issue_4509
-    parent = _parent.copy() # needed to avoid mutating the fixture
+    parent = _parent.copy()  # needed to avoid mutating the fixture
     child = _child.copy()
     expected = _expected.copy()
     expected_alternates = _expected_alternates.copy()
@@ -666,15 +662,12 @@ def test_additional_objects_filter_correctly_2(get_images_for_issue_4509):
     relate_objects_module = cellprofiler.modules.relateobjects.Relate()
     relate_objects_module.x_name.value = INPUT_OBJECTS
     relate_objects_module.y_name.value = "my_alternates"
-    relate_objects_module.find_parent_child_distances.value = (
-        DistanceMethod.NONE
-    )
+    relate_objects_module.find_parent_child_distances.value = DistanceMethod.NONE
     relate_objects_module.wants_per_parent_means.value = False
     relate_objects_module.set_module_num(1)
     custom_pipeline.add_module(relate_objects_module)
     workspace, module = make_workspace(
-        {INPUT_OBJECTS: parent, "my_alternates": child},
-        custom_pipeline=custom_pipeline
+        {INPUT_OBJECTS: parent, "my_alternates": child}, custom_pipeline=custom_pipeline
     )
     module.x_name.value = INPUT_OBJECTS
     module.y_name.value = OUTPUT_OBJECTS
@@ -696,10 +689,10 @@ def test_additional_objects_filter_correctly_2(get_images_for_issue_4509):
     assert numpy.all(alternates.segmented == expected_alternates)
 
 
-
-
 def test_load_v3():
-    file = tests.frontend.modules.get_test_resources_directory("filterobjects/v3.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "filterobjects/v3.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -726,7 +719,9 @@ def test_load_v3():
 
 
 def test_load_v4():
-    file = tests.frontend.modules.get_test_resources_directory("filterobjects/v4.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "filterobjects/v4.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -768,7 +763,9 @@ def test_load_v4():
 
 
 def test_load_v5():
-    file = tests.frontend.modules.get_test_resources_directory("filterobjects/v5.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "filterobjects/v5.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -811,7 +808,9 @@ def test_load_v5():
 
 
 def test_load_v6():
-    file = tests.frontend.modules.get_test_resources_directory("filterobjects/v6.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "filterobjects/v6.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -855,7 +854,9 @@ def test_load_v6():
 
 
 def test_load_v7():
-    file = tests.frontend.modules.get_test_resources_directory("filterobjects/v7.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "filterobjects/v7.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -874,8 +875,7 @@ def test_load_v7():
     assert module.mode == FilterMode.MEASUREMENTS.value
     assert module.filter_choice == FilterMethod.LIMITS.value
     assert (
-        module.per_object_assignment
-        == OverlapAssignment.PARENT_WITH_MOST_OVERLAP.value
+        module.per_object_assignment == OverlapAssignment.PARENT_WITH_MOST_OVERLAP.value
     )
     assert (
         module.rules_directory.dir_choice
@@ -978,6 +978,7 @@ def test_filter_by_3_class_rule():
     finally:
         os.remove(rules_path)
 
+
 def test_filter_by_fuzzy_rule():
     labels = numpy.zeros((10, 20), int)
     labels[3:5, 4:9] = 1
@@ -1004,17 +1005,18 @@ def test_filter_by_fuzzy_rule():
         )
         module.rules_directory.custom_path = rules_dir
         module.y_name.value = "MyTargetObjects"
-        module.allow_fuzzy.value=True
+        module.allow_fuzzy.value = True
         module.run(workspace)
         target_objects = workspace.object_set.get_objects("MyTargetObjects")
         target_labels = target_objects.segmented
         assert numpy.all(target_labels[labels == 2] > 0)
         assert numpy.all(target_labels[labels != 2] == 0)
-        module.allow_fuzzy.value=False
+        module.allow_fuzzy.value = False
         with pytest.raises(AssertionError):
             module.run(workspace)
     finally:
         os.remove(rules_path)
+
 
 def test_discard_border_objects():
     """Test the mode to discard border objects"""
@@ -1203,6 +1205,7 @@ def test_classify_keep_removed():
         numpy.testing.assert_array_equal(removed_labels_out[1:4, 1:4], 0)
         numpy.testing.assert_array_equal(removed_labels_out[5:7, 5:7], 1)
 
+
 def test_classify_many_fuzzy():
     labels = numpy.zeros((10, 10), int)
     labels[1:4, 1:4] = 1
@@ -1327,9 +1330,7 @@ def test_keep_maximal_per_object_most_overlap_volume():
     module.y_name.value = OUTPUT_OBJECTS
     module.enclosing_object_name.value = ENCLOSING_OBJECTS
     module.measurements[0].measurement.value = TEST_FTR
-    module.filter_choice.value = (
-        FilterMethod.MAXIMAL_PER_OBJECT.value
-    )
+    module.filter_choice.value = FilterMethod.MAXIMAL_PER_OBJECT.value
     module.per_object_assignment.value = (
         OverlapAssignment.PARENT_WITH_MOST_OVERLAP.value
     )
@@ -1367,9 +1368,7 @@ def test_keep_minimal_per_object_both_parents_image():
     module.y_name.value = OUTPUT_OBJECTS
     module.enclosing_object_name.value = ENCLOSING_OBJECTS
     module.measurements[0].measurement.value = TEST_FTR
-    module.filter_choice.value = (
-        FilterMethod.MINIMAL_PER_OBJECT.value
-    )
+    module.filter_choice.value = FilterMethod.MINIMAL_PER_OBJECT.value
     module.per_object_assignment.value = OverlapAssignment.BOTH.value
 
     m = workspace.measurements
@@ -1404,9 +1403,7 @@ def test_keep_maximal_both_parents_volume():
     module.y_name.value = OUTPUT_OBJECTS
     module.enclosing_object_name.value = ENCLOSING_OBJECTS
     module.measurements[0].measurement.value = TEST_FTR
-    module.filter_choice.value = (
-        FilterMethod.MAXIMAL_PER_OBJECT.value
-    )
+    module.filter_choice.value = FilterMethod.MAXIMAL_PER_OBJECT.value
     module.per_object_assignment.value = OverlapAssignment.BOTH.value
 
     m = workspace.measurements
@@ -1460,7 +1457,6 @@ def test_keep_removed_volume():
     expected_removed[labels == 1] = 1
     expected_removed[labels == 3] = 2
 
-
     workspace, module = make_workspace({INPUT_OBJECTS: labels})
 
     module.x_name.value = INPUT_OBJECTS
@@ -1485,7 +1481,7 @@ def test_keep_removed_volume():
     assert numpy.all(removed_labels.segmented == expected_removed)
 
 
-class FakeClassifier(object):
+class FakeClassifier:
     def __init__(self, answers, classes):
         """initializer
 

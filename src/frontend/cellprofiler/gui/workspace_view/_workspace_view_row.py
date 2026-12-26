@@ -43,7 +43,6 @@ class WorkspaceViewRow:
     def update(self):
         name = self.chooser.GetStringSelection()
         names = sorted(self.get_names())
-        image_set = self.workspace_view.workspace.image_set
         if self.show_check.IsChecked() and name in names:
             self.data.name = name
             self.update_data(name)

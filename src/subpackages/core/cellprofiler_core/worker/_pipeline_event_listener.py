@@ -1,4 +1,4 @@
-from cellprofiler_core.constants.worker import ED_STOP, ED_SKIP
+from cellprofiler_core.constants.worker import ED_SKIP, ED_STOP
 
 from ..pipeline import RunException
 

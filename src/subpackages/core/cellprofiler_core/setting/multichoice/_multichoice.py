@@ -14,9 +14,7 @@ class MultiChoice(Setting):
         choices - a sequence of string choices to be selected
         value - a list of selected choices or a comma-separated string list
         """
-        super(MultiChoice, self).__init__(
-            text, self.parse_value(value), *args, **kwargs
-        )
+        super().__init__(text, self.parse_value(value), *args, **kwargs)
         self.__choices = choices
 
     @staticmethod
@@ -51,7 +49,7 @@ class MultiChoice(Setting):
         value is either a single string, a comma-separated string of
         multiple choices or a list of strings
         """
-        super(MultiChoice, self).set_value(self.parse_value(value))
+        super().set_value(self.parse_value(value))
 
     def get_selections(self):
         """Return the currently selected values"""

@@ -40,25 +40,27 @@ import logging
 import os
 
 import numpy
-from cellprofiler_core.constants.measurement import IMAGE, COLTYPE_INTEGER
+from cellprofiler_core.constants.measurement import COLTYPE_INTEGER, IMAGE
 from cellprofiler_core.constants.module import IO_FOLDER_CHOICE_HELP_TEXT
 from cellprofiler_core.constants.workspace import DISPOSITION_CONTINUE, DISPOSITION_SKIP
 from cellprofiler_core.measurement import Measurements
 from cellprofiler_core.module import Module
 from cellprofiler_core.preferences import DEFAULT_INPUT_FOLDER_NAME
-from cellprofiler_core.setting import Binary
-from cellprofiler_core.setting import Divider
-from cellprofiler_core.setting import HiddenCount
-from cellprofiler_core.setting import Measurement
-from cellprofiler_core.setting import SettingsGroup
-from cellprofiler_core.setting import ValidationError
+from cellprofiler_core.setting import (
+    Binary,
+    Divider,
+    HiddenCount,
+    Measurement,
+    SettingsGroup,
+    ValidationError,
+)
 from cellprofiler_core.setting.choice import Choice
 from cellprofiler_core.setting.do_something import DoSomething, RemoveSettingButton
 from cellprofiler_core.setting.multichoice import MultiChoice
 from cellprofiler_core.setting.subscriber import LabelSubscriber
-from cellprofiler_core.setting.text import Text, Filename, Directory, Float
+from cellprofiler_core.setting.text import Directory, Filename, Float, Text
 
-from cellprofiler.utilities.rules import Rules, Rule, scores_from_measurements
+from cellprofiler.utilities.rules import Rule, Rules, scores_from_measurements
 
 LOGGER = logging.getLogger(__name__)
 
@@ -93,7 +95,7 @@ class FlagImage(Module):
     def __init__(self):
         self.rules = Rules()
 
-        super(FlagImage, self).__init__()
+        super().__init__()
 
     def create_settings(self):
         self.flags = []
@@ -109,9 +111,7 @@ When set to *{YES}*, this option allows you to bypass skipping on the last
 cycle of an image group.  This behavior is usually not desired, but may be 
 useful when using SaveImages 'Save on last cycle' option for an image made
 by any other module than MakeProjection, CorrectIlluminationCalculate, and Tile.
-""".format(
-                **{"YES": "Yes"}
-            ),
+""".format(YES="Yes"),
         )
 
     def add_flag(self, can_delete=True):
@@ -192,8 +192,7 @@ For instance, you may want to exclude out of focus images when running
 **CorrectIllumination_Calculate**. You can do this with a pipeline that
 measures image quality and flags inappropriate images before it runs
 **CorrectIllumination_Calculate**.
-"""
-                % globals(),
+""",
             ),
         )
 
@@ -207,7 +206,7 @@ measures image quality and flags inappropriate images before it runs
                 doc="""Add another measurement as a criteria.""",
             ),
         )
-        self.add_measurement(group, False if not can_delete else True)
+        self.add_measurement(group, bool(can_delete))
         if can_delete:
             group.append(
                 "remover",
@@ -265,14 +264,12 @@ Select the objects whose measurements you want to use for flagging.
             "rules_directory",
             Directory(
                 "Rules file location",
-                doc="""\
-*(Used only when flagging using "{rules}")*
+                doc=f"""\
+*(Used only when flagging using "{S_RULES}")*
 
 Select the location of the rules file that will be used for flagging images.
-{folder_choice}
-""".format(
-                    rules=S_RULES, folder_choice=IO_FOLDER_CHOICE_HELP_TEXT
-                ),
+{IO_FOLDER_CHOICE_HELP_TEXT}
+""",
             ),
         )
 
@@ -327,7 +324,7 @@ whose positive score is higher than the negative score.
                 rules = self.get_rules(group)
                 nclasses = len(rules.rules[0].weights[0])
                 return [str(i) for i in range(1, nclasses + 1)]
-            except:
+            except Exception:
                 return [str(i) for i in range(1, 3)]
 
         group.append(
@@ -374,8 +371,7 @@ Please note the following:
 Select *Yes* to flag images with measurements below the specified
 cutoff. If the measurement evaluates to Not-A-Number (NaN), then the
 image is not flagged.
-"""
-                % globals(),
+""",
             ),
         )
 
@@ -393,8 +389,7 @@ image is not flagged.
 Select *Yes* to flag images with measurements above the specified
 cutoff. If the measurement evaluates to Not-A-Number (NaN), then the
 image is not flagged.
-"""
-                % globals(),
+""",
             ),
         )
 
@@ -413,7 +408,7 @@ image is not flagged.
 
         group.append("divider2", Divider(line=True))
         self.rules.create_settings()
-        group.append("allow_fuzzy",self.rules.settings()[0])
+        group.append("allow_fuzzy", self.rules.settings()[0])
         measurement_settings.append(group)
 
     def settings(self):
@@ -440,7 +435,9 @@ image is not flagged.
                     mg.rules_class,
                     mg.allow_fuzzy,
                 ]
-        result += [self.ignore_flag_on_last,]
+        result += [
+            self.ignore_flag_on_last,
+        ]
         return result
 
     def prepare_settings(self, setting_values):
@@ -538,30 +535,33 @@ image is not flagged.
                             measurement_setting.rules_file_name,
                         )
                     for r in rules.rules:
-                        if Rule.return_fuzzy_measurement_name(
-                            pipeline.get_measurement_columns(self),
-                            "Image",
-                            r.feature,
-                            True,
-                            measurement_setting.allow_fuzzy
-                            ) == '':
-                                raise ValidationError(
-                                    "The rule described by %s has not been measured earlier in the pipeline."
-                                    %r.feature,
-                                    measurement_setting.rules_file_name,
-                                )
+                        if (
+                            Rule.return_fuzzy_measurement_name(
+                                pipeline.get_measurement_columns(self),
+                                "Image",
+                                r.feature,
+                                True,
+                                measurement_setting.allow_fuzzy,
+                            )
+                            == ""
+                        ):
+                            raise ValidationError(
+                                "The rule described by %s has not been measured earlier in the pipeline."
+                                % r.feature,
+                                measurement_setting.rules_file_name,
+                            )
                 elif measurement_setting.source_choice == S_CLASSIFIER:
                     try:
                         self.get_classifier(measurement_setting)
                         self.get_classifier_features(measurement_setting)
                         self.get_bin_labels(measurement_setting)
-                    except IOError:
+                    except OSError:
                         raise ValidationError(
                             "Failed to load classifier file %s"
                             % measurement_setting.rules_file_name.value,
                             measurement_setting.rules_file_name,
                         )
-                    except:
+                    except Exception:
                         raise ValidationError(
                             "Unable to load %s as a classifier file"
                             % measurement_setting.rules_file_name.value,
@@ -617,7 +617,8 @@ image is not flagged.
         self.show_window = False
         if image_set_count > 0:
             import wx
-            from wx.grid import Grid, PyGridTableBase, EVT_GRID_LABEL_LEFT_CLICK
+            from wx.grid import EVT_GRID_LABEL_LEFT_CLICK, Grid, PyGridTableBase
+
             from cellprofiler.gui.utilities.icon import get_cp_icon
 
             frame = wx.Frame(workspace.frame, -1, "Flag image results")
@@ -660,7 +661,6 @@ image is not flagged.
                 def GetColLabelValue(self, col):
                     if col == sort_col[0]:
                         if sort_ascending[0]:
-
                             return statistics[0][col] + " v"
                         else:
                             return statistics[0][col] + " ^"
@@ -827,7 +827,9 @@ image is not flagged.
             image_features = workspace.measurements.get_feature_names(IMAGE)
             measurement_columns = workspace.measurements.get_measurement_columns()
             for feature_name in self.get_classifier_features(ms):
-                feature_name = Rule.return_fuzzy_measurement_name(measurement_columns,IMAGE,feature_name,False,ms.allow_fuzzy)
+                feature_name = Rule.return_fuzzy_measurement_name(
+                    measurement_columns, IMAGE, feature_name, False, ms.allow_fuzzy
+                )
                 features.append(feature_name)
 
             feature_vector = numpy.array(
@@ -890,7 +892,7 @@ image is not flagged.
 
     def volumetric(self):
         return True
-    
+
     def upgrade_settings(self, setting_values, variable_revision_number, module_name):
         if variable_revision_number == 1:
             new_setting_values = [setting_values[0]]
@@ -960,7 +962,7 @@ image is not flagged.
             variable_revision_number = 4
 
         if variable_revision_number == 4:
-            #Add ability to do fuzzy matching, skip flag on last prev added
+            # Add ability to do fuzzy matching, skip flag on last prev added
             new_setting_values = setting_values[:1]
             idx = 1
             for flag_idx in range(int(setting_values[0])):

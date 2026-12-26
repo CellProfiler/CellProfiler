@@ -3,7 +3,6 @@ import inspect
 import numpy
 import pytest
 import skimage.morphology
-
 from cellprofiler_library.functions.morphology import (
     binary_dilation,
     binary_erosion,
@@ -44,7 +43,10 @@ def test_remove_small_holes_native_area_threshold(threshold):
     actual = remove_small_holes(image, threshold)
 
     expected = image.copy()
-    if "max_size" in inspect.signature(skimage.morphology.remove_small_holes).parameters:
+    if (
+        "max_size"
+        in inspect.signature(skimage.morphology.remove_small_holes).parameters
+    ):
         filled = 4 <= threshold
     else:
         filled = 4 < threshold

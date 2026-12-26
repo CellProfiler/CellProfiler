@@ -1,5 +1,5 @@
-from ._name import Name
 from ...._validation_error import ValidationError
+from ._name import Name
 
 
 class LabelName(Name):
@@ -8,7 +8,7 @@ class LabelName(Name):
     """
 
     def __init__(self, text, value="Do not use", *args, **kwargs):
-        super(LabelName, self).__init__(text, "objectgroup", value, *args, **kwargs)
+        super().__init__(text, "objectgroup", value, *args, **kwargs)
 
     def test_valid(self, pipeline):
         if self.value_text in ["Experiment", "Image", "Relationship"]:
@@ -18,4 +18,4 @@ class LabelName(Name):
                 self,
             )
 
-        super(LabelName, self).test_valid(pipeline)
+        super().test_valid(pipeline)

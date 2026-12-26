@@ -1,8 +1,8 @@
-from __future__ import absolute_import
 import unittest
+
 import numpy as np
-from centriole.otsu import otsu, entropy, otsu3, entropy3
 from centriole._np_compat import np_NaN
+from centriole.otsu import entropy, entropy3, otsu, otsu3
 
 
 class TestOtsu(unittest.TestCase):
@@ -66,7 +66,7 @@ class TestOtsu(unittest.TestCase):
 
     def test_05_threshold_of_flat(self):
         """Test Otsu with a threshold and all input values the same
-        
+
         This is a regression test of an apparent bug where the Otsu
         of an all-zero image has a threshold of zero even though
         the min_threshold was .1

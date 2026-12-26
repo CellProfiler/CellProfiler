@@ -27,29 +27,31 @@ import os
 import re
 import sys
 import zlib
+
 import numpy
-
-from packaging.version import Version
-
 from cellprofiler_core.constants.measurement import F_BATCH_DATA_H5
 from cellprofiler_core.measurement import Measurements
 from cellprofiler_core.module import Module
 from cellprofiler_core.pipeline import Pipeline
-from cellprofiler_core.preferences import get_absolute_path
-from cellprofiler_core.preferences import get_default_image_directory
-from cellprofiler_core.preferences import get_default_output_directory
-from cellprofiler_core.preferences import get_headless
-from cellprofiler_core.preferences import set_default_image_directory
-from cellprofiler_core.preferences import set_default_output_directory
-from cellprofiler_core.setting import Binary
-from cellprofiler_core.setting import Divider
-from cellprofiler_core.setting import Setting
-from cellprofiler_core.setting import SettingsGroup
-from cellprofiler_core.setting import ValidationError
-from cellprofiler_core.setting.do_something import DoSomething
-from cellprofiler_core.setting.do_something import RemoveSettingButton
-from cellprofiler_core.setting.text import Text, Integer
+from cellprofiler_core.preferences import (
+    get_absolute_path,
+    get_default_image_directory,
+    get_default_output_directory,
+    get_headless,
+    set_default_image_directory,
+    set_default_output_directory,
+)
+from cellprofiler_core.setting import (
+    Binary,
+    Divider,
+    Setting,
+    SettingsGroup,
+    ValidationError,
+)
+from cellprofiler_core.setting.do_something import DoSomething, RemoveSettingButton
+from cellprofiler_core.setting.text import Integer, Text
 from cellprofiler_core.workspace import Workspace
+from packaging.version import Version
 
 from cellprofiler import __version__ as cellprofiler_version
 
@@ -84,7 +86,6 @@ class CreateBatchFiles(Module):
     def volumetric(self):
         return True
 
-    #
     def create_settings(self):
         """Create the module settings and name the module"""
         self.wants_default_output_directory = Binary(
@@ -93,8 +94,7 @@ class CreateBatchFiles(Module):
             doc="""\
 Select "*Yes*" to store batch files in the Default Output folder.
 Select "*No*" to enter the path to the folder that will be used to
-store these files. The Default Output folder can be set by clicking the "View output settings" button in the main CP window, or in CellProfiler Preferences. """
-            % globals(),
+store these files. The Default Output folder can be set by clicking the "View output settings" button in the main CP window, or in CellProfiler Preferences. """,
         )
 
         self.custom_output_directory = Text(
@@ -113,8 +113,7 @@ Select "*Yes*" if the cluster computers are running one of the
 Microsoft Windows operating systems. In this case, **CreateBatchFiles**
 will modify all paths to use the Windows file separator (backslash \\\\ ).
 Select "*No*" for **CreateBatchFiles** to modify all paths to use the
-Unix or Macintosh file separator (slash / )."""
-            % globals(),
+Unix or Macintosh file separator (slash / ).""",
         )
 
         self.batch_mode = Binary("Hidden- in batch mode", False)
@@ -285,7 +284,6 @@ path and ``/server_name/your_name/`` here for the cluster root path.""",
         """Invoke the image_set_list pickling mechanism and save the pipeline"""
 
         pipeline = workspace.pipeline
-        image_set_list = workspace.image_set_list
 
         if pipeline.test_mode or self.from_old_matlab:
             return True
@@ -323,12 +321,12 @@ path and ``/server_name/your_name/`` here for the cluster root path.""",
         # This must be the last module in the pipeline
         if id(self) != id(pipeline.modules()[-1]):
             raise ValidationError(
-                "The CreateBatchFiles module must be " "the last in the pipeline.",
+                "The CreateBatchFiles module must be the last in the pipeline.",
                 self.wants_default_output_directory,
             )
 
     def validate_module_warnings(self, pipeline):
-        """Warn user re: Test mode """
+        """Warn user re: Test mode"""
         if pipeline.test_mode:
             raise ValidationError(
                 "CreateBatchFiles will not produce output in Test Mode",

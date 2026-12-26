@@ -1,2 +1,2 @@
-from ._image_segmentation import ImageSegmentation
-from ._object_processing import ObjectProcessing
+from ._image_segmentation import ImageSegmentation as ImageSegmentation
+from ._object_processing import ObjectProcessing as ObjectProcessing

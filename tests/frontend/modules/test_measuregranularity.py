@@ -1,25 +1,25 @@
 import sys
 
-import numpy
-import six.moves
-
-import cellprofiler_core.image
-
-
 import cellprofiler.modules.measuregranularity
+import cellprofiler_core.image
 import cellprofiler_core.object
 import cellprofiler_core.pipeline
 import cellprofiler_core.workspace
+import numpy
+import six.moves
+
 import tests.frontend.modules
 
-print((sys.path))
+print(sys.path)
 
 IMAGE_NAME = "myimage"
 OBJECTS_NAME = "myobjects"
 
 
 def test_load_v3():
-    file = tests.frontend.modules.get_test_resources_directory("measuregranularity/v3.pipeline")
+    file = tests.frontend.modules.get_test_resources_directory(
+        "measuregranularity/v3.pipeline"
+    )
     with open(file, "r") as fd:
         data = fd.read()
 
@@ -46,7 +46,7 @@ def test_load_v3():
         assert module.element_size.value == 10
         assert module.granular_spectrum_length.value == 16
         assert len(module.objects_list.value) == 3
-        assert all([obj in module.objects_list.value for obj in objs])
+        assert all(obj in module.objects_list.value for obj in objs)
 
 
 def make_pipeline(
@@ -110,7 +110,7 @@ def test_all_masked():
     )
     module.run(workspace)
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     for i in range(1, 16):
         feature = module.granularity_feature(i, IMAGE_NAME)
         assert feature in m.get_feature_names("Image")
@@ -126,12 +126,12 @@ def test_zeros():
     )
     module.run(workspace)
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     for i in range(1, 16):
         feature = module.granularity_feature(i, IMAGE_NAME)
         assert feature in m.get_feature_names("Image")
         value = m.get_current_image_measurement(feature)
-        numpy.testing.assert_allclose(value,0)
+        numpy.testing.assert_allclose(value, 0)
 
 
 def test_no_scaling():
@@ -148,12 +148,12 @@ def test_no_scaling():
     )
     module.run(workspace)
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     for i in range(1, 16):
         feature = module.granularity_feature(i, IMAGE_NAME)
         assert feature in m.get_feature_names("Image")
         value = m.get_current_image_measurement(feature)
-        numpy.testing.assert_allclose(value,expected[i-1])
+        numpy.testing.assert_allclose(value, expected[i - 1])
 
 
 def test_subsampling():
@@ -174,12 +174,12 @@ def test_subsampling():
     )
     module.run(workspace)
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     for i in range(1, 16):
         feature = module.granularity_feature(i, IMAGE_NAME)
         assert feature in m.get_feature_names("Image")
         value = m.get_current_image_measurement(feature)
-        numpy.testing.assert_allclose(value,expected[i-1])
+        numpy.testing.assert_allclose(value, expected[i - 1])
 
 
 def test_background_sampling():
@@ -204,12 +204,12 @@ def test_background_sampling():
     )
     module.run(workspace)
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     for i in range(1, 16):
         feature = module.granularity_feature(i, IMAGE_NAME)
         assert feature in m.get_feature_names("Image")
         value = m.get_current_image_measurement(feature)
-        numpy.testing.assert_allclose(value,expected[i-1])
+        numpy.testing.assert_allclose(value, expected[i - 1])
 
 
 def test_filter_background():
@@ -251,12 +251,12 @@ def test_filter_background():
     )
     module.run(workspace)
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     for i in range(1, 16):
         feature = module.granularity_feature(i, IMAGE_NAME)
         assert feature in m.get_feature_names("Image")
         value = m.get_current_image_measurement(feature)
-        numpy.testing.assert_allclose(value,expected[i-1])
+        numpy.testing.assert_allclose(value, expected[i - 1])
 
 
 def test_all_masked_alt():
@@ -271,7 +271,7 @@ def test_all_masked_alt():
     )
     module.run(workspace)
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     for i in range(1, 16):
         feature = module.granularity_feature(i, IMAGE_NAME)
         assert feature in m.get_feature_names("Image")
@@ -292,12 +292,12 @@ def test_no_objects():
     )
     module.run(workspace)
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     for i in range(1, 16):
         feature = module.granularity_feature(i, IMAGE_NAME)
         assert feature in m.get_feature_names("Image")
         value = m.get_current_image_measurement(feature)
-        numpy.testing.assert_allclose(value,0)
+        numpy.testing.assert_allclose(value, 0)
         values = m.get_current_measurement(OBJECTS_NAME, feature)
         assert len(values) == 0
 
@@ -314,12 +314,12 @@ def test_multiple_objects():
     objects.segmented = numpy.zeros((40, 40), int)
     objects.segmented[10:15, 10:15] = 1
     objects.segmented[10:15, 20:25] = 2
-    
+
     objects2 = cellprofiler_core.object.Objects()
     objects2.segmented = numpy.zeros((40, 40), int)
     objects2.segmented[20:25, 10:15] = 1
     objects2.segmented[20:25, 20:25] = 2
-    
+
     workspace.object_set.add_objects(objects, "Cells")
     workspace.object_set.add_objects(objects2, "Nuclei")
 
@@ -328,11 +328,11 @@ def test_multiple_objects():
     module.objects_list.value = "Cells, Nuclei"
     module.run(workspace)
     m = workspace.measurements
-    measurement_columns_names = set([i[0] for i in m.get_measurement_columns()])
+    measurement_columns_names = {i[0] for i in m.get_measurement_columns()}
     # check if measurements for both objects are present
     assert "Cells" in measurement_columns_names
     assert "Nuclei" in measurement_columns_names
-    
+
 
 def test_zeros_alt():
     """Run on an image of all zeros"""
@@ -346,12 +346,12 @@ def test_zeros_alt():
     )
     module.run(workspace)
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     for i in range(1, 16):
         feature = module.granularity_feature(i, IMAGE_NAME)
         assert feature in m.get_feature_names("Image")
         value = m.get_current_image_measurement(feature)
-        numpy.testing.assert_allclose(value,0)
+        numpy.testing.assert_allclose(value, 0)
         values = m.get_current_measurement(OBJECTS_NAME, feature)
         assert len(values) == 2
         numpy.testing.assert_almost_equal(values, 0)
@@ -373,12 +373,12 @@ def test_no_scaling_alt():
     )
     module.run(workspace)
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     for i in range(1, 16):
         feature = module.granularity_feature(i, IMAGE_NAME)
         assert feature in m.get_feature_names("Image")
         value = m.get_current_image_measurement(feature)
-        numpy.testing.assert_allclose(value,expected[i-1])
+        numpy.testing.assert_allclose(value, expected[i - 1])
         values = m.get_current_measurement(OBJECTS_NAME, feature)
         assert len(values) == 2
         numpy.testing.assert_almost_equal(values, expected[i - 1])
@@ -404,12 +404,12 @@ def test_subsampling_alt():
     )
     module.run(workspace)
     m = workspace.measurements
-    assert isinstance(m,cellprofiler_core.measurement.Measurements)
+    assert isinstance(m, cellprofiler_core.measurement.Measurements)
     for i in range(1, 16):
         feature = module.granularity_feature(i, IMAGE_NAME)
         assert feature in m.get_feature_names("Image")
         value = m.get_current_image_measurement(feature)
-        numpy.testing.assert_allclose(value,expected[i-1])
+        numpy.testing.assert_allclose(value, expected[i - 1])
         values = m.get_current_measurement(OBJECTS_NAME, feature)
         assert len(values) == 2
         #

@@ -1,15 +1,12 @@
-import base64
 import functools
 import os
 import tempfile
-import zlib
 import unittest
-
-import numpy
-import six.moves
 
 import cellprofiler_core.constants.measurement
 import cellprofiler_core.measurement
+import numpy
+import six.moves
 
 OBJECT_NAME = "myobjects"
 FEATURE_NAME = "feature"
@@ -17,7 +14,7 @@ FEATURE_NAME = "feature"
 
 class TestMeasurements:
     def test_00_00_init(self):
-        x = cellprofiler_core.measurement.Measurements()
+        cellprofiler_core.measurement.Measurements()
 
     def test_00_01_wrap_unwrap(self):
         test = ["foo", "foo\\", "foo\\u0384", "foo\\u0384"]
@@ -128,10 +125,13 @@ class TestMeasurements:
         assert x.get_current_measurement("Image", "Feature") == "Value2"
         assert (x.get_current_measurement("Nuclei", "Feature") == m2).all()
         for a, b in zip(
-            x.get_measurement("Image", "Feature", x.get_image_numbers()), ["Value1", "Value2"]
+            x.get_measurement("Image", "Feature", x.get_image_numbers()),
+            ["Value1", "Value2"],
         ):
             assert a == b
-        for a, b in zip(x.get_measurement("Nuclei", "Feature", x.get_image_numbers()), [m1, m2]):
+        for a, b in zip(
+            x.get_measurement("Nuclei", "Feature", x.get_image_numbers()), [m1, m2]
+        ):
             assert (a == b).all()
 
     def test_03_03b_MultipleImageSets_arrayinterface(self):
@@ -165,7 +165,9 @@ class TestMeasurements:
                 image_set_number=image_number,
             )
         result = m.get_measurement(
-            cellprofiler_core.constants.measurement.IMAGE, "Feature", m.get_image_numbers()
+            cellprofiler_core.constants.measurement.IMAGE,
+            "Feature",
+            m.get_image_numbers(),
         )
         numpy.testing.assert_equal(result, vals)
 
@@ -201,9 +203,11 @@ class TestMeasurements:
                 image_set_number=image_number,
             )
         result = m.get_measurement(
-            cellprofiler_core.constants.measurement.IMAGE, "Feature", m.get_image_numbers()
+            cellprofiler_core.constants.measurement.IMAGE,
+            "Feature",
+            m.get_image_numbers(),
         )
-        assert all([r == six.text_type(v) for r, v in zip(result, vals)])
+        assert all(r == six.text_type(v) for r, v in zip(result, vals))
 
     def test_04_02b_get_all_image_measurements_string_arrayinterface(self):
         r = numpy.random.RandomState()
@@ -216,7 +220,7 @@ class TestMeasurements:
                 cellprofiler_core.constants.measurement.IMAGE, "Feature", image_number
             ] = six.text_type(vals[image_number - 1])
         result = m[cellprofiler_core.constants.measurement.IMAGE, "Feature", :]
-        assert all([r == six.text_type(v) for r, v in zip(result, vals)])
+        assert all(r == six.text_type(v) for r, v in zip(result, vals))
 
     def test_04_03_get_all_image_measurements_unicode(self):
         r = numpy.random.RandomState()
@@ -232,9 +236,11 @@ class TestMeasurements:
                 image_set_number=image_number,
             )
         result = m.get_measurement(
-            cellprofiler_core.constants.measurement.IMAGE, "Feature", m.get_image_numbers()
+            cellprofiler_core.constants.measurement.IMAGE,
+            "Feature",
+            m.get_image_numbers(),
         )
-        assert all([r == six.text_type(v) for r, v in zip(result, vals)])
+        assert all(r == six.text_type(v) for r, v in zip(result, vals))
 
     def test_04_03b_get_all_image_measurements_unicode_arrayinterface(self):
         r = numpy.random.RandomState()
@@ -247,7 +253,7 @@ class TestMeasurements:
                 cellprofiler_core.constants.measurement.IMAGE, "Feature", image_number
             ] = vals[image_number - 1]
         result = m[cellprofiler_core.constants.measurement.IMAGE, "Feature", :]
-        assert all([r == six.text_type(v) for r, v in zip(result, vals)])
+        assert all(r == six.text_type(v) for r, v in zip(result, vals))
 
     def test_04_04_get_all_object_measurements(self):
         r = numpy.random.RandomState()
@@ -263,9 +269,7 @@ class TestMeasurements:
                 image_set_number=image_number,
             )
         result = m.get_measurement(OBJECT_NAME, "Feature", m.get_image_numbers())
-        assert all(
-            [numpy.all(r == v) and len(r) == len(v) for r, v in zip(result, vals)]
-        )
+        assert all(numpy.all(r == v) and len(r) == len(v) for r, v in zip(result, vals))
 
     def test_04_04b_get_all_object_measurements_arrayinterface(self):
         r = numpy.random.RandomState()
@@ -276,9 +280,7 @@ class TestMeasurements:
         for image_number in bad_order:
             m[OBJECT_NAME, "Feature", image_number] = vals[image_number - 1]
         result = m[OBJECT_NAME, "Feature", :]
-        assert all(
-            [numpy.all(r == v) and len(r) == len(v) for r, v in zip(result, vals)]
-        )
+        assert all(numpy.all(r == v) and len(r) == len(v) for r, v in zip(result, vals))
 
     # def test_04_05_get_many_string_measurements(self):
     #     #
@@ -328,9 +330,9 @@ class TestMeasurements:
         r = numpy.random.RandomState(408)
         test = r.randint(0, 255, 10).astype(numpy.uint8)
         m = cellprofiler_core.measurement.Measurements()
-        m[
-            cellprofiler_core.constants.measurement.IMAGE, "Feature", 1, numpy.uint8
-        ] = test
+        m[cellprofiler_core.constants.measurement.IMAGE, "Feature", 1, numpy.uint8] = (
+            test
+        )
         numpy.testing.assert_array_equal(
             test, m[cellprofiler_core.constants.measurement.IMAGE, "Feature", 1]
         )
@@ -623,7 +625,7 @@ class TestMeasurements:
             ("Metadata_foo", "Metadata_bar"), (numpy.zeros(3), numpy.zeros(3))
         )
         assert len(result) == 3
-        assert all([len(x) == 1 and x[0] == i + 1 for i, x in enumerate(result)])
+        assert all(len(x) == 1 and x[0] == i + 1 for i, x in enumerate(result))
 
     def test_11_01_match_metadata_by_order(self):
         m = cellprofiler_core.measurement.Measurements()
@@ -641,7 +643,7 @@ class TestMeasurements:
         )
         result = m.match_metadata(("Metadata_bar",), (numpy.zeros(2),))
         assert len(result) == 2
-        assert all([len(x) == 1 and x[0] == i + 1 for i, x in enumerate(result)])
+        assert all(len(x) == 1 and x[0] == i + 1 for i, x in enumerate(result))
 
     def test_11_02_match_metadata_equal_length(self):
         m = cellprofiler_core.measurement.Measurements()
@@ -1313,8 +1315,7 @@ class TestMeasurements:
 
             unittest.TestCase().assertCountEqual(list(d.keys()), rg)
 
-            for key in d:
-                image_numbers2, object_numbers2 = d[key]
+            for key, (image_numbers2, object_numbers2) in d.items():
                 r = m.get_relationships(key[0], key[1], key[2], key[3])
                 ri1, ro1, ri2, ro2 = [
                     r[key]

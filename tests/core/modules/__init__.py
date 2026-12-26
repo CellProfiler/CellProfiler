@@ -1,14 +1,14 @@
-import os
-import tempfile
-import logging
 import functools
 import hashlib
-import numpy
+import logging
+import os
+import tempfile
 import unittest
 from urllib.request import urlretrieve
-import skimage.io
 
 import cellprofiler_core.utilities.legacy
+import numpy
+import skimage.io
 
 LOGGER = logging.getLogger(__name__)
 
@@ -100,6 +100,7 @@ def maybe_download_example_image(folders, file_name, shape=None):
         random_state.seed()
         image = (random_state.uniform(size=shape) * 255).astype(numpy.uint8)
         import skimage.io
+
         skimage.io.imsave(local_path, image.astype("uint8"))
     return local_path
 
@@ -124,7 +125,7 @@ def make_12_bit_image(folder, filename, shape):
         os.makedirs(os.path.dirname(path))
 
     if len(shape) > 2:
-        skimage.io.imsave(path, numpy.transpose(img, (2,0,1)), imagej=True)
+        skimage.io.imsave(path, numpy.transpose(img, (2, 0, 1)), imagej=True)
     else:
         skimage.io.imsave(path, img)
 
@@ -226,10 +227,10 @@ def maybe_download_tesst_image(file_name):
         url = testimages_url() + "/" + file_name
         try:
             urlretrieve(url, local_path)
-        except IOError as e:
+        except OSError as e:
             # This raises the "expected failure" exception.
             def bad_url(e=e):
-                raise e
+                raise e  # noqa: TRY201
 
             unittest.expectedFailure(bad_url)()
     return local_path

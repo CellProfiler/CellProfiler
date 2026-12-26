@@ -15,7 +15,7 @@ class StructuringElement(Setting):
     ):
         self.__allow_planewise = allow_planewise
 
-        super(StructuringElement, self).__init__(text, value, *args, **kwargs)
+        super().__init__(text, value, *args, **kwargs)
 
     @staticmethod
     def get_choices():
@@ -54,9 +54,7 @@ class StructuringElement(Setting):
 
         if self.size <= 0:
             raise ValidationError(
-                "Structuring element size must be a positive integer. You provided {}.".format(
-                    self.size
-                ),
+                f"Structuring element size must be a positive integer. You provided {self.size}.",
                 self,
             )
 
@@ -66,18 +64,14 @@ class StructuringElement(Setting):
                 and not self.__allow_planewise
             ):
                 raise ValidationError(
-                    "A 3 dimensional struturing element is required. You selected {}."
-                    ' Please select one of "ball", "cube", or "octahedron".'.format(
-                        self.shape
-                    ),
+                    f"A 3 dimensional struturing element is required. You selected {self.shape}."
+                    ' Please select one of "ball", "cube", or "octahedron".',
                     self,
                 )
         else:
             if self.shape in ["ball", "cube", "octahedron"]:
                 raise ValidationError(
-                    "A 2 dimensional structuring element is required. You selected {}."
-                    ' Please select one of "diamond", "disk", "square", "star".'.format(
-                        self.shape
-                    ),
+                    f"A 2 dimensional structuring element is required. You selected {self.shape}."
+                    ' Please select one of "diamond", "disk", "square", "star".',
                     self,
                 )

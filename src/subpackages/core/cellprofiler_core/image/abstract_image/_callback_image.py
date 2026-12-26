@@ -2,8 +2,7 @@ from ._abstract_image import AbstractImage
 
 
 class CallbackImage(AbstractImage):
-    """An image provider proxy that calls the indicated callback functions (presumably in your module) to implement the methods
-    """
+    """An image provider proxy that calls the indicated callback functions (presumably in your module) to implement the methods"""
 
     def __init__(self, name, image_provider_fn):
         """Constructor

@@ -1,4 +1,4 @@
-"""
+r"""
 CalculateStatistics
 ===================
 
@@ -46,25 +46,25 @@ ways:
 .. _Ilya Ravkin: http://www.ravkin.net
 
 -  As metadata (so that the column header is prefixed with the
-   “Metadata\\_” tag). “Metadata” is the category and the name after the
+   “Metadata\_” tag). “Metadata” is the category and the name after the
    underscore is the measurement.
 -  As some other type of data, in which case the header needs to be of
-   the form *<prefix>\\_<measurement>*. Select *<prefix>* as the category
+   the form *<prefix>\_<measurement>*. Select *<prefix>* as the category
    and *<measurement>* as the measurement.
 
 Here is an example file:
 
-+---------------------------+---------------------------+-------------------+---------------+
-| Image\\_FileName\\_CY3,   | Image\\_PathName\\_CY3,   | Data\\_Control,   | Data\\_Dose   |
-+---------------------------+---------------------------+-------------------+---------------+
-| “Plate1\\_A01.tif”,       | “/images”,                | -1,               | 0             |
-+---------------------------+---------------------------+-------------------+---------------+
-| “Plate1\\_A02.tif”,       | “/images”,                | 1,                | 1E10          |
-+---------------------------+---------------------------+-------------------+---------------+
-| “Plate1\\_A03.tif”,       | “/images”,                | 0,                | 3E4           |
-+---------------------------+---------------------------+-------------------+---------------+
-| “Plate1\\_A04.tif”,       | “/images”,                | 0,                | 5E5           |
-+---------------------------+---------------------------+-------------------+---------------+
++-------------------------+-------------------------+------------------+--------------+
+| Image\_FileName\_CY3,   | Image\_PathName\_CY3,   | Data\_Control,   | Data\_Dose   |
++-------------------------+-------------------------+------------------+--------------+
+| “Plate1\_A01.tif”,      | “/images”,              | -1,              | 0            |
++-------------------------+-------------------------+------------------+--------------+
+| “Plate1\_A02.tif”,      | “/images”,              | 1,               | 1E10         |
++-------------------------+-------------------------+------------------+--------------+
+| “Plate1\_A03.tif”,      | “/images”,              | 0,               | 3E4          |
++-------------------------+-------------------------+------------------+--------------+
+| “Plate1\_A04.tif”,      | “/images”,              | 0,               | 5E5          |
++-------------------------+-------------------------+------------------+--------------+
 
 |
 
@@ -80,15 +80,15 @@ Measurements made by this module
    -  *Zfactor:* The Z’-factor indicates how well separated the positive
       and negative controls are. A Z’-factor > 0 is potentially
       screenable; a Z’-factor > 0.5 is considered an excellent assay.
-      The formula is 1 - 3 × (σ\\ :sub:`p` +
-      σ\\ :sub:`n`)/\\|μ\\ :sub:`p` - μ\\ :sub:`n`\\ \\| where σ\\ :sub:`p` and
-      σ\\ :sub:`n` are the standard deviations of the positive and
-      negative controls, and μ\\ :sub:`p` and μ\\ :sub:`n` are the means
+      The formula is 1 - 3 × (σ\ :sub:`p` +
+      σ\ :sub:`n`)/\|μ\ :sub:`p` - μ\ :sub:`n`\ \| where σ\ :sub:`p` and
+      σ\ :sub:`n` are the standard deviations of the positive and
+      negative controls, and μ\ :sub:`p` and μ\ :sub:`n` are the means
       of the positive and negative controls.
    -  *Vfactor:* The V-factor is a generalization of the Z’-factor, and
-      is calculated as 1 - 6 × mean(σ)/\\|μ\\ :sub:`p` -
-      μ\\ :sub:`n`\\ \\| where σ are the standard deviations of the data,
-      and μ\\ :sub:`p` and μ\\ :sub:`n` are defined as above.
+      is calculated as 1 - 6 × mean(σ)/\|μ\ :sub:`p` -
+      μ\ :sub:`n`\ \| where σ are the standard deviations of the data,
+      and μ\ :sub:`p` and μ\ :sub:`n` are defined as above.
    -  *EC50:* The half maximal effective concentration (EC50) is the
       concentration of a treatment required to induce a response that
       is 50% of the maximal response.
@@ -144,29 +144,29 @@ import os
 
 import numpy
 import scipy.optimize
-from cellprofiler_core.constants.measurement import EXPERIMENT
-from cellprofiler_core.constants.measurement import IMAGE
-from cellprofiler_core.constants.measurement import NEIGHBORS
+from cellprofiler_core.constants.measurement import EXPERIMENT, IMAGE, NEIGHBORS
 from cellprofiler_core.constants.module import (
     IO_FOLDER_CHOICE_HELP_TEXT,
     IO_WITH_METADATA_HELP_TEXT,
 )
 from cellprofiler_core.measurement import Measurements
 from cellprofiler_core.module import Module
-from cellprofiler_core.preferences import ABSOLUTE_FOLDER_NAME
-from cellprofiler_core.preferences import DEFAULT_INPUT_FOLDER_NAME
-from cellprofiler_core.preferences import DEFAULT_INPUT_SUBFOLDER_NAME
-from cellprofiler_core.preferences import DEFAULT_OUTPUT_FOLDER_NAME
-from cellprofiler_core.preferences import DEFAULT_OUTPUT_SUBFOLDER_NAME
-from cellprofiler_core.setting import Binary
-from cellprofiler_core.setting import Divider
-from cellprofiler_core.setting import Measurement
-from cellprofiler_core.setting import SettingsGroup
-from cellprofiler_core.setting import ValidationError
-from cellprofiler_core.setting.do_something import DoSomething
-from cellprofiler_core.setting.do_something import RemoveSettingButton
-from cellprofiler_core.setting.text import Directory
-from cellprofiler_core.setting.text import Text
+from cellprofiler_core.preferences import (
+    ABSOLUTE_FOLDER_NAME,
+    DEFAULT_INPUT_FOLDER_NAME,
+    DEFAULT_INPUT_SUBFOLDER_NAME,
+    DEFAULT_OUTPUT_FOLDER_NAME,
+    DEFAULT_OUTPUT_SUBFOLDER_NAME,
+)
+from cellprofiler_core.setting import (
+    Binary,
+    Divider,
+    Measurement,
+    SettingsGroup,
+    ValidationError,
+)
+from cellprofiler_core.setting.do_something import DoSomething, RemoveSettingButton
+from cellprofiler_core.setting.text import Directory, Text
 
 """# of settings aside from the dose measurements"""
 FIXED_SETTING_COUNT = 1
@@ -259,8 +259,7 @@ log-transform the dose values before fitting a sigmoid curve.
 
 Select *No* if your data values indicate only positive vs. negative
 controls.
-"""
-                % globals(),
+""",
             ),
         )
 
@@ -270,8 +269,7 @@ controls.
                 """Create dose-response plots?""",
                 False,
                 doc="""Select *Yes* if you want to create and save dose-response plots.
-You will be asked for information on how to save the plots."""
-                % globals(),
+You will be asked for information on how to save the plots.""",
             ),
         )
 
@@ -303,15 +301,13 @@ Leave this setting blank if you do not want a prefix.
                     DEFAULT_OUTPUT_SUBFOLDER_NAME,
                     DEFAULT_INPUT_SUBFOLDER_NAME,
                 ],
-                doc="""\
+                doc=f"""\
 *(Used only when creating dose-response plots)*
 
-This setting lets you choose the folder for the output files. {fcht}
+This setting lets you choose the folder for the output files. {IO_FOLDER_CHOICE_HELP_TEXT}
 
-{mht}
-""".format(
-                    fcht=IO_FOLDER_CHOICE_HELP_TEXT, mht=IO_WITH_METADATA_HELP_TEXT
-                ),
+{IO_WITH_METADATA_HELP_TEXT}
+""",
             ),
         )
 
@@ -348,8 +344,7 @@ This setting lets you choose the folder for the output files. {fcht}
         )
 
     def visible_settings(self):
-        """The settings that are visible in the UI
-        """
+        """The settings that are visible in the UI"""
         result = [self.grouping_values]
         for index, dose_value in enumerate(self.dose_values):
             if index > 0:
@@ -470,7 +465,7 @@ This setting lets you choose the folder for the output files. {fcht}
                 measurements, object_name, feature_name
             )
 
-        z, z_one_tailed, OrderedUniqueDoses, OrderedAverageValues = z_factors(
+        z, z_one_tailed, _OrderedUniqueDoses, _OrderedAverageValues = z_factors(
             grouping_data, data
         )
         #
@@ -562,7 +557,7 @@ This setting lets you choose the folder for the output files. {fcht}
         return numpy.asanyarray(v).dtype.kind not in "OSU"
 
     def validate_module_warnings(self, pipeline):
-        """Warn user re: Test mode """
+        """Warn user re: Test mode"""
         if pipeline.test_mode:
             raise ValidationError(
                 "CalculateStatistics will not produce any output in test mode",
@@ -570,9 +565,6 @@ This setting lets you choose the folder for the output files. {fcht}
             )
 
     def upgrade_settings(self, setting_values, variable_revision_number, module_name):
-
-        PC_DEFAULT = "Default output folder"
-        PC_WITH_IMAGE = "Same folder as image"
 
         if variable_revision_number == 1:
             #
@@ -612,16 +604,16 @@ This setting lets you choose the folder for the output files. {fcht}
 ########################################################
 def z_factors(xcol, ymatr):
     """xcol is (Nobservations,1) column vector of grouping values
-           (in terms of dose curve it may be Dose).
-       ymatr is (Nobservations, Nmeasures) matrix, where rows correspond to
-           observations and columns corresponds to different measures.
+        (in terms of dose curve it may be Dose).
+    ymatr is (Nobservations, Nmeasures) matrix, where rows correspond to
+        observations and columns corresponds to different measures.
 
-       returns v, z, z_one_tailed, OrderedUniqueDoses, OrderedAverageValues
-       z and z_bwtn_mean are (1, Nmeasures) row vectors containing Z'- and
-       between-mean Z'-factors for the corresponding measures.
+    returns v, z, z_one_tailed, OrderedUniqueDoses, OrderedAverageValues
+    z and z_bwtn_mean are (1, Nmeasures) row vectors containing Z'- and
+    between-mean Z'-factors for the corresponding measures.
 
-       When ranges are zero, we set the Z' factors to a very negative
-       value."""
+    When ranges are zero, we set the Z' factors to a very negative
+    value."""
 
     xs, avers, stds = loc_shrink_mean_std(xcol, ymatr)
     # Z' factor is defined by the positive and negative controls, so we take the
@@ -668,13 +660,13 @@ def z_factors(xcol, ymatr):
 
 def v_factors(xcol, ymatr):
     """xcol is (Nobservations,1) column vector of grouping values
-           (in terms of dose curve it may be Dose).
-       ymatr is (Nobservations, Nmeasures) matrix, where rows correspond to
-           observations and columns corresponds to different measures.
+        (in terms of dose curve it may be Dose).
+    ymatr is (Nobservations, Nmeasures) matrix, where rows correspond to
+        observations and columns corresponds to different measures.
 
-        Calculate the V factor = 1-6 * mean standard deviation / range
+     Calculate the V factor = 1-6 * mean standard deviation / range
     """
-    xs, avers, stds = loc_shrink_mean_std(xcol, ymatr)
+    _xs, avers, stds = loc_shrink_mean_std(xcol, ymatr)
     #
     # Range of averages per label
     #
@@ -760,23 +752,23 @@ def loc_vector_labels(x):
 #######################################################
 def calculate_ec50(conc, responses, Logarithmic):
     """EC50 Function to fit a dose-response data to a 4 parameter dose-response
-       curve.
+    curve.
 
-       Inputs: 1. a 1 dimensional array of drug concentrations
-               2. the corresponding m x n array of responses
-       Algorithm: generate a set of initial coefficients including the Hill
-                  coefficient
-                  fit the data to the 4 parameter dose-response curve using
-                  nonlinear least squares
-       Output: a matrix of the 4 parameters
-               results[m,1]=min
-               results[m,2]=max
-               results[m,3]=ec50
-               results[m,4]=Hill coefficient
+    Inputs: 1. a 1 dimensional array of drug concentrations
+            2. the corresponding m x n array of responses
+    Algorithm: generate a set of initial coefficients including the Hill
+               coefficient
+               fit the data to the 4 parameter dose-response curve using
+               nonlinear least squares
+    Output: a matrix of the 4 parameters
+            results[m,1]=min
+            results[m,2]=max
+            results[m,3]=ec50
+            results[m,4]=Hill coefficient
 
-       Original Matlab code Copyright 2004 Carlos Evangelista
-       send comments to CCEvangelista@aol.com
-       """
+    Original Matlab code Copyright 2004 Carlos Evangelista
+    send comments to CCEvangelista@aol.com
+    """
     # If we are using a log-domain set of doses, we have a better chance of
     # fitting a sigmoid to the curve if the concentrations are
     # log-transformed.
@@ -819,11 +811,11 @@ def sigmoid(v, x):
 
 def calc_init_params(x, y):
     """This generates the min, max, x value at the mid-y value, and Hill
-      coefficient. These values are starting points for the sigmoid fitting.
+    coefficient. These values are starting points for the sigmoid fitting.
 
-      x & y are the points to be fit
-      returns minimum, maximum, ec50 and hill coefficient starting points
-      """
+    x & y are the points to be fit
+    returns minimum, maximum, ec50 and hill coefficient starting points
+    """
     min_0 = min(y)
     max_0 = max(y)
 
@@ -912,18 +904,17 @@ def write_figures(
     feature_set - tuples of object name and feature name in same order as data
     log_transform - true to log-transform the dose data
     """
-    from matplotlib.figure import Figure
     from matplotlib.backends.backend_pdf import FigureCanvasPdf
+    from matplotlib.figure import Figure
 
     if log_transform:
         dose_data = numpy.log(dose_data)
     for i, (object_name, feature_name) in enumerate(feature_set):
-        fdata = data[:, i]
         fcoeffs = ec50_coeffs[i, :]
         filename = "%s%s_%s.pdf" % (prefix, object_name, feature_name)
         pathname = os.path.join(directory, filename)
         f = Figure()
-        canvas = FigureCanvasPdf(f)
+        FigureCanvasPdf(f)
         ax = f.add_subplot(1, 1, 1)
         x = numpy.linspace(0, numpy.max(dose_data), num=100)
         y = sigmoid(fcoeffs, x)

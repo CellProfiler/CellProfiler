@@ -1,5 +1,3 @@
-import numpy
-
 import cellprofiler_core.constants.measurement
 import cellprofiler_core.image
 import cellprofiler_core.measurement
@@ -8,13 +6,12 @@ import cellprofiler_core.module.image_segmentation._image_segmentation
 import cellprofiler_core.module.image_segmentation._object_processing
 import cellprofiler_core.object
 import cellprofiler_core.workspace
+import numpy
 
 
 class TestObjectProcessing:
     def test_get_categories_image(self):
-        module = (
-            cellprofiler_core.module.image_segmentation._object_processing.ObjectProcessing()
-        )
+        module = cellprofiler_core.module.image_segmentation._object_processing.ObjectProcessing()
 
         module.x_name.value = "Objects"
 
@@ -27,9 +24,7 @@ class TestObjectProcessing:
         assert actual == expected
 
     def test_get_categories_input_object(self):
-        module = (
-            cellprofiler_core.module.image_segmentation._object_processing.ObjectProcessing()
-        )
+        module = cellprofiler_core.module.image_segmentation._object_processing.ObjectProcessing()
 
         module.x_name.value = "Objects"
 
@@ -40,9 +35,7 @@ class TestObjectProcessing:
         assert actual == expected
 
     def test_get_categories_output_object(self):
-        module = (
-            cellprofiler_core.module.image_segmentation._object_processing.ObjectProcessing()
-        )
+        module = cellprofiler_core.module.image_segmentation._object_processing.ObjectProcessing()
 
         module.x_name.value = "Objects"
 
@@ -57,9 +50,7 @@ class TestObjectProcessing:
         assert actual == expected
 
     def test_get_categories_other(self):
-        module = (
-            cellprofiler_core.module.image_segmentation._object_processing.ObjectProcessing()
-        )
+        module = cellprofiler_core.module.image_segmentation._object_processing.ObjectProcessing()
 
         module.x_name.value = "Objects"
 
@@ -70,9 +61,7 @@ class TestObjectProcessing:
         assert actual == expected
 
     def test_get_measurement_columns(self):
-        module = (
-            cellprofiler_core.module.image_segmentation._object_processing.ObjectProcessing()
-        )
+        module = cellprofiler_core.module.image_segmentation._object_processing.ObjectProcessing()
 
         module.x_name.value = "Objects"
 
@@ -120,9 +109,7 @@ class TestObjectProcessing:
         assert actual == expected
 
     def test_get_measurement_columns_additional_objects(self):
-        module = (
-            cellprofiler_core.module.image_segmentation._object_processing.ObjectProcessing()
-        )
+        module = cellprofiler_core.module.image_segmentation._object_processing.ObjectProcessing()
 
         module.x_name.value = "Objects"
 
@@ -208,9 +195,7 @@ class TestObjectProcessing:
         assert actual == expected
 
     def test_get_measurements_image_count(self):
-        module = (
-            cellprofiler_core.module.image_segmentation._object_processing.ObjectProcessing()
-        )
+        module = cellprofiler_core.module.image_segmentation._object_processing.ObjectProcessing()
 
         module.x_name.value = "Objects"
 
@@ -225,9 +210,7 @@ class TestObjectProcessing:
         assert actual == expected
 
     def test_get_measurements_image_other(self):
-        module = (
-            cellprofiler_core.module.image_segmentation._object_processing.ObjectProcessing()
-        )
+        module = cellprofiler_core.module.image_segmentation._object_processing.ObjectProcessing()
 
         module.x_name.value = "Objects"
 
@@ -240,9 +223,7 @@ class TestObjectProcessing:
         assert actual == expected
 
     def test_get_measurements_input_object_children(self):
-        module = (
-            cellprofiler_core.module.image_segmentation._object_processing.ObjectProcessing()
-        )
+        module = cellprofiler_core.module.image_segmentation._object_processing.ObjectProcessing()
 
         module.x_name.value = "Objects"
 
@@ -250,16 +231,12 @@ class TestObjectProcessing:
             None, "Objects", cellprofiler_core.constants.measurement.C_CHILDREN
         )
 
-        expected = [
-            "%s_Count" % "ObjectProcessing"
-        ]
+        expected = ["%s_Count" % "ObjectProcessing"]
 
         assert actual == expected
 
     def test_get_measurements_input_object_other(self):
-        module = (
-            cellprofiler_core.module.image_segmentation._object_processing.ObjectProcessing()
-        )
+        module = cellprofiler_core.module.image_segmentation._object_processing.ObjectProcessing()
 
         module.x_name.value = "Objects"
 
@@ -270,9 +247,7 @@ class TestObjectProcessing:
         assert actual == expected
 
     def test_get_measurements_output_object_location(self):
-        module = (
-            cellprofiler_core.module.image_segmentation._object_processing.ObjectProcessing()
-        )
+        module = cellprofiler_core.module.image_segmentation._object_processing.ObjectProcessing()
 
         module.x_name.value = "Objects"
 
@@ -289,9 +264,7 @@ class TestObjectProcessing:
         assert actual == expected
 
     def test_get_measurements_output_object_number(self):
-        module = (
-            cellprofiler_core.module.image_segmentation._object_processing.ObjectProcessing()
-        )
+        module = cellprofiler_core.module.image_segmentation._object_processing.ObjectProcessing()
 
         module.x_name.value = "Objects"
 
@@ -304,9 +277,7 @@ class TestObjectProcessing:
         assert actual == expected
 
     def test_get_measurements_output_object_parent(self):
-        module = (
-            cellprofiler_core.module.image_segmentation._object_processing.ObjectProcessing()
-        )
+        module = cellprofiler_core.module.image_segmentation._object_processing.ObjectProcessing()
 
         module.x_name.value = "Objects"
 
@@ -319,9 +290,7 @@ class TestObjectProcessing:
         assert actual == expected
 
     def test_get_measurements_output_object_other(self):
-        module = (
-            cellprofiler_core.module.image_segmentation._object_processing.ObjectProcessing()
-        )
+        module = cellprofiler_core.module.image_segmentation._object_processing.ObjectProcessing()
 
         module.x_name.value = "Objects"
 
@@ -332,9 +301,7 @@ class TestObjectProcessing:
         assert actual == expected
 
     def test_get_measurements_other_other(self):
-        module = (
-            cellprofiler_core.module.image_segmentation._object_processing.ObjectProcessing()
-        )
+        module = cellprofiler_core.module.image_segmentation._object_processing.ObjectProcessing()
 
         module.x_name.value = "Objects"
 
@@ -347,9 +314,7 @@ class TestObjectProcessing:
     def test_add_measurements(self):
         measurements = cellprofiler_core.measurement.Measurements()
 
-        module = (
-            cellprofiler_core.module.image_segmentation._object_processing.ObjectProcessing()
-        )
+        module = cellprofiler_core.module.image_segmentation._object_processing.ObjectProcessing()
 
         module.x_name.value = "Objects"
 
@@ -358,10 +323,10 @@ class TestObjectProcessing:
         labels = numpy.zeros((30, 30), dtype=numpy.uint8)
 
         i, j = numpy.mgrid[-15:15, -7:23]
-        labels[i ** 2 + j ** 2 <= 25] = 1
+        labels[i**2 + j**2 <= 25] = 1
 
         i, j = numpy.mgrid[-15:15, -22:8]
-        labels[i ** 2 + j ** 2 <= 16] = 2
+        labels[i**2 + j**2 <= 16] = 2
 
         objects = cellprofiler_core.object.Objects()
 
@@ -372,7 +337,7 @@ class TestObjectProcessing:
         parent_labels = numpy.zeros((30, 30), dtype=numpy.uint8)
 
         i, j = numpy.mgrid[-15:15, -15:15]
-        parent_labels[i ** 2 + j ** 2 <= 196] = 1
+        parent_labels[i**2 + j**2 <= 196] = 1
 
         parent_objects = cellprofiler_core.object.Objects()
 
@@ -458,9 +423,7 @@ class TestObjectProcessing:
     def test_run(self):
         measurements = cellprofiler_core.measurement.Measurements()
 
-        module = (
-            cellprofiler_core.module.image_segmentation._object_processing.ObjectProcessing()
-        )
+        module = cellprofiler_core.module.image_segmentation._object_processing.ObjectProcessing()
 
         module.x_name.value = "Objects"
 

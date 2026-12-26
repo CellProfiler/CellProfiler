@@ -1,15 +1,10 @@
+import base64
 import hashlib
 import io
 import os
 import sys
 import tempfile
 import urllib.request
-
-import base64
-import imageio.v2 as imageio
-import numpy
-import pytest
-import skimage.morphology
 import zlib
 
 import cellprofiler_core.constants.image
@@ -21,6 +16,10 @@ import cellprofiler_core.pipeline
 import cellprofiler_core.utilities.image
 import cellprofiler_core.utilities.pathname
 import cellprofiler_core.workspace
+import imageio.v2 as imageio
+import numpy
+import pytest
+import skimage.morphology
 from cellprofiler_core.pipeline import ImageFile, ImagePlane
 
 import tests.core
@@ -86,9 +85,7 @@ def md(keys_and_counts):
     divisors = numpy.hstack([[1], numpy.cumprod(counts[:-1])])
 
     return [
-        dict(
-            [(k, "k" + str(int(i / d) % c)) for k, d, c in zip(keys, divisors, counts)]
-        )
+        {k: "k" + str(int(i / d) % c) for k, d, c in zip(keys, divisors, counts)}
         for i in range(numpy.prod(counts))
     ]
 
@@ -723,7 +720,9 @@ def do_teest(module, channels, expected_tags, expected_metadata, additional=None
     if additional is not None:
         del channels["Additional"]
     pipeline = cellprofiler_core.pipeline.Pipeline()
-    pipeline.set_image_plane_list([ImagePlane(image_file) for image_file in image_files])
+    pipeline.set_image_plane_list(
+        [ImagePlane(image_file) for image_file in image_files]
+    )
     pipeline.set_image_plane_details(None, list(metadata.keys()), module)
     module.set_module_num(1)
     pipeline.add_module(module)
@@ -748,6 +747,7 @@ def do_teest(module, channels, expected_tags, expected_metadata, additional=None
         assert channel_name in channel_descriptors
         channel_type = channel_descriptors[channel_name]
         from cellprofiler_core.constants.image import CT_OBJECTS
+
         for i, (expected_url, metadata) in enumerate(channels[channel_name]):
             image_number = i + 1
             if channel_type == CT_OBJECTS:
@@ -796,9 +796,7 @@ def test_01_all():
     n.assignment_method.value = cellprofiler_core.modules.namesandtypes.ASSIGN_ALL
     n.single_image_provider.value = C0
     data = {C0: [("images/1.jpg", {M0: "1"})]}
-    do_teest(
-        n, data, [cellprofiler_core.constants.measurement.IMAGE_NUMBER], []
-    )
+    do_teest(n, data, [cellprofiler_core.constants.measurement.IMAGE_NUMBER], [])
 
 
 def test_one():
@@ -818,9 +816,7 @@ def test_one():
             ("images/3.jpg", {M0: "k2"}),
         ]
     }
-    do_teest(
-        n, data, [cellprofiler_core.constants.measurement.IMAGE_NUMBER], []
-    )
+    do_teest(n, data, [cellprofiler_core.constants.measurement.IMAGE_NUMBER], [])
 
 
 def test_match_one_same_key():
@@ -1068,7 +1064,6 @@ def test_by_order_bad():
         C0: [("%s%d" % (C0, i + 1), m) for i, m in enumerate(md([(M0, 2)]))],
         C1: [("%s%d" % (C1, i + 1), m) for i, m in enumerate(md([(M1, 2)]))],
     }
-    additional = [("%sBad" % C0, {})]
     do_teest(
         n,
         data,
@@ -1088,7 +1083,9 @@ def test_single_image_by_order():
     n.assignments[1].rule_filter.value = 'file does contain "%s"' % C1
     n.add_single_image()
     si = n.single_images[0]
-    si.image_plane.value = si.image_plane.build(ImagePlane(ImageFile(url_root + "/illum.tif")))
+    si.image_plane.value = si.image_plane.build(
+        ImagePlane(ImageFile(url_root + "/illum.tif"))
+    )
     si.image_name.value = C2
     si.load_as_choice.value = (
         cellprofiler_core.modules.namesandtypes.LOAD_AS_GRAYSCALE_IMAGE
@@ -1111,13 +1108,13 @@ def test_single_image_by_order():
         cellprofiler_core.constants.measurement.C_FILE_NAME + "_" + C2,
         image_numbers,
     ]
-    assert all([f == "illum.tif" for f in filenames])
+    assert all(f == "illum.tif" for f in filenames)
     urls = m[
         cellprofiler_core.constants.measurement.IMAGE,
         cellprofiler_core.constants.measurement.C_URL + "_" + C2,
         image_numbers,
     ]
-    assert all([url == si.image_plane.url for url in urls])
+    assert all(url == si.image_plane.url for url in urls)
 
 
 def test_single_image_by_metadata():
@@ -1135,7 +1132,9 @@ def test_single_image_by_metadata():
     )
     n.add_single_image()
     si = n.single_images[0]
-    si.image_plane.value = si.image_plane.build(ImagePlane(ImageFile(url_root + "/illum.tif")))
+    si.image_plane.value = si.image_plane.build(
+        ImagePlane(ImageFile(url_root + "/illum.tif"))
+    )
     si.image_name.value = C2
     si.load_as_choice.value = (
         cellprofiler_core.modules.namesandtypes.LOAD_AS_GRAYSCALE_IMAGE
@@ -1503,7 +1502,7 @@ def run_workspace(
     channel=None,
     single=False,
     rescale_method=cellprofiler_core.modules.namesandtypes.INTENSITY_RESCALING_BY_METADATA,
-    lsi=[],
+    lsi=None,
     volume=False,
     spacing=None,
 ):
@@ -1523,6 +1522,8 @@ def run_workspace(
 
     returns the workspace after running
     """
+    if lsi is None:
+        lsi = []
     if isinstance(rescale_method, float):
         manual_rescale = rescale_method
         rescale_method = cellprofiler_core.modules.namesandtypes.INTENSITY_MANUAL
@@ -1633,15 +1634,12 @@ def run_workspace(
         1,
     )
     if load_as_type == cellprofiler_core.modules.namesandtypes.LOAD_AS_COLOR_IMAGE:
-        stack = "Color"
         if channel is None:
             channel = "INTERLEAVED"
     elif load_as_type == cellprofiler_core.modules.namesandtypes.LOAD_AS_OBJECTS:
-        stack = "Objects"
         if channel is None:
             channel = "OBJECT_PLANES"
     else:
-        stack = "Monochrome"
         if channel is None:
             channel = "ALWAYS_MONOCHROME"
     planes = [make_ipd(url, {}, series or 0, index, None)]
@@ -1651,7 +1649,10 @@ def run_workspace(
         load_as_type = d["load_as_type"]
         name = d["name"]
         names.append(name)
-        rescale_method = d.get("rescale_method", cellprofiler_core.modules.namesandtypes.INTENSITY_RESCALING_BY_METADATA)
+        rescale_method = d.get(
+            "rescale_method",
+            cellprofiler_core.modules.namesandtypes.INTENSITY_RESCALING_BY_METADATA,
+        )
         n.add_single_image()
         si = n.single_images[-1]
         si.image_name.value = name
@@ -1908,21 +1909,31 @@ def test_load_objects():
         == target.shape[1]
     )
 
+
 def test_load_objects_3D():
-    path = os.path.realpath(os.path.join(os.path.dirname(__file__), "../data/3d_monolayer_xy1_ch2_labels.tiff"))
-    #target = bioformats.load_image(path, rescale_method=False)
+    path = os.path.realpath(
+        os.path.join(
+            os.path.dirname(__file__), "../data/3d_monolayer_xy1_ch2_labels.tiff"
+        )
+    )
+    # target = bioformats.load_image(path, rescale_method=False)
     target = skimage.io.imread(path)
 
     with open(path, "rb") as fd:
-        md5 = hashlib.md5(fd.read()).hexdigest()
+        hashlib.md5(fd.read()).hexdigest()
     workspace = run_workspace(
-        path, cellprofiler_core.modules.namesandtypes.LOAD_AS_OBJECTS, volume=True, rescale_method=False,
+        path,
+        cellprofiler_core.modules.namesandtypes.LOAD_AS_OBJECTS,
+        volume=True,
+        rescale_method=False,
     )
     o = workspace.object_set.get_objects(OBJECTS_NAME)
     assert isinstance(o, cellprofiler_core.object.Objects)
     areas = o.areas
-    assert o.dimensions == target.ndim, "Object dimension mismatch"                          
-    assert len(areas)==len(numpy.unique(target[target!=0])), "Number of objects changed after loading label matrix" 
+    assert o.dimensions == target.ndim, "Object dimension mismatch"
+    assert len(areas) == len(numpy.unique(target[target != 0])), (
+        "Number of objects changed after loading label matrix"
+    )
 
 
 def test_load_overlapped_objects():
@@ -1950,7 +1961,7 @@ def test_load_overlapped_objects():
     finally:
         try:
             os.unlink(path)
-        except:
+        except Exception:
             pass
 
 
@@ -1963,7 +1974,7 @@ def test_load_rescaled():
         for rescale_method in (
             cellprofiler_core.modules.namesandtypes.INTENSITY_RESCALING_BY_METADATA,
             cellprofiler_core.modules.namesandtypes.INTENSITY_RESCALING_BY_DATATYPE,
-            float(2 ** 17),
+            float(2**17),
         ):
             for load_as in (
                 cellprofiler_core.modules.namesandtypes.LOAD_AS_COLOR_IMAGE,
@@ -2094,10 +2105,8 @@ def test_get_measurement_columns():
     ):
         mname = "_".join((ftr, IMAGE_NAME))
         assert any(
-            [
-                c[0] == cellprofiler_core.constants.measurement.IMAGE and c[1] == mname
-                for c in columns
-            ]
+            c[0] == cellprofiler_core.constants.measurement.IMAGE and c[1] == mname
+            for c in columns
         )
 
     for ftr in (
@@ -2113,17 +2122,15 @@ def test_get_measurement_columns():
     ):
         mname = "_".join((ftr, OBJECTS_NAME))
         assert any(
-            [
-                c[0] == cellprofiler_core.constants.measurement.IMAGE and c[1] == mname
-                for c in columns
-            ]
+            c[0] == cellprofiler_core.constants.measurement.IMAGE and c[1] == mname
+            for c in columns
         )
 
     for mname in (
         cellprofiler_core.constants.measurement.M_LOCATION_CENTER_X,
         cellprofiler_core.constants.measurement.M_LOCATION_CENTER_Y,
     ):
-        assert any([c[0] == OBJECTS_NAME and c[1] == mname for c in columns])
+        assert any(c[0] == OBJECTS_NAME and c[1] == mname for c in columns)
 
 
 def test_get_categories():
@@ -2220,19 +2227,17 @@ def test_get_measurements():
             p, cellprofiler_core.constants.measurement.IMAGE, cname
         )
         assert len(mnames) == 2
-        assert all([x in mnames for x in (IMAGE_NAME, OBJECTS_NAME)])
+        assert all(x in mnames for x in (IMAGE_NAME, OBJECTS_NAME))
 
     mnames = m.get_measurements(
         p, OBJECTS_NAME, cellprofiler_core.constants.measurement.C_LOCATION
     )
     assert all(
-        [
-            x in mnames
-            for x in (
-                cellprofiler_core.constants.measurement.FTR_CENTER_X,
-                cellprofiler_core.constants.measurement.FTR_CENTER_Y,
-            )
-        ]
+        x in mnames
+        for x in (
+            cellprofiler_core.constants.measurement.FTR_CENTER_X,
+            cellprofiler_core.constants.measurement.FTR_CENTER_Y,
+        )
     )
 
 

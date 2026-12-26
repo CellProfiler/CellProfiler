@@ -22,32 +22,27 @@ class ObjectSet:
         return self.__types_and_instances["objects"]
 
     def add_objects(self, objects, name):
-        assert isinstance(
-            objects, Objects
-        ), "objects must be an instance of CellProfiler.Objects"
+        assert isinstance(objects, Objects), (
+            "objects must be an instance of CellProfiler.Objects"
+        )
         assert (
             name not in list(self.__objects_by_name.keys())
-        ) or self.__can_overwrite, (
-            "The object, {}, is already in the object set".format(name)
-        )
+        ) or self.__can_overwrite, f"The object, {name}, is already in the object set"
         self.__objects_by_name[name] = objects
 
     def get_object_names(self):
-        """Return the names of all of the objects
-        """
+        """Return the names of all of the objects"""
         return list(self.__objects_by_name.keys())
 
     object_names = property(get_object_names)
 
     def get_objects(self, name):
-        """Return the objects instance with the given name
-        """
+        """Return the objects instance with the given name"""
         return self.__objects_by_name[name]
 
     @property
     def all_objects(self):
-        """Return a list of name / objects tuples
-        """
+        """Return a list of name / objects tuples"""
         return list(self.__objects_by_name.items())
 
     def get_types(self):

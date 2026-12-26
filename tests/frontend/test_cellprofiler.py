@@ -1,5 +1,4 @@
-"""test_cellprofiler - test the CellProfiler command-line interface
-"""
+"""test_cellprofiler - test the CellProfiler command-line interface"""
 
 import os
 import shutil
@@ -7,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+
 from tests.frontend.modules import get_test_resources_directory
 
 if hasattr(sys, "frozen"):
@@ -41,6 +41,7 @@ class TestCellProfiler(unittest.TestCase):
 
     def test_get_version(self):
         import cellprofiler
+
         output = self.run_cellprofiler("--version")
         version = output.decode().rstrip()
         assert version == cellprofiler.__version__
@@ -71,16 +72,15 @@ class TestCellProfiler(unittest.TestCase):
                 "-l",
                 "1",
             )
-            import cellprofiler_core.preferences as cpprefs
 
             self.assertTrue(os.path.exists(done_file))
 
-        except IOError as e:
+        except OSError as e:
             if e.args[0] != "http error":
-                raise e
+                raise
 
             def bad_url(e=e):
-                raise e
+                raise e  # noqa: TRY201
 
             unittest.expectedFailure(bad_url)()
         finally:

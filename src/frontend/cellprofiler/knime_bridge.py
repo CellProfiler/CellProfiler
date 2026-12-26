@@ -4,6 +4,7 @@ The knime bridge supports a ZMQ protocol that lets a single client
 run an analysis worker to get pipeline metadata and run a pipeline on
 an image set.
 """
+
 import json
 import logging
 import threading
@@ -13,17 +14,17 @@ from io import StringIO
 import numpy
 import zmq
 from cellprofiler_core.constants.measurement import (
-    GROUP_NUMBER,
-    GROUP_INDEX,
-    OBJECT_NUMBER,
-    EXPERIMENT,
-    MCA_AVAILABLE_POST_RUN,
     COLTYPE_FLOAT,
     COLTYPE_INTEGER,
     COLTYPE_VARCHAR,
+    EXPERIMENT,
+    GROUP_INDEX,
+    GROUP_NUMBER,
     IMAGE_NUMBER,
+    MCA_AVAILABLE_POST_RUN,
+    OBJECT_NUMBER,
 )
-from cellprofiler_core.constants.workspace import DISPOSITION_SKIP, DISPOSITION_CANCEL
+from cellprofiler_core.constants.workspace import DISPOSITION_CANCEL, DISPOSITION_SKIP
 from cellprofiler_core.image import Image
 from cellprofiler_core.measurement import Measurements
 from cellprofiler_core.module import Module
@@ -74,7 +75,7 @@ class KnimeBridgeServer(threading.Thread):
     """
 
     def __init__(self, context, address, notify_address, notify_stop, **kwargs):
-        super(KnimeBridgeServer, self).__init__(**kwargs)
+        super().__init__(**kwargs)
         self.daemon = True
         self.name = "Knime bridge server"
         self.address = address
@@ -101,7 +102,7 @@ class KnimeBridgeServer(threading.Thread):
             self.join()
 
     def start(self):
-        super(KnimeBridgeServer, self).start()
+        super().start()
         self.start_socket.recv()
         self.start_socket.close()
 
@@ -135,7 +136,7 @@ class KnimeBridgeServer(threading.Thread):
                             session_id_frame = msg.pop(0)
                             session_id = str(session_id_frame.bytes)
                             # should be None
-                            wrapper = msg.pop(0)
+                            msg.pop(0)
                             message_type = msg.pop(0).bytes
                             if message_type not in self.dispatch:
                                 self.raise_cellprofiler_exception(
@@ -157,7 +158,7 @@ class KnimeBridgeServer(threading.Thread):
                 if self.notify_socket:
                     self.notify_socket.close()
                 self.socket.close()
-        except Exception as e:
+        except Exception:
             LOGGER.error("Could not bind Knime bridge server")
 
     def connect(self, session_id, message_type, message):
@@ -222,9 +223,15 @@ class KnimeBridgeServer(threading.Thread):
         pipeline, m, object_set = self.prepare_run(message, session_id)
         if pipeline is None:
             return
-        m["Image", GROUP_NUMBER,] = 1
-        m["Image", GROUP_INDEX,] = 1
-        input_modules, other_modules = self.split_pipeline(pipeline)
+        m[
+            "Image",
+            GROUP_NUMBER,
+        ] = 1
+        m[
+            "Image",
+            GROUP_INDEX,
+        ] = 1
+        _input_modules, other_modules = self.split_pipeline(pipeline)
         for module in other_modules:
             workspace = cellprofiler_core.workspace.Workspace(
                 pipeline, module, m, None, m, None
@@ -239,7 +246,10 @@ class KnimeBridgeServer(threading.Thread):
                     "Running module # %d: %s" % (module.module_num, module.module_name)
                 )
                 pipeline.run_module(module, workspace)
-                if workspace.disposition in (DISPOSITION_SKIP, DISPOSITION_CANCEL,):
+                if workspace.disposition in (
+                    DISPOSITION_SKIP,
+                    DISPOSITION_CANCEL,
+                ):
                     break
             except Exception as e:
                 msg = 'Encountered error while running module, "%s": %s' % (
@@ -294,9 +304,7 @@ class KnimeBridgeServer(threading.Thread):
                         sf.append((feature, 0))
                     else:
                         s = data[0]
-                        if isinstance(s, str):
-                            s = s
-                        else:
+                        if not isinstance(s, str):
                             s = str(s)
                         string_data.append(numpy.frombuffer(s, numpy.uint8))
         data = numpy.hstack(
@@ -369,9 +377,17 @@ class KnimeBridgeServer(threading.Thread):
 
         image_numbers = numpy.arange(1, n_image_sets + 1)
         for image_number in image_numbers:
-            m["Image", GROUP_NUMBER, image_number,] = 1
-            m["Image", GROUP_INDEX, image_number,] = image_number
-        input_modules, other_modules = self.split_pipeline(pipeline)
+            m[
+                "Image",
+                GROUP_NUMBER,
+                image_number,
+            ] = 1
+            m[
+                "Image",
+                GROUP_INDEX,
+                image_number,
+            ] = image_number
+        _input_modules, other_modules = self.split_pipeline(pipeline)
         workspace = cellprofiler_core.workspace.Workspace(
             pipeline, None, m, None, m, None
         )
@@ -379,7 +395,7 @@ class KnimeBridgeServer(threading.Thread):
         for module in other_modules:
             module.prepare_group(
                 workspace,
-                dict([("image_number", i) for i in image_numbers]),
+                {"image_number": i for i in image_numbers},  # noqa: B035
                 image_numbers,
             )
 
@@ -401,7 +417,10 @@ class KnimeBridgeServer(threading.Thread):
                         % (module.module_num, module.module_name)
                     )
                     pipeline.run_module(module, workspace)
-                    if workspace.disposition in (DISPOSITION_SKIP, DISPOSITION_CANCEL,):
+                    if workspace.disposition in (
+                        DISPOSITION_SKIP,
+                        DISPOSITION_CANCEL,
+                    ):
                         break
                 except Exception as e:
                     msg = 'Encountered error while running module, "%s": %s' % (
@@ -416,9 +435,7 @@ class KnimeBridgeServer(threading.Thread):
             if workspace.disposition == DISPOSITION_CANCEL:
                 break
         for module in other_modules:
-            module.post_group(
-                workspace, dict([("image_number", i) for i in image_numbers])
-            )
+            module.post_group(workspace, {"image_number": i for i in image_numbers})  # noqa: B035
         LOGGER.info("Finished group")
 
         type_names, feature_dict = self.find_measurements(other_modules, pipeline)
@@ -430,7 +447,6 @@ class KnimeBridgeServer(threading.Thread):
         int_features = []
         int_data = []
         string_features = []
-        string_data = []
         metadata = [double_features, float_features, int_features, string_features]
 
         for object_name, features in list(feature_dict.items()):
@@ -446,7 +462,9 @@ class KnimeBridgeServer(threading.Thread):
                 object_counts = [] * n_image_sets
             else:
                 object_numbers = m[
-                    object_name, OBJECT_NUMBER, image_numbers,
+                    object_name,
+                    OBJECT_NUMBER,
+                    image_numbers,
                 ]
                 object_counts = [len(x) for x in object_numbers]
             for feature, data_type in features:
@@ -547,9 +565,7 @@ class KnimeBridgeServer(threading.Thread):
         return pipeline, m, object_set
 
     def raise_pipeline_exception(self, session_id, message):
-        if isinstance(message, str):
-            message = message
-        else:
+        if not isinstance(message, str):
             message = str(message)
         self.socket.send_multipart(
             [
@@ -561,9 +577,7 @@ class KnimeBridgeServer(threading.Thread):
         )
 
     def raise_cellprofiler_exception(self, session_id, message):
-        if isinstance(message, str):
-            message = message
-        else:
+        if not isinstance(message, str):
             message = str(message)
         self.socket.send_multipart(
             [
@@ -642,9 +656,9 @@ class KnimeBridgeServer(threading.Thread):
                     ofeatures = features[objects]
                 if name not in ofeatures:
                     ofeatures[name] = type_idx
-        for key in features:
-            features[key][IMAGE_NUMBER] = 0
-        features_out = dict([(k, list(v.items())) for k, v in list(features.items())])
+        for ofeatures in features.values():
+            ofeatures[IMAGE_NUMBER] = 0
+        features_out = {k: list(v.items()) for k, v in list(features.items())}
         return jtypes, features_out
 
     def decode_image(self, channel_metadata, buf, grouping_allowed=False):
@@ -697,23 +711,25 @@ class KnimeBridgeServer(threading.Thread):
                 strides=tuple(strides_out),
             )
         except ValueError:
-            raise ValueError("strides is not compatible with available memory") from None
+            raise ValueError(
+                "strides is not compatible with available memory"
+            ) from None
         except TypeError:
             raise TypeError("invalid strides") from None
 
 
-__all__ = ['KnimeBridgeServer']
+__all__ = ["KnimeBridgeServer"]
 #
 # For testing only
 #
 __all__ += [
-    CONNECT_REQ_1,
-    CONNECT_REPLY_1,
-    PIPELINE_INFO_REQ_1,
-    PIPELINE_INFO_REPLY_1,
-    RUN_REQ_1,
-    RUN_GROUP_REQ_1,
-    RUN_REPLY_1,
-    PIPELINE_EXCEPTION_1,
-    CELLPROFILER_EXCEPTION_1,
+    "CELLPROFILER_EXCEPTION_1",
+    "CONNECT_REPLY_1",
+    "CONNECT_REQ_1",
+    "PIPELINE_EXCEPTION_1",
+    "PIPELINE_INFO_REPLY_1",
+    "PIPELINE_INFO_REQ_1",
+    "RUN_GROUP_REQ_1",
+    "RUN_REPLY_1",
+    "RUN_REQ_1",
 ]

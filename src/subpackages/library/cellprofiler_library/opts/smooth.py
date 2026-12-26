@@ -1,5 +1,6 @@
 from enum import Enum
 
+
 class SmoothingMethod(str, Enum):
     FIT_POLYNOMIAL = "Fit Polynomial"
     MEDIAN_FILTER = "Median Filter"

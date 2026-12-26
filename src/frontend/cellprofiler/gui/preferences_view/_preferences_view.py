@@ -6,35 +6,35 @@ import os
 
 import wx
 from cellprofiler_core.analysis import use_analysis
-from cellprofiler_core.preferences import DEFAULT_IMAGE_DIRECTORY
-from cellprofiler_core.preferences import DEFAULT_IMAGE_FOLDER_HELP
-from cellprofiler_core.preferences import DEFAULT_OUTPUT_DIRECTORY
-from cellprofiler_core.preferences import DEFAULT_OUTPUT_FOLDER_HELP
-from cellprofiler_core.preferences import add_image_directory_listener
-from cellprofiler_core.preferences import add_output_directory_listener
-from cellprofiler_core.preferences import add_progress_callback
-from cellprofiler_core.preferences import fire_image_directory_changed_event
-from cellprofiler_core.preferences import get_default_image_directory
-from cellprofiler_core.preferences import get_default_output_directory
-from cellprofiler_core.preferences import get_recent_files
-from cellprofiler_core.preferences import remove_image_directory_listener
-from cellprofiler_core.preferences import remove_output_directory_listener
-from cellprofiler_core.preferences import remove_progress_callback
-from cellprofiler_core.preferences import set_default_image_directory
-from cellprofiler_core.preferences import set_default_output_directory
-from cellprofiler_core.preferences import set_pixel_size
+from cellprofiler_core.preferences import (
+    DEFAULT_IMAGE_DIRECTORY,
+    DEFAULT_IMAGE_FOLDER_HELP,
+    DEFAULT_OUTPUT_DIRECTORY,
+    DEFAULT_OUTPUT_FOLDER_HELP,
+    add_image_directory_listener,
+    add_output_directory_listener,
+    add_progress_callback,
+    fire_image_directory_changed_event,
+    get_default_image_directory,
+    get_default_output_directory,
+    get_recent_files,
+    remove_image_directory_listener,
+    remove_output_directory_listener,
+    remove_progress_callback,
+    set_default_image_directory,
+    set_default_output_directory,
+    set_pixel_size,
+)
 
-from ._progress_watcher import ProgressWatcher
 from ..constants.preferences_view import WELCOME_MESSAGE
 from ..html.utils import rst_to_html_fragment
 from ..htmldialog import HTMLDialog
 from ..utilities.preferences_view import secs_to_timestr
+from ._progress_watcher import ProgressWatcher
 
 
 class PreferencesView:
-    """View / controller for the preferences that get displayed in the main window
-
-    """
+    """View / controller for the preferences that get displayed in the main window"""
 
     def __init__(self, parent_sizer, panel, progress_panel, status_panel):
         self.__busy_cursor = None
@@ -297,7 +297,7 @@ class PreferencesView:
                 return
             if progress == 1:
                 loc -= 1
-            for operation_id in self.__progress_stack[(loc + 1) :]:
+            for operation_id in self.__progress_stack[(loc + 1) :]:  # noqa: PLR1704
                 del self.__progress_dictionary[operation_id]
             self.__progress_stack = self.__progress_stack[: (loc + 1)]
         self.__progress_dictionary[operation_id] = (progress, message)
@@ -363,7 +363,9 @@ class PreferencesView:
     def on_analyze_images(self):
         # begin tracking progress
         self.__progress_watcher = ProgressWatcher(
-            self.__progress_panel, self.update_progress, multiprocessing=use_analysis,
+            self.__progress_panel,
+            self.update_progress,
+            multiprocessing=use_analysis,
         )
         self.show_progress_panel()
 
@@ -387,10 +389,9 @@ class PreferencesView:
         # https://groups.google.com/forum/#!topic/wxpython-users/s8AQ64ptyCg
         #
         for win in wx.GetTopLevelWindows():
-            if isinstance(win, wx.Dialog):
-                if win.IsModal():
-                    self.__progress_bar.Show(False)
-                    return
+            if isinstance(win, wx.Dialog) and win.IsModal():
+                self.__progress_bar.Show(False)
+                return
         self.__progress_bar.Show(True)
         self.__progress_msg_ctrl.SetLabel(message)
         if remaining_time is not None:
@@ -473,7 +474,11 @@ class PreferencesView:
             self.set_error_text(error_text)
 
     def __on_help(self, event, help_text):
-        dlg = HTMLDialog(self.__panel, "Help", rst_to_html_fragment(help_text),)
+        dlg = HTMLDialog(
+            self.__panel,
+            "Help",
+            rst_to_html_fragment(help_text),
+        )
         dlg.Show()
 
     def __on_pixel_size_changed(self, event):
@@ -486,7 +491,7 @@ class PreferencesView:
             self.set_error_text(error_text)
 
     def __on_preferences_output_directory_event(self, event):
-        old_selection = self.__output_edit_box.GetSelection()
+        self.__output_edit_box.GetSelection()
         if self.__output_edit_box.GetValue() != get_default_output_directory():
             self.__output_edit_box.SetValue(get_default_output_directory())
 

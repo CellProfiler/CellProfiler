@@ -1,10 +1,8 @@
-# coding=utf-8
-
-
 def make_help_menu(h, window, menu=None):
     import wx
-    import cellprofiler.gui.htmldialog
+
     import cellprofiler.gui.html.utils
+    import cellprofiler.gui.htmldialog
 
     if menu is None:
         menu = wx.Menu()

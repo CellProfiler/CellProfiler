@@ -1,27 +1,21 @@
-# coding=utf-8
-"""metadatadlg.py - dialog for editing an expression that might contain metadata
-"""
+"""metadatadlg.py - dialog for editing an expression that might contain metadata"""
 
 import wx
 import wx.lib.masked
-from cellprofiler_core.constants.measurement import C_FRAME
-from cellprofiler_core.constants.measurement import C_METADATA
-from cellprofiler_core.constants.measurement import C_SERIES
-from cellprofiler_core.constants.measurement import IMAGE
+from cellprofiler_core.constants.measurement import C_FRAME, C_METADATA, C_SERIES, IMAGE
 from cellprofiler_core.preferences import get_primary_outline_color
 
 __choice_ids = []
 
 
 def get_choice_id(index):
-    global __choice_ids
     while len(__choice_ids) <= index:
         __choice_ids.append(wx.NewIdRef())
     return __choice_ids[index]
 
 
 class MetadataControl(wx.Control):
-    class MetadataToken(object):
+    class MetadataToken:
         def __init__(self):
             self.value = ""
 
@@ -46,14 +40,14 @@ class MetadataControl(wx.Control):
             self.native_border = False
         kwargs["style"] = style | wx.WANTS_CHARS
 
-        super(MetadataControl, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         columns = pipeline.get_measurement_columns(module)
         choices = [
             C_SERIES,
             C_FRAME,
         ]
         for column in columns:
-            object_name, feature, coltype = column[:3]
+            object_name, feature, _coltype = column[:3]
             choice = feature[(len(C_METADATA) + 1) :]
             if object_name == IMAGE and feature.startswith(C_METADATA):
                 choices.append(choice)
@@ -471,7 +465,6 @@ class MetadataControl(wx.Control):
         event.Skip()
 
     def hit_test(self, pos):
-        text = self.get_text(0, len(self.__tokens))
         dc = wx.ClientDC(self)
         dc.SetFont(self.Font)
         positions = self.get_positions(dc)

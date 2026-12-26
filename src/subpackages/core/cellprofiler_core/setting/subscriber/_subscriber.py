@@ -1,11 +1,10 @@
+from ...constants.setting import get_name_provider_choices
 from .._setting import Setting
 from .._validation_error import ValidationError
-from ...constants.setting import get_name_provider_choices
 
 
 class Subscriber(Setting):
-    """A setting that takes its value from one made available by name providers
-    """
+    """A setting that takes its value from one made available by name providers"""
 
     def __init__(
         self,
@@ -26,7 +25,7 @@ class Subscriber(Setting):
             del kwargs["required_attributes"]
         self.__can_be_blank = can_be_blank
         self.__blank_text = blank_text
-        super(Subscriber, self).__init__(text, value, *args, **kwargs)
+        super().__init__(text, value, *args, **kwargs)
 
     def get_group(self):
         """This setting provides a name to this group
@@ -52,11 +51,9 @@ class Subscriber(Setting):
     def matches(self, setting):
         """Return true if this subscriber matches the category of the provider"""
         return all(
-            [
-                setting.provided_attributes.get(key, None)
-                == self.__required_attributes[key]
-                for key in list(self.__required_attributes.keys())
-            ]
+            setting.provided_attributes.get(key, None)
+            == self.__required_attributes[key]
+            for key in list(self.__required_attributes.keys())
         )
 
     def test_valid(self, pipeline):

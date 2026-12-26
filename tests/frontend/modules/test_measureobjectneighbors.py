@@ -841,6 +841,26 @@ def test_object_is_missing():
     assert values[1] == 1
 
 
+def test_3d_percent_touching_symmetric():
+    # Regression test for issue #5263: two identical 3D cubes sharing a face
+    # must report the same PercentTouching regardless of which axis the shared
+    # face is perpendicular to. The 3D touching footprint must be centered on a
+    # voxel and the outline must include label changes along the last array
+    # axis, otherwise one cube reports ~34.62% and the other 0%.
+    labels = numpy.zeros((7, 7, 8), int)
+    labels[2:5, 2:5, 2:5] = 1  # cube 1
+    labels[2:5, 2:5, 5:8] = 2  # cube 2, shares a face with cube 1 along the last axis
+    workspace, module = make_workspace(labels, DistanceMethod.ADJACENT, 1)
+    module.run(workspace)
+    m = workspace.measurements
+    pct = m.get_current_measurement(OBJECTS_NAME, "Neighbors_PercentTouching_Adjacent")
+    assert len(pct) == 2
+    # Each cube has 26 surface voxels, 9 of which touch the other cube.
+    assert numpy.allclose(pct, 100.0 * 9.0 / 26.0, atol=1e-6)
+    # Symmetry: both cubes must agree.
+    assert numpy.isclose(pct[0], pct[1])
+
+
 def test_small_removed_same():
     # Regression test of issue #1672
     #

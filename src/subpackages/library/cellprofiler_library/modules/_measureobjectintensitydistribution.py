@@ -186,7 +186,7 @@ def calculate_zernikes_for_image(
                 numpy.zeros(0),
             )
 
-            if wants_phase:
+            if wants_phase and m != 0:
                 lib_measurements.add_measurement(
                     object_name,
                     get_zernike_phase_name(image_name, n, m),
@@ -220,7 +220,7 @@ def calculate_zernikes_for_image(
             magnitude,
         )
 
-        if wants_phase:
+        if wants_phase and m != 0:
             phase = numpy.arctan2(vr, vi)
 
             lib_measurements.add_measurement(

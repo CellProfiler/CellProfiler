@@ -111,7 +111,8 @@ Measurements made by this module
    value if the intensity is low on one side of the object and high on
    the other. The ZernikeMagnitude feature records the rotationally
    invariant degree magnitude of the moment and the ZernikePhase feature
-   gives the moment’s orientation.
+   gives the moment’s orientation. Radially symmetric moments (m = 0)
+   have no orientation, so only their magnitude is reported.
 
 .. |MeasureObjectIntensityDistribution_image0| image:: {MeasureObjectIntensityDistribution_Magnitude_Phase}
 .. |MeasureObjectIntensityDistribution_image1| image:: {MeasureObjectIntensityDistribution_Edges_Centers}
@@ -934,6 +935,8 @@ be selected in a later **SaveImages** or other module.
 
                         for name_fn in name_fns:
                             for n, m in get_zernike_indexes(max_n + 1):
+                                if m == 0 and name_fn is get_zernike_phase_name:
+                                    continue
                                 ftr = name_fn(image_name, n, m)
 
                                 columns.append(
@@ -984,7 +987,11 @@ be selected in a later **SaveImages** or other module.
             ):
                 n_max = self.zernike_degree.value
 
-                result = [f"{n}_{m}" for n, m in get_zernike_indexes(n_max + 1)]
+                result = [
+                    f"{n}_{m}"
+                    for n, m in get_zernike_indexes(n_max + 1)
+                    if m != 0 or feature != Feature.ZERNIKE_PHASE.value
+                ]
             else:
                 result = [
                     FF_SCALE % (bin, bin_count.bin_count.value)

@@ -1,4 +1,5 @@
 import io
+from unittest.mock import Mock
 
 import cellprofiler.modules.measureobjectintensitydistribution
 import cellprofiler_core.image
@@ -10,6 +11,7 @@ import cellprofiler_core.setting
 import cellprofiler_core.workspace
 import centriole.propagate
 import numpy
+import pytest
 import scipy.stats
 from cellprofiler_core.constants.measurement import COLTYPE_FLOAT
 from cellprofiler_library.modules._measureobjectintensitydistribution import (
@@ -607,6 +609,8 @@ def run_module(
     wants_workspace=False,
     wants_zernikes=ZernikeMode.NONE.value,
     zernike_degree=2,
+    show_window=False,
+    colormap="gray",
 ):
     """Run the module, returning the measurements
 
@@ -618,6 +622,7 @@ def run_module(
     """
     module = cellprofiler.modules.measureobjectintensitydistribution.MeasureObjectIntensityDistribution()
     module.wants_zernikes.value = wants_zernikes
+    module.show_window = show_window
     module.zernike_degree.value = zernike_degree
     module.images_list.value = IMAGE_NAME
     module.objects[0].object_name.value = OBJECT_NAME
@@ -661,7 +666,7 @@ def run_module(
         module.heatmaps[i].wants_to_save_display.value = True
         display_name = HEAT_MAP_NAME + f
         module.heatmaps[i].display_name.value = display_name
-        module.heatmaps[i].colormap.value = "gray"
+        module.heatmaps[i].colormap.value = colormap
         module.heatmaps[i].measurement.value = a
     pipeline = cellprofiler_core.pipeline.Pipeline()
     measurements = cellprofiler_core.measurement.Measurements()
@@ -676,6 +681,48 @@ def run_module(
     if wants_workspace:
         return measurements, workspace
     return measurements
+
+
+@pytest.mark.parametrize("all_masked", [False, True])
+def test_masked_object_display(all_masked):
+    """Undefined fractions must not hide the other objects in the display."""
+    i, j = numpy.mgrid[-20:21, -41:42]
+    labels = ((j + 20) ** 2 + i**2 < 15**2).astype(int)
+    labels[(j - 20) ** 2 + i**2 < 15**2] = 2
+    image = numpy.zeros(labels.shape)
+    if not all_masked:
+        image[labels == 1] = 1
+
+    with numpy.errstate(invalid="ignore"):
+        measurements, workspace = run_module(
+            image, labels, wants_workspace=True, show_window=True, colormap="viridis"
+        )
+    figure = Mock()
+    workspace.module.display(workspace, figure)
+
+    assert len(workspace.display_data.stats) == 4
+    assert figure.subplot_imshow.call_count == 3
+    for nbin, row in enumerate(workspace.display_data.stats, start=1):
+        for column, feature in ((4, feature_frac_at_d), (5, feature_mean_frac)):
+            values = measurements.get_current_measurement(OBJECT_NAME, feature(nbin, 4))
+            assert numpy.isnan(values[1])
+            if all_masked:
+                assert numpy.ma.is_masked(row[column])
+            else:
+                assert row[column] == pytest.approx(values[0], abs=0.0001)
+
+    for call in figure.subplot_imshow.call_args_list[:2]:
+        heatmap = call.args[2]
+        assert heatmap.mask[labels == 2].all()
+        assert numpy.isfinite([call.kwargs["vmin"], call.kwargs["vmax"]]).all()
+        if not all_masked:
+            assert not heatmap.mask[labels == 1].any()
+            assert call.kwargs["vmin"] == heatmap[labels == 1].min()
+            assert call.kwargs["vmax"] == heatmap[labels == 1].max()
+
+    saved = workspace.image_set.get_image(HEAT_MAP_NAME + Feature.FRAC_AT_D.value)
+    if not all_masked:
+        assert numpy.ptp(saved.pixel_data[labels == 1], axis=0).any()
 
 
 def test_zeros_self():

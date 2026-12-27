@@ -654,7 +654,8 @@ be selected in a later **SaveImages** or other module.
 
                 cm = matplotlib.cm.ScalarMappable(cmap=colormap)
 
-                output_pixels = cm.to_rgba(heatmap_img)[:, :, :3]
+                masked_heatmap = numpy.ma.masked_invalid(heatmap_img, copy=False)
+                output_pixels = cm.to_rgba(masked_heatmap)[:, :, :3]
 
                 output_pixels[labels == 0, :] = 0
 
@@ -695,47 +696,38 @@ be selected in a later **SaveImages** or other module.
         for heatmap, (heatmap_img, mask) in zip(
             self.heatmaps, workspace.display_data.heatmaps
         ):
-            heatmap_img = numpy.ma.array(heatmap_img, mask=~mask)
+            heatmap_img = numpy.ma.array(
+                heatmap_img, mask=~mask | ~numpy.isfinite(heatmap_img)
+            )
+            if heatmap_img.count():
+                vmin, vmax = heatmap_img.min(), heatmap_img.max()
+            else:
+                vmin, vmax = 0, 1
 
-            if heatmap_img is not None:
-                title = f"{heatmap.image_name.get_image_name()} {heatmap.object_name.get_objects_name()} {heatmap.measurement.value}"
+            title = f"{heatmap.image_name.get_image_name()} {heatmap.object_name.get_objects_name()} {heatmap.measurement.value}"
 
-                x = idx % n_horiz
+            x = idx % n_horiz
+            y = idx // n_horiz
 
-                y = int(idx / n_horiz)
+            colormap = heatmap.colormap.value
+            if colormap == "Default":
+                colormap = get_default_colormap()
 
-                colormap = heatmap.colormap.value
-
-                if colormap == "Default":
-                    colormap = get_default_colormap()
-
-                if sharexy is None:
-                    sharexy = figure.subplot_imshow(
-                        x,
-                        y,
-                        heatmap_img,
-                        title=title,
-                        colormap=colormap,
-                        normalize=False,
-                        vmin=numpy.min(heatmap_img),
-                        vmax=numpy.max(heatmap_img),
-                        colorbar=False,
-                    )
-                else:
-                    figure.subplot_imshow(
-                        x,
-                        y,
-                        heatmap_img,
-                        title=title,
-                        colormap=colormap,
-                        colorbar=False,
-                        normalize=False,
-                        vmin=numpy.min(heatmap_img),
-                        vmax=numpy.max(heatmap_img),
-                        sharexy=sharexy,
-                    )
-
-                idx += 1
+            axes = figure.subplot_imshow(
+                x,
+                y,
+                heatmap_img,
+                title=title,
+                colormap=colormap,
+                normalize=False,
+                vmin=vmin,
+                vmax=vmax,
+                colorbar=False,
+                sharexy=sharexy,
+            )
+            if sharexy is None:
+                sharexy = axes
+            idx += 1
 
     def do_measurements(
         self,

@@ -4035,11 +4035,11 @@ def compute_per_bin_distributions(
     )
 
     masked_fraction_at_distance = numpy.ma.masked_array(
-        fraction_at_distance, ~object_mask
+        fraction_at_distance, ~object_mask | ~numpy.isfinite(fraction_at_distance)
     )
 
     masked_mean_pixel_fraction = numpy.ma.masked_array(
-        mean_pixel_fraction, ~object_mask
+        mean_pixel_fraction, ~object_mask | ~numpy.isfinite(mean_pixel_fraction)
     )
 
     return (

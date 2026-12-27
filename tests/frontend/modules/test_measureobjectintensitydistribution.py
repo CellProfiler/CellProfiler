@@ -14,6 +14,7 @@ import scipy.stats
 from cellprofiler_core.constants.measurement import COLTYPE_FLOAT
 from cellprofiler_library.modules._measureobjectintensitydistribution import (
     get_zernike_magnitude_name,
+    get_zernike_phase_name,
 )
 from cellprofiler_library.opts.measureobjectintensitydistribution import (
     C_RADIAL_DISTRIBUTION,
@@ -453,7 +454,10 @@ def test_02_get_zernike_columns():
                             name,
                             COLTYPE_FLOAT,
                         )
-                        assert col in columns
+                        if ftr == Feature.ZERNIKE_PHASE.value and m == 0:
+                            assert col not in columns
+                        else:
+                            assert col in columns
 
 
 def test_01_get_measurements():
@@ -568,8 +572,10 @@ def test_02_get_zernike_measurements():
                         ftr,
                         image,
                     )
-                    for n, m in ((0, 0), (1, 1), (2, 0), (2, 2)):
-                        assert "%d_%d" % (n, m) in sresult
+                    if ftr == Feature.ZERNIKE_PHASE.value:
+                        assert set(sresult) == {"1_1", "2_2"}
+                    else:
+                        assert set(sresult) == {"0_0", "1_1", "2_0", "2_2"}
 
 
 def test_default_heatmap_values():
@@ -709,8 +715,11 @@ def test_zeros_self():
                     str(m_),
                 )
             )
-            assert feature in m.get_feature_names(OBJECT_NAME)
-            assert len(m[OBJECT_NAME, feature]) == 0
+            if ftr == Feature.ZERNIKE_PHASE.value and m_ == 0:
+                assert feature not in m.get_feature_names(OBJECT_NAME)
+            else:
+                assert feature in m.get_feature_names(OBJECT_NAME)
+                assert len(m[OBJECT_NAME, feature]) == 0
 
 
 def test_circle():
@@ -833,6 +842,8 @@ def test_02_half_circle_zernike():
             )
         )
         assert abs(m[OBJECT_NAME, ftr][0] - expected) < delta
+        phase = get_zernike_phase_name(IMAGE_NAME, n_, m_)
+        assert (phase in m.get_feature_names(OBJECT_NAME)) == (m_ != 0)
     ftr = "_".join(
         (
             C_RADIAL_DISTRIBUTION,

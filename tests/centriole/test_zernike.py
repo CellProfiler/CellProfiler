@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 
 import centriole.zernike as z
 import numpy as np
@@ -132,6 +133,54 @@ class TestZernike(unittest.TestCase):
         epsilon = 1.0 / 50.0
         self.assertTrue(abs(scores[0, 0] - 1) < epsilon)
         self.assertTrue(np.all(scores[0, 1:] < epsilon))
+
+    def test_score_in_blocks(self):
+        """A label spanning blocks must be summed before computing its magnitude."""
+        labels = np.zeros((211, 213), int)
+        labels[1:210, 2:81] = 3
+        labels[6:201, 100:211] = 1
+        labels[4:10, 89:99] = 2
+        indexes = [3, 1]
+        orders = self.make_zernike_indexes()
+
+        # Compare with the full images using the two rectangles' known circles.
+        y, x = np.indices(labels.shape)
+        xn = np.zeros_like(x, float)
+        yn = np.zeros_like(y, float)
+        radii = []
+        for label, cy, cx, ry, rx in [(3, 105, 41, 104, 39), (1, 103, 155, 97, 55)]:
+            mask = labels == label
+            radius = np.sqrt(ry**2 + rx**2)
+            radii.append(radius)
+            xn[mask] = (x[mask] - cx) / radius
+            yn[mask] = (y[mask] - cy) / radius
+        selected = np.isin(labels, indexes)
+        full = z.construct_zernike_polynomials(xn, yn, orders, selected)
+        expected = z.score_zernike(full, radii, labels, indexes)
+
+        with patch.object(
+            z, "construct_zernike_polynomials", wraps=z.construct_zernike_polynomials
+        ) as evaluate:
+            actual = z.zernike(orders, labels, indexes)
+
+        np.testing.assert_allclose(actual, expected, atol=1e-12, rtol=1e-12)
+        sizes = [call.args[0].size for call in evaluate.call_args_list]
+        self.assertEqual(sum(sizes), selected.sum())
+        self.assertGreater(len(sizes), 1)
+
+    def test_score_subset(self):
+        """The largest label in the image need not be requested."""
+        labels = np.zeros((8, 12), int)
+        labels[2:6, 2:6] = 1
+        labels[2:6, 7:11] = 2
+        orders = self.make_zernike_indexes()
+        scores = z.zernike(orders, labels, [1, 2])
+        np.testing.assert_array_equal(z.zernike(orders, labels, [1]), scores[:1])
+
+    def test_empty_scores(self):
+        labels = np.ones((2, 2), int)
+        self.assertEqual(z.zernike(z.get_zernike_indexes(0), labels, [1]).shape, (1, 0))
+        self.assertEqual(z.zernike(z.get_zernike_indexes(3), labels, []).shape, (0, 4))
 
     def test_02_01_half_circle_rotate(self):
         y, x = np.mgrid[-10:11, -10:11].astype(float) / 10

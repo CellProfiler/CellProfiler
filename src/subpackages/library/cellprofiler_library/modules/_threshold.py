@@ -1,5 +1,6 @@
 from typing import Annotated, Any
 
+import numpy
 from pydantic import ConfigDict, Field, validate_call
 
 from ..functions.image_processing import (
@@ -97,6 +98,10 @@ def threshold(
     guide_threshold: Only produced by adaptive threshold, otherwise None.
     This is the global threshold that constrains the adaptive threshold
     within a certain range, as defined by global_limits (default [0.7, 1.5])
+
+    An image with only zero-valued unmasked pixels is background when the
+    threshold is calculated from the image. A predefined threshold retains
+    the usual inclusive comparison.
     """
 
     # A predefined threshold has been requested (ie. a manual or measurement one)
@@ -171,15 +176,6 @@ def threshold(
             **kwargs,
         )
 
-        binary_image, sigma = apply_threshold(
-            image,
-            threshold=final_threshold,
-            mask=mask,
-            smoothing=smoothing,
-        )
-
-        return final_threshold, orig_threshold, guide_threshold, binary_image, sigma
-
     elif threshold_scope == Scope.GLOBAL:
         final_threshold = get_global_threshold(
             image,
@@ -205,10 +201,16 @@ def threshold(
             **kwargs,
         )
         guide_threshold = None
-        binary_image, sigma = apply_threshold(
-            image,
-            threshold=final_threshold,
-            mask=mask,
-            smoothing=smoothing,
-        )
-        return final_threshold, orig_threshold, guide_threshold, binary_image, sigma
+    binary_image, sigma = apply_threshold(
+        image,
+        threshold=final_threshold,
+        mask=mask,
+        smoothing=smoothing,
+    )
+    # An automatically calculated threshold of zero must not turn a blank
+    # image (or blank region within the mask) entirely into foreground.
+    has_signal = numpy.any(image) if mask is None else numpy.any(image, where=mask)
+    if not has_signal:
+        binary_image.fill(False)
+
+    return final_threshold, orig_threshold, guide_threshold, binary_image, sigma

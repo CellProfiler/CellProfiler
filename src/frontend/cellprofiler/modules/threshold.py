@@ -6,6 +6,9 @@ Threshold
 can be pre-selected or calculated automatically using one of many
 methods. After the threshold value has been determined, the **Threshold** module will
 set pixel intensities below the value to zero (black) and above the value to one (white).
+When the threshold is calculated from the image, an image with no nonzero unmasked
+pixels stays entirely background. A pre-selected threshold retains its usual inclusive
+comparison.
 
 |
 

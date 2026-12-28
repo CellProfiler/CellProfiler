@@ -141,57 +141,38 @@ def score_zernike(zf, radii, labels, indexes=None):
 
 
 def zernike(zernike_indexes, labels, indexes):
-    """Compute the Zernike features for the labels with the label #s in indexes
-
-    returns the score per labels and an array of one image per zernike feature
-    """
-    #
-    # "Reverse_indexes" is -1 if a label # is not to be processed. Otherwise
-    # reverse_index[label] gives you the index into indexes of the label
-    # and other similarly shaped vectors (like the results)
-    #
-    indexes = np.array(indexes, dtype=np.int32)
-    nindexes = len(indexes)
-    reverse_indexes = np.empty((np.max(indexes) + 1,), int)
-    reverse_indexes.fill(-1)
-    reverse_indexes[indexes] = np.arange(indexes.shape[0], dtype=int)
-    mask = reverse_indexes[labels] != -1
+    """Return one row of Zernike scores per requested label, in index order."""
+    indexes = np.asarray(indexes, dtype=np.int32)
+    zernike_indexes = np.asarray(zernike_indexes)
+    if len(indexes) == 0 or len(zernike_indexes) == 0:
+        return np.zeros((len(indexes), len(zernike_indexes)))
 
     centers, radii = minimum_enclosing_circle(labels, indexes)
-    ny, nx = labels.shape[0:2]
-    y, x = np.asarray(
-        np.mgrid[0 : ny - 1 : complex(0, ny), 0 : nx - 1 : complex(0, nx)], dtype=float
-    )
-    xm = x[mask]
-    ym = y[mask]
-    lm = labels[mask]
-    #
-    # The Zernikes are inscribed in circles with points labeled by
-    # their fractional distance (-1 <= x,y <= 1) from the center.
-    # So we transform x and y by subtracting the center and
-    # dividing by the radius
-    #
-    rev_ind = reverse_indexes[lm]
-    ## ym = (ym-centers[reverse_indexes[lm],0]) / radii[reverse_indexes[lm]]
-    ym -= centers[rev_ind, 0]
-    ym /= radii[rev_ind]
-    ## xm = (xm-centers[reverse_indexes[lm],1]) / radii[reverse_indexes[lm]]
-    xm -= centers[rev_ind, 1]
-    xm /= radii[rev_ind]
-    #
-    # Blow up ym and xm into new x and y vectors
-    #
-    x = np.zeros_like(x)
-    x[mask] = xm
-    y = np.zeros_like(y)
-    y[mask] = ym
-    #
-    # Pass the resulting x and y through the rest of Zernikeland
-    #
-    score = np.zeros((nindexes, len(zernike_indexes)))
-    zf = construct_zernike_polynomials(x, y, zernike_indexes, mask)
-    score = score_zernike(zf, radii, labels, indexes)
-    return score
+    # The final -1 also catches labels above the largest requested index.
+    reverse_indexes = np.full(int(indexes.max()) + 2, -1, dtype=np.intp)
+    reverse_indexes[indexes] = np.arange(len(indexes))
+
+    # Bound the complex polynomial array to 16 MiB instead of allocating an
+    # entire image for each order. A label can span any number of blocks.
+    sums = np.zeros((len(zernike_indexes), len(indexes)), complex)
+    block_size = max(1, (1 << 20) // len(zernike_indexes))
+    flat = labels.ravel()
+    for start in range(0, flat.size, block_size):
+        rows = np.take(reverse_indexes, flat[start : start + block_size], mode="clip")
+        pixels = np.flatnonzero(rows >= 0)
+        if not pixels.size:
+            continue
+        rows = rows[pixels]
+        y, x = np.divmod(start + pixels, labels.shape[1])
+        x = (x - centers[rows, 1]) / radii[rows]
+        y = (y - centers[rows, 0]) / radii[rows]
+        values = construct_zernike_polynomials(x, y, zernike_indexes)
+        for k, total in enumerate(sums):
+            np.add.at(total, rows, values[:, k])
+        del values
+
+    # Normalize the magnitude only after combining all complex contributions.
+    return np.sqrt(sums.real**2 + sums.imag**2).T / (np.pi * radii[:, None] ** 2)
 
 
 def get_zernike_indexes(limit=10):

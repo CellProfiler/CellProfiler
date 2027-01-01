@@ -1,6 +1,6 @@
 <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="src/frontend/cellprofiler/data/images/splash_white_jinglecellprofiler.webp">
-    <img alt="CellProfiler" src="src/frontend/cellprofiler/data/images/splash_black_jinglecellprofiler.webp">
+    <source media="(prefers-color-scheme: dark)" srcset="src/frontend/cellprofiler/data/images/splash_white_cellebrateprofiler.webp">
+    <img alt="CellProfiler" src="src/frontend/cellprofiler/data/images/splash_black_cellebrateprofiler.webp">
 </picture>
 
 [![Version](https://img.shields.io/badge/version-4.2.9-green.svg)](https://cellprofiler.org/releases)

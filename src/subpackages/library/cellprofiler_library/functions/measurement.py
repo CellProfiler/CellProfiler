@@ -3225,7 +3225,12 @@ def get_structuring_elements(
     if dimensions == 2:
         strel_touching = centriole.cpmorphology.strel_disk(distance + 0.5)
     else:
-        strel_touching = skimage.morphology.ball(distance + 0.5)
+        # ball(distance + 0.5) is an even-sized, off-center structuring element
+        # (e.g. ball(1.5) is 4x4x4 with no center voxel), so the 3D touching
+        # footprint is not centered on a voxel and percent-touching comes out
+        # asymmetric for rotated geometry. ball(distance) is odd-sized and
+        # voxel-centered, matching the 2D disk behavior.
+        strel_touching = skimage.morphology.ball(distance)
 
     return strel, strel_touching
 
